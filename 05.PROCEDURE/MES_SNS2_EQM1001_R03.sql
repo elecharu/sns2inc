@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-09 					한성수	정기점검('02') REV 분리·조회, 월별 점검계획 출력 추가 및 삭제 검증 보강
 -- 			2026-11-16 					한성수	설비 분류·공장 필터 추가, 주기관리 잠금·등급별 주기 검증, 승인 제거 및 REV 갱신·삭제 추가, 실적 REV 항목 변경 차단
 -- 			2026-11-17 					한성수	리비전 갱신·첫 REV 생성 시 로그인 사용자 사원코드를 작성자로 기록, 개정내용 저장은 수정자·수정일시만 기록, 작성자·수정자 사원명 표시
+-- 			2026-11-30 					한성수	설비그룹 계획서 상단 소속 설비별 1행 반환 (설비번호별 1장씩 출력)
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -740,24 +741,21 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    -- 계획서 상단 (설비그룹은 소속 설비의 설비번호·규격·라인·공정을 모아서 표시)
-    SELECT CASE WHEN _$PLANTP = 'E' THEN MAX(MSTEQM.EQMNM) ELSE COALESCE(MAX(COMTYPE.TPNM), _$PLANCD) END AS EQMNM,
-           GROUP_CONCAT(MSTEQM.FANO ORDER BY MSTEQM.FANO SEPARATOR ', ') AS EQMCD,
-           COALESCE(GROUP_CONCAT(DISTINCT NULLIF(MSTEQM.EQMNM_DETAIL, '') SEPARATOR ', '), '') AS EQMSPEC,
-           COALESCE(GROUP_CONCAT(DISTINCT COALESCE(NULLIF(MSTLINE.LINENM, ''), NULLIF(MSTEQM.LINECD, '')) SEPARATOR ', '), '') AS LINENM,
-           COALESCE(GROUP_CONCAT(DISTINCT COALESCE(NULLIF(GPCD('FM100', MSTEQM.EQMTP), ''), NULLIF(MSTEQM.EQMTP, '')) SEPARATOR ', '), '') AS PROCESSNM,
+    -- 계획서 상단: 설비별 1행 (설비그룹은 소속 설비마다 1장씩 출력, 점검 항목·개정 이력은 그룹 REV 공통)
+    SELECT MSTEQM.EQMNM,
+           MSTEQM.FANO AS EQMCD,
+           COALESCE(MSTEQM.EQMNM_DETAIL, '') AS EQMSPEC,
+           COALESCE(NULLIF(MSTLINE.LINENM, ''), MSTEQM.LINECD, '') AS LINENM,
+           COALESCE(NULLIF(GPCD('FM100', MSTEQM.EQMTP), ''), MSTEQM.EQMTP, '') AS PROCESSNM,
            COALESCE(CONCAT('REV.', _$REVNUM), '') AS REVNM,
            COALESCE(_$REVDATE, '') AS REVDATE
     FROM MSTEQM
     LEFT JOIN MSTLINE
       ON MSTLINE.LINECD = MSTEQM.LINECD
-    LEFT JOIN COMTYPE
-      ON COMTYPE.GPCD = 'FM116'
-     AND COMTYPE.TPCD = MSTEQM.EQMGUBUN
     WHERE MSTEQM.USEYN = 'Y'
       AND ((_$PLANTP = 'E' AND MSTEQM.FANO = _$PLANCD)
         OR (_$PLANTP = 'G' AND MSTEQM.EQMGUBUN = _$PLANCD))
-    HAVING COUNT(*) > 0;
+    ORDER BY MSTEQM.FANO;
 
     -- 계획서 점검 항목: 선택 REV의 사용 항목
     SELECT ROW_NUMBER() OVER (ORDER BY MSTEQMREV_DETAIL.SORTNO, MSTEQMREV_DETAIL.CHKKNDCD) AS NO,

@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_PRDRST_OSC_LOT(
 --          작업장·공정은 화면에서 받고, 투입 LOT 는 선입선출이 아니라 스캔한 LOT·사용량으로 차감
 -- Create: 2026-11-09
 -- Modify: 2026-11-11 ERP 인터페이스(OSCRST) 송신 추가
+-- Modify: 2026-11-30 신정수 실적로트 채번 실패·이미 재고에 있는 번호면 알아볼 수 있는 메시지로 막음
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -114,6 +115,20 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   SET _$GROUPKEY    = GETKEY('GETGROUPKEY');
   SET _$INKEY       = GETKEY('INKEY');
   SET _$GOODLOTKEY  = GETLOTKEY_PRD(_$RSTDATE, $PRCCD, _$WGTP);
+
+  -- 2026-11-30 채번 실패, 또는 채번한 로트번호가 이미 재고에 있으면 막음 (엑셀 재고이관 등으로 같은 번호가 먼저 들어온 경우)
+  IF IFNULL(_$GOODLOTKEY, '') = '' THEN
+    CALL COMERR(CONCAT('실적로트번호를 만들지 못했습니다.', '\n', IFNULL(@ERRMSG, '')));
+    LEAVE PROC;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$GOODLOTKEY) THEN
+    CALL COMERR((SELECT CONCAT('실적로트번호 [', _$GOODLOTKEY, '] 이(가) 이미 재고에 있습니다.'
+                             , '\n- 기존 로트: ', LEFT(COMLOT.RTIME, 16), ' 등록, ', COMLOT.RPRG, ' (창고 ', COMLOT.WARECD, ')'
+                             , '\n로트 순번(같은 일자·공정기호·주야)을 관리자에게 확인 요청하세요.')
+                   FROM COMLOT WHERE COMLOT.LOTKEY = _$GOODLOTKEY ORDER BY COMLOT.RTIME LIMIT 1));
+    LEAVE PROC;
+  END IF;
 
   -- 1. 자재차감 : 스캔한 LOT 마다 출고 (COMOUT·COMOUTLOT·OSCRSTUSE, COMLOT 차감)
   WHILE LENGTH($LOTKEY_LIST) > 0 DO

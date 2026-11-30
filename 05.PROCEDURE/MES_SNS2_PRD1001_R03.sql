@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD1001_R03(
   -- *****************************************************************************
 -- Comment: 자재, 외주품 발주량 계산
 -- Create: 2026-10-14 신정수 
--- Modify: 
+-- Modify: 2026-11-30 신정수 시작월과 종료월이 달라도 조회 (최대 31일, 일자컬럼 QTY_n = 시작일부터 n번째 날)
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),      
   IN $EDATE VARCHAR(10),      
@@ -19,26 +19,33 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$PRODUCT_LIST MEDIUMTEXT;
   DECLARE _$ITEMID_PRODUCT INT;
   DECLARE _$COUNT INT;
-  DECLARE _$PMONTH VARCHAR(7);
 -- ****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
 WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
 
-  IF LEFT($SDATE, 7) != LEFT($EDATE, 7) THEN
-    CALL COMERR('시작일과 종료일의 월이 다르게 조회할 수는 없습니다.');
+  -- 2026-11-30 월이 달라도 조회. 일자컬럼이 31개(QTY_1 = 시작일 ~ QTY_31 = 시작일 + 30일)라 최대 31일
+  IF $EDATE < $SDATE THEN
+    CALL COMERR('종료일이 시작일보다 앞설 수 없습니다.');
     LEAVE PROC;
   END IF;
 
-  IF NOT EXISTS (SELECT ITEMID FROM PRDPLAN_M WHERE PMONTH = LEFT($SDATE, 7) AND APPYN = 'Y') THEN
-    CALL COMERR(CONCAT('확정된 월생산계획이 없습니다.'
-                      , '\n- 계획월: ', LEFT($SDATE, 7)
+  IF DATEDIFF($EDATE, $SDATE) > 30 THEN
+    CALL COMERR(CONCAT('조회기간은 최대 31일입니다.'
+                      , '\n- 조회일자: ', $SDATE, ' ~ ', $EDATE
                       )
                );
     LEAVE PROC;
   END IF;
 
-  SET _$PMONTH = LEFT($SDATE, 7);
+  -- 조회기간에 걸친 달 중 확정된 월생산계획이 하나라도 있어야 함
+  IF NOT EXISTS (SELECT ITEMID FROM PRDPLAN_M WHERE PMONTH BETWEEN LEFT($SDATE, 7) AND LEFT($EDATE, 7) AND APPYN = 'Y') THEN
+    CALL COMERR(CONCAT('확정된 월생산계획이 없습니다.'
+                      , '\n- 계획월: ', LEFT($SDATE, 7), IF(LEFT($SDATE, 7) = LEFT($EDATE, 7), '', CONCAT(' ~ ', LEFT($EDATE, 7)))
+                      )
+               );
+    LEAVE PROC;
+  END IF;
 
   -- 주간 생산계획 만들 반제품 찾기 (열전, 열후, 롤링, 조립, 절단 공정만)
   DROP TABLE IF EXISTS TEMP_END;
@@ -119,9 +126,9 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
 
   SET _$PRODUCT_LIST = IFNULL((
                                 SELECT
-                                  GROUP_CONCAT(PLAN_M.ITEMID ORDER BY ITEMID ASC SEPARATOR '»')
+                                  GROUP_CONCAT(DISTINCT PLAN_M.ITEMID ORDER BY ITEMID ASC SEPARATOR '»')
                                 FROM PRDPLAN_M AS PLAN_M
-                                WHERE PLAN_M.PMONTH = LEFT($SDATE, 7)
+                                WHERE PLAN_M.PMONTH BETWEEN LEFT($SDATE, 7) AND LEFT($EDATE, 7)
                                   AND PLAN_M.APPYN = 'Y'
                               ), '');
 
@@ -138,9 +145,15 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
       , MSTITEM.ITEMID, '', MSTITEM.ITEMID
       , 0, '', PLAN_M.PLANQTY
     FROM MSTITEM
-    INNER JOIN PRDPLAN_M AS PLAN_M
-      ON PLAN_M.PMONTH = LEFT($SDATE, 7)
-     AND PLAN_M.ITEMID = MSTITEM.ITEMID
+    INNER JOIN ( -- 조회기간에 걸친 달의 확정 계획 합계 (달이 둘이면 제품 한 줄로 합침)
+                 SELECT ITEMID, SUM(PLANQTY) AS PLANQTY
+                 FROM PRDPLAN_M
+                 WHERE PMONTH BETWEEN LEFT($SDATE, 7) AND LEFT($EDATE, 7)
+                   AND APPYN = 'Y'
+                   AND ITEMID = _$ITEMID_PRODUCT
+                 GROUP BY ITEMID
+               ) AS PLAN_M
+      ON PLAN_M.ITEMID = MSTITEM.ITEMID
     WHERE MSTITEM.ITEMID = _$ITEMID_PRODUCT;
   
     SET _$COUNT = 1;
@@ -267,7 +280,7 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
           FROM (
                   SELECT
                       TEMP_END.IDX, TEMP_END.RITEMID, TEMP_END.MITEMID, TEMP_END.ITEMID, TEMP_END.PRCCD
-                    , $SDATE AS STOCKDATE
+                    , '01' AS STOCKDATE  -- 현재고는 첫 칸(QTY_1 = 시작일)
                     , IFNULL(SUM(COMLOT.LOTQTY), 0) AS SUMQTY
                   FROM TEMP_END
                   LEFT JOIN COMLOT
@@ -381,11 +394,12 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
           FROM (
                   SELECT
                       TEMP_END.IDX, TEMP_END.RITEMID, TEMP_END.MITEMID, TEMP_END.ITEMID, TEMP_END.PRCCD
-                    , PRDPLAN_W.PDATE
+                    , LPAD(DATEDIFF(PRDPLAN_W.PDATE, $SDATE) + 1, 2, '0') AS PDATE  -- 일자가 아니라 시작일부터 n번째 날(01~31) → QTY_n
                     , PRDPLAN_W.PLANQTY_DAY + PRDPLAN_W.PLANQTY_NIGHT AS PLANQTY
                   FROM TEMP_END
                   LEFT JOIN PRDPLAN_W
-                    ON PRDPLAN_W.PMONTH = _$PMONTH
+                    ON PRDPLAN_W.PDATE BETWEEN $SDATE AND $EDATE
+                   AND PRDPLAN_W.PMONTH = LEFT(PRDPLAN_W.PDATE, 7)
                    AND PRDPLAN_W.ITEMID = IF(TEMP_END.MITEMID = '', 0, TEMP_END.MITEMID)
                ) AS WEEKPLAN
           LEFT JOIN MSTITEM
@@ -523,7 +537,7 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
     , DAYTIME + OVERTIME_DY AS WORKTIME_DAY
     , NIGHTTIME + OVERTIME_NT AS WORKTIME_NIGHT
   FROM PRDWORKTIME
-  WHERE WORKMONTH = LEFT($SDATE, 7) 
+  WHERE WORKMONTH BETWEEN LEFT($SDATE, 7) AND LEFT($EDATE, 7)
   ;
 
   SELECT

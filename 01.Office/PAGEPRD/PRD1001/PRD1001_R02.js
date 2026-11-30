@@ -5,12 +5,13 @@
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
 
-    ItsGrid.Create('grid1', { isCheckBoxGrid: true, isSubTotalGrid: false, allowMerging: true }, [
-        column.create('작업장', 'LINENM', { width: 70, align: 'center', allowMerging: true }),
+    // 2026-11-30 셀병합 없앰 (그리드 allowMerging 을 빼서 기본값 ColumnHeaders: 머리줄 묶음 제목만 합침)
+    ItsGrid.Create('grid1', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
+        column.create('작업장', 'LINENM', { width: 70, align: 'center' }),
         column.create('품목ID', 'ITEMID', { width: 100, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150}),
         column.create('품명', 'ITEMNM', { width: 220 }),    
-        column.create('규격', 'ITEMSPEC', { width: 200, allowMerging: true }),
+        column.create('규격', 'ITEMSPEC', { width: 200 }),
         column.create('공정', 'PRCNM', { width: 100, align: 'center' }),
         column.create('라인', 'EQMNM', { width: 100, align: 'center' }),
 

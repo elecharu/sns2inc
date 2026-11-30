@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD1001_R02(
   -- *****************************************************************************
 -- Comment: 주간생산계획 등록
--- Create: 2026-10-01 신정수 
--- Modify: 
+-- Create: 2026-10-01 신정수
+-- Modify: 2026-11-30 신정수 LIST_WEEKPLAN: 주간생산계획 대상 라인(MSTLINE_EQM.WEEKPLANYN = 'Y')만, 라인이 빈 줄은 그 작업장 라인이 모두 해제면 숨김. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),      
   IN $EDATE VARCHAR(10),      
@@ -888,6 +888,19 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
               WHERE PRDWORKTIME.WORKMONTH = LEFT($SDATE, 7) 
             ) AS WORKTIME
     ON 1=1
+
+  -- 2026-11-30 주간생산계획 대상 라인만 (라인정보 MST1002_R05 의 MSTLINE_EQM.WEEKPLANYN)
+  --   라인이 있는 줄: 그 라인이 대상(Y)일 때만
+  --   라인이 빈 줄(생산기준정보 없음): 그 작업장의 사용 중인 라인이 하나라도 대상이면 보임, 모두 해제면 숨김
+  --                                    (작업장에 사용 중인 라인이 하나도 없으면 거를 기준이 없어 보임)
+  WHERE (    IFNULL(RESULT2.EQMCD, '') <> ''
+         AND IFNULL((SELECT MSTLINE_EQM.WEEKPLANYN FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = RESULT2.EQMCD), 'Y') = 'Y')
+     OR (    IFNULL(RESULT2.EQMCD, '') = ''
+         AND (   NOT EXISTS (SELECT 1 FROM MSTLINE_EQM
+                              WHERE MSTLINE_EQM.LINECD = RESULT2.LINECD AND MSTLINE_EQM.USEYN = 'Y')
+              OR EXISTS (SELECT 1 FROM MSTLINE_EQM
+                          WHERE MSTLINE_EQM.LINECD = RESULT2.LINECD AND MSTLINE_EQM.USEYN = 'Y'
+                            AND MSTLINE_EQM.WEEKPLANYN = 'Y')))
 
   ORDER BY RESULT2.LINECD, RESULT2.PRCCD, RESULT2.EQMCD, RESULT2.ITEMCD
   ;

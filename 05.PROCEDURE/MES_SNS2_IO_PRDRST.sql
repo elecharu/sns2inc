@@ -19,6 +19,7 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --         2026-11-23 투입로트 창고 = 투입 목록(PRDLINESCAN.WARECD) 의 창고 (반제품 재공품창고 04S131_N / 그 외 자재투입창고 04S111_N)
 --         2026-11-26 조립공정(I2M2000_N): 생산품 BOM 자품목이 모두 투입됐는지, 자품목별 사용량 합계 / BOM투입량이 모두 같은지 확인.
 --           생산수량 = 그 값 (자품목 1개 기준, 다른 공정은 지금처럼 사용량 합계)
+--         2026-11-30 신정수 채번한 실적로트번호가 이미 재고(COMLOT)에 있으면 알아볼 수 있는 메시지로 막음 (DB 중복키 오류 대신)
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -329,6 +330,15 @@ PROC: BEGIN
 
   IF IFNULL(_$RSTLOTKEY, '') = '' THEN
     CALL COMERR(CONCAT('실적로트번호를 만들지 못했습니다.', '\n', IFNULL(@ERRMSG, '')));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-11-30 채번한 로트번호가 이미 재고에 있으면 막음 (엑셀 재고이관 등으로 같은 번호가 먼저 들어온 경우, DB 중복키 오류 대신 알아볼 수 있게)
+  IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$RSTLOTKEY) THEN
+    CALL COMERR((SELECT CONCAT('실적로트번호 [', _$RSTLOTKEY, '] 이(가) 이미 재고에 있습니다.'
+                             , '\n- 기존 로트: ', LEFT(COMLOT.RTIME, 16), ' 등록, ', COMLOT.RPRG, ' (창고 ', COMLOT.WARECD, ')'
+                             , '\n로트 순번(같은 일자·공정기호·주야)을 관리자에게 확인 요청하세요.')
+                   FROM COMLOT WHERE COMLOT.LOTKEY = _$RSTLOTKEY ORDER BY COMLOT.RTIME LIMIT 1));
     LEAVE PROC;
   END IF;
 

@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD4001_S01(
 -- *****************************************************************************
 -- Comment: 재고조회
 -- Create: 2026-08-31 13:56 : 김영철 
--- Modify: 
+-- Modify: 2026-11-30 신정수 INFO_COMLOT(오른쪽 로트 목록)에 LOT번호 조건 추가. 파라미터 변경 없음
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -89,6 +89,7 @@ WHEN 'INFO_COMLOT' THEN
       ON MSTWARE.WARECD = COMLOT.WARECD
     WHERE COMLOT.ITEMID = $ITEMID
       AND COMLOT.WARECD = $WARECD
+      AND ($LOTKEY = '' OR COMLOT.LOTKEY LIKE CONCAT('%', $LOTKEY, '%'))   -- 2026-11-30 조회조건 LOT번호가 있으면 그 로트만 (LIST_COMLOT 과 같은 조건)
       AND COMLOT.LOTQTY > 0;
 
 -- *****************************************************************************

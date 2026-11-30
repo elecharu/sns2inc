@@ -15,6 +15,11 @@ ItsPage.Load = function () {
         column.create("라인명", "EQMNM", { width: 200}),
         column.create("세부공정", "PRCDETAILNM", { width: 200 }),
         column.create("세부공정 관리", "POP_PRCDETAIL", { width: 100, columnType: enumColumnTypes.button, iconCls: 'fa-pencil' }),
+
+        column.create("주간생산계획", "WEEKPLANYN", { width: 90, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),                   // 2026-11-30 주간생산계획 대상 여부 (해제하면 주간생산계획 등록 PRD1001_R02 에서 빠짐)
+        column.create("생산모니터링", "MONITORYN", { width: 90, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),                      // 2026-11-27 생산 모니터링 표시여부 (모니터링은 LINECD 순)
+        column.create("SPC 모니터링(자주검사)", "SPCMONYN", { width: 150, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),         // 2026-11-27 SPC 모니터링(자주검사) 표시여부
+        
         column.create("설비계획그룹", "GROUP_BC", { width: 100, align: 'center'}),
         column.create("원가부문", "CCCD", { width: 100, align: 'center' }),
         column.create("기준 C/T", "STD_CT", { width: 100, align: 'center' }),
@@ -24,8 +29,7 @@ ItsPage.Load = function () {
         column.create("생산설비번호", "EQMNO", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FANO' }),
         column.create("사용여부", "USEYN", { width: 50, align: 'center', columnType: enumColumnTypes.check }),
         column.create("순번", "SORTNO", { width: 100, align: 'center' }),
-        column.create("생산모니터링", "MONITORYN", { width: 90, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),                      // 2026-11-27 생산 모니터링 표시여부 (모니터링은 LINECD 순)
-        column.create("SPC 모니터링(자주검사)", "SPCMONYN", { width: 150, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),         // 2026-11-27 SPC 모니터링(자주검사) 표시여부
+     
         column.create("비고", "REMARK", { width: 150 }),
         //column.create("등록자", "REMP", { width: 100, align: 'center' }),
         //column.create("등록일", "RTIME", { width: 150, align: 'center' })
@@ -61,7 +65,7 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    ItsGrid.SetStore('grid1', maria.store.YnToBool('USEYN').YnToBool('MONITORYN').YnToBool('SPCMONYN'));
+    ItsGrid.SetStore('grid1', maria.store.YnToBool('USEYN').YnToBool('MONITORYN').YnToBool('SPCMONYN').YnToBool('WEEKPLANYN'));
 
     ItsMsg.Toast(maria.store.Length() + '건이 조회되었습니다.'); 
 
@@ -183,6 +187,7 @@ ItsButton.Event('btn_POP_SAVE').onClick = function () {
 };
 
 // 2026-11-27 [모니터링] 조회된 라인 전체의 생산 모니터링·SPC 모니터링(자주검사) 표시여부 저장
+//  2026-11-30 주간생산계획 대상 여부도 같이 저장
 ItsButton.Event('btn_SAVE_MONITOR').onClick = function () {
     if (!ItsGrid.Get('grid1').finishEditing()) return;
 
@@ -191,13 +196,14 @@ ItsButton.Event('btn_SAVE_MONITOR').onClick = function () {
         return;
     }
 
-    ItsMsg.Confirm('조회된 라인 ' + ItsGrid.Length('grid1') + '건의 모니터링 설정을 저장하시겠습니까?', function () {
+    ItsMsg.Confirm('조회된 라인 ' + ItsGrid.Length('grid1') + '건의 설정(모니터링·주간생산계획)을 저장하시겠습니까?', function () {
         var maria = new ItsMaria('MST1002_R05', 'SAVE_MONITOR');
         for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
             var row = ItsGrid.GetRowData('grid1', i);
             maria.AddList('EQMCD_LIST', row.EQMCD);
             maria.AddList('MONITORYN_LIST', row.MONITORYN ? 'Y' : 'N');
             maria.AddList('SPCMONYN_LIST', row.SPCMONYN ? 'Y' : 'N');
+            maria.AddList('WEEKPLANYN_LIST', row.WEEKPLANYN ? 'Y' : 'N');
         }
 
         maria.CallProc();

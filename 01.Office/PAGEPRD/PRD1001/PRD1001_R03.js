@@ -169,6 +169,9 @@ ItsCombo.Event('sdiv1_cmb_FACTORYCD').onChanged = function (value) {
 ItsButton.EventSearch = function () {
     ItsGrid.Clear('grid1');
 
+    // 2026-11-30 시작일은 오늘로 고정: 화면을 켜 둔 채 날짜가 바뀌어도 오늘부터 조회되게 조회 때마다 오늘로 다시 넣음
+    ItsDate.SetValue('date_SDATE', new Date().toLocaleDateString('en-CA'));
+
     var maria = new ItsMaria('PRD1001_R03', 'LIST_MTRPLAN');
 
     maria.AddPanel('sdiv1');
@@ -181,8 +184,9 @@ ItsButton.EventSearch = function () {
     }
 
     // 소재입고 입력 후 재계산도 조회 당시 기간으로 하도록 저장
-    SEARCH_DAY.S = new Date(ItsDate.GetValue('date_SDATE')).getDate();
-    SEARCH_DAY.E = new Date(ItsDate.GetValue('date_EDATE')).getDate();
+    // ) 2026-11-30 일자컬럼 QTY_n = 시작일부터 n번째 날 (월이 달라도 조회) → 시작 1, 끝 = 조회일수
+    SEARCH_DAY.S = 1;
+    SEARCH_DAY.E = Math.round((new Date(ItsDate.GetValue('date_EDATE')) - new Date(ItsDate.GetValue('date_SDATE'))) / 86400000) + 1;
 
     CALC_REMAINQTY(maria.store.data);
 
@@ -202,8 +206,8 @@ SET_BANDNAME = function () {
     var week = new Array("일", "월", "화", "수", "목", "금", "토");
     var SDATE = new Date(ItsDate.GetValue('date_SDATE'));
     var EDATE = new Date(ItsDate.GetValue('date_EDATE'));
-    var firstDay = new Date(SDATE.getFullYear(), SDATE.getMonth(), 1);
-    var lastDay = new Date(SDATE.getFullYear(), SDATE.getMonth() + 1, 0);
+    // 2026-11-30 첫 컬럼(QTY_1) = 조회시작일. 월이 달라도 시작일부터 하루씩 이어서 붙임
+    var firstDay = new Date(SDATE.getFullYear(), SDATE.getMonth(), SDATE.getDate());
 
 
     for (var i = 0; i < 31; i++) {

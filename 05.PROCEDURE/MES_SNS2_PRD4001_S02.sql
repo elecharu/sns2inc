@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD4001_S02(
 -- *****************************************************************************
 -- Comment: 로트별 재고조회
 -- Create: 2026-09-01 11:29 : 김영철 
--- Modify: 
+-- Modify: 2026-11-30 신정수 LIST_COMLOT 에 LOT번호 조건 추가 (받기만 하고 안 쓰던 $LOTKEY). 파라미터 변경 없음
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -43,6 +43,7 @@ WHEN 'LIST_COMLOT' THEN
       AND ($KEYWORD   = '' OR ITEM.EONO      LIKE CONCAT('%', $KEYWORD, '%'))
       AND ($ITEMID    = '' OR ITEM.ITEMID    LIKE CONCAT('%', $ITEMID, '%'))
       AND ($WARECD    = '' OR LOT.WARECD    LIKE CONCAT('%', $WARECD, '%'))
+      AND ($LOTKEY    = '' OR LOT.LOTKEY    LIKE CONCAT('%', $LOTKEY, '%'))   -- 2026-11-30 조회조건 LOT번호가 있으면 그 로트만
       AND ITEM.ENDYN = 'N'
       AND LOT.LOTQTY > 0
     ORDER BY LOT.WARECD, ITEM.ITEMCG, MSTITEM_FACTORY.FACTORYCD, ITEM.ITEMCD, LOT.LOTKEY;

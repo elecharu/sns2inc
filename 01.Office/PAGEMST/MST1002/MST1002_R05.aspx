@@ -16,7 +16,8 @@
         <Its:combo runat="server" Label="공정" Field="PRCCD" GPCD="*PRCCD" REF01="07"/>
         <Its:check runat="server" Label="사용여부" Field="USEYN" Value="Y" MarginLeft="20"/>
         <%-- 2026-11-27 생산 모니터링·SPC 모니터링(자주검사) 표시여부 저장 --%>
-        <Its:button runat="server" Label="모니터링 설정 저장" ID="btn_SAVE_MONITOR" BackColor="CustomButton" MarginLeft="20" />
+        <%-- 2026-11-30 주간생산계획 대상 여부도 같이 저장해서 버튼 이름을 '설정 저장'으로 --%>
+        <Its:button runat="server" Label="설정 저장" ID="btn_SAVE_MONITOR" BackColor="CustomButton" MarginLeft="20" />
     </Its:div>
 </asp:Content>
 

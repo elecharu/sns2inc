@@ -59,6 +59,15 @@
 - **빌드·배포**: MSBuild 15.0 Rebuild Release 오류 0(경고 기존 `TAG_H` 1건), `EQM1001.exe` → `04.Report/bin`·`01.Office/Reports` 복사(MD5 일치). `node --check` 정상
 - **검증**: 미확인: 프로시저 DB 저장·실제 화면·출력물
 
+### 5. EQM1001_R03 설비그룹 계획서 설비번호별 1장씩 연달아 출력
+- **요청(고객 피드백)**: "그룹별 점검항목 지정 후 계획서 클릭시 설비번호별 각 1장씩 연달아 출력페이지 나오도록 설정 필요"
+- **원인**: 설비그룹 탭 [계획서] → `CALL_PLAN_RPT` 상단이 소속 설비를 `GROUP_CONCAT` 1행으로 합쳐(설비명 = 그룹명, 설비번호·규격·라인·공정 콤마 나열) 그룹당 1장만 출력
+- **수정**
+  - [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql) `CALL_PLAN_RPT`: 상단 결과를 설비별 1행(설비명·설비번호·규격·라인·공정, REVNM·REVDATE 는 그룹 REV 공통)으로 반환, `ORDER BY FANO`. `GROUP_CONCAT`·`COMTYPE` 조인·`HAVING` 제거 (소속 설비 없으면 0행 → 기존처럼 '출력할 정기점검 계획이 없습니다.'). 점검 항목·개정 이력 결과셋은 그대로. 설비별 탭(PLANTP E)은 원래 1행이라 결과 같음. Modify 1줄 추가, 형식(BOM) 유지
+  - [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs): 첫 설비는 이 리포트에 바인딩, 2번째 설비부터 `new R03()` 에 같은 점검 항목·개정 이력 + 해당 설비 상단 바인딩 후 `CreateDocument` → `Pages.AddRange` (같은 프로젝트 S04A 방식). Designer 변경 없음
+- **빌드·배포**: MSBuild 15.0 Rebuild Release 오류 0(경고 기존 R0602 `TAG_H` 1건), `EQM1001.exe` → `04.Report/bin`·`01.Office/Reports` 복사(MD5 일치, 이전 exe 스크래치 `EQM1001_bak_20261130` 백업)
+- **검증**: 미확인: 프로시저 DB 저장 후 실제 출력(설비별 페이지 연속), VS 디자이너 열기(Designer 미변경)
+
 ## 🕒 2026-11-27 (금) 작업 내역
 
 ### 11. EQM1001_S03 설비 수리 이력 탭 직접 조회 + 설비코드 find
@@ -6688,6 +6697,7 @@
 | **완료** | [04.Report/PAGEEQM/EQM1001/R03.Designer.cs](04.Report/PAGEEQM/EQM1001/R03.Designer.cs), [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs), [01.Office/Reports/EQM1001.exe](01.Office/Reports/EQM1001.exe) | EQM1001 R03 개정이력 동적 높이(XRTable) 전환 및 하단 확인란 세로 앵커 정렬 | 20개 개별 XRLabel을 xrTableRevHistory(XRTable/Row/Cell)로 전환하여 개정이력 줄바꿈 시 전 셀 높이 동기화 및 하위 행 자동 밀림 구현, 좌측 확인란 AnchorVertical.Both 적용으로 하단 테두리 완벽 일치 정렬, Debug/Release 빌드 및 배포/출력 검증 완료 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx) | EQM1001_R04 정기점검 팝업 특이사항 입력·상단 정렬 서버 반영 및 화면 확인 | 프로시저 저장 후 SYSTEM_PARAMETERS 재등록 필요. 모형 측정으로 정렬 확인, 실제 화면·저장 미확인 |
 | **대기** | MTR0001_R04 프로시저 실서버 반영 및 리포트 출력 최종 확인 | CALL_RPT 분기 포함된 MTR0001_R04.sql 실서버 DBeaver 컴파일 후 발주서 출력 버튼 최종 검증 | - |
+| **대기** | [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs) | EQM1001_R03 설비그룹 계획서 설비번호별 1장씩 연달아 출력 | 빌드·배포 완료. 남은 확인: CALL_PLAN_RPT 서버 반영 후 그룹 계획서 설비별 페이지 출력 |
 
 ---
 _위 기록은 사용자 요청에 따라 지속적으로 업데이트됩니다._

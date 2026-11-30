@@ -46,10 +46,9 @@ ItsText.Event('sdiv1_text_KEYWORD').onKeyEnter = function () {
     ItsButton.EventSearch();
 }
 
-/* 공장이 정해지면 창고 목록과 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
+/* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD)
+   2026-11-30 창고 목록은 2공장 창고 전체(WARECD_FAC2_ALL)로 고정이라 공장을 바꿔도 다시 채우지 않음 */
 ItsCombo.Event('sdiv1_combo_FACTORYCD').onChanged = function (value) {
-    ItsCombo.SetRef01('sdiv1_find_WARECD', value);
-    ItsCombo.SetValueByIndex('sdiv1_find_WARECD', 0);
 
     var companycd = $('#sdiv1_combo_FACTORYCD').siblings('ul').children('li').filter('[data-value="' + value + '"]').attr('data-ref01');
     if (companycd == undefined || companycd == 'undefined') companycd = '';

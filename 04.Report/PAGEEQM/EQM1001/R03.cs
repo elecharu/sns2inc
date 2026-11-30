@@ -19,6 +19,7 @@ namespace XtraRpt
         }
 
         // 2026-10-16 [설비점검계획서] R03 파라미터 수신 및 데이터 조회 바인딩
+        // 2026-11-30 [설비점검계획서] 설비그룹은 소속 설비번호별로 1장씩 연달아 출력 (점검 항목·개정 이력은 그룹 REV 공통)
         public R03(Dictionary<string, string> param) : this()
         {
             // 2026-10-02 계획서 구분(PLANTP) 추가: G 설비그룹(EQMGRP), E 설비(FANO), 구분이 없으면 기존처럼 설비그룹
@@ -43,13 +44,24 @@ namespace XtraRpt
                 throw new InvalidOperationException("출력할 정기점검 계획이 없습니다.");
             }
 
-            DataRow planHeader = dataSet.Tables[0].Rows[0];
+            DataTable planHeaders = dataSet.Tables[0];
             DataTable planItems = dataSet.Tables[1].Copy();
             // 2026-10-02 하단 개정 이력 (최신순)
             DataTable revHistory = dataSet.Tables.Count > 2 ? dataSet.Tables[2] : null;
             AddBlankRows(planItems, 12);
 
-            BindReportData(planHeader, planItems, revHistory);
+            // 첫 설비는 이 리포트에, 나머지 설비는 따로 만들어 페이지를 뒤에 붙인다
+            BindReportData(planHeaders.Rows[0], planItems, revHistory);
+            if (planHeaders.Rows.Count == 1) return;
+
+            CreateDocument();
+            for (int i = 1; i < planHeaders.Rows.Count; i++)
+            {
+                R03 next = new R03();
+                next.BindReportData(planHeaders.Rows[i], planItems, revHistory);
+                next.CreateDocument();
+                Pages.AddRange(next.Pages);
+            }
         }
 
         // 2026-10-16 [설비점검계획서] 상단 마스터 정보 및 하단 개정이력 바인딩

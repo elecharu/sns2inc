@@ -1,10 +1,11 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_ETC_IN(
 -- *****************************************************************************
 -- Comment: 기타 입고 프로시저
 -- Create: 2026-09-04: 김영철
 -- Modify: 2026-11-10: 입고창고($WARECD) 파라미터 추가 (지정 시 신규/기존 로트 모두 해당 창고로 입고)
 -- Modify: 2026-11-11: ERP 인터페이스(ETC_IN) 송신 추가
+-- Modify: 2026-11-30: 신정수 신규 로트(GETLOTKEY_PRD) 채번 실패(빈 로트번호)면 막음 (이미 있는 번호면 같은 창고 수량 가산 그대로)
 -- *****************************************************************************
   IN $INDATE      VARCHAR(10),
   IN $INTP        VARCHAR(20),
@@ -177,6 +178,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
                              ), '');
 
         SET _$LOTKEY = GETLOTKEY_PRD($INDATE, _$PRCCD, 'D');
+
+        -- 2026-11-30 채번 실패(빈 로트번호)면 막음. 이미 있는 번호면 막지 않음: 아래 1_4 에서 같은 창고면 수량을 더하고, 없으면 새로 만듦 (사용자 지시)
+        IF IFNULL(_$LOTKEY, '') = '' THEN
+          CALL COMERR(CONCAT('로트번호를 만들지 못했습니다. (IO_ETC_IN)', '\n', IFNULL(@ERRMSG, '')));
+          LEAVE PROC;
+        END IF;
       ELSE
         SET _$LOTKEY = GETLOTKEY_DLV($INDATE);
       END IF;

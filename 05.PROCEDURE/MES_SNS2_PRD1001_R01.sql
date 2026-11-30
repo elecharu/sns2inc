@@ -1,9 +1,10 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD1001_R01(
   -- *****************************************************************************
 -- Comment: 월간생산계획 등록
 -- Create: 2026-09-23 신정수 
--- Modify: 
+-- Modify: 2026-11-30 신정수 LIST_MONTHPLAN(미저장 월) UPH: MSTITEM_FACTORY.UPH → 생산기준정보(MSTEQM_STD) 라인별 3600 / CT / (EFFI / 100) 의 합계
+--           (조회월에 적용 중인 줄, 설비마다 가장 최근 시작일 줄, CT·EFFI 가 0보다 큰 줄만, 합계는 반올림해 정수). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),      -- 조회년월
   IN $FACTORYCD VARCHAR(20),   -- 공장코드
@@ -129,13 +130,13 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
               , MSTITEM.ITEMNM
               , MSTITEM.ITEMSPEC  
               , SALODRD.SALUP
-              , ITEM_FAC.UPH
+              , IFNULL(ITEM_UPH.UPH, 0) AS UPH   -- 2026-11-30 생산기준정보 라인별 UPH 합계 (아래 ITEM_UPH)
               , IFNULL(ITEMLINE.COUNT_LINE, 0) AS COUNT_LINE
               , _$WORKHOURS_SMONTH AS WORKHOURS
               , IFNULL(COMLOT_ITEM.SUMQTY, 0) AS SUMQTY
               , IFNULL(ITEM_FAC.SAFEQTY, 0) AS SAFEQTY
-              , ITEM_FAC.UPH * _$WORKHOURS_SMONTH AS CAPAQTY
-              , (ITEM_FAC.UPH * _$WORKHOURS_SMONTH) * SALODRD.SALUP AS CAPAAMT
+              , IFNULL(ITEM_UPH.UPH, 0) * _$WORKHOURS_SMONTH AS CAPAQTY
+              , (IFNULL(ITEM_UPH.UPH, 0) * _$WORKHOURS_SMONTH) * SALODRD.SALUP AS CAPAAMT
               , SUM(SALODRD.SALQTY) AS ODRQTY
               , SUM(SALODRD.SALQTY) * SALODRD.SALUP AS ODRAMT
               , SUM(SALODRD.SALQTY) AS PLANQTY
@@ -174,8 +175,39 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
                           , COUNT(DISTINCT MSTEQM_STD.EQMCD) AS COUNT_LINE
                         FROM MSTEQM_STD     
                         GROUP BY MSTEQM_STD.ITEMID
-                      ) AS ITEMLINE -- 제품별 생산라인수 
+                      ) AS ITEMLINE -- 제품별 생산라인수
               ON ITEMLINE.ITEMID = SALODRD.ITEMID
+            LEFT JOIN (
+                        -- 2026-11-30 제품별 UPH = 라인(설비)별 3600 / CT / (EFFI / 100) 의 합계
+                        --   조회월에 적용 중인 줄(SDT ≤ 월말, EDT 없음 또는 ≥ 월초) 중 설비마다 가장 최근 시작일 줄 1개
+                        --   CT·EFFI 가 0 이하이거나 시작일이 빈 줄은 제외 (0 으로 나누기 방지, 시작일 없는 예전 수신 줄 제외)
+                        SELECT
+                            STD.ITEMID
+                          , ROUND(SUM(3600 / STD.CT / (STD.EFFI / 100)), 0) AS UPH   -- 합계를 반올림해 소수점 없음 (CAPA 도 이 값으로)
+                        FROM MSTEQM_STD AS STD
+                        INNER JOIN (
+                                     SELECT
+                                         MSTEQM_STD.ITEMID
+                                       , MSTEQM_STD.EQMCD
+                                       , MAX(MSTEQM_STD.SDT) AS SDT
+                                     FROM MSTEQM_STD
+                                     WHERE MSTEQM_STD.FACTORYCD = $FACTORYCD
+                                       AND MSTEQM_STD.CT > 0
+                                       AND MSTEQM_STD.EFFI > 0
+                                       AND IFNULL(MSTEQM_STD.SDT, '') <> ''
+                                       AND MSTEQM_STD.SDT <= CONCAT(LAST_DAY(CONCAT($SMONTH, '-01')), ' 23:59:59')
+                                       AND (IFNULL(MSTEQM_STD.EDT, '') = '' OR MSTEQM_STD.EDT >= CONCAT($SMONTH, '-01'))
+                                     GROUP BY MSTEQM_STD.ITEMID, MSTEQM_STD.EQMCD
+                                   ) AS LAST_STD
+                          ON LAST_STD.ITEMID = STD.ITEMID
+                         AND LAST_STD.EQMCD = STD.EQMCD
+                         AND LAST_STD.SDT = STD.SDT
+                        WHERE STD.FACTORYCD = $FACTORYCD
+                          AND STD.CT > 0
+                          AND STD.EFFI > 0
+                        GROUP BY STD.ITEMID
+                      ) AS ITEM_UPH -- 제품별 UPH (생산기준정보)
+              ON ITEM_UPH.ITEMID = SALODRD.ITEMID
             WHERE LEFT(SALODR.ODRDATE, 7) = $SMONTH
               AND ITEM_FAC.FACTORYCD = $FACTORYCD -- 수주품목이 2공장
               AND MSTITEM.ITEMCG = 'DM100100' -- 제품

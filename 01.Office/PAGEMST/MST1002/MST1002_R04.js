@@ -52,7 +52,7 @@ ItsButton.EventSave = function () {
                 if (ItsGrid.GetValue('grid1', i, 'WEEKPLANYN'))
                     maria.AddList('WEEKPLANYN_LIST', 'Y');
                 else
-                    maria.AddList('WEEKPLANYN', 'N');
+                    maria.AddList('WEEKPLANYN_LIST', 'N');   // 2026-11-30 목록 이름 오류 수정 ('WEEKPLANYN' → 'WEEKPLANYN_LIST', 해제 공정 값이 빠져 다른 공정과 짝이 밀리던 문제)
             }
         }
 

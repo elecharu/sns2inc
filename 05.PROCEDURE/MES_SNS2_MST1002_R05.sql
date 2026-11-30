@@ -11,6 +11,8 @@ PROCEDURE MES_SNS2.MST1002_R05(
 --           SEL_LINE_EQM 컬럼 추가, SAVE_MONITOR 추가, $EQMCD_LIST·$MONITORYN_LIST 추가
 --         2026-11-27: 신정수 SPC 모니터링(자주검사) 표시여부(MSTLINE_EQM.SPCMONYN)
 --           SEL_LINE_EQM 컬럼 추가, SAVE_MONITOR 에서 같이 저장, $SPCMONYN_LIST 추가
+--         2026-11-30: 신정수 주간생산계획 대상 여부(MSTLINE_EQM.WEEKPLANYN)
+--           SEL_LINE_EQM 컬럼 추가, SAVE_MONITOR 에서 같이 저장, $WEEKPLANYN_LIST 추가 (맨 끝)
 -- *****************************************************************************
 
   IN $FACTORYCD VARCHAR(20),
@@ -25,7 +27,8 @@ PROCEDURE MES_SNS2.MST1002_R05(
   IN $FANO_LIST MEDIUMTEXT,
   IN $EQMCD_LIST MEDIUMTEXT,        -- 모니터링 설정 저장 (2026-11-27)
   IN $MONITORYN_LIST MEDIUMTEXT,
-  IN $SPCMONYN_LIST MEDIUMTEXT      -- SPC 모니터링(자주검사) 설정 저장 (2026-11-27)
+  IN $SPCMONYN_LIST MEDIUMTEXT,     -- SPC 모니터링(자주검사) 설정 저장 (2026-11-27)
+  IN $WEEKPLANYN_LIST MEDIUMTEXT    -- 주간생산계획 대상 여부 저장 (2026-11-30)
   )
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- SET @DEBUGLOGYN = 'Y';
@@ -38,6 +41,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$EQMCD         VARCHAR(20);
   DECLARE _$MONITORYN     VARCHAR(10);
   DECLARE _$SPCMONYN      VARCHAR(10);
+  DECLARE _$WEEKPLANYN    VARCHAR(10);
 -- *****************************************************************************
 
   CASE $CALLTYPE
@@ -58,6 +62,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       , IFNULL(MSTEQM_MATCH_GROUP.FANONM, '') AS FANONM
       , A.MONITORYN       -- 생산 모니터링 표시여부 (2026-11-27)
       , A.SPCMONYN        -- SPC 모니터링(자주검사) 표시여부 (2026-11-27)
+      , A.WEEKPLANYN      -- 주간생산계획 대상 여부 (2026-11-30)
       FROM MSTLINE_EQM AS A
       INNER JOIN MSTLINE AS C ON A.LINECD = C.LINECD
       LEFT JOIN ( -- 라인별 세부공정을 공통코드 순번대로 한 칸에 (OP10, OP20, OP30 ...)
@@ -198,16 +203,18 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
 -- ****************************************************************************
 
-  WHEN 'SAVE_MONITOR' THEN -- 생산 모니터링·SPC 모니터링(자주검사) 표시여부 저장 (2026-11-27, 넘어온 라인만)
+  WHEN 'SAVE_MONITOR' THEN -- 생산 모니터링·SPC 모니터링(자주검사) 표시여부·주간생산계획 대상 여부 저장 (2026-11-27, 2026-11-30, 넘어온 라인만)
 
     WHILE LENGTH($EQMCD_LIST) > 0 DO
       CALL COMSPLIT($EQMCD_LIST, _$EQMCD);
       CALL COMSPLIT($MONITORYN_LIST, _$MONITORYN);
       CALL COMSPLIT($SPCMONYN_LIST, _$SPCMONYN);
+      CALL COMSPLIT($WEEKPLANYN_LIST, _$WEEKPLANYN);
 
       UPDATE MSTLINE_EQM
          SET MSTLINE_EQM.MONITORYN = IF(IFNULL(_$MONITORYN, '') = 'Y', 'Y', 'N')
            , MSTLINE_EQM.SPCMONYN = IF(IFNULL(_$SPCMONYN, '') = 'Y', 'Y', 'N')
+           , MSTLINE_EQM.WEEKPLANYN = IF(IFNULL(_$WEEKPLANYN, '') = 'Y', 'Y', 'N')
            , MTIME = CALLTIME()
            , MEMP = CALLEMP()
            , MPRG = CALLPRG()

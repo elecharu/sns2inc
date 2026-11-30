@@ -448,6 +448,15 @@ PROC: BEGIN
       ORDER BY MSTWARE.WARECD;
 
 -- *****************************************************************************  
+  ELSEIF $GPCD = 'WARECD_FAC2_ALL' THEN -- 2026-11-30 2공장(07) 사용 중인 창고 전체 (외주처 창고 포함) - 재고조회 PRD4001_S01·S02
+
+    SELECT MSTWARE.WARENM AS Label, MSTWARE.WARECD AS Value
+      FROM MSTWARE
+      WHERE MSTWARE.USEYN = 'Y'
+        AND MSTWARE.FACTORYCD = '07'
+      ORDER BY MSTWARE.WARECD;
+
+-- *****************************************************************************
   ELSEIF $GPCD = 'WARECD_FAC_OUT' THEN -- 2026-11-12 사업장 간 이동 출고창고 (2공장 : 공정+본사 창고 + 제품창고)
 
     SELECT MSTWARE.WARENM AS Label, MSTWARE.WARECD AS Value
