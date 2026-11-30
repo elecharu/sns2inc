@@ -208,7 +208,7 @@ namespace XtraRpt
             return point;
         }
 
-        // 막대 연도별 색상: 프로시저 BACKGROUND 값, 없으면 계열 기본 색상
+        // 막대 색상: 프로시저 BACKGROUND 값 (평균 칸별 색, 월별 실적 한 색), 없으면 계열 기본 색상
         private static void SET_POINT_COLOR(SeriesPoint point, DataRow r)
         {
             Color color = ROW_COLOR(r);
@@ -218,7 +218,7 @@ namespace XtraRpt
             }
         }
 
-        // 범례 막대 색상: 조회년도(마지막 행) 색상, 없으면 기본 색상
+        // 범례 막대 색상: 월별 실적(마지막 행) 색상, 없으면 기본 색상
         private static Color YEAR_COLOR(DataTable dt, Color defaultColor)
         {
             Color color = dt.Rows.Count > 0 ? ROW_COLOR(dt.Rows[dt.Rows.Count - 1]) : Color.Empty;

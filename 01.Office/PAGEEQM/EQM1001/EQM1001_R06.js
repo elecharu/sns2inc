@@ -70,7 +70,7 @@ ItsButton.EventSearch = function () {
     chartRows = maria.store.data;
     var categories = [], nonHr = ['NONHR'], nonRate = ['NONRATE'], goalRate = ['GOALRATE'];
     var failCnt = ['FAILCNT'], avgRepMin = ['AVGREPMIN'];
-    var barColors = [];   // 막대별 연도 색상 (프로시저 BACKGROUND)
+    var barColors = [];   // 막대별 색상 (프로시저 BACKGROUND: 평균 칸별 색, 월별 실적 한 색)
     chartRows.forEach(function (d) {
         categories.push(d['GUBUN']);
         barColors.push(d['BACKGROUND'] || '');
@@ -80,7 +80,7 @@ ItsButton.EventSearch = function () {
         failCnt.push(d['FAILCNT']);
         avgRepMin.push(d['AVGREPMIN']);
     });
-    var yearColor = barColors[barColors.length - 1];   // 조회년도 색상 (범례 표시용)
+    var yearColor = barColors[barColors.length - 1];   // 월별 실적 색상 (마지막 행, 범례 표시용)
 
     chart1 = bb.generate({
         bindto: '#chart1',
