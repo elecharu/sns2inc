@@ -68,8 +68,6 @@ namespace XtraRpt
             }
 
             lbl_TITLE.Text = "■ " + year + "년 설비 MTBF / MTTR 현황 (종합)";
-            lbl_SUB.Text = "2공장 · 출력일 " + DateTime.Now.ToString("yyyy-MM-dd");
-
             double mtbf = Number(items[4], "MSUM");
             double mttr = Number(items[5], "MSUM");
             lbl_VAL_MTBF.Text = mtbf.ToString(FORMATS[4]) + "분";
@@ -77,8 +75,8 @@ namespace XtraRpt
             lbl_VAL_FAILCNT.Text = Number(items[2], "MSUM").ToString(FORMATS[2]) + "건";
             lbl_VAL_FAILRATE.Text = Number(items[3], "MSUM").ToString(FORMATS[3]) + "건/1,000시간";
 
-            SET_CHART(chart_MTBF, "MTBF(분) · 높을수록 좋음 — 점선 연간값", items[4], COLOR_MTBF, mtbf);
-            SET_CHART(chart_MTTR, "MTTR(분) · 낮을수록 좋음 — 점선 연간값", items[5], COLOR_MTTR, mttr);
+            SET_CHART(chart_MTBF, "MTBF(분)", items[4], COLOR_MTBF, mtbf);
+            SET_CHART(chart_MTTR, "MTTR(분)", items[5], COLOR_MTTR, mttr);
 
             SET_TABLE(items);
         }

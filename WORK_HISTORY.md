@@ -24,6 +24,33 @@
 - **빌드·배포**: MSBuild 15.0 Rebuild Release 오류 0(경고는 기존 R0602 `TAG_H` 1건), `bin/Release/EQM1001.exe` → `04.Report/bin`·`01.Office/Reports` 복사 (MD5 일치, 이전 exe 는 스크래치 eqm_backup_exe 백업)
 - **검증**: 미확인: 실제 출력 화면
 
+### 2. PRD6001_S02 MTBF/MTTR 출력물(종합 추이형) 추가 + 설비코드 find 삭제
+- **요청**: MTBF/MTTR 데이터를 그래프 양식 출력물로 (시안 A~D 중 A. 종합 추이형 선택), 상단 '설비코드' find 는 쓸모없어 삭제
+- **수정**
+  - [PRD6001_S02.aspx](01.Office/PAGEPRD/PRD6001/PRD6001_S02.aspx): 설비코드 `Its:find` 삭제 (프로시저 파라미터에 없어 조회 결과 영향 없음)
+  - [PRD6001_S02.js](01.Office/PAGEPRD/PRD6001/PRD6001_S02.js): 툴바 [인쇄] `ItsButton.EventPrint` → `ItsXtraRpt('PRD6001_S02')`, 조회년도(SYEAR) 전달
+  - [04.Report/PAGEPRD/PRD6001/S02.cs](04.Report/PAGEPRD/PRD6001/S02.cs)·[S02.Designer.cs](04.Report/PAGEPRD/PRD6001/S02.Designer.cs) 신규 (A4 가로 1장): 프로시저 `PRD6001_S02 LIST_EQMDATA` 결과 중 '종합' 6행만 사용. 위 = 연간 MTBF·MTTR·고장건수·고장율(MSUM), 가운데 = 월별 MTBF 막대(파랑)·MTTR 막대(주황) 좌우 2개 + 연간값 점선(ConstantLine), 아래 = 종합 6항목 × 1~12월·합계 표(고장율 소수 2자리, 나머지 정수). MTBF·MTTR 은 단위 크기가 달라 한 차트에 넣지 않음. 디자이너 파일은 스크래치 `gen_s02.js` 로 생성
+  - [PRD6001.csproj](04.Report/PAGEPRD/PRD6001/PRD6001.csproj): S02.cs·S02.Designer.cs 추가
+- **빌드·배포**: MSBuild 15.0 Debug 오류 0, `04.Report/bin/PRD6001.exe` → `01.Office/Reports` 복사
+- **검증**: `PRD6001.exe S02` 2026년 실DB 출력 PDF 확인 — 연간 MTBF 448,124분·MTTR 62분·고장 43건·고장율 0.13, 표 값 화면 그리드 종합 행과 같은 프로시저 값. 미확인: 화면 툴바 [인쇄] 실행(메뉴 인쇄 권한 PRINTYN 필요), VS 디자이너 열기
+
+### 3. PRD6001_S02 MTBF/MTTR 계산 검토 — 아직 오지 않은 달 부하시간 제외
+- **요청**: (M16열전)T1 화면 값으로 MTBF/MTTR 계산 방식 확인 → 미래 월 부하시간 문제만 수정, 나머지(무고장 월 MTBF 0, 제외 비가동, 고장시간 = 수리시작~수리종료) 그대로
+- **검토**: 월별·합계 모두 계산식(가동 = 부하 − 고장시간, MTBF = 가동 / 건수, MTTR = 고장시간 / 건수, 고장율 = 건수 / 가동 × 60,000)과 일치. 단 조회년도가 올해면 12월(미래 월) 부하시간 37,200분이 연간 합계에 들어가 연간 MTBF·고장율이 좋게 나옴
+- **수정** ([05.Procedure/MES_SNS2_PRD6001_S02.sql](05.Procedure/MES_SNS2_PRD6001_S02.sql)): 6단계 부하시간 = 조회년월이 이번 달(`NOW()`) 이후면 0. 지난해는 그대로, 미래 연도는 전부 0. 종합도 설비 부하시간 합이라 같이 반영. 헤더 Comment·Modify 1줄 추가, 형식(BOM·LF) 유지
+- **검산(계산)**: T1 2026년 — 연간 부하 438,000 → 400,800분, MTBF 12,094 → 11,060분, 고장율 4.96 → 5.42, MTTR 73 그대로, 12월 행 전부 0. 출력물(S02)은 같은 프로시저라 코드 변경 없음
+- **미확인**: 실DB 프로시저 반영 후 화면·출력물 값 (DB 클라이언트 없어 실행 검증 못 함)
+
+### 4. PRD6001_S02 출력물 차트 제목 정리·제목 밑줄/차트 테두리 고르게
+- **요청**: 차트 제목은 'MTBF(분)'·'MTTR(분)' 만 남기고 뒤 문구 삭제, 제목 밑줄·차트 테두리 두께/위치가 일정하지 않음 → 수정
+- **원인**: 제목 밑줄 = 제목(18pt)·부제 라벨 각각의 아래 테두리라 제목 라벨이 글자 높이만큼 늘어나 두 줄 높이가 어긋남(760 지점 계단). 차트 테두리는 본문 끝(0·1109)에 붙어 바깥쪽이 잘려 얇게 보임
+- **수정**
+  - [S02.cs](04.Report/PAGEPRD/PRD6001/S02.cs): 차트 제목 `MTBF(분)`·`MTTR(분)` (연간값 점선·라벨은 그대로)
+  - [S02.Designer.cs](04.Report/PAGEPRD/PRD6001/S02.Designer.cs) (스크래치 `gen_s02.js` 수정 후 재생성): 제목·부제 라벨 테두리 제거·`CanGrow=false`, 밑줄은 전체 폭 `XRLine line_TITLE`(두께 2) 한 줄. 차트 2개는 1px 안쪽(x 1·561, 폭 547), 테두리 두께 1 명시
+- **빌드·배포**: MSBuild 15.0 Debug 오류 0, `04.Report/bin/PRD6001.exe` → `01.Office/Reports` 복사 (MD5 일치)
+- **검증**: 실DB 2026년 300dpi PNG 출력(스크래치 임시 도구 RptPng) — 제목 밑줄 한 줄로 일정, 차트 테두리 네 변 표시. 미확인: VS 디자이너 열기, 화면 [인쇄]
+- **추가 (같은 날)**: 우측 상단 '2공장 · 출력일' 부제 삭제 — Designer `lbl_SUB` 제거(생성 스크립트 재생성), S02.cs 부제 문구 설정 줄 삭제. 제목·밑줄은 그대로. 빌드 오류 0, 실DB PNG 에서 우측 상단 빈칸 확인, `01.Office/Reports` 복사(MD5 일치)
+
 ## 🕒 2026-11-27 (금) 작업 내역
 
 ### 11. EQM1001_S03 설비 수리 이력 탭 직접 조회 + 설비코드 find

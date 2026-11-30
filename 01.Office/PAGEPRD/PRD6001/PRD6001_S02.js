@@ -46,3 +46,13 @@ ItsButton.EventSearch = function () {
     ItsGrid.SetStore('grid1', maria.store);
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.data.length));
 }
+
+/* 툴바 [인쇄] → 조회년도 종합 MTBF / MTTR 현황 (A4 가로 1장) */
+ItsButton.EventPrint = function () {
+    var rpt = new ItsXtraRpt('PRD6001_S02');
+    rpt.AddParam('SYEAR', ItsCombo.GetValue('sdiv1_cmb_SYEAR'));
+    rpt.CallPop();
+    if (rpt.isError) {
+        ItsMsg.Alert(rpt.errMessage);
+    }
+};

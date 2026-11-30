@@ -31,7 +31,7 @@
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.lbl_TITLE = new DevExpress.XtraReports.UI.XRLabel();
-            this.lbl_SUB = new DevExpress.XtraReports.UI.XRLabel();
+            this.line_TITLE = new DevExpress.XtraReports.UI.XRLine();
             this.lbl_CAP_MTBF = new DevExpress.XtraReports.UI.XRLabel();
             this.lbl_VAL_MTBF = new DevExpress.XtraReports.UI.XRLabel();
             this.lbl_CAP_MTTR = new DevExpress.XtraReports.UI.XRLabel();
@@ -162,7 +162,7 @@
             //
             this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.lbl_TITLE,
-            this.lbl_SUB,
+            this.line_TITLE,
             this.lbl_CAP_MTBF,
             this.lbl_VAL_MTBF,
             this.lbl_CAP_MTTR,
@@ -184,35 +184,22 @@
             //
             // lbl_TITLE
             //
-            this.lbl_TITLE.Borders = DevExpress.XtraPrinting.BorderSide.Bottom;
-            this.lbl_TITLE.BorderWidth = 2F;
+            this.lbl_TITLE.CanGrow = false;
             this.lbl_TITLE.Font = new System.Drawing.Font("맑은 고딕", 18F, System.Drawing.FontStyle.Bold);
             this.lbl_TITLE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.lbl_TITLE.Name = "lbl_TITLE";
             this.lbl_TITLE.SizeF = new System.Drawing.SizeF(760F, 36F);
-            this.lbl_TITLE.StylePriority.UseBorders = false;
-            this.lbl_TITLE.StylePriority.UseBorderWidth = false;
             this.lbl_TITLE.StylePriority.UseFont = false;
             this.lbl_TITLE.StylePriority.UseTextAlignment = false;
             this.lbl_TITLE.Text = "■ 설비 MTBF / MTTR 현황 (종합)";
             this.lbl_TITLE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             //
-            // lbl_SUB
+            // line_TITLE : 제목 밑줄 (제목·부제 아래 한 줄로)
             //
-            this.lbl_SUB.Borders = DevExpress.XtraPrinting.BorderSide.Bottom;
-            this.lbl_SUB.BorderWidth = 2F;
-            this.lbl_SUB.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.lbl_SUB.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(102)))), ((int)(((byte)(102)))), ((int)(((byte)(102)))));
-            this.lbl_SUB.LocationFloat = new DevExpress.Utils.PointFloat(760F, 0F);
-            this.lbl_SUB.Name = "lbl_SUB";
-            this.lbl_SUB.SizeF = new System.Drawing.SizeF(349F, 36F);
-            this.lbl_SUB.StylePriority.UseBorders = false;
-            this.lbl_SUB.StylePriority.UseBorderWidth = false;
-            this.lbl_SUB.StylePriority.UseFont = false;
-            this.lbl_SUB.StylePriority.UseForeColor = false;
-            this.lbl_SUB.StylePriority.UseTextAlignment = false;
-            this.lbl_SUB.Text = "2공장 · 출력일";
-            this.lbl_SUB.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomRight;
+            this.line_TITLE.LineWidth = 2;
+            this.line_TITLE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 36F);
+            this.line_TITLE.Name = "line_TITLE";
+            this.line_TITLE.SizeF = new System.Drawing.SizeF(1109F, 4F);
             //
             // lbl_CAP_MTBF
             //
@@ -346,17 +333,19 @@
             //
             this.chart_MTBF.BorderColor = System.Drawing.Color.Black;
             this.chart_MTBF.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.chart_MTBF.LocationFloat = new DevExpress.Utils.PointFloat(0F, 110F);
+            this.chart_MTBF.BorderWidth = 1F;
+            this.chart_MTBF.LocationFloat = new DevExpress.Utils.PointFloat(1F, 110F);
             this.chart_MTBF.Name = "chart_MTBF";
-            this.chart_MTBF.SizeF = new System.Drawing.SizeF(549F, 478F);
+            this.chart_MTBF.SizeF = new System.Drawing.SizeF(547F, 478F);
             //
             // chart_MTTR
             //
             this.chart_MTTR.BorderColor = System.Drawing.Color.Black;
             this.chart_MTTR.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.chart_MTTR.LocationFloat = new DevExpress.Utils.PointFloat(560F, 110F);
+            this.chart_MTTR.BorderWidth = 1F;
+            this.chart_MTTR.LocationFloat = new DevExpress.Utils.PointFloat(561F, 110F);
             this.chart_MTTR.Name = "chart_MTTR";
-            this.chart_MTTR.SizeF = new System.Drawing.SizeF(549F, 478F);
+            this.chart_MTTR.SizeF = new System.Drawing.SizeF(547F, 478F);
             //
             // cell_H_0
             //
@@ -1561,7 +1550,7 @@
         private DevExpress.XtraReports.UI.DetailBand Detail;
         private DevExpress.XtraReports.UI.BottomMarginBand BottomMargin;
         private DevExpress.XtraReports.UI.XRLabel lbl_TITLE;
-        private DevExpress.XtraReports.UI.XRLabel lbl_SUB;
+        private DevExpress.XtraReports.UI.XRLine line_TITLE;
         private DevExpress.XtraReports.UI.XRLabel lbl_CAP_MTBF;
         private DevExpress.XtraReports.UI.XRLabel lbl_VAL_MTBF;
         private DevExpress.XtraReports.UI.XRLabel lbl_CAP_MTTR;

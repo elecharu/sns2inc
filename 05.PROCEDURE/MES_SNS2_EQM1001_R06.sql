@@ -16,6 +16,7 @@ PROCEDURE MES_SNS2.EQM1001_R06(
 --                    (SAVE_ISSUE, DEL_ISSUE, LIST_ISSUEIMG, ADD_ISSUEIMG, DEL_ISSUEIMG)
 --                    $EQMCD, $YM, $CAUSE, $PREVENT, $FILEKEY 파라미터 추가
 --         2026-11-13 차트 막대 연도별 색상(BACKGROUND) 반환, 조회기간($SDATE~$EDATE) 기준 차트·TOP ISSUE (기간 없으면 $SYEAR 1년)
+--         2026-11-30 차트 막대 색상: 연도 평균은 연도별 색, 월별 실적은 한 색(#4472c4)으로 구분
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(4),       -- 조회년도 (TOP ISSUE 년, 기간 없을 때 차트 년도)
   IN $SMONTH          VARCHAR(2),       -- 조회월 (TOP ISSUE)
@@ -194,9 +195,11 @@ WHEN 'LIST_CHART' THEN  -- 고장율 현황 (기간 시작연도 직전 5년 평
 
   -- 연도·기간 평균은 지난 달까지만 (조회 시점 이후 월 제외)
   -- YM = 월 막대의 년월 (TOP ISSUE 조회용, 평균 칸은 '')
-  -- 차트 막대 색상: 연도별 7색 순환 (기간이 해를 넘으면 연도 7개), 기간 평균은 종료일자 연도 색
+  -- 차트 막대 색상: 연도 평균은 연도별 7색 순환 (기간 평균은 종료일자 연도 색), 월별 실적은 평균과 구분되는 한 색
   SELECT CHART.*
-       , ELT(MOD(CAST(CHART.YYYY AS UNSIGNED), 7) + 1, '#a1d99b', '#fdd0a2', '#d4b9da', '#b7bdf0', '#a6dcd4', '#f2c4ce', '#9ecae1') AS BACKGROUND
+       , IF(CHART.YM = ''
+          , ELT(MOD(CAST(CHART.YYYY AS UNSIGNED), 7) + 1, '#a1d99b', '#fdd0a2', '#d4b9da', '#b7bdf0', '#a6dcd4', '#f2c4ce', '#9ecae1')
+          , '#4472c4') AS BACKGROUND
   FROM (
     SELECT
         CAST(LEFT(TMP_EQMFAIL.YM, 4) AS SIGNED) - _$SYEAR0 + 5 AS SORTNO  -- 직전 5년 0~4

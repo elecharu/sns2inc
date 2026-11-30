@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.PRD6001_S02(
 --          수리     = 수리완료(수리종료 REPETIME 입력, REPETIME >= REPSTIME) 건만 (미완료 수리 제외)
 --          고장시간 = 수리시간(분) 합 (수리종료 - 수리시작), 고장건수 = 수리건수 (수리완료 건수)
 --          부하시간 = 월 일수 x 하루 근무시간(PP161 2공장 근무조 합, 1200분) - 제외 비가동(근무시간에 걸친 만큼)
+--                     이번 달 이후 월(아직 오지 않은 달)은 0 → 연간 합계·MTBF 에 들어가지 않음
 --          가동시간 = 부하시간 - 수리시간 (음수면 0), 고장율(건/1,000시간) = 수리건수 / 가동시간 x 60,000
 --          MTBF = 가동시간 / 수리건수 (= 60,000 / 고장율), MTTR = 수리시간 / 수리건수 (수리건수 0 이면 0)
 --          합계 = 시간·건수는 12개월 합(종합 행은 설비수리 중복 제거 기준), 고장율·MTBF·MTTR 은 연간 합계로 다시 계산
@@ -17,6 +18,7 @@ PROCEDURE MES_SNS2.PRD6001_S02(
 --                        월 일수를 조회년도 기준으로 (기존 올해 기준), 고장율·MTBF 분모를 부하시간으로 통일
 --          2026-11-13 : 한성수 MTBF/고장율/MTTR 기준 변경 및 고장시간·고장건수 소스를 설비수리(EQMREP) 기준으로 전환
 --          2026-11-23 : 한성수 고장시간·고장건수·MTBF·MTTR 을 수리완료 건의 수리시간·수리건수 기준으로 통일 (미완료 수리 제외)
+--          2026-11-30 : 한성수 이번 달 이후 월 부하시간 0 (아직 오지 않은 달이 연간 부하시간·MTBF·고장율에 들어가던 문제)
 -- *****************************************************************************
   IN $SYEAR VARCHAR(10),            -- 조회년도
 -- *****************************************************************************
@@ -200,7 +202,7 @@ WHEN 'LIST_EQMDATA' THEN
   ) AS EXC
   ON DUPLICATE KEY UPDATE TMP_PRD6001_SUM.EXCMIN = EXC.EXCMIN;
 
-  -- 6. 설비 x 월 (비가동 없는 달도) 부하시간 계산, 종합 = 전체 설비 합
+  -- 6. 설비 x 월 (비가동 없는 달도) 부하시간 계산, 이번 달 이후 월은 0, 종합 = 전체 설비 합
   DROP TEMPORARY TABLE IF EXISTS TMP_PRD6001_BASE;
   CREATE TEMPORARY TABLE TMP_PRD6001_BASE (
     SORTKEY   INT           NOT NULL,              -- 0 = 설비, 1 = 종합
@@ -223,7 +225,8 @@ WHEN 'LIST_EQMDATA' THEN
     , TMP_PRD6001_EQM.EQMCD
     , TMP_PRD6001_EQM.EQMNM
     , MONTHS.MON
-    , DAY(LAST_DAY(CONCAT(_$SYEAR, '-', MONTHS.MON, '-01'))) * _$DAYMIN - IFNULL(TMP_PRD6001_SUM.EXCMIN, 0)
+    , IF(CONCAT(_$SYEAR, '-', MONTHS.MON) > DATE_FORMAT(NOW(), '%Y-%m'), 0,
+        DAY(LAST_DAY(CONCAT(_$SYEAR, '-', MONTHS.MON, '-01'))) * _$DAYMIN - IFNULL(TMP_PRD6001_SUM.EXCMIN, 0))
     , IFNULL(TMP_PRD6001_SUM.FAILMIN, 0)
     , IFNULL(TMP_PRD6001_SUM.FAILCNT, 0)
   FROM TMP_PRD6001_EQM
