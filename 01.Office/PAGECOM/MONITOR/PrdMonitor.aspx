@@ -66,25 +66,21 @@
             <!-- 오른쪽 : 생산/설비가동현황 -->
             <section class="mon-panel mon-right">
                 <h2 id="line_title">생산/설비가동현황</h2>
-                <div class="line-scroll">
-                    <table class="mon-table line-table">
-                        <thead>
-                            <tr>
-                                <th>라인명</th><th>ITEM</th><th>목표수량</th><th>생산수량</th>
-                                <th>목표 달성율</th><th>가동상태</th><th>시간 가동율</th>
-                            </tr>
-                        </thead>
-                        <tbody id="line_table"></tbody>
-                    </table>
+                <!-- 설비 하나 = 타일 하나, 타일 왼쪽 색 띠 = 가동상태 (PrdMonitor.js DrawLineTiles) -->
+                <div class="line-legend">
+                    <span><i class="dot dot-run"></i>가동</span>
+                    <span><i class="dot dot-stop"></i>비가동</span>
+                    <span><i class="dot dot-none"></i>PLC 연결 전</span>
+                    <span class="line-legend-fmt">생산 / 목표 · 달성율 · 시간가동율</span>
                 </div>
-                <table class="mon-table line-table line-foot">
-                    <tbody>
-                        <tr>
-                            <td>합계</td><td></td><td id="sum_plan"></td><td id="sum_good"></td>
-                            <td id="avg_rate"></td><td></td><td id="avg_time"></td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="line-scroll" id="line_table"></div>
+                <div class="line-foot">
+                    <span class="foot-title">합계</span>
+                    <span>목표수량 <b id="sum_plan"></b></span>
+                    <span>생산수량 <b id="sum_good"></b></span>
+                    <span>평균 달성율 <b id="avg_rate"></b></span>
+                    <span>평균 시간가동율 <b id="avg_time"></b></span>
+                </div>
             </section>
         </div>
     </div>

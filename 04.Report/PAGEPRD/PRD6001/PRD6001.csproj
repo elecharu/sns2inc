@@ -119,6 +119,12 @@
     <Compile Include="R02.Designer.cs">
       <DependentUpon>R02.cs</DependentUpon>
     </Compile>
+    <Compile Include="S02.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="S02.Designer.cs">
+      <DependentUpon>S02.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -127,4 +133,4 @@
     <EmbeddedResource Include="Properties\licenses.licx" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-</Project>
+</Project>

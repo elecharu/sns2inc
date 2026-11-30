@@ -1436,34 +1436,43 @@ namespace TML2050
             txt_REASON_EMPTY.Visibility = dt.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        //두레이 메신저 알림: 지정한 사람(공통코드 DOORAY/CALL_NOTICE)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
+        //두레이 메신저 알림: 호출한 작업장의 생기팀 호출사원(MSTEMP 이메일)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
+        //1) 사원 이메일 조회(LIST_NOTICE)  2) GET /common/v1/members?userCode=이메일 @ 앞 계정 → 메신저 ID  3) POST /messenger/v1/channels/direct-send (ID + text)
         private void SendCallNotice(string eqmcallkey)
         {
             try
             {
                 ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
-                DataTable dt = ItsMaria.Call().Tables[0];
-                if (ItsMaria.IsError || dt.Rows.Count == 0) return;
+                ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
+                DataSet dsNotice = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01)
+                if (ItsMaria.IsError || dsNotice.Tables.Count < 2) return;
+                DataTable dt = dsNotice.Tables[0];
+                if (dt.Rows.Count == 0 || dsNotice.Tables[1].Rows.Count == 0) return;
 
-                string userCode = ItsData.GetText(dt, 0, "USERCODE");
-                string token = ItsData.GetText(dt, 0, "TOKEN");
+                string token = ItsData.GetText(dsNotice.Tables[1], 0, "TOKEN");
                 string text = "[생산기술팀 호출] " + GetLineNm(MODEL_S1.GetText("LINECD"))
                             + " - " + GetEqmText()
                             + " - " + GetReasonText()
                             + " - " + DateTime.Now.ToString("HH:mm");
 
-                System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                for (int i = 0; i < dt.Rows.Count; i++)   //한 명이 실패해도 나머지는 계속 보냄
                 {
+                    string email = ItsData.GetText(dt, i, "EMAIL");
                     try
                     {
-                        string memberId = DoorayMessenger.FindMemberId(token, userCode);
-                        if (memberId != "") DoorayMessenger.SendDirect(token, memberId, text);
+                        string memberId = DoorayMessenger.FindMemberId(token, email);   //이메일 → 두레이 메신저 ID (호출할 때마다 두레이에서 받아옴)
+                        if (memberId == "")
+                        {
+                            System.Diagnostics.Debug.WriteLine("두레이 ID 없음: " + ItsData.GetText(dt, i, "EMPNM") + " (" + email + ")");
+                            continue;
+                        }
+                        DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
                     }
                     catch (Exception ex)
                     {
-                        System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
+                        System.Diagnostics.Debug.WriteLine("두레이 알림 실패(" + email + "): " + ex.Message);
                     }
-                });
+                }
             }
             catch (Exception ex)
             {

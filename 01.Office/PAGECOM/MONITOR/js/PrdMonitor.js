@@ -2,7 +2,8 @@
 var REFRESH_SEC = 30;      // 자동 갱신 주기(초)
 var refreshTimer = null;
 var monitorData = null;    // 마지막 조회 결과 (창 크기 바뀌면 차트 다시 그림)
-var LINE_ROWS = 30;        // 생산/설비가동현황 표가 한 화면에 보여줄 줄 수 (넘치면 스크롤)
+var TILE_GAP = 8;          // 생산/설비가동현황 타일 사이 간격(px)
+var TILE_MAX_FS = 26;      // 타일 글자 최대 크기(px). 라인이 적어도 글자가 너무 커지지 않게
 
 $(document).ready(function () {
     // 현재시간
@@ -14,8 +15,10 @@ $(document).ready(function () {
     setInterval(clock, 1000);
 
     $(window).on('resize', function () {
-        if (monitorData != null) DrawCharts();
-        FitLineRows();
+        if (monitorData != null) {
+            DrawCharts();
+            DrawLineTiles();
+        }
     });
 
     // 목표 PPM 입력
@@ -97,8 +100,7 @@ function MonitorSearch() {
     html += SalRowHtml('is-total', '합계', sumPlan, sumRst);
     $('#sal_table').html(html);
 
-    // 생산/설비가동현황 표
-    html = '';
+    // 생산/설비가동현황 : 설비 하나 = 타일 하나 (프로시저 정렬 순서 그대로)
     var totPlan = 0, totGood = 0, totRate = 0, totTime = 0;
     for (var i = 0; i < monitorData.line.length; i++) {
         var row = monitorData.line[i];
@@ -106,53 +108,75 @@ function MonitorSearch() {
         totGood += Number(row.GOODQTY);
         totRate += Number(row.RATE);
         totTime += Number(row.TIMERATE);
-
-        var stt = '<span class="stt stt-none">-</span>';   // PLC 연계 전
-        if (row.RUNSTT == 'RUN') stt = '<span class="stt stt-run">가동</span>';
-        else if (row.RUNSTT == 'STOP') stt = '<span class="stt stt-stop">비가동</span>';
-
-        // 달성율 막대 색 : 100% 이상 초록, 70% 이상 파랑, 그 아래 주황
-        var rate = Number(row.RATE);
-        var rateCls = rate >= 100 ? 'rate-hi' : rate >= 70 ? 'rate-mid' : 'rate-low';
-
-        html += '<tr>'
-            + '<td title="' + HtmlText(row.LINENM + ' ' + row.EQMNM) + '">' + HtmlText(row.LINENM + ' ' + row.EQMNM) + '</td>'
-            + '<td title="' + HtmlText(row.ITEMNM) + '">' + HtmlText(row.ITEMNM) + '</td>'
-            + '<td class="num">' + NumFormat(row.PLANQTY) + '</td>'
-            + '<td class="num">' + NumFormat(row.GOODQTY) + '</td>'
-            + '<td><div class="rate ' + rateCls + '"><span class="rate-bar"><i style="width:' + Math.min(rate, 100) + '%"></i></span><b>' + rate + '%</b></div></td>'
-            + '<td>' + stt + '</td>'
-            + '<td>' + Number(row.TIMERATE) + '%</td>'
-            + '</tr>';
     }
-    $('#line_table').html(html);
-    FitLineRows();
+    DrawLineTiles();
 
     var cnt = monitorData.line.length;
     $('#sum_plan').text(NumFormat(totPlan));
     $('#sum_good').text(NumFormat(totGood));
-    $('#avg_rate').text('평균 ' + (cnt == 0 ? 0 : (totRate / cnt).toFixed(1)) + '%');
-    $('#avg_time').text('평균 ' + (cnt == 0 ? 0 : (totTime / cnt).toFixed(1)) + '%');
-    $('#sum_plan, #sum_good').addClass('num');
+    $('#avg_rate').text((cnt == 0 ? 0 : (totRate / cnt).toFixed(1)) + '%');
+    $('#avg_time').text((cnt == 0 ? 0 : (totTime / cnt).toFixed(1)) + '%');
 
     DrawCharts();
 }
 
-// 생산/설비가동현황 표 : 표 영역 높이를 LINE_ROWS 로 나눠 줄 높이·글자 크기를 맞춘다
-function FitLineRows() {
-    var areaH = $('.line-scroll').height() - $('.line-table thead').outerHeight();
-    var rowH = Math.floor(areaH / LINE_ROWS);
-    if (rowH < 10) return;
+// 생산/설비가동현황 그리기 : 영역 안에 타일이 가장 크게 들어가는 열 수를 찾아 타일 크기·글자 크기를 정한다
+function DrawLineTiles() {
+    var $box = $('#line_table');
+    var rows = monitorData.line;
+    if (rows.length == 0) {
+        $box.html('<div class="line-empty">등록된 라인이 없습니다.</div>');
+        return;
+    }
 
-    $('#line_table td').css({
-        'height': (rowH - 1) + 'px',          // 1px 는 테두리
-        'line-height': (rowH - 2) + 'px',
-        'padding-top': 0,
-        'padding-bottom': 0,
-        'font-size': Math.max(9, Math.floor(rowH * 0.55)) + 'px'
-    });
+    // 타일 한 개에 필요한 크기(글자 크기 배수) : 너비 10.5em, 높이 7em (품목명을 빼면 5.9em)
+    var w = $box.width(), h = $box.height();
+    var best = { fs: 0 };
+    for (var cols = 1; cols <= rows.length; cols++) {
+        var lines = Math.ceil(rows.length / cols);
+        var tileW = (w - TILE_GAP * (cols - 1)) / cols;
+        var tileH = (h - TILE_GAP * (lines - 1)) / lines;
+        var fsFull = Math.min(tileW / 10.5, tileH / 7);
+        var fsCompact = Math.min(tileW / 10.5, tileH / 5.9);
+        // 품목명까지 넣어도 14px 이상이면 그대로, 아니면 품목명을 빼고 글자를 키운다
+        var fs = fsFull >= 14 ? fsFull : fsCompact;
+        if (fs > best.fs) best = { fs: fs, cols: cols, tileH: tileH, compact: fsFull < 14 };
+    }
+
+    // jQuery 2.x 의 .css() 는 CSS 변수(--이름)를 못 넣어서 style.setProperty 로 넣는다
+    var boxStyle = $box[0].style;
+    boxStyle.setProperty('--cols', best.cols);
+    boxStyle.setProperty('--tile-h', Math.floor(best.tileH) + 'px');
+    boxStyle.setProperty('--fs', Math.max(10, Math.min(TILE_MAX_FS, Math.floor(best.fs))) + 'px');
+    $box.toggleClass('is-compact', best.compact);
+
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var rate = Number(row.RATE);
+        // 달성율 색 : 100% 이상 초록, 70% 이상 파랑, 그 아래 주황, 목표 없으면 회색
+        var rateCls = Number(row.PLANQTY) == 0 ? 'rate-zero' : rate >= 100 ? 'rate-hi' : rate >= 70 ? 'rate-mid' : 'rate-low';
+        var sttCls = row.RUNSTT == 'RUN' ? 'st-run' : row.RUNSTT == 'STOP' ? 'st-stop' : 'st-none';   // 빈칸 = PLC 연계 전
+
+        html += '<div class="tile ' + sttCls + '" title="' + HtmlText(row.ITEMNM) + '">'
+            + '<div class="tl-nm">' + HtmlText(row.LINENM + ' ' + EqName(row)) + '</div>'
+            + '<div class="tl-item">' + (row.ITEMNM == '' ? '&nbsp;' : HtmlText(row.ITEMNM)) + '</div>'
+            + '<div class="tl-qty">' + NumFormat(row.GOODQTY) + '<small> / ' + NumFormat(row.PLANQTY) + '</small></div>'
+            + '<div class="tl-bar ' + rateCls + '"><i style="width:' + Math.min(rate, 100) + '%"></i></div>'
+            + '<div class="tl-ft"><span class="' + rateCls + '">달성 ' + rate + '%</span><span>시간 ' + Number(row.TIMERATE) + '%</span></div>'
+            + '</div>';
+    }
+    $box.html(html);
 }
 
+// 설비 이름 : 설비명 "(M2열전)T1" 에서 앞의 작업장명(M2)을 빼고 "열전 T1" 로 (타일에는 작업장명을 앞에 붙여 "M2 열전 T1")
+function EqName(row) {
+    var m = /^\((.*)\)(.*)$/.exec(row.EQMNM || '');
+    if (m == null) return row.EQMNM;
+    var inner = m[1];
+    if (inner.indexOf(row.LINENM) == 0) inner = inner.substr(row.LINENM.length);
+    return $.trim(inner + ' ' + m[2]);
+}
 function SalRowHtml(cls, name, plan, rst) {
     var rate = plan == 0 ? 0 : Math.floor(rst / plan * 100);
     return '<tr class="' + cls + '">'

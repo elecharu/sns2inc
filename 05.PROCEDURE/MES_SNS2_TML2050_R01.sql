@@ -25,6 +25,8 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --         2026-11-20 한성수 수리키 순번 2자리(01) 시작
 --         2026-11-24 한성수 호출사원 작업장 기준 조회로 변경
 --         2026-11-25 호출 알림(LIST_NOTICE) 추가 - 호출 등록 후 두레이 메신저로 지정한 사람에게 전송
+--         2026-11-27 김영철 LIST_NOTICE 받는 사람을 공통코드 지정 1명에서 작업장 호출사원(MSTEQM_CALLEMP)의 MSTEMP 이메일로 변경 (두레이에서 이메일로 ID 를 조회해 전송).
+--         2026-11-27 김영철 두레이 API 토큰을 공통코드 DOORAY / APIKEY 의 REF01 에서 읽도록 변경 (LIST_NOTICE 두 번째 결과). 받는 사람 지정용 CALL_NOTICE 행은 더 이상 쓰지 않음
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -716,15 +718,21 @@ WHEN 'LIST_HISTORY' THEN -- 이력조회 (호출 설비 단위 + 직접 수리, 
   ORDER BY IF(X.CALLTIME = '', X.REPSTIME, X.CALLTIME) DESC, X.EQMCD;
 
 -- ****************************************************************************
-WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저) 받는 사람. 공통코드 DOORAY / CALL_NOTICE : REF01 = 받는 사람 이메일 계정, REF02 = API 토큰
+WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저). [0] 받는 사람 = 호출한 작업장의 생기팀 호출사원(MSTEQM_CALLEMP) 중 사원정보(MSTEMP) 이메일이 있는 사람, [1] 두레이 API 토큰 (공통코드 DOORAY / APIKEY : REF01)
 
-  SELECT A.REF01 AS USERCODE, A.REF02 AS TOKEN
-    FROM COMTYPE AS A
-   WHERE A.GPCD = 'DOORAY'
-     AND A.TPCD = 'CALL_NOTICE'
-     AND A.USEYN = 'Y'
-     AND IFNULL(A.REF01, '') <> ''
-     AND IFNULL(A.REF02, '') <> '';
+  SELECT P.EMPCD, P.EMPNM, P.EMAIL
+    FROM MSTEQM_CALLEMP AS C
+   INNER JOIN MSTEMP AS P ON P.EMPCD = C.EMPCD
+   WHERE C.EQMCD = $LINECD
+     AND IFNULL(P.EMAIL, '') <> ''
+   ORDER BY P.EMPNM, P.EMPCD;
+
+  SELECT T.REF01 AS TOKEN
+    FROM COMTYPE AS T
+   WHERE T.GPCD = 'DOORAY'
+     AND T.TPCD = 'APIKEY'
+     AND T.USEYN = 'Y'
+     AND IFNULL(T.REF01, '') <> '';
 
 -- ****************************************************************************
 END CASE;

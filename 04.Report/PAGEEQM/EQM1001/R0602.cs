@@ -16,7 +16,7 @@ namespace XtraRpt
     /// 앞 페이지 = TOP ISSUE 표 (최대 5건 모두 1페이지), 뒤 페이지 = 세부내용 (페이지당 2건: 이슈 정보 / 원인 및 예방 / 사진)
     /// 2026-11-06 표를 페이지당 3건 → 5건 (화면에 조회되는 건이 표 1페이지에 모두 나오게)
     /// 고장유형·고장부위는 설비수리(EQMREP)에 항목이 없어 화면처럼 '-'
-    /// 그래프 페이지 (R0601 차트, LIST_CHART) + 우측 하단 확인란 (일자·성명·서명)은 항상 첫 페이지
+    /// 그래프 페이지 (R0601 차트, LIST_CHART) + 우측 상단 확인란 (일자·성명·서명)은 항상 첫 페이지 (2026-11-30 우측 하단 → 제목과 같은 줄 우측 상단)
     /// SMONTH 있으면 그 해 1년 그래프 → 그 달 TOP ISSUE 표·세부내용 (조회기간 안 수리)
     /// SMONTH 없이 조회기간(SDATE~EDATE)만 오면 기간 그래프 → 기간 안 월별 TOP ISSUE 표·세부내용 (수리 이력 있는 달만)
     /// 2026-11-24 화면 조회조건이 조회년월(그 해 1월 1일 ~ 그 달 말일)로 바뀌어, 그래프 인쇄의 TOP ISSUE 는 종료일자(EDATE)의 달만 출력 (수리 이력 없으면 그래프만)
@@ -166,12 +166,17 @@ namespace XtraRpt
             _page = page;
         }
 
-        // 그래프 페이지: R0601 과 같은 차트 2개 + 우측 하단 확인란 (제목에 조회기간)
+        // 그래프 페이지: R0601 과 같은 차트 2개 + 우측 상단 확인란 (제목에 조회기간)
+        // 2026-11-30 확인란을 그래프 아래 → 제목과 같은 줄 우측 상단으로 이동 (제목·밑줄은 확인란 앞까지, 그래프는 확인란 아래부터)
         private void DRAW_GRAPH_PAGE(DataTable dt, string period)
         {
-            const float SIDE_W = 80F, CHART_X = 90F, CHART_H = 315F, GAP = 10F;
+            const float SIDE_W = 80F, CHART_X = 90F, CHART_H = 315F, GAP = 10F, SIGN_W = 346F, SIGN_H = 70F;
             int page = _page;
-            float y1 = NEW_PAGE(page, "■ 설비 고장율 현황 (" + period + ")") + 2F;
+            float top = page * PAGE_H;
+            NEW_PAGE(page, "■ 설비 고장율 현황 (" + period + ")", W - SIGN_W - 10F);
+            DRAW_SIGN(top);
+
+            float y1 = top + SIGN_H + 6F;
             float y2 = y1 + CHART_H + GAP;
 
             SIDE_LABEL("설  비\r\n고장율\r\n(비가동)", y1, SIDE_W, CHART_H);
@@ -180,7 +185,6 @@ namespace XtraRpt
             SIDE_LABEL("호  출\r\n건  수", y2, SIDE_W, CHART_H);
             R0601.SET_CHART_CNT(NEW_CHART(CHART_X, y2, W - CHART_X, CHART_H), dt);
 
-            DRAW_SIGN(y2 + CHART_H + 6F);
             _page = page + 1;
         }
 
@@ -223,6 +227,12 @@ namespace XtraRpt
         // 페이지 시작 (2페이지부터 앞에 페이지 나누기) + 제목·밑줄, 제목 아래 y 반환
         private float NEW_PAGE(int page, string title)
         {
+            return NEW_PAGE(page, title, W);
+        }
+
+        // 2026-11-30 제목·밑줄 폭 지정 (그래프 페이지는 우측 확인란 앞까지)
+        private float NEW_PAGE(int page, string title, float titleW)
+        {
             float top = page * PAGE_H;
             if (page > 0)
             {
@@ -231,12 +241,12 @@ namespace XtraRpt
                 Detail.Controls.Add(br);
             }
 
-            XRLabel lbl = LABEL(title, 0F, top, W, 36F, 18F, true);
+            XRLabel lbl = LABEL(title, 0F, top, titleW, 36F, 18F, true);
             lbl.TextAlignment = TextAlignment.MiddleLeft;
 
             XRLine line = new XRLine();
             line.LocationFloat = new DevExpress.Utils.PointFloat(0F, top + 38F);
-            line.SizeF = new SizeF(W, 4F);
+            line.SizeF = new SizeF(titleW, 4F);
             line.LineWidth = 2;
             Detail.Controls.Add(line);
 

@@ -188,51 +188,87 @@ html, body {
 .sal-table tr.is-total td:last-child { border-radius: 0 8px 8px 0; }
 
 .mon-right { padding-bottom: 0.8vw; }
-.line-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.line-table th, .line-table td { font-size: 0.78vw; padding: 0.18vw 0.4vw; }
-.line-table th { position: sticky; top: 0; z-index: 1; }
-.line-table th:nth-child(1), .line-table th:nth-child(2) { text-align: left; }
-.line-table td:first-child { text-align: left; font-weight: 500; }
-.line-table td:nth-child(2) { text-align: left; color: var(--muted); }
-.line-table td.num { text-align: right; padding-right: 0.8vw; }
-.line-table tbody tr:hover td { background: #f7f9fb; }
-.line-table th:nth-child(1), .line-table td:nth-child(1) { width: 15%; }
-.line-table th:nth-child(2), .line-table td:nth-child(2) { width: 19%; }
-.line-table th:nth-child(5), .line-table td:nth-child(5) { width: 17%; }
 
+/* 생산/설비가동현황 : 설비 하나 = 타일 하나 (열 수·타일 높이·글자 크기는 PrdMonitor.js DrawLineTiles 가 --cols, --tile-h, --fs 로 넣는다) */
+.line-legend {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    font-size: 0.75vw;
+    color: var(--muted);
+    margin: -0.2vw 0 0.5vw;
+}
+.line-legend .dot { margin-right: 0.3vw; }
+.line-legend-fmt { margin-left: auto; }
+
+.line-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: var(--tile-h);
+    align-content: start;
+    gap: 8px;
+    --cols: 5;
+    --tile-h: 100px;
+    --fs: 14px;
+}
+.line-empty { grid-column: 1 / -1; margin: auto; color: var(--muted); font-size: 1vw; }
+
+/* 타일 : 왼쪽 색 띠 = 가동상태 */
+.tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2em;
+    min-width: 0;
+    padding: 0.5em 0.75em 0.5em 0.9em;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 5px solid #b4b2a9;
+    border-radius: 0 8px 8px 0;
+    font-size: var(--fs);
+    overflow: hidden;
+    white-space: nowrap;
+}
+.tile.st-run { border-left-color: var(--rate-hi); }
+.tile.st-stop { border-left-color: var(--over); background: #fdf6f6; }
+.tl-nm { font-size: 1.1em; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+.tl-item { font-size: 0.8em; color: var(--muted); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; }
+.tl-qty { font-size: 1.35em; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tl-qty small { font-size: 0.62em; font-weight: 400; color: var(--muted); }
+.tl-bar { height: 0.35em; min-height: 4px; background: var(--rate-track); border-radius: 3px; overflow: hidden; }
+.tl-bar i { display: block; height: 100%; border-radius: 3px; }
+.tl-ft { display: flex; justify-content: space-between; gap: 0.5em; font-size: 0.8em; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tl-ft span:first-child { font-weight: 600; }
+.is-compact .tl-item { display: none; }   /* 타일이 낮을 때 품목명은 마우스를 올리면 */
+
+.rate-hi { color: var(--rate-hi); }
+.rate-mid { color: var(--rate-mid); }
+.rate-low { color: #ba7517; }
+.rate-zero { color: var(--muted); }
+.tl-bar.rate-hi i { background: var(--rate-hi); }
+.tl-bar.rate-mid i { background: var(--rate-mid); }
+.tl-bar.rate-low i { background: var(--rate-low); }
+.tl-bar.rate-zero { background: var(--line-soft); }
+
+/* 범례 점 */
+.dot { display: inline-block; flex: none; width: 0.6vw; height: 0.6vw; border-radius: 50%; }
+.dot-run { background: var(--rate-hi); }
+.dot-stop { background: var(--over); }
+.dot-none { background: #b4b2a9; }
 /* 합계 줄 */
-.line-foot { margin-top: 0.4vw; }
-.line-foot td {
+.line-foot {
+    display: flex;
+    align-items: baseline;
+    gap: 2vw;
+    margin-top: 0.6vw;
+    padding: 0.5vw 1vw;
     background: var(--bg);
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.85vw;
-    padding: 0.45vw 0.4vw;
-    border-bottom: 0;
+    border-radius: 8px;
+    font-size: 0.8vw;
+    color: var(--muted);
 }
-.line-foot td:first-child { text-align: left; border-radius: 8px 0 0 8px; }
-.line-foot td:last-child { border-radius: 0 8px 8px 0; }
-.line-foot td.num { text-align: right; padding-right: 0.8vw; }
-
-/* 달성율 칸 : 막대 + 숫자 */
-.rate { display: flex; align-items: center; gap: 0.4vw; height: 100%; }
-.rate-bar { flex: 1; height: 0.35vw; min-height: 4px; background: var(--rate-track); border-radius: 3px; overflow: hidden; }
-.rate-bar i { display: block; height: 100%; border-radius: 3px; }
-.rate b { width: 3.2em; text-align: right; font-weight: 500; }
-.rate-hi i { background: var(--rate-hi); }
-.rate-mid i { background: var(--rate-mid); }
-.rate-low i { background: var(--rate-low); }
-
-/* 가동상태 배지 */
-.stt {
-    display: inline-block;
-    min-width: 60%;
-    padding: 0 0.6em;
-    border-radius: 999px;
-    font-size: 0.85em;       /* 줄 높이에 맞춘 칸 글자 크기 기준 (PrdMonitor.js FitLineRows) */
-    line-height: 1.6;
-    font-weight: 500;
-}
-.stt-run { background: #e1f5ee; color: #085041; }
-.stt-stop { background: #fcebeb; color: #791f1f; }
-.stt-none { background: #f1efe8; color: #888780; }
+.line-foot .foot-title { color: var(--text); font-weight: 600; font-size: 0.9vw; margin-right: auto; }
+.line-foot b { margin-left: 0.4vw; color: var(--text); font-size: 1vw; font-weight: 600; font-variant-numeric: tabular-nums; }
