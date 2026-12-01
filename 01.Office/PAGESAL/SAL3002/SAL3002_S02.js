@@ -49,7 +49,8 @@ ItsPage.Load = function () {
     // 상세: 품목 줄(ROWTP D) + 고객사 Total(C) + 구분 Total(G) + Grand Total(T, 1공장 제외 / 포함). 입력 칸은 품목 줄만 열린다
     // 1공장 품목은 Grand Total (1공장 제외) 아래 '1공장' 구간에 나온다
     // 체크박스는 삭제할 품목 줄을 고르는 용도 (전체 체크로 합계 줄이 체크돼도 삭제할 때 건너뛴다)
-    ItsGrid.Create('grid_DETAIL', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
+    // 2026-12-01 품번까지 고정: lockColumn 은 맨 앞 체크박스 칸 포함 (체크·구분·고객사·품명·품번 = 5)
+    ItsGrid.Create('grid_DETAIL', { isCheckBoxGrid: true, isSubTotalGrid: false, lockColumn: 5 }, [
         column.create('구분', 'DEBCNM', { width: 150, align: 'center', allowMerging: true }),
         column.create('고객사', 'CUSTNM', { width: 200, allowMerging: true }),
         column.create('품명', 'ITEMNM', { width: 250 }),

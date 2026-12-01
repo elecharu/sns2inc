@@ -4,7 +4,8 @@ PROCEDURE MES_SNS2.TML5000_R02(
 -- Comment: 외주처 판매출고
 -- Create : 2026-10-12 13:21: 김영철
 -- Modify : 2026-11-11 PRINT_SALOUT 추가 (거래명세서 출고부서용 출력 - TMLPRINT.SAL_1)
---          (저장소 파일이 DB 보다 오래돼서, DB 에 올라가 있던 프로시저를 기준으로 맞춤) 
+--          (저장소 파일이 DB 보다 오래돼서, DB 에 올라가 있던 프로시저를 기준으로 맞춤)
+-- Modify : 2026-12-01 신정수 SEL_SALODR 유상사급 수주 = 1공장(06)에만 등록된 품목 (2공장 07 에도 있으면 제외)
 -- *****************************************************************************
 
   IN $CUSTCD VARCHAR(20),               -- 거래처정보
@@ -99,6 +100,8 @@ WHEN 'SEL_SALODR' THEN -- 수주 조회 (SALODR / SALODRD / SALOUT / SALOUTLOT �
       -- AND A.FACTORYCD = '07' -- 2공장 수주
       AND A.BDVCD = '71'
       AND D.FACTORYCD = '06' -- 1공장 품목인경우 유상사급 수주
+      AND NOT EXISTS (SELECT 1 FROM MSTITEM_FACTORY AS D7   -- 2026-12-01 2공장에도 등록된 품목은 유상사급 아님 (유상사급 = 1공장에만 등록된 품목)
+                        WHERE D7.ITEMID = C.ITEMID AND D7.FACTORYCD = '07')
     ORDER BY B.DLVDT, B.SALODRKEY, B.ODRSEQ, A.CUSTCD;
 
 -- ****************************************************************************

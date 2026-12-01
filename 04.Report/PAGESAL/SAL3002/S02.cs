@@ -109,6 +109,12 @@ namespace XtraRpt
                 r["CUSTKEY"] = rowtp == "D" || rowtp == "C" ? debc + "|" + cust : "ROW" + i;
             }
 
+            // 2026-12-01 표 4: 조정대상 사유 칸을 없애고 사유 이름을 (B) 머리글 윗줄에 (예: 발주감소+선적지연 / (B)) (사용자 양식)
+            if (ds.Tables[3].Rows.Count > 0 && Value(ds.Tables[3].Rows[0], "ADJNM") != "")
+            {
+                H4_ADJAMT.Text = Value(ds.Tables[3].Rows[0], "ADJNM") + "\r\n(B)";
+            }
+
             DR1.DataSource = ds.Tables[0];
             DR2.DataSource = ds.Tables[1];
             DR3.DataSource = ds.Tables[2];

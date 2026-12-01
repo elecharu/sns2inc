@@ -72,13 +72,11 @@
             this.L_T4 = new DevExpress.XtraReports.UI.XRLabel();
             this.L_U4 = new DevExpress.XtraReports.UI.XRLabel();
             this.H4_PLANAMT = new DevExpress.XtraReports.UI.XRLabel();
-            this.H4_ADJNM = new DevExpress.XtraReports.UI.XRLabel();
             this.H4_ADJAMT = new DevExpress.XtraReports.UI.XRLabel();
             this.H4_ADJPLANAMT = new DevExpress.XtraReports.UI.XRLabel();
             this.H4_RSTAMT = new DevExpress.XtraReports.UI.XRLabel();
             this.H4_RATE = new DevExpress.XtraReports.UI.XRLabel();
             this.D4_PLANAMT = new DevExpress.XtraReports.UI.XRLabel();
-            this.D4_ADJNM = new DevExpress.XtraReports.UI.XRLabel();
             this.D4_ADJAMT = new DevExpress.XtraReports.UI.XRLabel();
             this.D4_ADJPLANAMT = new DevExpress.XtraReports.UI.XRLabel();
             this.D4_RSTAMT = new DevExpress.XtraReports.UI.XRLabel();
@@ -828,31 +826,11 @@
             this.H4_PLANAMT.Multiline = true;
             this.H4_PLANAMT.Name = "H4_PLANAMT";
             this.H4_PLANAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_PLANAMT.SizeF = new System.Drawing.SizeF(150F, 22F);
+            this.H4_PLANAMT.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_PLANAMT.StylePriority.UseBackColor = false;
-            this.H4_PLANAMT.Text = "판매계획(A)";
+            this.H4_PLANAMT.Text = "판매계획\r\n(A)";
             this.H4_PLANAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.H4_PLANAMT.WordWrap = false;
-            // 
-            // H4_ADJNM
-            // 
-            this.H4_ADJNM.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(63)))), ((int)(((byte)(79)))));
-            this.H4_ADJNM.BorderColor = System.Drawing.Color.Black;
-            this.H4_ADJNM.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.H4_ADJNM.BorderWidth = 0.5F;
-            this.H4_ADJNM.CanGrow = false;
-            this.H4_ADJNM.Dpi = 100F;
-            this.H4_ADJNM.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.H4_ADJNM.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.H4_ADJNM.LocationFloat = new DevExpress.Utils.PointFloat(150F, 28F);
-            this.H4_ADJNM.Multiline = true;
-            this.H4_ADJNM.Name = "H4_ADJNM";
-            this.H4_ADJNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_ADJNM.SizeF = new System.Drawing.SizeF(150F, 22F);
-            this.H4_ADJNM.StylePriority.UseBackColor = false;
-            this.H4_ADJNM.Text = "조정대상 사유";
-            this.H4_ADJNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H4_ADJNM.WordWrap = false;
             // 
             // H4_ADJAMT
             // 
@@ -864,13 +842,13 @@
             this.H4_ADJAMT.Dpi = 100F;
             this.H4_ADJAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.H4_ADJAMT.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.H4_ADJAMT.LocationFloat = new DevExpress.Utils.PointFloat(300F, 28F);
+            this.H4_ADJAMT.LocationFloat = new DevExpress.Utils.PointFloat(168F, 28F);
             this.H4_ADJAMT.Multiline = true;
             this.H4_ADJAMT.Name = "H4_ADJAMT";
             this.H4_ADJAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_ADJAMT.SizeF = new System.Drawing.SizeF(150F, 22F);
+            this.H4_ADJAMT.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_ADJAMT.StylePriority.UseBackColor = false;
-            this.H4_ADJAMT.Text = "조정대상 차액(B)";
+            this.H4_ADJAMT.Text = "조정대상\r\n(B)";   // 출력 때 조정대상 사유 이름(예: 발주감소+선적지연)으로 바꿈
             this.H4_ADJAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.H4_ADJAMT.WordWrap = false;
             // 
@@ -884,13 +862,13 @@
             this.H4_ADJPLANAMT.Dpi = 100F;
             this.H4_ADJPLANAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.H4_ADJPLANAMT.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.H4_ADJPLANAMT.LocationFloat = new DevExpress.Utils.PointFloat(450F, 28F);
+            this.H4_ADJPLANAMT.LocationFloat = new DevExpress.Utils.PointFloat(336F, 28F);
             this.H4_ADJPLANAMT.Multiline = true;
             this.H4_ADJPLANAMT.Name = "H4_ADJPLANAMT";
             this.H4_ADJPLANAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_ADJPLANAMT.SizeF = new System.Drawing.SizeF(150F, 22F);
+            this.H4_ADJPLANAMT.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_ADJPLANAMT.StylePriority.UseBackColor = false;
-            this.H4_ADJPLANAMT.Text = "판매계획(A+B)";
+            this.H4_ADJPLANAMT.Text = "판매계획\r\n(A-B)";
             this.H4_ADJPLANAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.H4_ADJPLANAMT.WordWrap = false;
             // 
@@ -904,11 +882,11 @@
             this.H4_RSTAMT.Dpi = 100F;
             this.H4_RSTAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.H4_RSTAMT.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.H4_RSTAMT.LocationFloat = new DevExpress.Utils.PointFloat(600F, 28F);
+            this.H4_RSTAMT.LocationFloat = new DevExpress.Utils.PointFloat(504F, 28F);
             this.H4_RSTAMT.Multiline = true;
             this.H4_RSTAMT.Name = "H4_RSTAMT";
             this.H4_RSTAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_RSTAMT.SizeF = new System.Drawing.SizeF(150F, 22F);
+            this.H4_RSTAMT.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_RSTAMT.StylePriority.UseBackColor = false;
             this.H4_RSTAMT.Text = "출하실적";
             this.H4_RSTAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -924,11 +902,11 @@
             this.H4_RATE.Dpi = 100F;
             this.H4_RATE.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.H4_RATE.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.H4_RATE.LocationFloat = new DevExpress.Utils.PointFloat(750F, 28F);
+            this.H4_RATE.LocationFloat = new DevExpress.Utils.PointFloat(672F, 28F);
             this.H4_RATE.Multiline = true;
             this.H4_RATE.Name = "H4_RATE";
             this.H4_RATE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.H4_RATE.SizeF = new System.Drawing.SizeF(90F, 22F);
+            this.H4_RATE.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_RATE.StylePriority.UseBackColor = false;
             this.H4_RATE.Text = "달성율(%)";
             this.H4_RATE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -948,29 +926,10 @@
             this.D4_PLANAMT.Multiline = true;
             this.D4_PLANAMT.Name = "D4_PLANAMT";
             this.D4_PLANAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_PLANAMT.SizeF = new System.Drawing.SizeF(150F, 20F);
+            this.D4_PLANAMT.SizeF = new System.Drawing.SizeF(168F, 20F);
             this.D4_PLANAMT.Text = "";
             this.D4_PLANAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
             this.D4_PLANAMT.WordWrap = false;
-            // 
-            // D4_ADJNM
-            // 
-            this.D4_ADJNM.BorderColor = System.Drawing.Color.Black;
-            this.D4_ADJNM.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.D4_ADJNM.BorderWidth = 0.5F;
-            this.D4_ADJNM.CanGrow = false;
-            this.D4_ADJNM.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] {
-            new DevExpress.XtraReports.UI.XRBinding("Text", null, "ADJNM")});
-            this.D4_ADJNM.Dpi = 100F;
-            this.D4_ADJNM.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.D4_ADJNM.LocationFloat = new DevExpress.Utils.PointFloat(150F, 0F);
-            this.D4_ADJNM.Multiline = true;
-            this.D4_ADJNM.Name = "D4_ADJNM";
-            this.D4_ADJNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_ADJNM.SizeF = new System.Drawing.SizeF(150F, 20F);
-            this.D4_ADJNM.Text = "";
-            this.D4_ADJNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.D4_ADJNM.WordWrap = false;
             // 
             // D4_ADJAMT
             // 
@@ -982,11 +941,11 @@
             new DevExpress.XtraReports.UI.XRBinding("Text", null, "ADJAMT", "{0:#,##0}")});
             this.D4_ADJAMT.Dpi = 100F;
             this.D4_ADJAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.D4_ADJAMT.LocationFloat = new DevExpress.Utils.PointFloat(300F, 0F);
+            this.D4_ADJAMT.LocationFloat = new DevExpress.Utils.PointFloat(168F, 0F);
             this.D4_ADJAMT.Multiline = true;
             this.D4_ADJAMT.Name = "D4_ADJAMT";
             this.D4_ADJAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_ADJAMT.SizeF = new System.Drawing.SizeF(150F, 20F);
+            this.D4_ADJAMT.SizeF = new System.Drawing.SizeF(168F, 20F);
             this.D4_ADJAMT.Text = "";
             this.D4_ADJAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
             this.D4_ADJAMT.WordWrap = false;
@@ -1001,11 +960,11 @@
             new DevExpress.XtraReports.UI.XRBinding("Text", null, "ADJPLANAMT", "{0:#,##0}")});
             this.D4_ADJPLANAMT.Dpi = 100F;
             this.D4_ADJPLANAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.D4_ADJPLANAMT.LocationFloat = new DevExpress.Utils.PointFloat(450F, 0F);
+            this.D4_ADJPLANAMT.LocationFloat = new DevExpress.Utils.PointFloat(336F, 0F);
             this.D4_ADJPLANAMT.Multiline = true;
             this.D4_ADJPLANAMT.Name = "D4_ADJPLANAMT";
             this.D4_ADJPLANAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_ADJPLANAMT.SizeF = new System.Drawing.SizeF(150F, 20F);
+            this.D4_ADJPLANAMT.SizeF = new System.Drawing.SizeF(168F, 20F);
             this.D4_ADJPLANAMT.Text = "";
             this.D4_ADJPLANAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
             this.D4_ADJPLANAMT.WordWrap = false;
@@ -1020,11 +979,11 @@
             new DevExpress.XtraReports.UI.XRBinding("Text", null, "RSTAMT", "{0:#,##0}")});
             this.D4_RSTAMT.Dpi = 100F;
             this.D4_RSTAMT.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.D4_RSTAMT.LocationFloat = new DevExpress.Utils.PointFloat(600F, 0F);
+            this.D4_RSTAMT.LocationFloat = new DevExpress.Utils.PointFloat(504F, 0F);
             this.D4_RSTAMT.Multiline = true;
             this.D4_RSTAMT.Name = "D4_RSTAMT";
             this.D4_RSTAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_RSTAMT.SizeF = new System.Drawing.SizeF(150F, 20F);
+            this.D4_RSTAMT.SizeF = new System.Drawing.SizeF(168F, 20F);
             this.D4_RSTAMT.Text = "";
             this.D4_RSTAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
             this.D4_RSTAMT.WordWrap = false;
@@ -1039,11 +998,11 @@
             new DevExpress.XtraReports.UI.XRBinding("Text", null, "RATE", "{0:#,##0}%")});
             this.D4_RATE.Dpi = 100F;
             this.D4_RATE.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.D4_RATE.LocationFloat = new DevExpress.Utils.PointFloat(750F, 0F);
+            this.D4_RATE.LocationFloat = new DevExpress.Utils.PointFloat(672F, 0F);
             this.D4_RATE.Multiline = true;
             this.D4_RATE.Name = "D4_RATE";
             this.D4_RATE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.D4_RATE.SizeF = new System.Drawing.SizeF(90F, 20F);
+            this.D4_RATE.SizeF = new System.Drawing.SizeF(168F, 20F);
             this.D4_RATE.Text = "";
             this.D4_RATE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.D4_RATE.WordWrap = false;
@@ -1952,13 +1911,12 @@
             this.L_T4,
             this.L_U4,
             this.H4_PLANAMT,
-            this.H4_ADJNM,
             this.H4_ADJAMT,
             this.H4_ADJPLANAMT,
             this.H4_RSTAMT,
             this.H4_RATE});
             this.RH4.Dpi = 100F;
-            this.RH4.HeightF = 50F;
+            this.RH4.HeightF = 64F;
             this.RH4.Name = "RH4";
             this.RH4.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.RH4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
@@ -1967,7 +1925,6 @@
             // 
             this.D4.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.D4_PLANAMT,
-            this.D4_ADJNM,
             this.D4_ADJAMT,
             this.D4_ADJPLANAMT,
             this.D4_RSTAMT,
@@ -2169,13 +2126,11 @@
         private DevExpress.XtraReports.UI.XRLabel L_T4;
         private DevExpress.XtraReports.UI.XRLabel L_U4;
         private DevExpress.XtraReports.UI.XRLabel H4_PLANAMT;
-        private DevExpress.XtraReports.UI.XRLabel H4_ADJNM;
         private DevExpress.XtraReports.UI.XRLabel H4_ADJAMT;
         private DevExpress.XtraReports.UI.XRLabel H4_ADJPLANAMT;
         private DevExpress.XtraReports.UI.XRLabel H4_RSTAMT;
         private DevExpress.XtraReports.UI.XRLabel H4_RATE;
         private DevExpress.XtraReports.UI.XRLabel D4_PLANAMT;
-        private DevExpress.XtraReports.UI.XRLabel D4_ADJNM;
         private DevExpress.XtraReports.UI.XRLabel D4_ADJAMT;
         private DevExpress.XtraReports.UI.XRLabel D4_ADJPLANAMT;
         private DevExpress.XtraReports.UI.XRLabel D4_RSTAMT;

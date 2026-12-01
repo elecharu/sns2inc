@@ -6,7 +6,7 @@ PROCEDURE MES_SNS2.PRDMONITOR(
 --          ) LIST : 결과셋 0 기준정보(작업일·현재시각·연월·목표 PPM)
 --                   결과셋 1 당월 판매계획 대비 실적 (지역구분 SD300 별 금액, 원 단위. 화면에서 백만원 환산)
 --                            계획 = 수주일자가 당월인 2공장 사업장(71) 수주 금액, 실적 = 그 수주에 연결된 출하 금액 (SAL3002_S02 와 같은 방식)
---                            유상사급 수주(매출구분 SD310 이름에 '유상사급') 제외, 2공장 품목(공장 07)만
+--                            2공장 품목(공장 07)만 = 유상사급 수주(2공장 수주 중 1공장 품목) 제외 (2026-12-01 사용자 지시, 매출구분 SD310 기준은 뺌)
 --                   결과셋 2 올해 월별 불량 PPM (사내공정 실적, 2공장 라인 설비, 작업일자 월 기준)
 --                   결과셋 3 라인(설비)별 금일 목표·생산수량·달성율·시간가동율
 --                            목표 = 주간생산계획(PRDPLAN_W) 주간+야간, 생산 = 양품(GOODQTY)
@@ -86,12 +86,7 @@ WHEN 'LIST' THEN
     AND TEMP_SALOUT.ODRSEQ = SALODRD.ODRSEQ
   WHERE LEFT(SALODR.ODRDATE, 7) = _$MONTH
     AND SALODR.BDVCD = '71'
-    AND NOT EXISTS (SELECT COMTYPE.TPCD    -- 유상사급 수주 제외 (사용자 지시)
-                      FROM COMTYPE
-                      WHERE COMTYPE.GPCD = 'SD310'
-                        AND COMTYPE.TPCD = SALODR.SALBC
-                        AND COMTYPE.TPNM LIKE '%유상사급%')
-    AND EXISTS (SELECT MSTITEM_FACTORY.ITEMID
+    AND EXISTS (SELECT MSTITEM_FACTORY.ITEMID   -- 2공장 품목만 (1공장 품목 = 유상사급 수주 제외, 2026-12-01)
                   FROM MSTITEM_FACTORY
                   WHERE MSTITEM_FACTORY.ITEMID = SALODRD.ITEMID
                     AND MSTITEM_FACTORY.FACTORYCD = '07')

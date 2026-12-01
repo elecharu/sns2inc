@@ -1,28 +1,33 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.SAL3002_S03(
 -- *****************************************************************************
 -- Comment: 재고 입출고 조회 (일일 마감) - 생산관리팀 "일일 마감 (2공장 - 외부 재고출고나 이동이력 조회)" 양식
 --          2공장과 외부(1공장, 외주처, 고객사) 사이의 재고 입출고 이력. LOT 한 줄 = 한 행
---          ) 구분
---            1->2 사업장    : 입고 INTP 03 (사업장이동) 중 2공장 창고(MSTWARE.FACTORYCD 07)로 들어온 것
---            2->1 사업장    : 출고 OUTTP 03 (사업장이동) 중 2공장 창고에서 나간 것
---            외주반출       : 출고 OUTTP 공통코드 REF02 = Y
---            외주재작업반출 : 출고 OUTTP 공통코드 REF05 = Y
---            외주이동       : 출고 OUTTP 공통코드 REF03 = Y
---            외주입고       : 입고 INTP  공통코드 REF02 = Y
---            출하이동       : 출고 OUTTP 공통코드 REF04 = Y
---          ) 거래처 = 사업장이동은 '1공장'. 그 밖에는 아래 순서로 처음 나오는 거래처
+--          ) 구분 (2026-12-01 공통코드 REF 대신 코드로, 사용자 지정. 이 순서로 정렬)
+--            외주반출       : 출고 OUTTP 021 (SNS → 협력사. 같은 이동의 입고 INTP 021 은 중복이라 안 봄)
+--            외주간이동     : 출고 OUTTP 022 (외주처1 → 외주처2. 입고 INTP 022 는 안 봄)
+--            외주입고       : 입고 INTP 82 (협력사 → 사내, 무상사급)
+--            출하이동       : 출고 OUTTP 01 (제품출하)
+--            사업장간이동   : 출고 OUTTP 03 중 2공장 창고(MSTWARE.FACTORYCD 07)에서 나간 것 (거래처 '2공장 → 1공장')
+--                             입고 INTP 03 중 2공장 창고로 들어온 것 (거래처 '1공장 → 2공장')
+--            구매           : 입고 INTP 01, 011 (유상사급 입고, 원소재, 상품)
+--          ) 시편수량 = 거래명세서 상세(MTRCUST_INVOICE_DETAIL.TESTQTY, 명세서번호 + LOT). 없으면 빈칸
+--          ) 거래처 = 사업장간이동은 방향 글자. 그 밖에는 아래 순서로 처음 나오는 거래처
 --            출고 : 출하 거래처(SALOUT.CUSTCD) → 그 창고의 외주처 → 같은 이동(GROUPKEY) 입고창고의 외주처 → 거래명세서 공급받는자
---            입고 : 그 창고의 외주처 → 같은 이동(GROUPKEY) 출고창고의 외주처 → 거래명세서 공급자
+--            입고 : (구매는 가입고 거래처 MTRIN.CUSTCD 먼저) 그 창고의 외주처 → 같은 이동(GROUPKEY) 출고창고의 외주처 → 거래명세서 공급자
 --          ) 명세서번호 = 거래명세서키만. 없으면 빈칸
---            출고·1->2 사업장 : COMOUT·COMIN.INVOICEKEY
---            외주입고         : 가입고의 거래명세서 번호 (COMIN.MTRINKEY → MTRIN.INVOICEKEY)
+--            출고·사업장간이동 입고 : COMOUT·COMIN.INVOICEKEY
+--            외주입고·구매          : 가입고의 거래명세서 번호 (COMIN.MTRINKEY → MTRIN.INVOICEKEY)
 --            (출하는 TML5000_R01·R02 가 출하 거래명세서 SALINVOICE 를 만들 때 COMOUT.INVOICEKEY 에 넣는다)
---          ) LIST  : 화면 그리드
---            PRINT : 리포트(SAL3002.exe S03). 결과셋 1 머리글(조회기간) 1행, 결과셋 2 LIST 와 같은 목록
+--          ) LIST  : 화면 그리드 (LOT 한 줄 = 한 행)
+--            PRINT : 리포트(SAL3002.exe S03). 결과셋 1 머리글(조회기간) 1행,
+--                    결과셋 2 = LIST 를 구분·일자·거래처·명세서번호·품목별로 합친 목록 (2026-12-01, LOT 별 아님)
 -- Create: 2026-11-17
 -- Modify: 2026-11-17 명세서번호는 거래명세서키만 (그룹키·입출고키로 대체하지 않음) (사용자 지시)
 --         2026-11-18 외주입고 명세서번호·공급자를 COMIN.INVOICEKEY 대신 MTRIN.INVOICEKEY 로 (1->2 사업장은 그대로) (사용자 지시)
+--         2026-12-01 신정수 구분을 공통코드 REF 대신 입출고유형 코드로 (외주반출 021, 외주간이동 022, 외주입고 82, 출하이동 01,
+--                    사업장간이동 03, 구매 INTP 01·011 추가), 외주재작업반출 제외, 1->2·2->1 사업장 → 사업장간이동 한 구분,
+--                    시편수량(TESTQTY) 열 추가 (사용자 지시)
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),              -- 조회 시작일
   IN $EDATE VARCHAR(10),              -- 조회 종료일
@@ -40,27 +45,26 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     LEAVE PROC;
   END IF;
 
-  -- 출고 이력 (사업장이동 2->1, 외주반출, 외주재작업반출, 외주이동, 출하이동)
+  -- 출고 이력 (외주반출 021, 외주간이동 022, 출하이동 01, 사업장간이동 03 2공장 → 1공장)
+  -- SORTNO: 1 외주반출, 2 외주간이동, 3 외주입고, 4 출하이동, 5 사업장간이동, 6 구매
   DROP TEMPORARY TABLE IF EXISTS TEMP_INOUT;
   CREATE TEMPORARY TABLE TEMP_INOUT AS
     SELECT
-        CASE
-          WHEN COMOUT.OUTTP = '03' THEN 2
-          WHEN OUTTP.REF02 = 'Y' THEN 3
-          WHEN OUTTP.REF05 = 'Y' THEN 4
-          WHEN OUTTP.REF03 = 'Y' THEN 5
-          ELSE 7
+        CASE COMOUT.OUTTP
+          WHEN '021' THEN 1
+          WHEN '022' THEN 2
+          WHEN '01'  THEN 4
+          ELSE 5
         END AS SORTNO
-      , CASE
-          WHEN COMOUT.OUTTP = '03' THEN '2->1 사업장'
-          WHEN OUTTP.REF02 = 'Y' THEN '외주반출'
-          WHEN OUTTP.REF05 = 'Y' THEN '외주재작업반출'
-          WHEN OUTTP.REF03 = 'Y' THEN '외주이동'
-          ELSE '출하이동'
+      , CASE COMOUT.OUTTP
+          WHEN '021' THEN '외주반출'
+          WHEN '022' THEN '외주간이동'
+          WHEN '01'  THEN '출하이동'
+          ELSE '사업장간이동'
         END AS GUBUN
       , COMOUT.OUTDATE AS IODATE
       , CASE
-          WHEN COMOUT.OUTTP = '03' THEN '1공장'
+          WHEN COMOUT.OUTTP = '03' THEN '2공장 → 1공장'
           ELSE COALESCE(NULLIF(SALOUT.CUSTCD, ''),
                         NULLIF(MSTWARE.CUSTCD, ''),
                         (SELECT MSTWARE2.CUSTCD
@@ -77,11 +81,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       , COMOUT.ITEMID
       , IFNULL(COMOUTLOT.LOTKEY, '') AS LOTKEY
       , IFNULL(COMOUTLOT.OUTQTY, COMOUT.OUTQTY) AS QTY
+      , NULLIF(IFNULL(DTL.TESTQTY, 0), 0) AS TESTQTY   -- 시편수량 (없으면 빈칸)
       , COMOUT.RTIME
       FROM COMOUT
-      INNER JOIN COMTYPE AS OUTTP
-        ON OUTTP.GPCD = 'OUTTP'
-       AND OUTTP.TPCD = COMOUT.OUTTP
       LEFT JOIN COMOUTLOT
         ON COMOUTLOT.OUTKEY = COMOUT.OUTKEY
       LEFT JOIN MSTWARE
@@ -92,19 +94,24 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEFT JOIN MTRCUST_INVOICE_HEADER
         ON MTRCUST_INVOICE_HEADER.INVOICEKEY = COMOUT.INVOICEKEY
        AND COMOUT.INVOICEKEY <> ''
+      LEFT JOIN MTRCUST_INVOICE_DETAIL AS DTL   -- 시편수량 (명세서번호 + LOT)
+        ON DTL.INVOICEKEY = COMOUT.INVOICEKEY
+       AND DTL.LOTKEY = COMOUTLOT.LOTKEY
+       AND COMOUT.INVOICEKEY <> ''
      WHERE COMOUT.OUTDATE BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
-       AND ((COMOUT.OUTTP = '03' AND MSTWARE.FACTORYCD = '07')
-         OR OUTTP.REF02 = 'Y' OR OUTTP.REF03 = 'Y' OR OUTTP.REF04 = 'Y' OR OUTTP.REF05 = 'Y');
+       AND (COMOUT.OUTTP IN ('021', '022', '01')
+         OR (COMOUT.OUTTP = '03' AND MSTWARE.FACTORYCD = '07'));
 
-  -- 입고 이력 (사업장이동 1->2, 외주입고)
+  -- 입고 이력 (외주입고 82, 사업장간이동 03 1공장 → 2공장, 구매 01·011)
   INSERT INTO TEMP_INOUT
     SELECT
-        CASE WHEN COMIN.INTP = '03' THEN 1 ELSE 6 END AS SORTNO
-      , CASE WHEN COMIN.INTP = '03' THEN '1->2 사업장' ELSE '외주입고' END AS GUBUN
+        CASE WHEN COMIN.INTP = '82' THEN 3 WHEN COMIN.INTP = '03' THEN 5 ELSE 6 END AS SORTNO
+      , CASE WHEN COMIN.INTP = '82' THEN '외주입고' WHEN COMIN.INTP = '03' THEN '사업장간이동' ELSE '구매' END AS GUBUN
       , COMIN.INDATE AS IODATE
       , CASE
-          WHEN COMIN.INTP = '03' THEN '1공장'
-          ELSE COALESCE(NULLIF(MSTWARE.CUSTCD, ''),
+          WHEN COMIN.INTP = '03' THEN '1공장 → 2공장'
+          ELSE COALESCE(IF(COMIN.INTP IN ('01', '011'), NULLIF(MTRIN.CUSTCD, ''), NULL),  -- 구매: 가입고 거래처
+                        NULLIF(MSTWARE.CUSTCD, ''),
                         (SELECT MSTWARE2.CUSTCD
                            FROM COMOUT
                            INNER JOIN MSTWARE AS MSTWARE2 ON MSTWARE2.WARECD = COMOUT.WARECD
@@ -115,17 +122,15 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                         NULLIF(MTRCUST_INVOICE_HEADER.CUSTCD_GIVER, ''),
                         '')
         END AS CUSTCD
-      , CASE WHEN COMIN.INTP = '03' THEN COMIN.INVOICEKEY  -- 1->2 사업장: 그대로
-             ELSE IFNULL(MTRIN.INVOICEKEY, '')               -- 외주입고: 가입고의 거래명세서 번호
+      , CASE WHEN COMIN.INTP = '03' THEN COMIN.INVOICEKEY  -- 사업장간이동: 그대로
+             ELSE IFNULL(MTRIN.INVOICEKEY, '')               -- 외주입고·구매: 가입고의 거래명세서 번호
         END AS DOCNO
       , COMIN.ITEMID
       , IFNULL(COMINLOT.LOTKEY, '') AS LOTKEY
       , IFNULL(COMINLOT.INQTY, COMIN.INQTY) AS QTY
+      , NULLIF(IFNULL(DTL.TESTQTY, 0), 0) AS TESTQTY   -- 시편수량 (없으면 빈칸)
       , COMIN.RTIME
       FROM COMIN
-      INNER JOIN COMTYPE AS INTP
-        ON INTP.GPCD = 'INTP'
-       AND INTP.TPCD = COMIN.INTP
       LEFT JOIN COMINLOT
         ON COMINLOT.INKEY = COMIN.INKEY
       LEFT JOIN MSTWARE
@@ -136,9 +141,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEFT JOIN MTRCUST_INVOICE_HEADER  -- 거래명세서 공급자 (외주입고 거래처에만 씀)
         ON MTRCUST_INVOICE_HEADER.INVOICEKEY = MTRIN.INVOICEKEY
        AND MTRIN.INVOICEKEY <> ''
+      LEFT JOIN MTRCUST_INVOICE_DETAIL AS DTL   -- 시편수량 (명세서번호 + LOT)
+        ON DTL.INVOICEKEY = IF(COMIN.INTP = '03', COMIN.INVOICEKEY, IFNULL(MTRIN.INVOICEKEY, ''))
+       AND DTL.LOTKEY = COMINLOT.LOTKEY
      WHERE COMIN.INDATE BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
-       AND ((COMIN.INTP = '03' AND MSTWARE.FACTORYCD = '07')
-         OR INTP.REF02 = 'Y');
+       AND (COMIN.INTP IN ('82', '01', '011')
+         OR (COMIN.INTP = '03' AND MSTWARE.FACTORYCD = '07'));
 
 -- *****************************************************************************
 CASE $CALLTYPE
@@ -149,7 +157,7 @@ WHEN 'LIST' THEN  -- 화면 그리드
       TEMP_INOUT.GUBUN, TEMP_INOUT.IODATE,
       IFNULL(NULLIF(MSTCUST.CUSTNM, ''), TEMP_INOUT.CUSTCD) AS CUSTNM,
       TEMP_INOUT.DOCNO, MSTITEM.ITEMCD,
-      MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, TEMP_INOUT.QTY, TEMP_INOUT.LOTKEY
+      MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, TEMP_INOUT.QTY, TEMP_INOUT.LOTKEY, TEMP_INOUT.TESTQTY
     FROM TEMP_INOUT
     LEFT JOIN MSTCUST
       ON MSTCUST.CUSTCD = TEMP_INOUT.CUSTCD
@@ -162,17 +170,21 @@ WHEN 'PRINT' THEN  -- 리포트 (SAL3002.exe S03)
 
   SELECT CONCAT('조회기간: ', LEFT($SDATE, 10), ' ~ ', LEFT($EDATE, 10)) AS PERIOD;
 
+  -- 2026-12-01 리포트는 LOT 별이 아니라 품목별 합계 (구분·일자·거래처·명세서번호·품목이 같으면 한 줄, 사용자 지시)
   SELECT
-      TEMP_INOUT.GUBUN, TEMP_INOUT.IODATE,
-      IFNULL(NULLIF(MSTCUST.CUSTNM, ''), TEMP_INOUT.CUSTCD) AS CUSTNM,
-      TEMP_INOUT.DOCNO, MSTITEM.ITEMCD,
-      MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, TEMP_INOUT.QTY, TEMP_INOUT.LOTKEY
+      MAX(TEMP_INOUT.GUBUN) AS GUBUN, TEMP_INOUT.IODATE,
+      MAX(IFNULL(NULLIF(MSTCUST.CUSTNM, ''), TEMP_INOUT.CUSTCD)) AS CUSTNM,
+      TEMP_INOUT.DOCNO, MAX(MSTITEM.ITEMCD) AS ITEMCD,
+      MAX(MSTITEM.ITEMNM) AS ITEMNM, MAX(MSTITEM.ITEMSPEC) AS ITEMSPEC,
+      SUM(TEMP_INOUT.QTY) AS QTY,
+      NULLIF(SUM(IFNULL(TEMP_INOUT.TESTQTY, 0)), 0) AS TESTQTY
     FROM TEMP_INOUT
     LEFT JOIN MSTCUST
       ON MSTCUST.CUSTCD = TEMP_INOUT.CUSTCD
     LEFT JOIN MSTITEM
       ON MSTITEM.ITEMID = TEMP_INOUT.ITEMID
-    ORDER BY TEMP_INOUT.SORTNO, TEMP_INOUT.IODATE, CUSTNM, TEMP_INOUT.DOCNO, MSTITEM.ITEMCD, TEMP_INOUT.RTIME, TEMP_INOUT.LOTKEY;
+    GROUP BY TEMP_INOUT.SORTNO, TEMP_INOUT.IODATE, TEMP_INOUT.CUSTCD, TEMP_INOUT.DOCNO, TEMP_INOUT.ITEMID
+    ORDER BY TEMP_INOUT.SORTNO, TEMP_INOUT.IODATE, CUSTNM, TEMP_INOUT.DOCNO, ITEMCD;
 
 -- ****************************************************************************
 END CASE;

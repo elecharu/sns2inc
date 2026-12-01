@@ -6,7 +6,7 @@ PROCEDURE MES_SNS2.TML5000_R01(
 -- Create: 2026-11-10 : 김영철 
 -- Modify: 2026-11-19 : 김영철 : 외주처 판매출고(TML5000_R02)를 이 화면 하나로 합침
 --         - LIST_SALODR : 1공장(06) 품목 수주(유상사급)도 같이 조회
---         - ADD_SALOUT  : 출고창고가 04S140_N(상품출하창고 유상사급)이면 SALOUTTP·OUTTP = 011, 아니면 01
+--         - ADD_SALOUT  : 출고창고가 04S140_N(상품출하창고 유상사급)이면 SALOUTTP·OUTTP = 011, 아니면 01 (2026-12-01 수주 품목 기준으로 바뀜)
 --         - LIST_SALOUT / DEL_SALOUT 추가 (발행·출하내역삭제 탭), PRINT_SALOUT 에 (유상사급) 표시값 추가
 --         2026-11-19 : 거래명세서키(INVOICEKEY) 추가 (화면·명세서에 보이는 출하번호 = INVOICEKEY, 처리 기준은 그대로 SALOUTGROUPKEY)
 --         - ADD_SALOUT   : 납품처별 출하번호마다 GETKEY('INVOICEKEY') 로 SALINVOICE·SALINVOICED 생성, COMOUT.INVOICEKEY 기록
@@ -17,6 +17,9 @@ PROCEDURE MES_SNS2.TML5000_R01(
 --         2026-12-01 : 신정수 : 출하내역삭제 탭 LOT 개별 삭제 - LIST_SALOUTLOT(출하번호의 LOT 목록), DEL_SALOUTLOT(체크한 LOT 삭제, IO_SALOUTLOT_DEL) 추가
 --                      (파라미터 추가 없음: $SALOUTGROUPKEY + $LOTKEY_LIST. 한 출하번호 안에서 같은 LOT 는 한 번만 출하되므로 둘로 출하가 정해짐)
 --                      수주 출하잔량 → 수주잔량 (문구)
+--         2026-12-01 : 신정수 : 유상사급 수주 = 2공장 수주 중 1공장(06)에만 등록된 품목 (사용자 지시)
+--                      출고구분 SALOUTTP 011/01 을 출고창고(04S140_N) 대신 수주 품목으로 수주(상세)마다 정함
+--                      LIST_SALODR·SCAN_LOT 의 매출구분(SALBCNM) = 유상사급 / 고객사 (공통코드 SD310 이름 대신)
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),    -- 납기일자 시작 (LIST_SALOUT : 출하일자 시작)
   IN $EDATE           VARCHAR(10),    -- 납기일자 끝 (LIST_SALOUT : 출하일자 끝)
@@ -74,7 +77,9 @@ WHEN 'LIST_SALODR' THEN -- 수주내역 : 2공장(71) 수주, 2공장(07)·1공�
     , SALODRD.SALQTY
     , IFNULL(OUTSUM.OUTQTY, 0) AS OUTQTY
     , SALODRD.SALQTY - IFNULL(OUTSUM.OUTQTY, 0) AS REMQTY
-    , IFNULL(GPCD('SD310', SALODR.SALBC), '') AS SALBCNM
+    -- 2026-12-01 매출구분 = 유상사급(1공장에만 등록된 품목) / 고객사 (사용자 지시, 공통코드 SD310 이름 대신)
+    , IF(NOT EXISTS (SELECT 1 FROM MSTITEM_FACTORY WHERE MSTITEM_FACTORY.ITEMID = SALODRD.ITEMID AND MSTITEM_FACTORY.FACTORYCD = '07')
+         , '유상사급', '고객사') AS SALBCNM
     , SALODRD.SALUP
   FROM SALODR
   INNER JOIN SALODRD ON SALODRD.SALODRKEY = SALODR.SALODRKEY
@@ -166,7 +171,8 @@ WHEN 'SCAN_LOT' THEN -- LOT 스캔 : 출고창고 재고 확인 → 선택한 �
     , COMLOT.LOTQTY                 -- 잔여재고량
     , IFNULL(COMLOT.HEATNO, '') AS HEATNO
     , '' AS REMARK
-    , IFNULL(GPCD('SD310', SALODR.SALBC), '') AS SALBCNM
+    , IF(NOT EXISTS (SELECT 1 FROM MSTITEM_FACTORY WHERE MSTITEM_FACTORY.ITEMID = SALODRD.ITEMID AND MSTITEM_FACTORY.FACTORYCD = '07')
+         , '유상사급', '고객사') AS SALBCNM   -- 2026-12-01 유상사급 = 1공장에만 등록된 품목
     , IFNULL(MSTWARE.WARENM, '') AS WARENM
     , SALODRD.SALUP
     , GPCD('CUSTCD', SALODR.CUSTCD) AS CUSTNM
@@ -197,8 +203,7 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
     LEAVE PROC;
   END IF;
 
-  -- 출고구분 : 유상사급 출하창고(04S140_N 상품출하창고)는 011, 그 외 고객사 출하는 01
-  SET _$OUTTP = IF($WARECD = '04S140_N', '011', '01');
+  -- 출고구분은 수주(상세)마다 아래 2 에서 정한다 (2026-12-01: 출고창고 04S140_N 기준 → 수주 품목 기준)
 
   DROP TEMPORARY TABLE IF EXISTS TEMP_OUT;
   CREATE TEMPORARY TABLE TEMP_OUT (
@@ -307,6 +312,17 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
     END IF;
 
     SET _$SALOUTKEY = GETKEY('SALOUT');
+
+    -- 출고구분 : 유상사급 수주(2공장 수주 중 1공장에만 등록된 품목)는 011, 그 외 고객사 출하는 01 (2026-12-01 사용자 지시)
+    SET _$OUTTP = IF(EXISTS (SELECT 1
+                               FROM SALODRD
+                               WHERE SALODRD.SALODRKEY = _$SALODRKEY
+                                 AND SALODRD.ODRSEQ = _$ODRSEQ
+                                 AND EXISTS (SELECT 1 FROM MSTITEM_FACTORY
+                                               WHERE MSTITEM_FACTORY.ITEMID = SALODRD.ITEMID AND MSTITEM_FACTORY.FACTORYCD = '06')
+                                 AND NOT EXISTS (SELECT 1 FROM MSTITEM_FACTORY
+                                                   WHERE MSTITEM_FACTORY.ITEMID = SALODRD.ITEMID AND MSTITEM_FACTORY.FACTORYCD = '07'))
+                   , '011', '01');
 
     SET _$CUSTCD = (SELECT SALODR.CUSTCD FROM SALODR WHERE SALODR.SALODRKEY = _$SALODRKEY);
     SET _$GROUPKEY = (SELECT TEMP_GRP.GROUPKEY FROM TEMP_GRP WHERE TEMP_GRP.CUSTCD = _$CUSTCD LIMIT 1);
