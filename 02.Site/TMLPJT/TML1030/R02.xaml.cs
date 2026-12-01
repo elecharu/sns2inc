@@ -287,6 +287,7 @@ namespace TML1030
                 PANEL_A1.Close();
                 MODEL_S1.SetValue("SDATE", MODEL_A1.GetText("RELEASEDATE"));
                 MODEL_S1.SetValue("EDATE", MODEL_A1.GetText("RELEASEDATE"));
+                MODEL_S1.SetValue("EQMCD", "");   // 라인 조회조건은 전체로 (방금 만든 불출증이 조건에 걸려 안 보이는 것을 막음)
                 EventCommand("SEARCH_RELEASE");
 
                 PrintRelease(ItsData.GetText(ds.Tables[0], 0, "RELEASEKEY"));

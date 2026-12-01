@@ -1,12 +1,11 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQM2001_R01(
 -- *****************************************************************************
 -- Comment: 부적합 판정등록 (품질팀)
 --          ) LIST_LOT    : 불량창고(재공 04S130_N, 제품 04S230_N) 현재고와 판정상태
---          ) LIST_JUDGE  : 선택 로트의 판정이력 (TQMJUDGE)
---          ) SAVE_JUDGE  : 판정 등록·수정. 한 로트를 수량 나눠 여러 건 판정할 수 있다
---                          (후처리 안 된 판정수량 합 <= 현재 재고수량)
---          ) SAVE_JUDGE_MULTI: 여러 로트 일괄판정. 로트마다 미판정수량 전부로 판정 1건씩 만든다
+--          ) LIST_JUDGE  : 판정기간의 판정이력 (TQMJUDGE, 로트 상관없이)
+--          ) SAVE_JUDGE  : 판정 등록·수정. 판정 줄마다 로트가 다를 수 있다(여러 로트 일괄판정도 이것으로).
+--                          한 로트를 수량 나눠 여러 건 판정할 수 있다 (로트마다 후처리 안 된 판정수량 합 <= 현재 재고수량)
 --          ) DELETE_JUDGE: 판정 삭제 (후처리 안 된 판정만)
 --          ) PRINT_MOVE  : 판정 1건의 공정이동표 (리포트 TQM2001.exe R01, 양식은 TML2010_R01 공정이동표와 같음)
 --          ) 판정이력만 만든다. 판정에 따른 후처리(이동·폐기·반출·양품전환)는 다른 화면에서 하고
@@ -22,21 +21,27 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    (협력사 클레임등록 TQM3001_R01 에서 씀, 파라미터 $BADCD·$BADCD_LIST 2개 추가)
 --         2026-11-12 조회조건 생산일자 삭제 (파라미터 $SDATE·$EDATE 삭제)
 --         2026-11-18 불량구분이 외주(OSC)이면 외주처(OSCCUSTCD) 필수 (파라미터 $OSCCUSTCD·$OSCCUSTCD_LIST 2개 추가)
+--         2026-12-01 신정수 판정이력을 로트별이 아니라 판정일자($JUDGEDATE)로 조회, 창고·로트·품목 컬럼 추가
+--                    SAVE_JUDGE 가 판정 줄마다 로트($LOTKEY_LIST·$WARECD_LIST)를 받아 로트별로 수량 확인
+--                    일괄판정 팝업 SAVE_JUDGE_MULTI 삭제 (파라미터는 그대로 둠 → SYSTEM_PARAMETERS 갱신 불필요)
+--         2026-12-01 신정수 재작업(REWORK) 판정 신규 등록·변경 막음 (공통코드 JUDGETP REWORK 는 USEYN = 'N')
+--         2026-12-01 신정수 판정이력을 판정일자 하루 → 판정기간으로 조회 ($JUDGEEDATE 파라미터 추가, SYSTEM_PARAMETERS 갱신 필요)
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
   IN $ITEMID VARCHAR(100),            -- 품목ID
   IN $JUDGESTT VARCHAR(10),           -- 판정상태 (공통코드 JUDGESTT: N 미판정 / P 일부판정 / Y 판정완료)
-  IN $LOTKEY VARCHAR(100),            -- 로트번호
-  IN $LOTKEY_LIST MEDIUMTEXT,         -- 일괄판정 로트번호 목록
-  IN $WARECD_LIST MEDIUMTEXT,         -- 일괄판정 창고 목록
-  IN $JUDGEDATE VARCHAR(10),          -- 일괄판정 판정일자
-  IN $JUDGETP VARCHAR(100),           -- 일괄판정 판정유형
-  IN $JUDGEBADTP VARCHAR(100),        -- 일괄판정 불량구분
-  IN $BADCD VARCHAR(100),             -- 일괄판정 발생내용 (MSTBAD.BADCD)
-  IN $OSCCUSTCD VARCHAR(100),         -- 일괄판정 외주처 (불량구분이 외주일 때)
-  IN $REMARK VARCHAR(1000),           -- 일괄판정 비고
-  IN $EMPCD VARCHAR(100),             -- 일괄판정 판정자, 공정이동표 출력자
+  IN $LOTKEY VARCHAR(100),            -- 로트번호 (미사용)
+  IN $LOTKEY_LIST MEDIUMTEXT,         -- 판정 줄마다 로트번호 목록 (SAVE_JUDGE)
+  IN $WARECD_LIST MEDIUMTEXT,         -- 판정 줄마다 창고 목록 (SAVE_JUDGE)
+  IN $JUDGEDATE VARCHAR(10),          -- 판정기간 시작일 (LIST_JUDGE 조회 조건)
+  IN $JUDGEEDATE VARCHAR(10),         -- 판정기간 종료일 (LIST_JUDGE 조회 조건)
+  IN $JUDGETP VARCHAR(100),           -- (미사용, 2026-12-01 일괄판정 팝업 삭제)
+  IN $JUDGEBADTP VARCHAR(100),        -- (미사용)
+  IN $BADCD VARCHAR(100),             -- (미사용)
+  IN $OSCCUSTCD VARCHAR(100),         -- (미사용)
+  IN $REMARK VARCHAR(1000),           -- (미사용)
+  IN $EMPCD VARCHAR(100),             -- 판정자 기본값 조회(INFO_EMP), 공정이동표 출력자
   IN $JUDGEKEY_LIST MEDIUMTEXT,       -- 판정키 목록 (신규는 ''), 공정이동표는 판정키 1개
   IN $JUDGEDATE_LIST MEDIUMTEXT,      -- 판정일자 목록
   IN $JUDGETP_LIST MEDIUMTEXT,        -- 판정유형 목록
@@ -139,10 +144,22 @@ WHEN 'LIST_LOT' THEN  -- 불량재고 목록 (grid1)
   ORDER BY BAD_LOT.WARECD, BAD_LOT.LOTKEY;
 
 -- ****************************************************************************
-WHEN 'LIST_JUDGE' THEN  -- 선택 로트의 판정이력 (grid2)
+WHEN 'LIST_JUDGE' THEN  -- 판정기간의 판정이력 (grid2, 로트 상관없이)
+
+  IF IFNULL($JUDGEDATE, '') = '' OR IFNULL($JUDGEEDATE, '') = '' THEN
+    CALL COMERR('판정기간을 입력하세요.');
+    LEAVE PROC;
+  END IF;
 
   SELECT
       TQMJUDGE.JUDGEKEY
+    , TQMJUDGE.WARECD
+    , IFNULL(MSTWARE.WARENM, TQMJUDGE.WARECD) AS WARENM
+    , TQMJUDGE.LOTKEY
+    , TQMJUDGE.ITEMID
+    , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
+    , IFNULL(MSTITEM.ITEMNM, '') AS ITEMNM
+    , IFNULL(MSTITEM.ITEMSPEC, '') AS ITEMSPEC
     , TQMJUDGE.JUDGEDATE
     , TQMJUDGE.JUDGETP
     , TQMJUDGE.JUDGEBADTP
@@ -156,15 +173,18 @@ WHEN 'LIST_JUDGE' THEN  -- 선택 로트의 판정이력 (grid2)
     , TQMJUDGE.REMARK
     , TQMJUDGE.PROCYN
   FROM TQMJUDGE
+  LEFT JOIN MSTWARE
+    ON MSTWARE.WARECD = TQMJUDGE.WARECD
+  LEFT JOIN MSTITEM
+    ON MSTITEM.ITEMID = TQMJUDGE.ITEMID
   LEFT JOIN MSTEMP
     ON MSTEMP.EMPCD = TQMJUDGE.EMPCD
   LEFT JOIN MSTBAD
     ON MSTBAD.BADCD = TQMJUDGE.BADCD
   LEFT JOIN MSTCUST
     ON MSTCUST.CUSTCD = TQMJUDGE.OSCCUSTCD
-  WHERE TQMJUDGE.LOTKEY = $LOTKEY
-    AND TQMJUDGE.WARECD = $WARECD
-  ORDER BY TQMJUDGE.JUDGEDATE, TQMJUDGE.JUDGEKEY;
+  WHERE TQMJUDGE.JUDGEDATE BETWEEN $JUDGEDATE AND $JUDGEEDATE
+  ORDER BY TQMJUDGE.JUDGEDATE, TQMJUDGE.WARECD, TQMJUDGE.LOTKEY, TQMJUDGE.JUDGEKEY;
 
 -- ****************************************************************************
 WHEN 'INFO_EMP' THEN  -- 판정자 기본값(로그인 사원) 이름
@@ -176,37 +196,27 @@ WHEN 'INFO_EMP' THEN  -- 판정자 기본값(로그인 사원) 이름
   WHERE MSTEMP.EMPCD = $EMPCD;
 
 -- ****************************************************************************
-WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
-
-  IF $LOTKEY = '' OR $WARECD = '' THEN
-    CALL COMERR('불량재고를 선택하세요.');
-    LEAVE PROC;
-  END IF;
+WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다를 수 있다)
 
   -- 신규 판정은 판정키가 '' 라서 판정키 목록만으로는 건수를 알 수 없다
-  IF LENGTH(CONCAT(IFNULL($JUDGEKEY_LIST, ''), IFNULL($JUDGEDATE_LIST, '')
+  IF LENGTH(CONCAT(IFNULL($LOTKEY_LIST, ''), IFNULL($JUDGEKEY_LIST, ''), IFNULL($JUDGEDATE_LIST, '')
                  , IFNULL($JUDGETP_LIST, ''), IFNULL($JUDGEQTY_LIST, ''))) = 0 THEN
     CALL COMERR('저장할 판정이 없습니다.');
     LEAVE PROC;
   END IF;
 
-  SELECT
-      COMLOT.ITEMID
-    , COMLOT.LOTQTY
-    INTO _$ITEMID, _$LOTQTY
-    FROM COMLOT
-    WHERE COMLOT.LOTKEY = $LOTKEY
-      AND COMLOT.WARECD = $WARECD;
-
-  IF IFNULL(_$LOTQTY, 0) <= 0 THEN
-    CALL COMERR(CONCAT('불량재고가 없습니다. 이미 후처리되었을 수 있습니다.'
-                      , '\n- 로트번호: ', $LOTKEY
-                      )
-               );
-    LEAVE PROC;
-  END IF;
+  -- 로트별 수량 확인용: 판정 줄마다 로트, 저장할 수량, 수정 전 수량(신규는 0)
+  DROP TEMPORARY TABLE IF EXISTS TEMP_JUDGE;
+  CREATE TEMPORARY TABLE TEMP_JUDGE (
+    LOTKEY VARCHAR(100) NOT NULL,
+    WARECD VARCHAR(100) NOT NULL,
+    NEWQTY DECIMAL(20, 8) NOT NULL,
+    OLDQTY DECIMAL(20, 8) NOT NULL
+  );
 
   -- 1. 판정 확인 (쓰기 전에 전부 확인)
+  SET _$LOTKEY_LIST = $LOTKEY_LIST;
+  SET _$WARECD_LIST = $WARECD_LIST;
   SET _$JUDGEKEY_LIST = $JUDGEKEY_LIST;
   SET _$JUDGEDATE_LIST = $JUDGEDATE_LIST;
   SET _$JUDGETP_LIST = $JUDGETP_LIST;
@@ -215,10 +225,10 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
   SET _$OSCCUSTCD_LIST = $OSCCUSTCD_LIST;
   SET _$JUDGEQTY_LIST = $JUDGEQTY_LIST;
   SET _$EMPCD_LIST = $EMPCD_LIST;
-  SET _$OLDQTY = 0;   -- 수정하는 판정의 기존 수량 합
-  SET _$NEWQTY = 0;   -- 저장할 판정수량 합
 
-  WHILE LENGTH(CONCAT(_$JUDGEKEY_LIST, _$JUDGEDATE_LIST, _$JUDGETP_LIST, _$JUDGEQTY_LIST)) > 0 DO
+  WHILE LENGTH(CONCAT(_$LOTKEY_LIST, _$JUDGEKEY_LIST, _$JUDGEDATE_LIST, _$JUDGETP_LIST, _$JUDGEQTY_LIST)) > 0 DO
+    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
+    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
     CALL COMSPLIT(_$JUDGEKEY_LIST, _$JUDGEKEY);
     CALL COMSPLIT(_$JUDGEDATE_LIST, _$JUDGEDATE);
     CALL COMSPLIT(_$JUDGETP_LIST, _$JUDGETP);
@@ -228,6 +238,11 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
     CALL COMSPLIT(_$JUDGEQTY_LIST, _$JUDGEQTY_TXT);
     CALL COMSPLIT(_$EMPCD_LIST, _$EMPCD);
     SET _$JUDGEQTY = CAST(IF(IFNULL(_$JUDGEQTY_TXT, '') = '', '0', _$JUDGEQTY_TXT) AS DECIMAL(20, 8));
+
+    IF IFNULL(_$LOTKEY, '') = '' OR IFNULL(_$WARECD, '') = '' THEN
+      CALL COMERR('로트번호가 없는 판정이 있습니다. 다시 조회하세요.');
+      LEAVE PROC;
+    END IF;
 
     IF IFNULL(_$JUDGEDATE, '') = '' THEN
       CALL COMERR('판정일자를 입력하세요.');
@@ -241,6 +256,17 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
 
     IF IFNULL(_$JUDGETP, '') = '' THEN
       CALL COMERR('판정유형을 선택하세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-01 재작업 판정은 새로 만들지 않는다 (이미 재작업인 판정을 그대로 다시 저장하는 것만 허용)
+    -- ) 남은 재작업 판정은 불량 양품전환(TML3001_R01)에서 처리
+    IF _$JUDGETP = 'REWORK'
+       AND NOT EXISTS (SELECT TQMJUDGE.JUDGEKEY
+                         FROM TQMJUDGE
+                         WHERE TQMJUDGE.JUDGEKEY = IFNULL(_$JUDGEKEY, '')
+                           AND TQMJUDGE.JUDGETP = 'REWORK') THEN
+      CALL COMERR('재작업 판정은 더 이상 등록할 수 없습니다. 양품 또는 불량으로 판정하세요.');
       LEAVE PROC;
     END IF;
 
@@ -273,12 +299,14 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
       LEAVE PROC;
     END IF;
 
+    SET _$OLDQTY = 0;   -- 수정하는 판정의 기존 수량 (신규는 0)
+
     IF IFNULL(_$JUDGEKEY, '') <> '' THEN
       IF NOT EXISTS (SELECT TQMJUDGE.JUDGEKEY
                        FROM TQMJUDGE
                        WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY
-                         AND TQMJUDGE.LOTKEY = $LOTKEY
-                         AND TQMJUDGE.WARECD = $WARECD) THEN
+                         AND TQMJUDGE.LOTKEY = _$LOTKEY
+                         AND TQMJUDGE.WARECD = _$WARECD) THEN
         CALL COMERR(CONCAT('판정이력이 없습니다. 다시 조회하세요.', '\n- 판정키: ', _$JUDGEKEY));
         LEAVE PROC;
       END IF;
@@ -291,32 +319,76 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
         LEAVE PROC;
       END IF;
 
-      SET _$OLDQTY = _$OLDQTY + (SELECT TQMJUDGE.JUDGEQTY
-                                   FROM TQMJUDGE
-                                   WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY);
+      SET _$OLDQTY = (SELECT TQMJUDGE.JUDGEQTY
+                        FROM TQMJUDGE
+                        WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY);
     END IF;
 
-    SET _$NEWQTY = _$NEWQTY + _$JUDGEQTY;
+    INSERT INTO TEMP_JUDGE (LOTKEY, WARECD, NEWQTY, OLDQTY)
+    VALUES (_$LOTKEY, _$WARECD, _$JUDGEQTY, _$OLDQTY);
   END WHILE;
 
-  -- 후처리 안 된 판정수량 합(수정분은 새 수량으로) <= 현재 재고수량
-  SET _$SUMQTY = IFNULL((SELECT SUM(TQMJUDGE.JUDGEQTY)
-                           FROM TQMJUDGE
-                           WHERE TQMJUDGE.LOTKEY = $LOTKEY
-                             AND TQMJUDGE.WARECD = $WARECD
-                             AND TQMJUDGE.PROCYN = 'N'), 0)
-                 - _$OLDQTY + _$NEWQTY;
+  -- 로트마다: 재고가 있어야 하고, 후처리 안 된 판정수량 합(수정분은 새 수량으로) <= 현재 재고수량
+  -- ) 걸리는 로트 하나만 찾아 알린다 (SELECT INTO 가 0건이면 값이 안 바뀌므로 먼저 비운다)
+  SET _$LOTKEY = '';
+  SET _$LOTQTY = 0;
+  SET _$SUMQTY = 0;
 
-  IF _$SUMQTY > _$LOTQTY THEN
-    CALL COMERR(CONCAT('판정수량 합계가 재고수량을 넘습니다.'
-                      , '\n- 재고수량: ', FORMAT(_$LOTQTY, 0)
-                      , '\n- 판정수량 합계: ', FORMAT(_$SUMQTY, 0)
-                      )
-               );
+  SELECT
+      LOT_CHK.LOTKEY
+    , LOT_CHK.LOTQTY
+    , LOT_CHK.SUMQTY
+    INTO _$LOTKEY, _$LOTQTY, _$SUMQTY
+    FROM (
+            SELECT
+                TEMP_JUDGE.LOTKEY
+              , MAX(IFNULL(COMLOT.LOTQTY, 0)) AS LOTQTY
+              , MAX(IFNULL(LOT_JUDGE.JUDGEQTY, 0)) - SUM(TEMP_JUDGE.OLDQTY) + SUM(TEMP_JUDGE.NEWQTY) AS SUMQTY
+            FROM TEMP_JUDGE
+            LEFT JOIN COMLOT
+              ON COMLOT.LOTKEY = TEMP_JUDGE.LOTKEY
+             AND COMLOT.WARECD = TEMP_JUDGE.WARECD
+            LEFT JOIN (
+                        -- 후처리 안 된 판정수량 합계
+                        SELECT
+                            TQMJUDGE.LOTKEY
+                          , TQMJUDGE.WARECD
+                          , SUM(TQMJUDGE.JUDGEQTY) AS JUDGEQTY
+                        FROM TQMJUDGE
+                        WHERE TQMJUDGE.PROCYN = 'N'
+                        GROUP BY TQMJUDGE.LOTKEY, TQMJUDGE.WARECD
+                      ) AS LOT_JUDGE
+              ON LOT_JUDGE.LOTKEY = TEMP_JUDGE.LOTKEY
+             AND LOT_JUDGE.WARECD = TEMP_JUDGE.WARECD
+            GROUP BY TEMP_JUDGE.LOTKEY, TEMP_JUDGE.WARECD
+         ) AS LOT_CHK
+    WHERE LOT_CHK.LOTQTY <= 0
+       OR LOT_CHK.SUMQTY > LOT_CHK.LOTQTY
+    ORDER BY LOT_CHK.LOTKEY
+    LIMIT 1;
+
+  DROP TEMPORARY TABLE IF EXISTS TEMP_JUDGE;
+
+  IF IFNULL(_$LOTKEY, '') <> '' THEN
+    IF _$LOTQTY <= 0 THEN
+      CALL COMERR(CONCAT('불량재고가 없습니다. 이미 후처리되었을 수 있습니다.'
+                        , '\n- 로트번호: ', _$LOTKEY
+                        )
+                 );
+    ELSE
+      CALL COMERR(CONCAT('판정수량 합계가 재고수량을 넘습니다.'
+                        , '\n- 로트번호: ', _$LOTKEY
+                        , '\n- 재고수량: ', FORMAT(_$LOTQTY, 0)
+                        , '\n- 판정수량 합계: ', FORMAT(_$SUMQTY, 0)
+                        )
+                 );
+    END IF;
     LEAVE PROC;
   END IF;
 
   -- 2. 저장
+  SET _$LOTKEY_LIST = $LOTKEY_LIST;
+  SET _$WARECD_LIST = $WARECD_LIST;
   SET _$JUDGEKEY_LIST = $JUDGEKEY_LIST;
   SET _$JUDGEDATE_LIST = $JUDGEDATE_LIST;
   SET _$JUDGETP_LIST = $JUDGETP_LIST;
@@ -328,7 +400,9 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
   SET _$EMPCD_LIST = $EMPCD_LIST;
   SET _$PRINTKEYS = '';
 
-  WHILE LENGTH(CONCAT(_$JUDGEKEY_LIST, _$JUDGEDATE_LIST, _$JUDGETP_LIST, _$JUDGEQTY_LIST)) > 0 DO
+  WHILE LENGTH(CONCAT(_$LOTKEY_LIST, _$JUDGEKEY_LIST, _$JUDGEDATE_LIST, _$JUDGETP_LIST, _$JUDGEQTY_LIST)) > 0 DO
+    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
+    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
     CALL COMSPLIT(_$JUDGEKEY_LIST, _$JUDGEKEY);
     CALL COMSPLIT(_$JUDGEDATE_LIST, _$JUDGEDATE);
     CALL COMSPLIT(_$JUDGETP_LIST, _$JUDGETP);
@@ -352,6 +426,12 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
     END IF;
 
     IF IFNULL(_$JUDGEKEY, '') = '' THEN
+      SET _$ITEMID = (SELECT COMLOT.ITEMID
+                        FROM COMLOT
+                        WHERE COMLOT.LOTKEY = _$LOTKEY
+                          AND COMLOT.WARECD = _$WARECD
+                        LIMIT 1);
+
       SET _$JUDGEKEY = GETKEY('JUDGEKEY');  -- 공정이동표 출력에 쓰려고 먼저 채번
 
       INSERT INTO TQMJUDGE (
@@ -372,8 +452,8 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
       VALUES (
           _$JUDGEKEY
         , _$JUDGEDATE
-        , $LOTKEY
-        , $WARECD
+        , _$LOTKEY
+        , _$WARECD
         , _$ITEMID
         , _$JUDGETP
         , _$JUDGEBADTP
@@ -400,152 +480,6 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정
           , MPRG = CALLPRG()
         WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
     END IF;
-
-    SET _$PRINTKEYS = CONCAT(_$PRINTKEYS, IF(_$PRINTKEYS = '', '', ','), _$JUDGEKEY);
-  END WHILE;
-
-  -- 저장한 판정키 (화면에서 공정이동표 출력에 씀)
-  SELECT _$PRINTKEYS AS JUDGEKEYS;
-
--- ****************************************************************************
-WHEN 'SAVE_JUDGE_MULTI' THEN  -- 여러 로트 일괄판정 (로트마다 미판정수량 전부)
-
-  IF IFNULL($LOTKEY_LIST, '') = '' THEN
-    CALL COMERR('일괄판정할 불량재고를 체크하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $JUDGEDATE = '' THEN
-    CALL COMERR('판정일자를 입력하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $EMPCD = '' THEN
-    CALL COMERR('판정자를 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $JUDGETP = '' THEN
-    CALL COMERR('판정유형을 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $JUDGETP = 'BAD' AND $JUDGEBADTP = '' THEN
-    CALL COMERR('판정유형이 불량이면 불량구분(1공장/2공장/외주)을 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $JUDGETP = 'BAD' AND $JUDGEBADTP = 'OSC' AND $OSCCUSTCD = '' THEN
-    CALL COMERR('불량구분이 외주이면 외주처를 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $JUDGETP = 'BAD' AND $BADCD = '' THEN
-    CALL COMERR('판정유형이 불량이면 발생내용을 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  -- 발생내용은 대분류 폐기(QM210I210N) 불량코드만
-  IF $JUDGETP = 'BAD' AND NOT EXISTS (SELECT MSTBAD.BADCD
-                                        FROM MSTBAD
-                                        WHERE MSTBAD.BADCD = $BADCD
-                                          AND MSTBAD.BADTP1 = 'QM210I210N') THEN
-    CALL COMERR(CONCAT('발생내용은 대분류가 폐기인 불량코드만 고를 수 있습니다.', '\n- 불량코드: ', $BADCD));
-    LEAVE PROC;
-  END IF;
-
-  -- 1. 로트마다 미판정수량 확인 (쓰기 전에 전부 확인)
-  SET _$LOTKEY_LIST = $LOTKEY_LIST;
-  SET _$WARECD_LIST = $WARECD_LIST;
-
-  WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
-    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
-    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
-
-    SET _$LOTQTY = 0;  -- SELECT INTO 가 0건이면 이전 로트 값이 남으므로 비운다
-    SELECT
-        COMLOT.LOTQTY
-      INTO _$LOTQTY
-      FROM COMLOT
-      WHERE COMLOT.LOTKEY = _$LOTKEY
-        AND COMLOT.WARECD = _$WARECD;
-
-    SET _$SUMQTY = IFNULL((SELECT SUM(TQMJUDGE.JUDGEQTY)
-                             FROM TQMJUDGE
-                             WHERE TQMJUDGE.LOTKEY = _$LOTKEY
-                               AND TQMJUDGE.WARECD = _$WARECD
-                               AND TQMJUDGE.PROCYN = 'N'), 0);
-
-    IF IFNULL(_$LOTQTY, 0) - _$SUMQTY <= 0 THEN
-      CALL COMERR(CONCAT('미판정수량이 없습니다. 다시 조회하세요.'
-                        , '\n- 로트번호: ', _$LOTKEY
-                        )
-                 );
-      LEAVE PROC;
-    END IF;
-  END WHILE;
-
-  -- 2. 저장
-  SET _$LOTKEY_LIST = $LOTKEY_LIST;
-  SET _$WARECD_LIST = $WARECD_LIST;
-
-  -- 불량이 아니면 불량구분·발생내용을 비운다
-  SET _$JUDGEBADTP = IF($JUDGETP = 'BAD', $JUDGEBADTP, '');
-  SET _$BADCD = IF($JUDGETP = 'BAD', $BADCD, '');
-  SET _$OSCCUSTCD = IF(_$JUDGEBADTP = 'OSC', $OSCCUSTCD, '');  -- 외주가 아니면 외주처를 비운다
-  SET _$PRINTKEYS = '';
-
-  WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
-    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
-    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
-
-    SELECT
-        COMLOT.ITEMID
-      , COMLOT.LOTQTY
-      INTO _$ITEMID, _$LOTQTY
-      FROM COMLOT
-      WHERE COMLOT.LOTKEY = _$LOTKEY
-        AND COMLOT.WARECD = _$WARECD;
-
-    SET _$SUMQTY = IFNULL((SELECT SUM(TQMJUDGE.JUDGEQTY)
-                             FROM TQMJUDGE
-                             WHERE TQMJUDGE.LOTKEY = _$LOTKEY
-                               AND TQMJUDGE.WARECD = _$WARECD
-                               AND TQMJUDGE.PROCYN = 'N'), 0);
-
-    SET _$JUDGEKEY = GETKEY('JUDGEKEY');  -- 공정이동표 출력에 쓰려고 먼저 채번
-
-    INSERT INTO TQMJUDGE (
-        JUDGEKEY
-      , JUDGEDATE
-      , LOTKEY
-      , WARECD
-      , ITEMID
-      , JUDGETP
-      , JUDGEBADTP
-      , OSCCUSTCD
-      , BADCD
-      , JUDGEQTY
-      , EMPCD
-      , PROCYN
-      , REMARK
-      , RTIME, REMP, RPRG)
-    VALUES (
-        _$JUDGEKEY
-      , $JUDGEDATE
-      , _$LOTKEY
-      , _$WARECD
-      , _$ITEMID
-      , $JUDGETP
-      , _$JUDGEBADTP
-      , _$OSCCUSTCD
-      , _$BADCD
-      , _$LOTQTY - _$SUMQTY
-      , $EMPCD
-      , 'N'
-      , IFNULL($REMARK, '')
-      , CALLTIME(), CALLEMP(), CALLPRG()
-    );
 
     SET _$PRINTKEYS = CONCAT(_$PRINTKEYS, IF(_$PRINTKEYS = '', '', ','), _$JUDGEKEY);
   END WHILE;

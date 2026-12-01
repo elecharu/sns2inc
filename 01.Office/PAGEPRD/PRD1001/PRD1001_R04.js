@@ -1,11 +1,12 @@
 ﻿/* PRD1001_R04: 생산관리 ▶ 주간출하계획등록 */
 /* 생산관리팀 출하계획 엑셀(수출 / 내수)을 올려 화면에 보여주고, 틀린 곳을 고친 뒤 SALOUTPLAN_W 에 저장한다. */
 /* 저장은 추가만 한다 (기존 출하계획은 지우지 않음, 2026-11-12 사용자 지시). 고치려면 메인 화면에서 삭제 후 다시 올린다. */
+/* 2026-12-01 엑셀 없이 [행추가]로 직접 입력할 수도 있다. 구분(수출/내수)은 팝업 콤보에서 고른다 */
 
 /// <reference path="../../Script/reference.js" />
 
-var CUST_LIST = [];        // 거래처 목록 (엑셀 거래처명과 가장 비슷한 거래처 찾기용, MATCH 결과셋 2)
-var UPLOAD_TP = '';        // 올린 엑셀 구분 (EXP 수출 / DOM 내수)
+var CUST_LIST = [];        // 거래처 목록 (엑셀 거래처명과 가장 비슷한 거래처 찾기용, 거래처코드 → 이름, MATCH 결과셋 2)
+var UPLOAD_TP = '';        // 지금 팝업 구분 (EXP 수출 / DOM 내수). 엑셀을 올리거나 구분 콤보를 고르면 바뀜
 
 /* 페이지 로드 시 수행 */
 ItsPage.Load = function () {
@@ -77,13 +78,68 @@ ItsButton.EventSearch = function () {
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
 
-/* 추가: 엑셀 올리기 팝업 */
+/* 추가: 출하계획 추가 팝업 (엑셀 올리기 / 행추가) */
 ItsButton.EventAdd = function () {
     UPLOAD_TP = '';
-    ItsText.SetValue('txt_OUTPLANTPNM', '');
+    ItsCombo.SetValue('cmb_OUTPLANTP_P', '');
     ItsText.SetValue('txt_FILENAME', '');
     ItsGrid.Clear('grid2');
     ItsPop.Open('pop1');
+};
+
+/* 구분 콤보: 수출/내수에 맞게 컬럼을 보인다. 줄이 있으면 지울지 묻는다 (한 번에 한 구분만 저장) */
+ItsCombo.Event('cmb_OUTPLANTP_P').onChanged = function (value) {
+    if (value == UPLOAD_TP) return;
+
+    if (ItsGrid.Length('grid2') == 0) {
+        UPLOAD_TP = value;
+        SET_COLUMNS(value);
+        return;
+    }
+
+    ItsMsg.Confirm('구분을 바꾸면 아래 목록이 지워집니다. 바꾸시겠습니까?', function () {
+        UPLOAD_TP = value;
+        ItsText.SetValue('txt_FILENAME', '');
+        ItsGrid.Clear('grid2');
+        SET_COLUMNS(value);
+    }, function () {
+        ItsCombo.SetValue('cmb_OUTPLANTP_P', UPLOAD_TP);   // 아니오: 원래 구분으로 되돌림
+    });
+};
+
+/* 행추가: 직접 입력할 빈 줄 (출하일자 = 오늘, 체크된 채로). 엑셀로 읽은 줄 뒤에도 붙일 수 있다 */
+ItsButton.Event('btn_ADDROW').onClick = function () {
+    ItsGrid.FinishEditing('grid2');
+
+    if (UPLOAD_TP == '') {
+        ItsMsg.Alert('구분(수출/내수)을 먼저 고르세요.');
+        return;
+    }
+
+    // 거래처코드를 직접 입력할 때 이름을 찾을 거래처 목록 (엑셀을 안 올렸으면 비어 있음)
+    if (CUST_LIST.length == 0) {
+        var maria = new ItsMaria('PRD1001_R04', 'MATCH');
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+        CUST_LIST = maria.storeExtend1.data;
+    }
+
+    var row = {
+        isRowCheck: true,
+        XLSROW: '',
+        OUTDATE: ItsHelper.GetYearMonthDay(),
+        CUSTNM_XLS: '', CUSTCD: '', CUSTNM: '',
+        ENDCUSTNM_XLS: '', ENDCUSTCD: '', ENDCUSTNM: '',
+        ITEMCD_XLS: '', ITEMCD: '', ITEMNM_XLS: '', ITEMNM: '', ITEMID: '',
+        PLANQTY: 0, PACKQTY: 0, PLTQTY: 0,
+        OUTTIME: '', ARRVTIME: '', REMARK: ''
+    };
+    CHECK_ROW(row);
+    ItsGrid.AddRow('grid2', undefined, row);
+    SET_COLUMNS(UPLOAD_TP);
 };
 
 /* 삭제: 체크한 출하계획 */
@@ -132,7 +188,7 @@ ItsButton.Event('btn_SAVE_PLAN').onClick = function () {
     ItsGrid.FinishEditing('grid2');
 
     if (UPLOAD_TP == '') {
-        ItsMsg.Alert('먼저 엑셀을 올리세요.');
+        ItsMsg.Alert('구분(수출/내수)을 고르고 엑셀을 올리거나 행추가로 입력하세요.');
         return;
     }
     if (!ItsGrid.HasChecked('grid2')) {
@@ -147,7 +203,8 @@ ItsButton.Event('btn_SAVE_PLAN').onClick = function () {
 
         var row = ItsGrid.GetRowData('grid2', i);
         if (row.ERRYN == 'Y') {
-            ItsMsg.Alert('엑셀 ' + row.XLSROW + '행: ' + row.MSG + '\n고치거나 체크를 끄세요.');
+            var where = (row.XLSROW != undefined && row.XLSROW !== '') ? '엑셀 ' + row.XLSROW + '행' : (i + 1) + '번째 줄';   // 행추가로 넣은 줄은 엑셀행이 없다
+            ItsMsg.Alert(where + ': ' + row.MSG + '\n고치거나 체크를 끄세요.');
             return;
         }
         if (SDATE == '' || row.OUTDATE < SDATE) SDATE = row.OUTDATE;
@@ -338,20 +395,9 @@ function READ_EXCEL(fileInput, tp) {
         $store.data = rows;
         ItsGrid.SetStore('grid2', $store);
 
-        // 수출은 고객·적입수량·파렛트수, 내수는 출하·도착시간만 쓴다
-        var isExp = (tp == 'EXP');
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'ENDCUSTNM_XLS')].visible = isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'ENDCUSTCD')].visible = isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'ENDCUSTNM')].visible = isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'PACKQTY')].visible = isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'PLTQTY')].visible = isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'OUTTIME')].visible = !isExp;
-        ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'ARRVTIME')].visible = !isExp;
-        ItsGrid.Get('grid2').refresh();
-        ItsGrid.Get('grid2').autoSizeColumns();   // 컬럼 너비를 읽은 내용에 맞춘다
-
         UPLOAD_TP = tp;
-        ItsText.SetValue('txt_OUTPLANTPNM', isExp ? '수출' : '내수');
+        ItsCombo.SetValue('cmb_OUTPLANTP_P', tp);   // 콤보 바뀜 이벤트는 안 일어남 (목록을 지우지 않게)
+        SET_COLUMNS(tp);
         ItsText.SetValue('txt_FILENAME', file.name);
 
         try { parent.wait_end(); } catch (e2) { }
@@ -359,6 +405,21 @@ function READ_EXCEL(fileInput, tp) {
         ItsMsg.Alert('엑셀 ' + rows.length + '줄을 읽었습니다. 확인 칸을 보고 고친 뒤 저장하세요.');
     };
     reader.readAsArrayBuffer(file);
+}
+
+/* 구분에 맞게 grid2 컬럼 보이기: 수출은 고객·적입수량·파렛트수, 내수는 출하·도착시간만 쓴다 */
+function SET_COLUMNS(tp) {
+    var isExp = (tp == 'EXP');
+    var $grid = ItsGrid.Get('grid2');
+    $grid.columns[ItsGrid.$colIndex('grid2', 'ENDCUSTNM_XLS')].visible = isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'ENDCUSTCD')].visible = isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'ENDCUSTNM')].visible = isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'PACKQTY')].visible = isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'PLTQTY')].visible = isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'OUTTIME')].visible = !isExp;
+    $grid.columns[ItsGrid.$colIndex('grid2', 'ARRVTIME')].visible = !isExp;
+    $grid.refresh();
+    $grid.autoSizeColumns();   // 컬럼 너비를 내용에 맞춘다
 }
 
 /* 수출 출하 확정물량 엑셀

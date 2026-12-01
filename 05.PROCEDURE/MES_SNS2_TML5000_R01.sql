@@ -14,6 +14,9 @@ PROCEDURE MES_SNS2.TML5000_R01(
 --         - DEL_SALOUT   : SALINVOICE·SALINVOICED 도 삭제
 --         - PRINT_SALOUT : [3] 에 INVOICEKEY 추가
 --         2026-11-26 : PRINT_SALOUT [2] 품목 줄을 품목 + 로트수량으로 묶어 1줄 (수량 = 합계, BOX = 로트수량, BOX 수량 = LOT 갯수)
+--         2026-12-01 : 신정수 : 출하내역삭제 탭 LOT 개별 삭제 - LIST_SALOUTLOT(출하번호의 LOT 목록), DEL_SALOUTLOT(체크한 LOT 삭제, IO_SALOUTLOT_DEL) 추가
+--                      (파라미터 추가 없음: $SALOUTGROUPKEY + $LOTKEY_LIST. 한 출하번호 안에서 같은 LOT 는 한 번만 출하되므로 둘로 출하가 정해짐)
+--                      수주 출하잔량 → 수주잔량 (문구)
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),    -- 납기일자 시작 (LIST_SALOUT : 출하일자 시작)
   IN $EDATE           VARCHAR(10),    -- 납기일자 끝 (LIST_SALOUT : 출하일자 끝)
@@ -24,7 +27,7 @@ PROCEDURE MES_SNS2.TML5000_R01(
   IN $SCANLOT         VARCHAR(100),   -- 스캔 LOT
   IN $SALODRKEY_LIST  MEDIUMTEXT,     -- 수주번호 (SCAN_LOT: 선택한 수주들 / ADD_SALOUT: 출하 행마다)
   IN $ODRSEQ_LIST     MEDIUMTEXT,     -- 수주순번
-  IN $LOTKEY_LIST     MEDIUMTEXT,     -- 출하 LOT
+  IN $LOTKEY_LIST     MEDIUMTEXT,     -- 출하 LOT (DEL_SALOUTLOT: 삭제할 LOT)
   IN $OUTQTY_LIST     MEDIUMTEXT,     -- LOT 별 출하량
   IN $REMARK_LIST     MEDIUMTEXT,     -- LOT 별 비고
   IN $SALOUTGROUPKEY  VARCHAR(50),    -- 출하번호 (거래명세서 출력·출하내역삭제: 한 번 등록한 납품처별 묶음. 묶음이 없는 옛 출하는 SALOUTKEY)
@@ -296,7 +299,7 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
                       WHERE TEMP_OUT.SALODRKEY = _$SALODRKEY AND TEMP_OUT.ODRSEQ = _$ODRSEQ);
 
     IF _$SUMQTY > _$REMQTY THEN
-      CALL COMERR(CONCAT('출하량(', FORMAT(_$SUMQTY, 0), ')이 수주 출하잔량(', FORMAT(_$REMQTY, 0), ')보다 많습니다.'
+      CALL COMERR(CONCAT('출하량(', FORMAT(_$SUMQTY, 0), ')이 수주잔량(', FORMAT(_$REMQTY, 0), ')보다 많습니다.'
                         , '\n- 수주: ', _$SALODRKEY, '-', _$ODRSEQ
                         , '\n- 품목코드: ', IFNULL((SELECT MSTITEM.ITEMCD FROM SALODRD INNER JOIN MSTITEM ON MSTITEM.ITEMID = SALODRD.ITEMID
                                                      WHERE SALODRD.SALODRKEY = _$SALODRKEY AND SALODRD.ODRSEQ = _$ODRSEQ), '')));
@@ -445,6 +448,65 @@ WHEN 'DEL_SALOUT' THEN -- 출하 삭제 : 출하번호(납품처별 묶음) 1개
   DELETE FROM SALINVOICE WHERE SALINVOICE.SALOUTGROUPKEY = $SALOUTGROUPKEY;
 
   DROP TEMPORARY TABLE IF EXISTS TEMP_DEL;
+
+-- ****************************************************************************
+WHEN 'LIST_SALOUTLOT' THEN -- 출하번호(납품처별 묶음) 1개의 LOT 목록 (출하내역삭제 탭 아래 그리드)
+
+  SELECT
+      SALOUT.SALOUTKEY
+    , SALOUTLOT.LOTKEY
+    , MSTITEM.ITEMCD
+    , MSTITEM.ITEMNM
+    , MSTITEM.ITEMSPEC
+    , SALOUTLOT.LOTQTY AS OUTQTY
+    , SALOUT.SALODRKEY
+    , SALOUT.ODRSEQ
+    , SALOUTLOT.REMARK
+  FROM SALOUT
+  INNER JOIN SALOUTLOT ON SALOUTLOT.SALOUTKEY = SALOUT.SALOUTKEY
+  LEFT JOIN MSTITEM ON MSTITEM.ITEMID = SALOUT.ITEMID
+  WHERE IFNULL(NULLIF(SALOUT.SALOUTGROUPKEY, ''), SALOUT.SALOUTKEY) = $SALOUTGROUPKEY
+    AND SALOUT.OUTYN = 'Y'
+  ORDER BY MSTITEM.ITEMCD, SALOUTLOT.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'DEL_SALOUTLOT' THEN -- 출하 LOT 개별 삭제 : 출하번호의 체크한 LOT 만 재고 복원 후 삭제 (IO_SALOUTLOT_DEL)
+
+  IF IFNULL($SALOUTGROUPKEY, '') = '' THEN
+    CALL COMERR('출하번호가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($LOTKEY_LIST, '') = '' THEN
+    CALL COMERR('삭제할 LOT 를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  WHILE LENGTH($LOTKEY_LIST) > 0 DO
+    CALL COMSPLIT($LOTKEY_LIST, _$LOTKEY);
+
+    IF IFNULL(_$LOTKEY, '') <> '' THEN
+      -- 이 출하번호 안에서 그 LOT 를 출하한 출하 (한 번 등록에 같은 LOT 는 한 번만 들어감)
+      SET _$SALOUTKEY = (SELECT SALOUT.SALOUTKEY
+                           FROM SALOUT
+                           INNER JOIN SALOUTLOT ON SALOUTLOT.SALOUTKEY = SALOUT.SALOUTKEY
+                           WHERE IFNULL(NULLIF(SALOUT.SALOUTGROUPKEY, ''), SALOUT.SALOUTKEY) = $SALOUTGROUPKEY
+                             AND SALOUT.OUTYN = 'Y'
+                             AND SALOUTLOT.LOTKEY = _$LOTKEY
+                           LIMIT 1);
+
+      IF _$SALOUTKEY IS NULL THEN
+        CALL COMERR(CONCAT('출하에 없는 LOT 입니다. 다시 조회하세요.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      CALL IO_SALOUTLOT_DEL(_$SALOUTKEY, _$LOTKEY);
+
+      IF IFNULL(@ERRMSG, '') <> '' THEN
+        LEAVE PROC;
+      END IF;
+    END IF;
+  END WHILE;
 
 -- ****************************************************************************
 WHEN 'PRINT_SALOUT' THEN -- 거래명세서 (출고부서용) : 출하번호(SALOUTGROUPKEY) 1개 = 납품처 1곳 (TMLPRINT.SAL_1). 유상사급 출하는 SUBTITLE = (유상사급)

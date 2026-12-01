@@ -6,156 +6,165 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:TML1030"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="580">
+      Width="1176" Height="576">
     <its:ItsPageTml.Resources>
-    <Style x:Key="GRID_BUTTON" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="Black" />
-        <Setter Property="Background" Value="#E6E6E6" />
-        <Setter Property="BorderBrush" Value="#A0A0A0" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="FontFamily" Value="Malgun Gothic" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Margin" Value="1,0,1,0" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-    </Style>
+        <Style x:Key="GRID_BUTTON" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="Background" Value="#E6E6E6" />
+            <Setter Property="BorderBrush" Value="#A0A0A0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Malgun Gothic" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Margin" Value="1,0,1,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="UseLayoutRounding" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
     </its:ItsPageTml.Resources>
 
-    <Canvas Background="WhiteSmoke">
+    <!-- 소모품 입고등록 (설비부품 입고 TML1010_R08 과 같은 형식): [입고등록] 발주 선택 → 품목별 입고수량(기본값 미입고량) 입력 / [입고이력] 입고 이력 조회 -->
+    <TabControl x:Name="TAB_MAIN" Width="1176" Height="576" Padding="0" BorderThickness="0" Background="Silver">
+        <TabItem Height="40">
+            <TabItem.Header>
+                <TextBlock Text="    입고등록    " FontSize="18" FontWeight="Bold"/>
+            </TabItem.Header>
+            <Canvas Background="WhiteSmoke">
 
-        <!-- 상단 조회 패널 -->
-        <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
-            <its:WrapContent Width="980" Height="30" x:Name="PANEL_S1">
-                <its:Combo Label="공장" GPCD="*FACTORYCD" Width="250" Value="{Binding FACTORYCD}" ReadOnly="True"/>
-                <its:Button Width="150" CommandName="SEARCH_PRDCONSUM" Label="소모품 재고조회"  />
-            </its:WrapContent>
-        </UserControl>
+                <!-- 발주 조회 조건 -->
+                <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
+                    <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="56">
+                        <Grid Width="1176" Height="56">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                            </Grid.ColumnDefinitions>
+                            <its:Date Grid.Column="1" Label="발주일자" LabelWidth="70" Width="220" VerticalAlignment="Center" Value="{Binding SDATE}" />
+                            <its:Date Grid.Column="2" HidenLabel="Y" Width="130" VerticalAlignment="Center" Value="{Binding EDATE}" />
+                            <its:Pop Grid.Column="4" Label="업체" LabelWidth="40" Width="250" VerticalAlignment="Center" GPCD="CUSTCD" Value="{Binding CUSTCD}" ShowKeyPad="True" />
+                            <its:Pop Grid.Column="6" Label="소모품" LabelWidth="55" Width="300" VerticalAlignment="Center" GPCD="ITEMID_CONSUM" Value="{Binding ITEMID}" ShowKeyPad="True" />
+                            <its:Button Grid.Column="8" Label="발주 조회" Width="160" Height="46" VerticalAlignment="Center" SetFontSize="18" CommandName="SEARCH_MTRODR" BackColor="SteelBlue" />
+                        </Grid>
+                    </its:WrapContent>
+                </UserControl>
 
-        <!-- 메인 소모품 현재고 그리드 -->
-        <UserControl Canvas.Left="0" Canvas.Top="30" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G1" Width="980" Height="550">
-                <its:Grid.Columns>
-                    <its:Column Width="150" FieldName="FACTORYCD" Header="공장" ALGIN="Center" Visible="False"/>
-                    <its:Column Width="150" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
-                    <its:Column Width="300" FieldName="ITEMNM" Header="소모품명" />
-                    <its:Column Width="90" FieldName="SAFEQTY" Header="안전재고" ALGIN="Right" DecimalPoint="0" />
-                    <its:Column Width="90" FieldName="LOTQTY" Header="현재고" ALGIN="Right" DecimalPoint="0" />
-                    <its:Column Width="60" FieldName="ITEMUNIT" Header="단위" ALGIN="Center" GPCD="DM150" />
-                    <its:Column Width="80" Header="입고" CellType="Button" ButtonText="입고" CommandName="POP_IN_PRDCONSUM" />
-                    <its:Column Width="80" Header="출고" CellType="Button" ButtonText="출고" CommandName="POP_OUT_PRDCONSUM" />
-                    <its:Column Width="105" Header="입출고 이력" CellType="Button" ButtonText="조회" CommandName="POP_PRDCONSUM_INOUT" />
-                </its:Grid.Columns>
-            </its:Grid>
-        </UserControl>
+                <!-- 목록 제목 -->
+                <TextBlock Canvas.Left="10" Canvas.Top="64" Text="■ 발주 목록" FontSize="16" FontWeight="Bold" />
+                <TextBlock Canvas.Left="450" Canvas.Top="64" Text="■ 발주 품목" FontSize="16" FontWeight="Bold" />
 
-        <!-- 발주 조회 및 입고 등록 팝업 -->
-        <UserControl x:Name="POP_IN" Canvas.Left="15" Canvas.Top="17" Style="{DynamicResource TML_POP}" Width="950" Height="545" Visibility="Collapsed">
-            <Grid Width="944" Height="510" Background="WhiteSmoke">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="58" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <its:WrapContent x:Name="PANEL_ODR" Margin="10,10,10,0">
-                    <its:Date Label="발주일자" LabelWidth="60" Width="184" Value="{Binding SDATE}" />
-                    <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
-                    <UserControl Width="12" />
-                    <its:Pop Label="거래처" LabelWidth="60" Width="290" GPCD="CUSTCD" Value="{Binding CUSTCD}" ShowKeyPad="True" />
-                    <UserControl Width="18" />
-                    <its:Button Label="발주조회" Width="140" Height="36" SetFontSize="16" CommandName="SEARCH_ODR_PRDCONSUM" BackColor="SteelBlue" />
-                </its:WrapContent>
-                <Grid Grid.Row="1" Margin="10,0,10,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="65*" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="35*" />
-                    </Grid.ColumnDefinitions>
-                    <Border BorderBrush="Black" BorderThickness="1" Background="White">
-                        <its:Grid x:Name="GRID_ODR" Width="590" Height="440">
-                            <its:Grid.Resources>
-                                <ResourceDictionary Source="/ITSLIB;component/00_Style/StyleGrid.xaml" />
-                            </its:Grid.Resources>
-                            <its:Grid.Columns>
-                                <its:Column Width="60" ButtonText="▶" CommandName="SEL_ODR" Header=" 선 택 " />
-                                <its:Column Width="82" FieldName="MTRODRDATE" Header="발주일자" ALGIN="Center" />
-                                <its:Column Width="180" FieldName="CUSTNM" Header="거래처" />
-                                <its:Column Width="70" FieldName="ODRQTY" Header="발주량" ALGIN="Right" DecimalPoint="0" />
-                                <its:Column Width="70" FieldName="PREV_INQTY" Header="입고량" ALGIN="Right" DecimalPoint="0" />
-                                <its:Column Width="70" FieldName="REMAINQTY" Header="발주잔량" ALGIN="Right" DecimalPoint="0" />
-                            </its:Grid.Columns>
-                        </its:Grid>
-                    </Border>
-                    <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1">
-                        <StackPanel Margin="8,30,8,0">
-                            <its:WrapContent x:Name="PANEL_IN_INFO" Width="300" Height="145">
-                                <its:Text Label="소모품코드" LabelWidth="80" Width="295" Value="{Binding ITEMCD}" ReadOnly="True" />
-                                <UserControl Width="295" Height="14" />
-                                <its:Text Label="소모품명" LabelWidth="80" Width="295" Value="{Binding ITEMNM}" ReadOnly="True" />
-                                <UserControl Width="295" Height="14" />
-                                <its:Text Label="규격" LabelWidth="80" Width="295" Value="{Binding ITEMSPEC}" ReadOnly="True" />
-                            </its:WrapContent>
-                            <its:WrapContent x:Name="PANEL_A2" Width="300" Height="235">
-                                <its:Pop x:Name="pop_IN_EMP" Label="입고자" LabelWidth="80" Width="295" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True" />
-                                <UserControl Width="295" Height="18" />
-                                <its:Date Label="입고일자" LabelWidth="80" Width="295" Value="{Binding INDATE}" />
-                                <UserControl Width="295" Height="18" />
-                                <its:Number Label="입고량" LabelWidth="80" Width="295" Value="{Binding INQTY}" ShowKeyPad="True" DecimalPoint="0" />
-                                <its:Combo x:Name="cmb_INTP" Value="{Binding INTP}" GPCD="INOUTTP_PRDCONSUM" Visibility="Collapsed" />
-                                <UserControl Width="295" Height="22" />
-                                <UserControl Width="10" />
-                                <its:Button Width="275" Height="54" Label="입고 등록" CommandName="IN_PRDCONSUM" BackColor="Green" SetFontSize="20" />
-                            </its:WrapContent>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </Grid>
-        </UserControl>
+                <!-- 좌측 발주 목록 (▶ 선택) -->
+                <UserControl Canvas.Left="0" Canvas.Top="92" Style="{DynamicResource TML_GRID}">
+                    <its:Grid x:Name="GRID_G1" Width="436" Height="444">
+                        <its:Grid.Columns>
+                            <its:Column Width="60" ButtonText="▶" CommandName="SEL_ODR" Header="선택" />
+                            <its:Column Width="95" FieldName="MTRODRDATE" Header="발주일자" ALGIN="Center" />
+                            <its:Column Width="115" FieldName="MTRODRKEY" Header="발주번호" ALGIN="Center" />
+                            <its:Column Width="80" FieldName="MTRODRSTTNM" Header="발주상태" ALGIN="Center" />
+                            <its:Column Width="85" FieldName="CUSTNM" Header="업체" />
+                        </its:Grid.Columns>
+                    </its:Grid>
+                </UserControl>
 
-        <!-- 출고 등록 팝업 -->
-        <UserControl x:Name="POP_OUT" Canvas.Left="270" Canvas.Top="131"
-                     Style="{DynamicResource TML_POP}" Width="440" Height="318" >
-            <its:WrapContent x:Name="PANEL_A3" Background="WhiteSmoke" Width="404" Margin="16">
-                <Grid Width="404">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="32" />
-                        <RowDefinition Height="16" />
-                        <RowDefinition Height="50" />
-                    </Grid.RowDefinitions>
-                    <its:Date Grid.Row="0" Label="출고일자" LabelWidth="75" Width="240" HorizontalAlignment="Left" Value="{Binding OUTDATE}" />
-                    <its:Text Grid.Row="1" Label="품목코드" LabelWidth="75" Width="404" Value="{Binding ITEMCD}" ReadOnly="True" />
-                    <its:Text Grid.Row="2" Label="품명" LabelWidth="75" Width="404" Value="{Binding ITEMNM}" ReadOnly="True" />
-                    <its:Combo Grid.Row="3" Label="출고구분" LabelWidth="75" Width="280" HorizontalAlignment="Left" Value="{Binding OUTTP}" GPCD="INOUTTP_PRDCONSUM" x:Name="cmb_OUTTP" REF01="OUT"/>
-                    <its:Number Grid.Row="4" Label="출고수량" LabelWidth="75" Width="280" HorizontalAlignment="Left" Value="{Binding OUTQTY}" ShowKeyPad="True" DecimalPoint="0" />
-                    <its:Pop Grid.Row="5" x:Name="pop_OUT_EMP" Label="출고자" LabelWidth="75" Width="404" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True" />
-                    <its:Button Grid.Row="7" Width="230" Height="50" HorizontalAlignment="Center" Label="출고 등록" CommandName="OUT_PRDCONSUM" BackColor="Orange" SetFontSize="18" />
-                </Grid>
-            </its:WrapContent>
-        </UserControl>
+                <!-- 우측 선택 발주 품목 (입고수량 칸 터치 → 키패드, 기본값 = 미입고량) -->
+                <UserControl Canvas.Left="440" Canvas.Top="92" Style="{DynamicResource TML_GRID}">
+                    <its:Grid x:Name="GRID_G2" Width="736" Height="370">
+                        <its:Grid.Columns>
+                            <its:Column Width="110" FieldName="ITEMCD" Header="소모품코드" />
+                            <its:Column Width="170" FieldName="ITEMNM" Header="소모품명" />
+                            <its:Column Width="100" FieldName="ITEMSPEC" Header="규격" />
+                            <its:Column Width="80" FieldName="MTRODRPRICE" Header="단가" ALGIN="Right" DecimalPoint="2" />
+                            <its:Column Width="75" FieldName="ODRQTY" Header="발주수량" ALGIN="Right" DecimalPoint="0" />
+                            <its:Column Width="75" FieldName="REMAINQTY" Header="미입고량" ALGIN="Right" DecimalPoint="0" />
+                            <its:Column Width="90" FieldName="INQTY" Header="입고수량" ALGIN="Right" CellType="Number" DecimalPoint="0" ShowKeyPad="Y" ReadOnly="False" />
+                            <its:Column Width="80" FieldName="MTRODRKEY" Header="발주번호" Visible="False" />
+                            <its:Column Width="80" FieldName="MTRODRSEQ" Header="발주순번" Visible="False" />
+                            <its:Column Width="80" FieldName="ITEMID" Header="품목ID" Visible="False" />
+                        </its:Grid.Columns>
+                    </its:Grid>
+                </UserControl>
 
-        <!-- 입출고 이력 팝업 -->
-        <UserControl x:Name="POP_INOUT" Canvas.Left="15" Canvas.Top="35" Style="{DynamicResource TML_POP}" Width="950" Height="510" Visibility="Collapsed">
-            <its:WrapContent x:Name="PANEL_A1" Background="WhiteSmoke" Width="944" Height="475">
-                <its:Date Label="조회일자" LabelWidth="60" Width="184" Value="{Binding SDATE}" />
-                <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
-                <UserControl Width="20" />
-                <its:Button Width="160" Height="32" Label="입출고 이력조회" CommandName="SEARCH_INOUT_PRDCONSUM" BackColor="SeaGreen" SetFontSize="16" />
-                <its:Grid x:Name="GRID_G2" Width="940" Height="430" Margin="2,5,2,0">
-                    <its:Grid.Columns>
-                        <its:Column Width="130" FieldName="INOUTDATE" Header="발생일자" ALGIN="Center" />
-                        <its:Column Width="60" FieldName="INOROUT" Header="입/출" ALGIN="Center" />
-                        <its:Column Width="220" FieldName="INOUTTPNM" Header="입출고유형" ALGIN="Center" />
-                        <its:Column Width="150" FieldName="INQTY" Header="입고량" ALGIN="Right" DecimalPoint="0" />
-                        <its:Column Width="150" FieldName="OUTQTY" Header="출고량" ALGIN="Right" DecimalPoint="0" />
-                        <its:Column Width="180" FieldName="EMPNM" Header="처리자" ALGIN="Center" />
-                    </its:Grid.Columns>
-                </its:Grid>
-            </its:WrapContent>
-        </UserControl>
+                <!-- 입고일자·입고자·입고 등록 -->
+                <UserControl Canvas.Left="440" Canvas.Top="462" Style="{DynamicResource TML_PANEL}">
+                    <its:WrapContent x:Name="PANEL_A2" Width="736" Height="74">
+                        <Grid Width="736" Height="74">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="4*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="6*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                            </Grid.ColumnDefinitions>
+                            <its:Date Grid.Column="1" Label="입고일자" LabelWidth="60" Width="208" HorizontalAlignment="Left" VerticalAlignment="Center" Value="{Binding INDATE}" />
+                            <its:Pop Grid.Column="3" x:Name="pop_IN_EMP" Label="입고자" LabelWidth="45" Width="280" HorizontalAlignment="Left" VerticalAlignment="Center" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True" />
+                            <its:Button Grid.Column="5" Width="170" Height="50" VerticalAlignment="Center" Label="입고 등록" CommandName="IN_PRDCONSUM" BackColor="Green" SetFontSize="22" />
+                        </Grid>
+                    </its:WrapContent>
+                </UserControl>
 
-    </Canvas>
+            </Canvas>
+        </TabItem>
+
+        <TabItem Height="40">
+            <TabItem.Header>
+                <TextBlock Text="    입고이력    " FontSize="18" FontWeight="Bold"/>
+            </TabItem.Header>
+            <Canvas Background="WhiteSmoke">
+
+                <!-- 입고 이력 조회 조건 -->
+                <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
+                    <its:WrapContent x:Name="PANEL_S2" Width="1176" Height="56">
+                        <Grid Width="1176" Height="56">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                            </Grid.ColumnDefinitions>
+                            <its:Date Grid.Column="1" Label="입고일자" LabelWidth="70" Width="220" VerticalAlignment="Center" Value="{Binding SDATE}" />
+                            <its:Date Grid.Column="2" HidenLabel="Y" Width="130" VerticalAlignment="Center" Value="{Binding EDATE}" />
+                            <its:Pop Grid.Column="4" Label="업체" LabelWidth="40" Width="250" VerticalAlignment="Center" GPCD="CUSTCD" Value="{Binding CUSTCD}" ShowKeyPad="True" />
+                            <its:Pop Grid.Column="6" Label="소모품" LabelWidth="55" Width="300" VerticalAlignment="Center" GPCD="ITEMID_CONSUM" Value="{Binding ITEMID}" ShowKeyPad="True" />
+                            <its:Button Grid.Column="8" Label="이력 조회" Width="160" Height="46" VerticalAlignment="Center" SetFontSize="18" CommandName="SEARCH_IN_PRDCONSUM" BackColor="SteelBlue" />
+                        </Grid>
+                    </its:WrapContent>
+                </UserControl>
+
+                <!-- 목록 제목 -->
+                <TextBlock Canvas.Left="10" Canvas.Top="64" Text="■ 입고 이력" FontSize="16" FontWeight="Bold" />
+
+                <!-- 입고 이력 -->
+                <UserControl Canvas.Left="0" Canvas.Top="92" Style="{DynamicResource TML_GRID}">
+                    <its:Grid x:Name="GRID_G3" Width="1176" Height="444">
+                        <its:Grid.Columns>
+                            <its:Column Width="100" FieldName="INOUTDATE" Header="입고일자" ALGIN="Center" />
+                            <its:Column Width="130" FieldName="MTRODRKEY" Header="발주번호" ALGIN="Center" />
+                            <its:Column Width="160" FieldName="CUSTNM" Header="업체" />
+                            <its:Column Width="130" FieldName="ITEMCD" Header="소모품코드" />
+                            <its:Column Width="230" FieldName="ITEMNM" Header="소모품명" />
+                            <its:Column Width="90" FieldName="INQTY" Header="입고수량" ALGIN="Right" DecimalPoint="0" />
+                            <its:Column Width="100" FieldName="EMPNM" Header="입고자" ALGIN="Center" />
+                            <its:Column Width="160" FieldName="RTIME" Header="등록시간" ALGIN="Center" />
+                            <its:Column Width="80" FieldName="INOUTKEY" Header="입고키" Visible="False" />
+                        </its:Grid.Columns>
+                    </its:Grid>
+                </UserControl>
+
+            </Canvas>
+        </TabItem>
+    </TabControl>
 </its:ItsPageTml>

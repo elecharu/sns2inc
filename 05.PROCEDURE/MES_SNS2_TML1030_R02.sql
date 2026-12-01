@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML1030_R02(
 --          2026-11-04 : 김영철 LIST_POP_ITEM·ADD_RELEASE 소모공구류(ITEMCG DM100990)만
 --          2026-11-04 : 김영철 PRINT_RELEASE 에 확정자(EMPNM_CONFIRM) 추가 (불출증 S & S 칸)
 --          2026-11-05 : 김영철 LIST_RELEASE 색상 변경 (수령 = 초록·흰 글씨, 확정 = 하늘색)
+--          2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가, 서명칸 명칭 변경(대구텍/수령자/최종확인), PRINT_RELEASE 상세에 수령수량(RECQTY) 추가
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
@@ -64,6 +65,7 @@ WHEN 'LIST_RELEASE' THEN  -- 불출증 헤더 조회 (불출일자 기간)
   LEFT JOIN MSTEMP
     ON MSTEMP.EMPCD = OSCCONSUM_RELEASE_FORM.EMPCD_RELEASE
   WHERE OSCCONSUM_RELEASE_FORM.RELEASEDATE BETWEEN $SDATE AND $EDATE
+    AND (IFNULL($EQMCD, '') = '' OR OSCCONSUM_RELEASE_FORM.EQMCD = $EQMCD)   -- 라인 조회조건 (빈 값 = 전체)
   ORDER BY OSCCONSUM_RELEASE_FORM.RELEASEDATE DESC, OSCCONSUM_RELEASE_FORM.RELEASEKEY DESC;
 
 -- *****************************************************************************
@@ -227,7 +229,7 @@ WHEN 'PRINT_RELEASE' THEN  -- 불출증 출력 (1번째 = 헤더, 2번째 = 상�
     LEAVE PROC;
   END IF;
 
-  -- 서명칸: 대구텍 = 불출자, 요청자 = 수령자, S & S = 확정자 (안 했으면 '')
+  -- 서명칸: 대구텍 = 불출자, 수령자 = 수령자, 최종확인 = 확정자 (안 했으면 '')
   -- 웹 수령확정(MST3001_R06) 출력물(04.Report MST3001 R06A)도 이것을 씀
   SELECT
       OSCCONSUM_RELEASE_FORM.RELEASEKEY
@@ -250,7 +252,10 @@ WHEN 'PRINT_RELEASE' THEN  -- 불출증 출력 (1번째 = 헤더, 2번째 = 상�
   SELECT
       IF(IFNULL(MSTITEM.ITEMSPEC, '') = '', IFNULL(MSTITEM.ITEMNM, ''), MSTITEM.ITEMSPEC) AS ITEMSPEC
     , OSCCONSUM_RELEASE_FORM_DETAIL.RELQTY
+    , IF(OSCCONSUM_RELEASE_FORM.RECIEVEDATE = '', NULL, OSCCONSUM_RELEASE_FORM_DETAIL.RECQTY) AS RECQTY   -- 수령수량 (수령 전이면 빈칸)
   FROM OSCCONSUM_RELEASE_FORM_DETAIL
+  INNER JOIN OSCCONSUM_RELEASE_FORM
+    ON OSCCONSUM_RELEASE_FORM.RELEASEKEY = OSCCONSUM_RELEASE_FORM_DETAIL.RELEASEKEY
   LEFT JOIN MSTITEM
     ON MSTITEM.ITEMID = OSCCONSUM_RELEASE_FORM_DETAIL.ITEMID
   WHERE OSCCONSUM_RELEASE_FORM_DETAIL.RELEASEKEY = $RELEASEKEY

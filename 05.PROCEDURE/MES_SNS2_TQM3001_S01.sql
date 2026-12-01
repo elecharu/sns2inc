@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQM3001_S01(
 -- *****************************************************************************
 -- Comment: 협력사 불량조회 (품질팀) - "협력업체 불량 현황" 양식
@@ -9,6 +9,8 @@ PROCEDURE MES_SNS2.TQM3001_S01(
 --          ) 목표(PPM)·주요 ISSUE 및 대책은 칸만 두고 빈 값 (2026-11-10 사용자 지시)
 -- Create: 2026-11-10
 -- Modify: 2026-11-18 불량구분 외주는 판정 외주처(TQMJUDGE.OSCCUSTCD)명을 협력업체로 (사용자 지시)
+--         2026-12-01 신정수 불량구분 1공장(FAC1) 폐지 → 1공장은 외주(OSC) + 외주처 1공장 거래처 '20000000'.
+--                    1공장을 맨 앞에 두는 정렬을 FAC1 또는 외주처 '20000000' 으로 (1공장 거래처코드가 바뀌면 같이 고칠 것)
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),       -- 조회월 (YYYY-MM)
 -- *****************************************************************************
@@ -76,6 +78,7 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
            , TQMJUDGE.ITEMID
            , TQMJUDGE.JUDGEQTY
            , TQMJUDGE.JUDGEBADTP
+           , IF(TQMJUDGE.JUDGEBADTP = 'FAC1' OR TQMJUDGE.OSCCUSTCD = '20000000', 'Y', 'N') AS FAC1YN  -- 1공장 (맨 앞 정렬용)
            , CASE
                WHEN TQMJUDGE.JUDGEBADTP = 'OSC' AND TQMJUDGE.OSCCUSTCD <> ''
                  THEN IFNULL(OSCCUST.CUSTNM, TQMJUDGE.OSCCUSTCD)                 -- 판정 때 고른 외주처
@@ -106,7 +109,7 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
   LEFT JOIN MSTITEM
     ON MSTITEM.ITEMID = JUDGE_BAD.ITEMID
   GROUP BY JUDGE_BAD.CUSTNM, JUDGE_BAD.ITEMID, MSTITEM.ITEMCD, MSTITEM.ITEMNM
-  ORDER BY MIN(IF(JUDGE_BAD.JUDGEBADTP = 'FAC1', 0, 1)), JUDGE_BAD.CUSTNM, MSTITEM.ITEMCD
+  ORDER BY MIN(IF(JUDGE_BAD.FAC1YN = 'Y', 0, 1)), JUDGE_BAD.CUSTNM, MSTITEM.ITEMCD
   ;
 
 -- ****************************************************************************

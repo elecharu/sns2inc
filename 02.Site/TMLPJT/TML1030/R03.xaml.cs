@@ -229,7 +229,7 @@ namespace TML1030
 
                 ShowMessageBox("DEL_RECEIVE", cnt + "건 수령을 삭제하시겠습니까?");
             }
-            // 불출증 출력 (재발행, 선택한 불출증)
+            // 수령증 출력 (재발행, 선택한 불출증)
             else if (commandName == "PRINT_RELEASE")
             {
                 if (MODEL_G1.ModelCount <= 0 || MODEL_G1.CurrentIndex < 0)
@@ -242,7 +242,7 @@ namespace TML1030
             }
         }
 
-        // 불출증 출력 (A4, 확인창 없이 POP 에서 고른 프린터로 바로 인쇄). 불출 화면(TML1030_R02)과 같은 양식(TMLPRINT.OSC_1)·프로시저를 쓴다
+        // 수령증 출력 (A4, 확인창 없이 POP 에서 고른 프린터로 바로 인쇄). 불출 화면(TML1030_R02)과 같은 양식(TMLPRINT.OSC_1)·프로시저를 쓰되 제목만 공구수령증
         // 수령된 불출증이면 요청자 칸 = 수령자
         private void PrintRelease(string releaseKey)
         {
@@ -258,11 +258,12 @@ namespace TML1030
             try
             {
                 TMLPRINT.OSC_1 rpt = new TMLPRINT.OSC_1(ds);
+                rpt.SetTitle("공구수령증");   // 수령 화면에서는 수령증으로 출력
                 rpt.PrintDirect(ItsPrinter.BarcodePrintName);
             }
             catch (Exception ex)
             {
-                ShowMessageBox("", "불출증 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+                ShowMessageBox("", "수령증 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
             }
         }
 
@@ -271,7 +272,7 @@ namespace TML1030
         {
             base.EventMessageResult(commandName);
 
-            // 수령 → 팝업 닫고 다시 조회 → 불출증 출력 (요청자 칸 = 수령자)
+            // 수령 → 팝업 닫고 다시 조회 → 수령증 출력 (수령자 칸 = 수령자, 수령수량 표시)
             if (commandName == "ADD_RECEIVE")
             {
                 string releaseKey = MODEL_A1.GetText("RELEASEKEY");
@@ -293,6 +294,7 @@ namespace TML1030
                 }
 
                 PANEL_A1.Close();
+                MODEL_S1.SetValue("EQMCD", "");   // 라인 조회조건은 전체로 (방금 수령한 불출증이 조건에 걸려 안 보이는 것을 막음)
                 EventCommand("SEARCH_RELEASE");
 
                 PrintRelease(releaseKey);

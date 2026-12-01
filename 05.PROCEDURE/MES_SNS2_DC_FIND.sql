@@ -248,30 +248,26 @@ ELSEIF $GPCD = 'CUSTCD2_HEAD' THEN
     FROM MSTCUST
     WHERE MSTCUST.CUSTCD = $KEYWORD;
 -- *****************************************************************************
-  ELSEIF $GPCD = 'CUSTCD_OSC_HEAD' THEN -- 외주처 (2026-11-18 신정수)
-  
+  ELSEIF $GPCD = 'CUSTCD_OSC_HEAD' THEN -- 외주처 (2026-11-18 신정수, 부적합 판정등록 TQM2001_R01)
+                                         -- 2026-12-01 신정수 라인 외주처만 → 사용 중인 전체 거래처 (1공장도 여기서 고름)
+
     SELECT '거래처코드' AS CODE, '거래처명' AS NAME;
     SELECT 100 AS CODE, 300 AS NAME;
 
   ELSEIF $GPCD = 'CUSTCD_OSC_LIST' THEN
 
     SELECT MSTCUST.CUSTCD AS CODE, MSTCUST.CUSTNM AS NAME
-    FROM MSTLINE
-    INNER JOIN MSTCUST
-      ON MSTCUST.CUSTCD = MSTLINE.OSCCUSTCD
-    WHERE MSTLINE.FACTORYCD = '07'
-      AND MSTCUST.USEYN = 'Y'
+    FROM MSTCUST
+    WHERE MSTCUST.USEYN = 'Y'
       AND (MSTCUST.CUSTCD LIKE CONCAT('%', $KEYWORD, '%')
         OR MSTCUST.CUSTNM LIKE CONCAT('%', $KEYWORD, '%')
       )
-    LIMIT _$LIMIT; 
+    ORDER BY MSTCUST.CUSTNM;  -- 전체가 다 뜨도록 LIMIT(기본 100건) 없음
 
   ELSEIF $GPCD = 'CUSTCD_OSC_INFO' THEN
 
     SELECT MSTCUST.CUSTCD AS CODE, MSTCUST.CUSTNM AS NAME
-    FROM MSTLINE
-    INNER JOIN MSTCUST
-      ON MSTCUST.CUSTCD = MSTLINE.OSCCUSTCD
+    FROM MSTCUST
     WHERE MSTCUST.CUSTCD = $KEYWORD;
 -- *****************************************************************************
   ELSEIF $GPCD = 'CUSTCD_OSC2_HEAD' THEN -- 유상사급 외주처 : 유상사급 발주(MTRODR.ODRBC = MM100900)의 거래처 (TML1010_R06 유상사급 자재이동, 2026-11-23)

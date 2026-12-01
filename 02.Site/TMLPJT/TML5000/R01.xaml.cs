@@ -29,6 +29,7 @@ namespace TML5000
         ItsModelPanel MODEL_S4 = new ItsModelPanel();   // [출하내역삭제] 탭 조회조건
         ItsModelGrid MODEL_G3 = new ItsModelGrid();     // [발행] 출하 목록 (출하번호별)
         ItsModelGrid MODEL_G4 = new ItsModelGrid();     // [출하내역삭제] 출하 목록 (출하번호별)
+        ItsModelGrid MODEL_G5 = new ItsModelGrid();     // [출하내역삭제] 고른 출하번호의 LOT 목록 (2026-12-01)
 
         public R01()
         {
@@ -50,6 +51,8 @@ namespace TML5000
             MODEL_S4.InitData();
             MODEL_G3.Binding(GRID_G3);
             MODEL_G4.Binding(GRID_G4);
+            MODEL_G5.Binding(GRID_G5);
+            MODEL_G4.EventRowChanged += MODEL_G4_EventRowChanged;
 
             // 출하 LOT 그리드는 정렬 끔: ITSLIB 그리드가 셀 값이 바뀌면 화면 순서(RowHandle)로 데이터 행을 찾아 편집을 확정해서
             // 정렬하면 고친 행이 확정되지 않음 (TML1010 R01 BOX 그리드와 같은 문제)
@@ -84,6 +87,23 @@ namespace TML5000
             {
                 MODEL_G2.Clear();
             }
+        }
+
+        // [출하내역삭제] 출하번호 선택 → 그 출하번호의 LOT 목록 (2026-12-01)
+        private void MODEL_G4_EventRowChanged(int rowIndex)
+        {
+            MODEL_G5.Clear();
+            if (rowIndex < 0 || rowIndex >= MODEL_G4.ModelCount) return;
+
+            ItsMaria.Set("TML5000_R01", "LIST_SALOUTLOT");
+            ItsMaria.AddOne("SALOUTGROUPKEY", MODEL_G4.GetText(rowIndex, "GROUPKEY"));
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+            MODEL_G5.SetData(ds.Tables[0]);
         }
 
         // 선택(체크)한 수주 (같은 수주번호·순번은 한 번만)
@@ -149,6 +169,16 @@ namespace TML5000
                 }
 
                 grid.SetData(ds.Tables[0]);
+
+                // [출하내역삭제] 첫 줄(또는 고른 줄)의 LOT 목록
+                if (commandName == "SEARCH_HIST2")
+                {
+                    MODEL_G5.Clear();
+                    if (MODEL_G4.ModelCount > 0)
+                    {
+                        MODEL_G4_EventRowChanged(MODEL_G4.CurrentIndex < 0 ? 0 : MODEL_G4.CurrentIndex);
+                    }
+                }
             }
             // [발행] 고른 줄의 거래명세서(출고부서용) 재발행
             else if (commandName == "PRINT_HIST")
@@ -172,6 +202,33 @@ namespace TML5000
 
                 // 보이는 출하번호 = 거래명세서키(INVOICEKEY), 삭제는 출하그룹키(GROUPKEY) 기준
                 ShowMessageBox(commandName, "출하번호 " + MODEL_G4.GetText(MODEL_G4.CurrentIndex, "INVOICEKEY") + " 의 출하를 삭제합니다.\n출고한 재고가 다시 복원됩니다.");
+            }
+            // [출하내역삭제] 아래 LOT 목록에서 체크한 LOT 만 삭제 (확인 후 EventMessageResult 에서 처리, 2026-12-01)
+            else if (commandName == "DEL_HIST_LOT")
+            {
+                if (MODEL_G4.Rows.Count == 0 || MODEL_G4.CurrentIndex < 0)
+                {
+                    ShowMessageBox("", "삭제할 출하를 선택하세요.");
+                    return;
+                }
+
+                int lotCnt = 0;
+                decimal lotQty = 0;
+                for (int i = 0; i < MODEL_G5.Rows.Count; i++)
+                {
+                    if (MODEL_G5.IsChecked(i))
+                    {
+                        lotCnt++;
+                        lotQty += MODEL_G5.GetDecimal(i, "OUTQTY");
+                    }
+                }
+                if (lotCnt == 0)
+                {
+                    ShowMessageBox("", "삭제할 LOT 를 체크하세요.");
+                    return;
+                }
+
+                ShowMessageBox(commandName, "출하번호 " + MODEL_G4.GetText(MODEL_G4.CurrentIndex, "INVOICEKEY") + " 의 LOT " + lotCnt + "개, 총 " + lotQty.ToString("#,0") + " 을(를) 삭제합니다.\n출고한 재고가 다시 복원됩니다.");
             }
             // 행 삭제
             else if (commandName == "DEL_ROW")
@@ -232,7 +289,7 @@ namespace TML5000
                     decimal remQty = RemainQty(part[0], part[1]);
                     if (pair.Value > remQty)
                     {
-                        ShowMessageBox("", "출하량(" + pair.Value.ToString("#,0") + ")이 수주 출하잔량(" + remQty.ToString("#,0") + ")보다 많습니다. (" + part[0] + "-" + part[1] + ")");
+                        ShowMessageBox("", "출하량(" + pair.Value.ToString("#,0") + ")이 수주잔량(" + remQty.ToString("#,0") + ")보다 많습니다. (" + part[0] + "-" + part[1] + ")");
                         return;
                     }
                 }
@@ -257,7 +314,28 @@ namespace TML5000
                 }
 
                 EventCommand("SEARCH_HIST2");
-                EventCommand("SEARCH");   // 출하잔량 다시 조회
+                EventCommand("SEARCH");   // 수주잔량 다시 조회
+            }
+            else if (commandName == "DEL_HIST_LOT")
+            {
+                ItsMaria.Set("TML5000_R01", "DEL_SALOUTLOT");
+                ItsMaria.AddOne("SALOUTGROUPKEY", MODEL_G4.GetText(MODEL_G4.CurrentIndex, "GROUPKEY"));
+                for (int i = 0; i < MODEL_G5.Rows.Count; i++)
+                {
+                    if (MODEL_G5.IsChecked(i))
+                    {
+                        ItsMaria.AddList("LOTKEY_LIST", MODEL_G5.GetText(i, "LOTKEY"));
+                    }
+                }
+                ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                EventCommand("SEARCH_HIST2");   // 출하량·LOT수 다시 조회 (LOT 가 다 지워진 출하번호는 목록에서 빠짐)
+                EventCommand("SEARCH");         // 수주잔량 다시 조회
             }
             else if (commandName == "ADD_SALOUT")
             {

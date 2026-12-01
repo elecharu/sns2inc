@@ -27,16 +27,18 @@
 
 <%-- POP --%>
 <asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
-    <%-- 엑셀 올리기 → 화면에 표시 → 고쳐서 저장 --%>
-    <Its:pop runat="server" ID="pop1" Type="common" Title="출하계획 엑셀 올리기" Width="1500" Height="720">
+    <%-- 엑셀 올리기 또는 행추가(직접 입력) → 화면에 표시 → 고쳐서 저장 --%>
+    <Its:pop runat="server" ID="pop1" Type="common" Title="출하계획 추가" Width="1500" Height="720">
         <Its:div runat="server" Type="SplitTop" ID="pdiv1">
             <Its:button runat="server" Label="수출 엑셀 올리기" ID="btn_UPLOAD_EXP" Width="140" BackColor="CustomButton2" MarginLeft="10" MarginTop="8" MarginBottom="10" />
             <input type="file" id="file_EXP" accept=".xlsx,.xls" style="display:none;" />
             <Its:button runat="server" Label="내수 엑셀 올리기" ID="btn_UPLOAD_DOM" Width="140" BackColor="CustomButton2" MarginLeft="10" MarginTop="8" />
             <input type="file" id="file_DOM" accept=".xlsx,.xls" style="display:none;" />
-            <Its:text runat="server" Label="구분" ID="txt_OUTPLANTPNM" InputWidth="60" ReadOnly="true" MarginTop="8" />
+            <%-- 2026-12-01 구분: 엑셀을 올리면 자동으로 바뀜. 직접 입력(행추가)은 먼저 고른다 --%>
+            <Its:combo runat="server" Label="구분" ID="cmb_OUTPLANTP_P" InputWidth="70" MarginTop="8" GPCD="SELECT '' AS Label, '' AS Value UNION ALL SELECT '수출', 'EXP' UNION ALL SELECT '내수', 'DOM'" />
             <Its:text runat="server" Label="파일" ID="txt_FILENAME" InputWidth="300" ReadOnly="true" MarginTop="8" />
-            <Its:button runat="server" Label="저장" ID="btn_SAVE_PLAN" Width="100" BackColor="CustomButton2" MarginLeft="20" MarginTop="8" />
+            <Its:button runat="server" Label="행추가" ID="btn_ADDROW" Width="100" BackColor="CustomButton2" MarginLeft="20" MarginTop="8" />
+            <Its:button runat="server" Label="저장" ID="btn_SAVE_PLAN" Width="100" BackColor="CustomButton2" MarginLeft="10" MarginTop="8" />
         </Its:div>
         <Its:split runat="server" Type="Horizon" Resizeable="false" />
         <Its:div runat="server" Type="SplitDown">

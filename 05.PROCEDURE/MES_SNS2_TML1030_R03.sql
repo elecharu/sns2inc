@@ -6,9 +6,11 @@ PROCEDURE MES_SNS2.TML1030_R03(
 --          확정(CONFIRMDATE)된 불출증은 수령수량 수정·수령삭제 불가 (확정은 다른 메뉴)
 -- Create:  2026-11-04 : 김영철
 -- Modify:  2026-11-05 : 김영철 LIST_RELEASE 수령 색상 초록·흰 글씨로 변경 (확정 = 하늘색 그대로)
+-- Modify:  2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
+  IN $EQMCD           VARCHAR(100),     -- 조회 불출라인 (빈 값 = 전체)
   IN $RELEASEKEY      VARCHAR(50),      -- 불출증키 (스캔값)
   IN $RECIEVEDATE     VARCHAR(10),      -- 수령일자
   IN $EMPCD_RECIEVE   VARCHAR(100),     -- 수령자
@@ -58,6 +60,7 @@ WHEN 'LIST_RELEASE' THEN  -- 불출증 헤더 조회 (불출일자 기간)
   LEFT JOIN MSTEMP AS MSTEMP2
     ON MSTEMP2.EMPCD = OSCCONSUM_RELEASE_FORM.EMPCD_RECIEVE
   WHERE OSCCONSUM_RELEASE_FORM.RELEASEDATE BETWEEN $SDATE AND $EDATE
+    AND (IFNULL($EQMCD, '') = '' OR OSCCONSUM_RELEASE_FORM.EQMCD = $EQMCD)   -- 라인 조회조건 (빈 값 = 전체)
   ORDER BY OSCCONSUM_RELEASE_FORM.RELEASEDATE DESC, OSCCONSUM_RELEASE_FORM.RELEASEKEY DESC;
 
 -- *****************************************************************************

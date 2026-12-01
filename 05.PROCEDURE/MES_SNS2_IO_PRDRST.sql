@@ -7,7 +7,7 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --          ) 생산수량 = 사용량 합계, 불량수량 = 라인 불량(PRDLINEBAD) 합계, 양품수량 = 생산 - 불량 (실적로트는 양품수량)
 --          ) 불량이 있으면 같은 로트번호로 불량창고(제품 04S230_N, 반제품 04S130_N)에 입고 (INTP 05)
 --          ) 진행 중 비가동이 있으면 막고, 라인 비가동(PRDRSTNON)에 작업키 연결
---          ) 끝나면 라인 정보(PRDLINESCAN, PRDLINEITEM, PRDLINEEMP, PRDLINEBAD) 삭제
+--          ) 끝나면 라인 정보 중 다 쓴 투입로트(PRDLINESCAN)·라인 불량(PRDLINEBAD) 삭제 (2026-12-01, 생산품·작업자는 작업완료 때)
 --          ) 결과: 실적로트번호(LOTKEY), 양품수량(GOODQTY)
 -- Create: 2026-10-29
 -- Modify: 2026-10-29 라인 불량을 실적 불량수량·PRDRSTBAD 로 반영
@@ -20,6 +20,11 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --         2026-11-26 조립공정(I2M2000_N): 생산품 BOM 자품목이 모두 투입됐는지, 자품목별 사용량 합계 / BOM투입량이 모두 같은지 확인.
 --           생산수량 = 그 값 (자품목 1개 기준, 다른 공정은 지금처럼 사용량 합계)
 --         2026-11-30 신정수 채번한 실적로트번호가 이미 재고(COMLOT)에 있으면 알아볼 수 있는 메시지로 막음 (DB 중복키 오류 대신)
+--         2026-12-01 신정수 실적등록/작업완료 분리 (TML2010_R01 REG_RST 에서 호출, 한 작업조에 여러 번)
+--           작업지시는 작업조(라인 + 작업시작일 + 주야구분)당 1건: 있으면 그 작업지시에 작업이력·실적만 추가(ERP 작업지시는 처음 만들 때만 I)
+--             작업완료된 작업조(PRDLINEDONE)·다른 품목이면 막음. 새 작업지시 상태는 ING (작업완료 때 END)
+--           양품 0 허용 (사용량 = 불량이면 불량로트만, 양품로트 입고·재고는 만들지 않음)
+--           라인 정리: 다 쓴 투입로트(재고 0)·이번 불량만 지움. 남은 투입로트·생산품·작업자는 그대로 (작업완료 때 정리)
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -65,6 +70,9 @@ PROC: BEGIN
   DECLARE _$BASEUSE DECIMAL(20, 8);    -- 조립 체크 메시지: 기준 자품목 입력수량
   DECLARE _$DIFFRATE DECIMAL(20, 8);   -- 조립 체크 메시지: 다른 자품목 BOM투입량
   DECLARE _$DIFFUSE DECIMAL(20, 8);    -- 조립 체크 메시지: 다른 자품목 입력수량
+  DECLARE _$INSNEW CHAR(1) DEFAULT 'N';   -- 2026-12-01 이번에 작업지시를 새로 만들었는지 (ERP 작업지시 송신용)
+  DECLARE _$INSITEMID INT;                -- 2026-12-01 기존 작업지시의 품목
+  DECLARE _$INSSTT VARCHAR(100);          -- 2026-12-01 기존 작업지시의 상태
 -- *****************************************************************************
 
   -- 0. 입력 확인
@@ -292,8 +300,9 @@ PROC: BEGIN
                       AND PRDLINEBAD.PRCCD = $PRCCD
                       AND PRDLINEBAD.EQMCD = $EQMCD);
 
-  IF _$BADQTY >= _$PRODQTY THEN
-    CALL COMERR(CONCAT('불량수량이 사용량 합계보다 많거나 같습니다.'
+  -- 2026-12-01 사용량 = 불량이면 양품 0 실적으로 등록 (불량수량이 더 많을 때만 막음)
+  IF _$BADQTY > _$PRODQTY THEN
+    CALL COMERR(CONCAT('불량수량이 사용량 합계보다 많습니다.'
                       , '\n- 사용량 합계: ', FORMAT(_$PRODQTY, 0)
                       , '\n- 불량수량: ', FORMAT(_$BADQTY, 0)
                       )
@@ -321,8 +330,31 @@ PROC: BEGIN
                  AND PRDRSTNON.NONSTIME BETWEEN _$STIME AND _$ETIME
                  AND PRDRSTNON.NONETIME = ''
                  AND PRDRSTNON.PRDWORKKEY = '') THEN
-    CALL COMERR('진행 중인 비가동이 있습니다. 비가동을 종료한 후 작업완료하세요.');
+    CALL COMERR('진행 중인 비가동이 있습니다. 비가동을 종료한 후 실적등록하세요.');
     LEAVE PROC;
+  END IF;
+
+  -- 2026-12-01 작업지시는 작업조(라인 + 작업시작일 + 주야구분)당 1건: 이미 있으면 그 작업지시를 씀
+  --   (SELECT … INTO 는 줄이 없으면 경고가 나서 SET = (SELECT …) 로 읽음)
+  SET _$PRDINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
+                      WHERE PRDINS.EQMCD = $EQMCD
+                        AND PRDINS.INSDATE = $WORKSDAY
+                        AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
+                      ORDER BY PRDINS.PRDINSKEY LIMIT 1);
+  SET _$INSITEMID = (SELECT PRDINS.ITEMID FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY);
+  SET _$INSSTT = (SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY);
+
+  IF IFNULL(_$PRDINSKEY, '') <> '' THEN
+    IF _$INSSTT = 'END' THEN
+      CALL COMERR(CONCAT('이 작업조는 작업완료되었습니다. 실적을 더 등록할 수 없습니다.'
+                        , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
+      LEAVE PROC;
+    END IF;
+    IF _$INSITEMID <> $ITEMID THEN
+      CALL COMERR(CONCAT('이 작업조는 다른 품목으로 작업지시가 있습니다. 한 작업조에는 한 품목만 등록할 수 있습니다.'
+                        , '\n- 작업지시 품목: ', IFNULL((SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$INSITEMID), _$INSITEMID)));
+      LEAVE PROC;
+    END IF;
   END IF;
 
   -- 실적로트번호 (작업일 기준, 주간 D / 야간 N) - 실패하면 아무것도 쓰기 전에 끝냄
@@ -342,8 +374,10 @@ PROC: BEGIN
     LEAVE PROC;
   END IF;
 
-  -- 2. 작업지시
+  -- 2. 작업지시 (2026-12-01 작업조에 아직 없을 때만 만듦, 상태 ING → 작업완료 때 END)
+  IF IFNULL(_$PRDINSKEY, '') = '' THEN
   SET _$PRDINSKEY = GETKEY('PRDINSKEY');
+  SET _$INSNEW = 'Y';
 
   INSERT INTO PRDINS (
       PRDINSKEY
@@ -364,7 +398,7 @@ PROC: BEGIN
     , $WORKSDAY
     , _$STIME
     , _$ETIME
-    , 'END'
+    , 'ING'
     , '01'
     , $ITEMID
     , $LINECD
@@ -374,6 +408,15 @@ PROC: BEGIN
     , IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')  -- 주야구분: 야간이면 NIGHT, 주간이면 DAY
     , CALLTIME(), CALLEMP(), CALLPRG()
   );
+  ELSE
+    -- 기존 작업지시: 종료시각만 이번 실적 종료로 늘림
+    UPDATE PRDINS
+       SET PRDINS.INSETIME = GREATEST(IFNULL(PRDINS.INSETIME, ''), _$ETIME)
+         , PRDINS.MTIME = CALLTIME()
+         , PRDINS.MEMP = CALLEMP()
+         , PRDINS.MPRG = CALLPRG()
+     WHERE PRDINS.PRDINSKEY = _$PRDINSKEY;
+  END IF;
 
   -- 3. 작업이력 (작업자는 사원코드 순 첫 번째)
   SET _$PRDWORKKEY = GETKEY('PRDWORKKEY');
@@ -635,7 +678,8 @@ PROC: BEGIN
     , CALLTIME(), CALLEMP(), CALLPRG()
   );
 
-  -- 7. 실적로트 입고 + 현재고 생성
+  -- 7. 실적로트 입고 + 현재고 생성 (2026-12-01 양품이 0 이면 양품로트는 만들지 않음, 불량로트만 아래 7-1)
+  IF _$GOODQTY > 0 THEN
   SET _$INKEY = GETKEY('INKEY');
 
   INSERT INTO COMIN (
@@ -713,6 +757,7 @@ PROC: BEGIN
     , _$PRDRSTKEY
     , CALLTIME(), CALLEMP(), CALLPRG()
   );
+  END IF;   -- 양품로트 (2026-12-01)
 
   -- 7-1. 불량로트 입고 + 현재고 생성 (불량이 있을 때, 로트번호는 양품로트와 같음, 입고유형 05 생산불량등록)
   IF _$BADQTY > 0 THEN
@@ -796,10 +841,13 @@ PROC: BEGIN
   END IF;
 
   -- ERP 인터페이스 (작업지시 → 생산실적·실적LOT·소요자재·작업자·불량)
-  CALL IO_ERP_INTERFACE('PRDINS', _$PRDINSKEY, 'I');
+  --   2026-12-01 작업지시는 이번에 새로 만들었을 때만 I (작업조의 두 번째 실적부터는 생산실적만)
+  IF _$INSNEW = 'Y' THEN
+    CALL IO_ERP_INTERFACE('PRDINS', _$PRDINSKEY, 'I');
 
-  IF IFNULL(@ERRMSG, '') <> '' THEN
-    LEAVE PROC;
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
   END IF;
 
   CALL IO_ERP_INTERFACE('PRDRST', _$PRDRSTKEY, 'I');
@@ -808,24 +856,16 @@ PROC: BEGIN
     LEAVE PROC;
   END IF;
 
-  -- 8. 라인 정보 정리 (투입로트, 생산품, 작업자, 불량)
+  -- 8. 라인 정보 정리 (2026-12-01 다 쓴 투입로트와 이번 불량만. 남은 투입로트·생산품·작업자는 작업조 안에서 이어서 씀 → 작업완료 때 정리)
   DELETE
     FROM PRDLINESCAN
     WHERE PRDLINESCAN.LINECD = $LINECD
       AND PRDLINESCAN.PRCCD = $PRCCD
-      AND PRDLINESCAN.EQMCD = $EQMCD;
-
-  DELETE
-    FROM PRDLINEITEM
-    WHERE PRDLINEITEM.LINECD = $LINECD
-      AND PRDLINEITEM.PRCCD = $PRCCD
-      AND PRDLINEITEM.EQMCD = $EQMCD;
-
-  DELETE
-    FROM PRDLINEEMP
-    WHERE PRDLINEEMP.LINECD = $LINECD
-      AND PRDLINEEMP.PRCCD = $PRCCD
-      AND PRDLINEEMP.EQMCD = $EQMCD;
+      AND PRDLINESCAN.EQMCD = $EQMCD
+      AND NOT EXISTS (SELECT 1 FROM COMLOT
+                       WHERE COMLOT.LOTKEY = PRDLINESCAN.LOTKEY
+                         AND COMLOT.WARECD = PRDLINESCAN.WARECD
+                         AND COMLOT.LOTQTY > 0);
 
   DELETE
     FROM PRDLINEBAD

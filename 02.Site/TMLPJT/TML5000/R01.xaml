@@ -33,7 +33,7 @@
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="110" Header="품목명" FieldName="ITEMNM"/>
                     <its:Column Width="90" Header="규격" FieldName="ITEMSPEC"/>
-                    <its:Column Width="70" Header="출하잔량" FieldName="REMQTY" DecimalPoint="0"/>
+                    <its:Column Width="70" Header="수주잔량" FieldName="REMQTY" DecimalPoint="0"/>
                     <its:Column Width="70" Header="매출구분" FieldName="SALBCNM" ALGIN="Center"/>
                     <its:Column Width="100" Header="납품처" FieldName="CUSTNM"/>
                     <its:Column Width="80" Header="납기일자" FieldName="DLVDT" ALGIN="Center"/>
@@ -127,7 +127,9 @@
     </Canvas>
     </TabItem>
 
-    <!-- [출하내역삭제] 출하일자 기간의 출하 조회 → 고른 줄의 출하 삭제 (출고 재고 복원, ERP 삭제 송신) -->
+    <!-- [출하내역삭제] 출하일자 기간의 출하 조회 → 고른 줄의 출하 삭제 (출고 재고 복원, ERP 삭제 송신)
+         2026-12-01 아래 LOT 목록에서 체크한 LOT 만 삭제 [LOT 삭제] 추가 -->
+
     <TabItem Height="25">
     <TabItem.Header><TextBlock Text="  출하내역삭제  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
     <Canvas Background="Silver">
@@ -143,8 +145,9 @@
             </its:WrapContent>
         </UserControl>
 
+        <!-- 2026-12-01 위: 출하번호 목록 / 아래: 고른 출하번호의 LOT 목록 (체크한 LOT 만 [LOT 삭제]) -->
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="60">
-            <its:Grid x:Name="GRID_G4" Width="1056" Height="491">
+            <its:Grid x:Name="GRID_G4" Width="1056" Height="220">
                 <its:Grid.Columns>
                     <its:Column Width="100" Header="출하일자" FieldName="OUTDATE" ALGIN="Center"/>
                     <its:Column Width="160" Header="출하그룹키" FieldName="GROUPKEY" ALGIN="Center" Visible="False"/>
@@ -157,8 +160,27 @@
             </its:Grid>
         </UserControl>
 
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="280">
+            <its:Grid x:Name="GRID_G5" Width="1056" Height="271">
+                <its:Grid.Columns>
+                    <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
+                    <its:Column Width="120" Header="품목코드" FieldName="ITEMCD"/>
+                    <its:Column Width="180" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="120" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="150" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
+                    <its:Column Width="90" Header="출하량" FieldName="OUTQTY" DecimalPoint="0"/>
+                    <its:Column Width="120" Header="수주번호" FieldName="SALODRKEY" ALGIN="Center"/>
+                    <its:Column Width="60" Header="수주순번" FieldName="ODRSEQ" ALGIN="Center"/>
+                    <its:Column Width="150" Header="비고" FieldName="REMARK"/>
+                    <its:Column Width="100" Header="출하키" FieldName="SALOUTKEY" Visible="False"/>
+                </its:Grid.Columns>
+            </its:Grid>
+        </UserControl>
+
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="60" Width="120" Height="491">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                <its:Button Label="LOT 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_HIST_LOT" BackColor="Chocolate"/>
+                <UserControl Height="10"/>
                 <its:Button Label="출하 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_HIST" BackColor="IndianRed"/>
             </StackPanel>
         </UserControl>

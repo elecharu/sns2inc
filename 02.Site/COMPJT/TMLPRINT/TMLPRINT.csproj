@@ -101,6 +101,7 @@
     <Compile Include="PRD_3.Designer.cs">
       <DependentUpon>PRD_3.cs</DependentUpon>
     </Compile>
+    <Compile Include="PRD_A4.cs" />
     <Compile Include="MTR_1.cs">
       <SubType>Component</SubType>
     </Compile>

@@ -28,6 +28,7 @@ namespace TML2010
         ItsModelPanel MODEL_A1 = new ItsModelPanel(); //생산품목선택
         ItsModelPanel MODEL_A2 = new ItsModelPanel(); //불량등록
         ItsModelPanel MODEL_A3 = new ItsModelPanel(); //비가동등록
+        ItsModelPanel MODEL_A4 = new ItsModelPanel(); //작업자선택 사원 찾기 (2026-12-01, EMPFIND)
         ItsModelPanel MODEL_A5 = new ItsModelPanel(); //설비 일상점검
         ItsModelPanel MODEL_A6 = new ItsModelPanel(); //일상점검 등록·수정
         ItsModelPanel MODEL_A7 = new ItsModelPanel(); //점검값 입력(숫자)
@@ -47,6 +48,11 @@ namespace TML2010
         ItsModelGrid MODEL_G10 = new ItsModelGrid(); //자주검사 검사항목
         ItsModelGrid MODEL_G12 = new ItsModelGrid(); //공정이동표 발행 실적로트
         ItsModelGrid MODEL_G13 = new ItsModelGrid(); //실적삭제 최근 실적
+        ItsModelGrid MODEL_G14 = new ItsModelGrid(); //불량실적 (이 작업조 실적 불량, 2026-12-01)
+
+        // 2026-12-01 자주검사 등록 알림 (한 작업조에 여러 번 하는 항목): 1분마다 확인, 한 번 알린 내용은 다시 띄우지 않음
+        private System.Windows.Threading.DispatcherTimer _dueTimer;
+        private HashSet<string> _dueShown = new HashSet<string>();
 
         private string chgLinecd = ""; //BOM 불일치 시 바꿀 작업장
         private string chgPrccd = "";  //BOM 불일치 시 바꿀 공정
@@ -76,6 +82,14 @@ namespace TML2010
             MODEL_A2.Binding(PANEL_A2);
             MODEL_A2.EventValueChanged += MODEL_A2_EventValueChanged;
             MODEL_A3.Binding(PANEL_A3);
+            MODEL_A4.Binding(PANEL_A4);
+
+            // 2026-12-01 작업자 팝업 사원 찾기: 칠 때마다 거름 (입력칸 안쪽 TextBox 의 글자 바뀜)
+            TextBox empFindBox = TXT_EMPFIND.FindName("textBox") as TextBox;
+            if (empFindBox != null)
+            {
+                empFindBox.TextChanged += (s, e) => FilterEmpList(empFindBox.Text);
+            }
             MODEL_A5.Binding(PANEL_A5);
             MODEL_A6.Binding(PANEL_A6);
             MODEL_A7.Binding(PANEL_A7);
@@ -123,6 +137,7 @@ namespace TML2010
             (GRID_G10.View as TableView).CellMerge += GRID_G10_CellMerge;
             MODEL_G12.Binding(GRID_G12);
             MODEL_G13.Binding(GRID_G13);
+            MODEL_G14.Binding(GRID_G14);
 
             //공정이동표 발행 팝업 프린터 목록 (TMLMAIN 프린터 설정과 같은 방식)
             CMB_PRINT.ItemClear();
@@ -231,7 +246,8 @@ namespace TML2010
             decimal.TryParse(MODEL_B1.GetText("BADQTY"), out badqty);
 
             //양품수량 칸은 텍스트 칸 → 0 이하면 빈칸
-            MODEL_B1.SetValue("GOODQTY", sumqty - badqty > 0 ? (sumqty - badqty).ToString("#,0") : "");
+            //  2026-12-01 사용량이 있고 사용량 = 불량이면 0 (양품 0 실적으로 등록됨)
+            MODEL_B1.SetValue("GOODQTY", sumqty > 0 && sumqty - badqty >= 0 ? (sumqty - badqty).ToString("#,0") : "");
         }
 
         private void MODEL_B1_EventValueChanged(string fieldName)
@@ -247,6 +263,7 @@ namespace TML2010
                 {
                     MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
                 }
+                ListShift();   // 2026-12-01 작업조가 바뀜 (작업시작일이 같아도 주야가 바뀌면 다른 작업조)
 
                 //주야구분 명칭 예) 야간(16:00~02:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간
                 string dntpnm = CMB_DNTP.SelectedLabel;
@@ -259,6 +276,34 @@ namespace TML2010
                 MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
                 MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
             }
+            else if (fieldName == "WORKSDAY")
+            {   // 2026-12-01 작업조(작업시작일 + 주야구분)가 바뀌면 총 양품·불량수량, 불량실적 탭 다시 조회
+                ListShift();
+            }
+        }
+
+        // 2026-12-01 작업자 팝업 사원 찾기: 사원코드나 사원명에 친 글자가 들어간 줄만 보이게 (비우면 전체)
+        //   저장(SAVE_LINEEMP)은 체크한 사원으로 통째로 바꾸므로 목록을 다시 조회하지 않고 화면 안에서만 거름
+        //   (AddListGrid 는 거른 것과 상관없이 모든 줄의 체크를 넘김 → 안 보이는 기존 작업자도 지워지지 않음)
+        private void FilterEmpList(string keyword)
+        {
+            string k = (keyword ?? "").Trim();
+            if (k == "")
+            {
+                MODEL_G6.DefaultView.RowFilter = "";
+                return;
+            }
+
+            // RowFilter LIKE 의 특수문자(' [ ] * %)는 감싸서 글자 그대로 찾게 함
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (char c in k)
+            {
+                if (c == '\'') sb.Append("''");
+                else if (c == '[' || c == ']' || c == '*' || c == '%') sb.Append('[').Append(c).Append(']');
+                else sb.Append(c);
+            }
+            string esc = sb.ToString();
+            MODEL_G6.DefaultView.RowFilter = "EMPCD LIKE '%" + esc + "%' OR EMPNM LIKE '%" + esc + "%'";
         }
 
         private void MODEL_A2_EventValueChanged(string fieldName)
@@ -1013,6 +1058,75 @@ namespace TML2010
             MODEL_B1.SetValue("WORKEDAY", DateTime.Now.ToString("yyyy-MM-dd"));
 
             TXT_SCANLOT.SetFocus();
+
+            // 2026-12-01 자주검사 등록 알림 타이머 (1분마다)
+            if (_dueTimer == null)
+            {
+                _dueTimer = new System.Windows.Threading.DispatcherTimer();
+                _dueTimer.Interval = TimeSpan.FromMinutes(1);
+                _dueTimer.Tick += (s, e) => CheckPrcTestDue();
+                _dueTimer.Start();
+            }
+        }
+
+        // 2026-12-01 이 작업조(작업시작일 + 주야구분)에 등록한 실적의 총 양품·불량수량, 불량실적 탭
+        private void ListShift()
+        {
+            if (MODEL_S1.GetText("EQMCD") == "" || MODEL_B1.GetText("WORKSDAY") == "" || MODEL_B1.GetText("DNTP") == "")
+            {
+                MODEL_B1.SetValue("SUMGOOD", 0);
+                MODEL_B1.SetValue("SUMBAD", 0);
+                GRID_G14.Clear();
+                return;
+            }
+
+            ItsMaria.Set("TML2010_R01", "LIST_SHIFT");
+            ItsMaria.AddModel(MODEL_S1);
+            ItsMaria.AddModel(MODEL_B1);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+
+            MODEL_B1.SetValue("SUMGOOD", ItsData.GetDecimal(ds.Tables[0], 0, "SUMGOOD"));
+            MODEL_B1.SetValue("SUMBAD", ItsData.GetDecimal(ds.Tables[0], 0, "SUMBAD"));
+            MODEL_G14.SetData(ds.Tables[1]);
+        }
+
+        // 2026-12-01 자주검사 등록 알림: 선택된 라인·생산품의 자주검사 중 한 작업조에 여러 번 하는 항목(3회/shift·1회/1hr·1회/2hr)이
+        //   지금까지 해야 할 횟수보다 적으면 알림. 같은 항목·같은 횟수는 한 번만 (새 항목이 생기거나 해야 할 횟수가 늘면 다시)
+        //   이 화면을 보고 있을 때만, 조회 오류는 알리지 않음 (1분마다 오류창이 뜨지 않게)
+        private void CheckPrcTestDue()
+        {
+            if (ItsElement.ActiveTml != "TML2010_R01") return;
+            if (MODEL_S1.GetText("EQMCD") == "" || MODEL_S1.GetText("PRCCD") == "" || MODEL_S1.GetText("ITEMID") == "") return;
+
+            ItsMaria.Set("TML2010_R01", "CHK_DUE");
+            ItsMaria.AddModel(MODEL_S1);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError || ds == null || ds.Tables.Count == 0) return;
+
+            DataTable dt = ds.Tables[0];
+            bool hasNew = false;
+            List<string> lines = new List<string>();
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                string key = ItsData.GetText(dt, i, "WORKDATE") + "|" + ItsData.GetText(dt, i, "SHIFTNM") + "|" + MODEL_S1.GetText("EQMCD") + "|"
+                           + ItsData.GetText(dt, i, "STDCD") + "|" + ItsData.GetText(dt, i, "STDPART") + "|" + ItsData.GetText(dt, i, "PRCDETAIL") + "|"
+                           + ItsData.GetText(dt, i, "NEEDCNT");
+                if (_dueShown.Add(key)) hasNew = true;
+
+                string part = ItsData.GetText(dt, i, "STDPART");
+                lines.Add("- " + ItsData.GetText(dt, i, "STDNM") + (part != "" ? " " + part : "")
+                        + " (" + ItsData.GetText(dt, i, "STDCYCLENM") + " " + ItsData.GetText(dt, i, "DONECNT") + "/" + ItsData.GetText(dt, i, "NEEDCNT") + ")");
+            }
+            if (!hasNew) return;
+
+            ShowMessageBox("", "자주검사 등록 시간이 지났습니다. (" + ItsData.GetText(dt, 0, "WORKDATE") + " " + ItsData.GetText(dt, 0, "SHIFTNM")
+                + ", 한 횟수/해야 할 횟수)\n\n" + string.Join("\n", lines.Take(10)) + (lines.Count > 10 ? "\n외 " + (lines.Count - 10) + "건" : "")
+                + "\n\n[자주검사 등록] 버튼으로 등록하세요.");
         }
         /***************************************************************************************************************************************************************/
         public override void EventCommand(string commandName)
@@ -1044,6 +1158,43 @@ namespace TML2010
                     ShowMessageBox("", ItsMaria.ErrMessage);
                     MODEL_S1.SetValue("SCANLOT", "");
                     TXT_SCANLOT.SetFocus();
+                    return;
+                }
+
+                // 2026-12-01 GP-12·출하검사 등 라인 기준정보가 없는 공정에서 라인을 안 골랐으면
+                // 프로시저가 로트를 생산한 라인을 돌려줌 → 생산라인 콤보 목록에 있으면 넣고 같은 로트로 다시 스캔
+                if (ItsData.GetText(ds.Tables[0], 0, "RESULT") == "SET_EQM")
+                {
+                    string lotEqmcd = ItsData.GetText(ds.Tables[0], 0, "EQMCD");
+                    string scanLot = MODEL_S1.GetText("SCANLOT");
+
+                    bool inList = false;
+                    DataView lineList = CMB_EQMCD.ItemsSource as DataView;
+                    if (lineList != null)
+                    {
+                        foreach (DataRowView item in lineList)
+                        {
+                            if (item[1].ToString() == lotEqmcd) { inList = true; break; }
+                        }
+                    }
+                    if (!inList)
+                    {
+                        ShowMessageBox("", "로트를 생산한 라인(" + ItsData.GetText(ds.Tables[0], 0, "EQMNM") + ")이 생산라인 목록에 없습니다.\n생산라인을 선택하세요.");
+                        MODEL_S1.SetValue("SCANLOT", "");
+                        TXT_SCANLOT.SetFocus();
+                        return;
+                    }
+
+                    MODEL_S1.SetValue("EQMCD", lotEqmcd);   // 라인이 바뀌면 투입로트 목록 조회(LIST_INPUT)
+                    if (MODEL_S1.GetText("EQMCD") != lotEqmcd)
+                    {   // 라인이 안 들어갔으면 다시 스캔하지 않음 (같은 결과로 계속 되돌아오지 않게)
+                        ShowMessageBox("", "생산라인을 선택하세요.");
+                        MODEL_S1.SetValue("SCANLOT", "");
+                        TXT_SCANLOT.SetFocus();
+                        return;
+                    }
+                    MODEL_S1.SetValue("SCANLOT", scanLot);
+                    EventCommand("SCAN_LOT");
                     return;
                 }
 
@@ -1153,6 +1304,9 @@ namespace TML2010
 
                 // 라인 비가동 목록
                 MODEL_G4.SetData(ds.Tables[5]);
+
+                // 2026-12-01 작업조 총 양품·불량수량, 불량실적 탭
+                ListShift();
                 TXT_SCANLOT.SetFocus();
             }
             else if (commandName == "DEL_INPUT")
@@ -1160,9 +1314,39 @@ namespace TML2010
                 ShowMessageBox(commandName, "투입을 취소하시겠습니까?");
                 return;
             }
+            else if (commandName == "REG_RST")
+            {   // 2026-12-01 실적등록 (작업조 안에서 여러 번)
+                ShowMessageBox(commandName, "생산실적을 등록하시겠습니까?");
+                return;
+            }
             else if (commandName == "WORK_DONE")
-            {
-                ShowMessageBox(commandName, "작업을 완료하시겠습니까?");
+            {   // 2026-12-01 작업완료: 먼저 확인(CHK_DONE). 자주검사·일상점검 미등록, 진행 중 비가동이 있으면 내용을 보여주고 그래도 완료할지 물음
+                if (MODEL_S1.GetText("LINECD") == "" || MODEL_S1.GetText("PRCCD") == "" || MODEL_S1.GetText("EQMCD") == "")
+                {
+                    ShowMessageBox("", "생산작업장, 생산공정, 생산라인을 선택하세요.");
+                    return;
+                }
+
+                ItsMaria.Set("TML2010_R01", "CHK_DONE");
+                ItsMaria.AddModel(MODEL_S1);
+                ItsMaria.AddModel(MODEL_B1);
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                string doneMsg = ItsData.GetText(ds.Tables[0], 0, "DONEMSG").Trim();
+                string shift = MODEL_B1.GetText("WORKSDAY") + " " + (MODEL_B1.GetText("DNTP") == "PP161102N" ? "야간" : "주간");
+                if (doneMsg == "")
+                {
+                    ShowMessageBox("WORK_DONE_GO", "작업을 완료하시겠습니까? (" + shift + ")\n작업완료 후에는 이 작업조에 실적을 더 등록할 수 없습니다.");
+                }
+                else
+                {
+                    ShowMessageBox("WORK_DONE_GO", "확인되지 않은 항목이 있습니다. (" + shift + ")\n\n" + doneMsg + "\n\n그래도 작업완료 하시겠습니까?");
+                }
                 return;
             }
             else if (commandName == "POP_BAD")
@@ -1199,11 +1383,15 @@ namespace TML2010
                     return;
                 }
 
-                // 불량 탭, 불량수량만 갱신 (LIST_INPUT 을 다시 부르면 입력 중인 사용량이 지워짐)
+                // 불량 목록(팝업 왼쪽), 불량수량만 갱신 (LIST_INPUT 을 다시 부르면 입력 중인 사용량이 지워짐)
                 MODEL_G3.SetData(ds.Tables[0]);
                 MODEL_B1.SetValue("BADQTY", decimal.Parse(ItsData.GetText(ds.Tables[1], 0, "BADQTY")));
                 CalcGoodQty();
-                PANEL_A2.Close();
+
+                // 2026-12-01 팝업은 열어 두고 불량코드·불량상세·불량수량만 비워 이어서 입력 (공장·대분류·중분류는 그대로)
+                MODEL_A2.SetValue("BADCD", "");
+                MODEL_A2.SetValue("BADDETAIL", "");
+                MODEL_A2.SetValue("BADQTY", "");
             }
             else if (commandName == "DEL_BAD")
             {
@@ -1719,7 +1907,29 @@ namespace TML2010
                     return;
                 }
 
+                MODEL_A4.InitData();                   // 2026-12-01 사원 찾기 비우고 전체 목록
+                MODEL_G6.DefaultView.RowFilter = "";
                 MODEL_G6.SetData(ds.Tables[0]);
+
+                // 2026-12-01 등록된 작업자가 없으면 로그인한 사원을 체크 (목록에 없으면 줄을 추가해 체크)
+                string loginEmp = (ItsMemberShip.EMPCD ?? "").Trim();
+                if (MODEL_G6.CheckedCount == 0 && loginEmp != "")
+                {
+                    int loginRow = -1;
+                    for (int i = 0; i < MODEL_G6.Rows.Count; i++)
+                    {
+                        if (MODEL_G6.GetText(i, "EMPCD") == loginEmp) { loginRow = i; break; }
+                    }
+                    if (loginRow < 0)
+                    {
+                        loginRow = MODEL_G6.AddRow();   // 새 줄은 체크된 채로 추가됨
+                        MODEL_G6.SetValue(loginRow, "EMPCD", loginEmp);
+                        MODEL_G6.SetValue(loginRow, "EMPNM", (ItsMemberShip.EMPNM ?? "").Trim());
+                    }
+                    MODEL_G6.SetChecked(loginRow, true);
+                    MODEL_G6.SelectRow(loginRow);
+                }
+
                 PANEL_A4.Show();
             }
             else if (commandName == "SAVE_EMP")
@@ -1927,7 +2137,8 @@ namespace TML2010
                     MODEL_G12.SetValue(row, "LABELKEY", ItsData.GetText(ds.Tables[0], 0, "LABELKEY"));
                     MODEL_G12.SetChecked(row, isChecked);
 
-                    for (int i = 0; i < copies * 2; i++)   // 소라벨은 같은 라벨 2장씩 (발행매수 × 2, 2026-11-23)
+                    // 2026-12-01 A4 라벨지 4칸: 로트 하나 = 한 열(같은 라벨 위·아래 2장), 발행매수만큼 열을 반복 (PRD_A4)
+                    for (int i = 0; i < copies; i++)
                     {
                         if (ItsData.GetText(ds.Tables[0], 0, "LABELTP") == "MAGNA")
                         {
@@ -1942,7 +2153,7 @@ namespace TML2010
 
                 try
                 {
-                    TMLPRINT.PRD_3.PrintDirect(reports, printer);
+                    TMLPRINT.PRD_A4.PrintDirect(reports, printer);
                 }
                 catch (Exception ex)
                 {
@@ -2111,14 +2322,35 @@ namespace TML2010
                 MODEL_B1.SetValue("BADQTY", decimal.Parse(ItsData.GetText(ds.Tables[1], 0, "BADQTY")));
                 CalcGoodQty();
             }
-            else if (commandName == "WORK_DONE")
-            {   // 작업완료 (작업지시·작업이력·생산실적·자재출고·실적로트 입고)
-                ItsMaria.Set("TML2010_R01", "WORK_DONE");
+            else if (commandName == "REG_RST")
+            {   // 2026-12-01 실적등록 (작업지시·작업이력·생산실적·자재출고·실적로트 입고). 작업지시는 작업조당 1건
+                ItsMaria.Set("TML2010_R01", "REG_RST");
                 ItsMaria.AddModel(MODEL_S1);
                 ItsMaria.AddModel(MODEL_B1);
                 ItsMaria.AddListGridAll("LOTKEY_LIST", MODEL_G1, "LOTKEY");
                 ItsMaria.AddListGridAll("USEQTY_LIST", MODEL_G1, "USEQTY");
                 DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                // 같은 작업조에서 이어서 등록하므로 주야구분·작업일·작업시간은 그대로 둠 (작업조 = 작업시작일 + 주야구분)
+
+                // 다 쓴 투입로트·불량만 지워졌으므로 다시 조회 (남은 투입로트·생산품·작업자는 그대로)
+                EventCommand("LIST_INPUT");
+
+                PrintMove(ItsData.GetText(ds.Tables[0], 0, "LOTKEY"));
+                ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + ItsData.GetText(ds.Tables[0], 0, "LOTKEY")
+                    + (ItsData.GetDecimal(ds.Tables[0], 0, "GOODQTY") <= 0 ? "\n(양품 0, 불량만 등록)" : ""));
+            }
+            else if (commandName == "WORK_DONE_GO")
+            {   // 2026-12-01 작업완료 (확인창에서 예): 작업지시 종료 + ERP, 라인 정보(투입로트·생산품·작업자) 정리
+                ItsMaria.Set("TML2010_R01", "WORK_DONE");
+                ItsMaria.AddModel(MODEL_S1);
+                ItsMaria.AddModel(MODEL_B1);
+                ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
                     ShowMessageBox("", ItsMaria.ErrMessage);
@@ -2133,8 +2365,7 @@ namespace TML2010
                 // 라인 정보가 지워졌으므로 다시 조회 (투입로트·생산품·작업자 비워짐)
                 EventCommand("LIST_INPUT");
 
-                PrintMove(ItsData.GetText(ds.Tables[0], 0, "LOTKEY"));
-                ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + ItsData.GetText(ds.Tables[0], 0, "LOTKEY"));
+                ShowMessageBox("", "작업완료되었습니다.");
             }
         }
 

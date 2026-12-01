@@ -12,25 +12,27 @@
 
         <!-- 상단 조회 패널 -->
         <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
-            <its:WrapContent Width="980" Height="40" x:Name="PANEL_S1">
+            <its:WrapContent Width="980" Height="84" x:Name="PANEL_S1">
                 <its:Date Label="불출일자" LabelWidth="70" Width="200" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="12" />
+                <its:Combo Label="라인" LabelWidth="40" Width="260" GPCD="*OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
+                <UserControl Width="12" />
                 <its:Button Width="140" Height="36" CommandName="SEARCH_RELEASE" Label="불출증 조회" SetFontSize="16" BackColor="SteelBlue" />
-                <UserControl Width="10" />
+                <UserControl Width="980" Height="4" />
                 <its:Button Width="110" Height="36" CommandName="POP_RECEIVE" Label="수령" SetFontSize="18" BackColor="Green" />
                 <UserControl Width="10" />
                 <its:Button Width="110" Height="36" CommandName="SAVE_RECQTY" Label="저장" SetFontSize="16" BackColor="Orange" />
                 <UserControl Width="10" />
                 <its:Button Width="110" Height="36" CommandName="DEL_RECEIVE" Label="수령삭제" SetFontSize="16" BackColor="IndianRed" />
                 <UserControl Width="10" />
-                <its:Button Width="120" Height="36" CommandName="PRINT_RELEASE" Label="불출증 출력" SetFontSize="16" BackColor="SteelBlue" />
+                <its:Button Width="120" Height="36" CommandName="PRINT_RELEASE" Label="수령증 출력" SetFontSize="16" BackColor="SteelBlue" />
             </its:WrapContent>
         </UserControl>
 
         <!-- 좌측: 불출증 헤더 (체크 = 수령삭제 대상) -->
-        <UserControl Canvas.Left="0" Canvas.Top="40" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G1" Width="470" Height="540">
+        <UserControl Canvas.Left="0" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
+            <its:Grid x:Name="GRID_G1" Width="470" Height="496">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True" />
                     <its:Column Width="90" FieldName="RELEASEDATE" Header="불출일자" ALGIN="Center" />
@@ -44,8 +46,8 @@
         </UserControl>
 
         <!-- 우측: 불출증 상세 (수령수량 수정 후 [저장]) -->
-        <UserControl Canvas.Left="470" Canvas.Top="40" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G2" Width="510" Height="540">
+        <UserControl Canvas.Left="470" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
+            <its:Grid x:Name="GRID_G2" Width="510" Height="496">
                 <its:Grid.Columns>
                     <its:Column Width="65" FieldName="ITEMID" Header="소모품ID" ALGIN="Center" />
                     <its:Column Width="95" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />

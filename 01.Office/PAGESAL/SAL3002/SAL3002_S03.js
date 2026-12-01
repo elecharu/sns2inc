@@ -1,6 +1,6 @@
 ﻿/* SAL3002_S03: 영업관리 ▶ 재고 입출고 조회 (일일 마감) */
 /* 양식: 생산관리팀 "일일 마감 (2공장 - 외부 재고출고나 이동이력 조회)". 2공장과 외부(1공장, 외주처, 고객사) 사이의 입출고 이력 */
-/* 구분: 사업장이동(1->2, 2->1), 외주반출, 외주재작업반출, 외주이동, 외주입고, 출하이동 (프로시저 SAL3002_S03 주석 참고) */
+/* 구분: 외주반출, 외주간이동, 외주입고, 출하이동, 사업장간이동, 구매 (2026-12-01 변경, 프로시저 SAL3002_S03 주석 참고) */
 
 /// <reference path="../../Script/reference.js" />
 
@@ -20,6 +20,7 @@ ItsPage.Load = function () {
         column.create('규격', 'ITEMSPEC', { width: 180 }),
         column.create('수량', 'QTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('로트번호', 'LOTKEY', { width: 140, hidden: true }),
+        column.create('시편수량', 'TESTQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 }),   // 2026-12-01 제일 오른쪽
         column.split()
     ]);
 };

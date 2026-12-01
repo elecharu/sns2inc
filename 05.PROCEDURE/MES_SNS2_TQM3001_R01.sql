@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQM3001_R01(
 -- *****************************************************************************
 -- Comment: 협력사 클레임등록 (품질팀) - "CLAIM 통보서" (공문서 + 산출내역서) 양식
@@ -24,6 +24,8 @@ PROCEDURE MES_SNS2.TQM3001_R01(
 --                    LIST 에 승인자·승인일시 (파라미터 $APRVEMP·$CUSTCD_LIST 추가, 사용자 지시)
 --         2026-11-16 PRINT 머리에 승인자명(APRVEMPNM) 추가 (결재란 작성 = 담당, 승인 = 승인자)
 --         2026-11-18 불량구분 외주는 판정 외주처(TQMJUDGE.OSCCUSTCD)를 귀책처로 (사용자 지시)
+--         2026-12-01 신정수 불량구분 1공장(FAC1) 폐지 → 1공장은 외주(OSC) + 외주처 1공장 거래처 '20000000'.
+--                    귀책처 목록에서 FAC1 또는 '20000000' 을 맨 앞에 (1공장 거래처코드가 바뀌면 같이 고칠 것)
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),             -- 발생월 (YYYY-MM)
   IN $CUSTCD VARCHAR(100),            -- 귀책처
@@ -181,7 +183,7 @@ WHEN 'LIST' THEN  -- 발생월 귀책처 목록 (grid1)
     ON MSTCUST.CUSTCD = TEMP_CLAIM_CUST.CUSTCD
   LEFT JOIN MSTEMP
     ON MSTEMP.EMPCD = TQMCLAIM.APRVEMP
-  ORDER BY IF(TEMP_CLAIM_CUST.CUSTCD = 'FAC1', 0, 1), CUSTNM;
+  ORDER BY IF(TEMP_CLAIM_CUST.CUSTCD IN ('FAC1', '20000000'), 0, 1), CUSTNM;  -- 1공장 맨 앞
 
 -- ****************************************************************************
 WHEN 'INFO_HEAD' THEN  -- 클레임 머리글 (등록 전이면 기본값)

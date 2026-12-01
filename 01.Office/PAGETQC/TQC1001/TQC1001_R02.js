@@ -44,15 +44,16 @@ ItsPage.Load = function () {
         column.create("측정부위", "STDPOINT", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDPOINT', readOnly: false, align: 'center' }),
         column.create("검사주기", "STDCYCLE", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDCYCLE', readOnly: false, align: 'center' }),
         column.create('L/R 유무', 'LRYN', { width: 70, columnType: enumColumnTypes.check, readOnly: false }),   // 2026-11-26 자주검사만 표시. 체크 = 검사값 Left·Right 둘 다 입력
+        // 2026-12-01 판정기준 글자 입력: 측정 항목은 판정기준(STDJUDGE) 글자를 해석(JUDGE_PARSE)해 기준값·범위·오차(숨김)에 넣고 판정범위를 보여준다
+        //   기준값·범위·오차는 지금처럼 저장 (자주검사·출하검사·SPC 등 다른 화면은 이 값으로 판정·표시)
         column.band('판정기준', {}, [
-            column.create('기준값', 'STDVAL', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, readOnly: false }),
+            column.create('판정기준', 'STDJUDGE', { width: 220, readOnly: false, multiLine: true }),
             column.create("단위", "STDUNIT", { width: 60, columnType: enumColumnTypes.combo, gpcd: 'STDUNIT', align: 'center' }),
-            column.create('범위', 'STDRANGE', { width: 60, columnType: enumColumnTypes.combo, gpcd: 'STDRANGE', readOnly: false, align: 'center' }),
-            column.create('오차(-)', 'STDMINUS', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, readOnly: false }),
-            column.create('오차(+)', 'STDPLUS', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, readOnly: false }),
-            column.create('하한', 'STDLOWER', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 3 }),   // 자동계산 (기준값·범위·오차), 저장 안 함
-            column.create('상한', 'STDUPPER', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 3 }),   // 자동계산 (기준값·범위·오차), 저장 안 함
-            column.create('판정기준', 'STDJUDGE', { width: 300, readOnly: false, multiLine: true }),
+            column.create('판정범위', 'JUDGERANGE', { width: 140, align: 'center' }),   // 해석 결과 표시, 저장 안 함
+            column.create('기준값', 'STDVAL', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, hidden: true }),
+            column.create('범위', 'STDRANGE', { width: 60, columnType: enumColumnTypes.combo, gpcd: 'STDRANGE', align: 'center', hidden: true }),
+            column.create('오차(-)', 'STDMINUS', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, hidden: true }),
+            column.create('오차(+)', 'STDPLUS', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 3, hidden: true }),
         ]),
 
         column.create('시료수', 'SAMPLESIZE', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 2, readOnly: false }),        
@@ -228,7 +229,7 @@ ItsGrid.Event('grid3').onSelect = function (rowIndex) {
     }
 
     ItsGrid.SetStore('grid4', maria.store.YnToBool('LRYN'));
-    _calcLimitAll();
+    _judgeRefreshAll();
 
     // 2026-11-26 L/R 유무 열은 자주검사(PRCTEST)일 때만 보인다
     var _stdtp = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
@@ -236,40 +237,208 @@ ItsGrid.Event('grid3').onSelect = function (rowIndex) {
 };
 
 /*********************************************************************************************************************************************************************************/
-// 상·하한 자동계산 (측정 항목만, 판정은 TQM1002 JUDGE_ROW 와 같은 규칙)
-//   범위 01 최대 / 04 이내 : 상한 = 기준값
-//   범위 02 최소 / 03 이상 : 하한 = 기준값
-//   범위 05 =              : 상한 = 하한 = 기준값
-//   범위 06 ~              : 하한 = 기준값 + 오차(-), 상한 = 기준값 + 오차(+)
-var _calcingLimit = false;
+// 2026-12-01 판정기준 글자 입력 → 기준값·범위·오차 해석 (측정 항목 STDCHKTP 02 만, 관능은 설명 글자 그대로)
+//
+//   글자                                   범위(STDRANGE)   기준값 / 오차(-) / 오차(+)     판정범위
+//   82 ±0.05  (82+-0.05)                   06 ~             82 / -0.05 / 0.05              81.95 ~ 82.05
+//   82 +0.086/+0.051 (위·아래 공차, 부호)  06 ~             82 / 0.051 / 0.086             82.051 ~ 82.086
+//   81.9~82.1                              06 ~             81.9 / 0 / 0.2                 81.9 ~ 82.1
+//   2.5 이하 / 2.5 최대 / ≤2.5 / MAX 2.5   01 최대          2.5                            2.5 이하
+//   2.5 이내                               04 이내          2.5                            2.5 이하
+//   30 이상 / ≥30                          03 이상          30                             30 이상
+//   30 최소 / MIN 30                       02 최소          30                             30 이상
+//   5 / =5                                 05 =             5                              5
+//
+//   하한·상한은 지금과 같은 규칙 (판정 화면 TQM1002 JUDGE_ROW 등과 같음)
+//     01 최대 / 04 이내 : 상한 = 기준값,  02 최소 / 03 이상 : 하한 = 기준값,  05 = : 기준값,  06 ~ : 기준값 + 오차(-) ~ 기준값 + 오차(+)
+//   글자에 단위(mm, ø, MPa, % …)가 있으면 단위 공통코드(STDUNIT) 이름과 맞춰 그 줄 단위로 씀. 없는 단위면 막음 (자동 생성 안 함)
+var _judgeSetting = false;   // 해석 결과를 그리드에 넣는 중 (onChanged 건너뜀)
 
 function _round8(v) { return Math.round(v * 100000000) / 100000000; }
 
-function _calcLimit(rowIndex) {
-    if (rowIndex == undefined || rowIndex < 0 || rowIndex >= ItsGrid.Length('grid4')) return;
+// 소수 자릿수 ("0.25" → 2), 자릿수로 정리한 숫자 (0.5 - 0.1 = 0.39999… → 0.4)
+function _decimals(numText) { var p = String(numText).split('.'); return p.length > 1 ? p[1].length : 0; }
+function _fix(value, dec) { return parseFloat(Number(value).toFixed(dec)); }
 
-    var lower = '', upper = '';
+// 단위 공통코드 목록 (그리드 단위 콤보와 같은 목록)
+function _unitOptions() { return _xlsOptions('STDUNIT'); }
 
-    if (ItsGrid.GetValue('grid4', rowIndex, 'STDCHKTP') === '02') {
-        var range = ItsGrid.GetValue('grid4', rowIndex, 'STDRANGE');
-        var val = Number(ItsGrid.GetValue('grid4', rowIndex, 'STDVAL')) || 0;
-        var minus = Number(ItsGrid.GetValue('grid4', rowIndex, 'STDMINUS')) || 0;
-        var plus = Number(ItsGrid.GetValue('grid4', rowIndex, 'STDPLUS')) || 0;
+// 2026-12-01 단위 비교용 글자: 지름 기호(Ø ⌀ Φ φ ∅ ø)는 모두 같은 것으로, 대소문자 구분 없음
+function _unitKey(u) { return String(u).replace(/[Ø⌀Φφ∅ø]/g, 'ø').toUpperCase(); }
 
-        if (range === '01' || range === '04') { upper = _round8(val); }
-        else if (range === '02' || range === '03') { lower = _round8(val); }
-        else if (range === '05') { lower = _round8(val); upper = _round8(val); }
-        else if (range === '06' || range === '07') { lower = _round8(val + minus); upper = _round8(val + plus); }
+// 글자 → { STDRANGE, STDVAL, STDMINUS, STDPLUS, STDUNIT('' = 글자에 단위 없음), ERROR(안내문), SHORT(판정범위 칸에 보일 짧은 원인) }
+function JUDGE_PARSE(text) {
+    var r = { STDRANGE: '', STDVAL: 0, STDMINUS: 0, STDPLUS: 0, STDUNIT: '', ERROR: '', SHORT: '' };
+    var s = $.trim(text || '');
+    if (s == '') {
+        r.ERROR = '판정기준을 입력하세요.';
+        r.SHORT = '판정기준 없음';
+        return r;
     }
 
-    _calcingLimit = true;
-    ItsGrid.SetValue('grid4', rowIndex, 'STDLOWER', lower);
-    ItsGrid.SetValue('grid4', rowIndex, 'STDUPPER', upper);
-    _calcingLimit = false;
+    // 공백·천단위 쉼표 제거, 비슷한 기호 통일 (지름 기호도 하나로)
+    var t = s.replace(/\s+/g, '').replace(/,/g, '')
+        .replace(/[＋]/g, '+').replace(/[－−–—]/g, '-').replace(/[～〜]/g, '~').replace(/[＝]/g, '=')
+        .replace(/\+\/-|\+-|-\+/g, '±').replace(/<=/g, '≤').replace(/>=/g, '≥')
+        .replace(/[Ø⌀Φφ∅]/g, 'ø');
+    var T = _unitKey(t);
+
+    if (!/\d/.test(T)) {
+        r.ERROR = '측정 항목은 숫자 기준을 입력하세요.\n예) 82 ±0.05 / 82 +0.086/+0.051 / 81.9~82.1 / 2.5 이하 / 30 이상 / 5';
+        r.SHORT = '숫자 없음';
+        return r;
+    }
+
+    // 단위 글자 (숫자·기호·판정 낱말을 뺀 나머지)
+    var rest = T.replace(/MAX|MIN/g, ' ').replace(/이하|이상|이내|최대|최소/g, ' ')
+        .replace(/[0-9.±+\-\/~=≤≥<>↑↓()\[\]]/g, ' ');
+    var units = rest.split(/\s+/).filter(function (u) { return u != ''; })
+        .filter(function (u, i, a) { return a.indexOf(u) == i; });
+    if (units.length > 1) {
+        r.ERROR = '단위가 여러 개 적혀 있습니다. (' + units.join(', ') + ')';
+        r.SHORT = '단위 여러 개 (' + units.join(', ') + ')';
+        return r;
+    }
+    if (units.length == 1) {
+        var hit = null;
+        _unitOptions().forEach(function (o) {
+            if (_unitKey(o.name) == units[0] || _unitKey(o.code) == units[0]) hit = o;
+        });
+        if (hit == null) {
+            r.ERROR = "단위 '" + units[0] + "' 이(가) 단위 공통코드(STDUNIT)에 없습니다.\n공통코드에 먼저 등록하거나 단위를 빼고 적으세요.";
+            r.SHORT = "단위 '" + units[0] + "' 없음";
+            return r;
+        }
+        r.STDUNIT = hit.code;
+    }
+
+    var N = '(-?\\d+(?:\\.\\d+)?)';   // 숫자 (부호 있을 수 있음)
+    var S = '([+\\-]\\d+(?:\\.\\d+)?)';   // 부호 있는 공차
+    var m, dec;
+
+    // 기준 ± 공차
+    m = T.match(new RegExp(N + '[^\\d±]*±' + N));
+    if (m) {
+        dec = Math.max(_decimals(m[1]), _decimals(m[2]));
+        r.STDRANGE = '06'; r.STDVAL = _fix(m[1], dec);
+        r.STDPLUS = _fix(Math.abs(parseFloat(m[2])), dec); r.STDMINUS = _fix(-r.STDPLUS, dec);
+        return r;
+    }
+
+    // 기준 +위공차/-아래공차 (부호 필수, 순서 상관없음)
+    m = T.match(new RegExp('^[^\\d\\-]*' + N + '[^\\d+\\-]*' + S + '/' + S));
+    if (m) {
+        dec = Math.max(_decimals(m[1]), _decimals(m[2]), _decimals(m[3]));
+        var a = parseFloat(m[2]), b = parseFloat(m[3]);
+        r.STDRANGE = '06'; r.STDVAL = _fix(m[1], dec);
+        r.STDMINUS = _fix(Math.min(a, b), dec); r.STDPLUS = _fix(Math.max(a, b), dec);
+        return r;
+    }
+
+    // 하한 ~ 상한
+    m = T.match(new RegExp(N + '[^\\d~]*~[^\\d\\-]*' + N));
+    if (m) {
+        var lo = Math.min(parseFloat(m[1]), parseFloat(m[2])), hi = Math.max(parseFloat(m[1]), parseFloat(m[2]));
+        dec = Math.max(_decimals(m[1]), _decimals(m[2]));
+        r.STDRANGE = '06'; r.STDVAL = _fix(lo, dec); r.STDMINUS = 0; r.STDPLUS = _fix(hi - lo, dec);
+        return r;
+    }
+
+    // 상한·하한 낱말 (이내 → 04, 최대·이하 → 01, 최소 → 02, 이상 → 03)
+    var nums = T.match(/-?\d+(?:\.\d+)?/g) || [];
+    if (nums.length == 1) {
+        var v = _fix(nums[0], _decimals(nums[0]));
+        if (/이내/.test(T)) { r.STDRANGE = '04'; r.STDVAL = v; return r; }
+        if (/최대|이하|MAX|↓|≤|</.test(T)) { r.STDRANGE = '01'; r.STDVAL = v; return r; }
+        if (/최소|MIN/.test(T)) { r.STDRANGE = '02'; r.STDVAL = v; return r; }
+        if (/이상|↑|≥|>/.test(T)) { r.STDRANGE = '03'; r.STDVAL = v; return r; }
+        r.STDRANGE = '05'; r.STDVAL = v;   // 숫자 하나 (=5, 5)
+        return r;
+    }
+
+    r.ERROR = '판정기준을 해석하지 못했습니다. 아래 형식으로 입력하세요.\n'
+        + '82 ±0.05 / 82 +0.086/+0.051 / 81.9~82.1 / 2.5 이하 / 30 이상 / 5';
+    r.SHORT = nums.length > 1 ? '숫자 ' + nums.length + '개, 형식 확인' : '형식 확인';
+    return r;
 }
 
-function _calcLimitAll() {
-    for (var i = 0; i < ItsGrid.Length('grid4'); i++) _calcLimit(i);
+// 저장된 값 → 판정기준 글자 (판정기준 글자가 빈 기존 측정 줄을 보여줄 때)
+function JUDGE_TEXT(range, val, minus, plus) {
+    var v = Number(val) || 0, mi = Number(minus) || 0, pl = Number(plus) || 0;
+    var sg = function (x) { return (x >= 0 ? '+' : '') + _round8(x); };
+    switch (range) {
+        case '01': return _round8(v) + ' 최대';
+        case '02': return _round8(v) + ' 최소';
+        case '03': return _round8(v) + ' 이상';
+        case '04': return _round8(v) + ' 이내';
+        case '05': return String(_round8(v));
+        case '06':
+            if (mi == 0 && pl == 0) return String(_round8(v));
+            if (_round8(mi) == _round8(-pl)) return _round8(v) + ' ±' + _round8(pl);
+            if (mi == 0) return _round8(v) + '~' + _round8(v + pl);   // 하한 ~ 상한 으로 저장된 줄
+            return _round8(v) + ' ' + sg(pl) + '/' + sg(mi);
+    }
+    return '';
+}
+
+// 판정범위 표시 글자 (하한·상한 규칙은 위 설명과 같음)
+function JUDGE_RANGE_TEXT(range, val, minus, plus) {
+    var v = Number(val) || 0, mi = Number(minus) || 0, pl = Number(plus) || 0;
+    if (range === '01' || range === '04') return _round8(v) + ' 이하';
+    if (range === '02' || range === '03') return _round8(v) + ' 이상';
+    if (range === '05') return String(_round8(v));
+    if (range === '06') return _round8(v + mi) + ' ~ ' + _round8(v + pl);
+    return '';
+}
+
+// 한 줄 판정기준 글자를 해석해 숨김 칸(기준값·범위·오차·단위)에 넣고 판정범위 표시 (측정 항목만)
+//   해석이 안 되면 판정범위에 '확인 필요' 만 표시 (저장할 때 막음)
+function _judgeApply(rowIndex) {
+    if (rowIndex == undefined || rowIndex < 0 || rowIndex >= ItsGrid.Length('grid4')) return;
+
+    _judgeSetting = true;
+    if (ItsGrid.GetValue('grid4', rowIndex, 'STDCHKTP') === '02') {
+        var r = JUDGE_PARSE(ItsGrid.GetValue('grid4', rowIndex, 'STDJUDGE'));
+        if (r.ERROR == '') {
+            ItsGrid.SetValue('grid4', rowIndex, 'STDRANGE', r.STDRANGE);
+            ItsGrid.SetValue('grid4', rowIndex, 'STDVAL', r.STDVAL);
+            ItsGrid.SetValue('grid4', rowIndex, 'STDMINUS', r.STDMINUS);
+            ItsGrid.SetValue('grid4', rowIndex, 'STDPLUS', r.STDPLUS);
+            if (r.STDUNIT != '') ItsGrid.SetValue('grid4', rowIndex, 'STDUNIT', r.STDUNIT);
+            ItsGrid.SetValue('grid4', rowIndex, 'JUDGERANGE', JUDGE_RANGE_TEXT(r.STDRANGE, r.STDVAL, r.STDMINUS, r.STDPLUS));
+        } else {
+            ItsGrid.SetValue('grid4', rowIndex, 'JUDGERANGE', '확인: ' + r.SHORT);   // 2026-12-01 짧은 원인 표시
+        }
+    } else {
+        // 관능 등: 기준값·오차는 0 (지금과 같음), 판정기준은 설명 글자
+        ItsGrid.SetValue('grid4', rowIndex, 'STDVAL', 0);
+        ItsGrid.SetValue('grid4', rowIndex, 'STDMINUS', 0);
+        ItsGrid.SetValue('grid4', rowIndex, 'STDPLUS', 0);
+        ItsGrid.SetValue('grid4', rowIndex, 'JUDGERANGE', '');
+    }
+    _judgeSetting = false;
+}
+
+// 조회·추가 직후: 판정기준 글자가 빈 측정 줄은 저장된 값으로 글자를 만들어 보여주고, 판정범위 표시 (행 체크는 하지 않음)
+function _judgeRefreshAll() {
+    _judgeSetting = true;
+    for (var i = 0; i < ItsGrid.Length('grid4'); i++) {
+        var range = ItsGrid.GetValue('grid4', i, 'STDRANGE');
+        var val = ItsGrid.GetValue('grid4', i, 'STDVAL'), mi = ItsGrid.GetValue('grid4', i, 'STDMINUS'), pl = ItsGrid.GetValue('grid4', i, 'STDPLUS');
+
+        if (ItsGrid.GetValue('grid4', i, 'STDCHKTP') !== '02') {
+            ItsGrid.SetValue('grid4', i, 'JUDGERANGE', '');
+            continue;
+        }
+        if ($.trim(ItsGrid.GetValue('grid4', i, 'STDJUDGE') || '') == '') {
+            ItsGrid.SetValue('grid4', i, 'STDJUDGE', JUDGE_TEXT(range, val, mi, pl));
+        }
+        var r = JUDGE_PARSE(ItsGrid.GetValue('grid4', i, 'STDJUDGE'));
+        ItsGrid.SetValue('grid4', i, 'JUDGERANGE', r.ERROR == ''
+            ? JUDGE_RANGE_TEXT(r.STDRANGE, r.STDVAL, r.STDMINUS, r.STDPLUS)
+            : (range != '' ? JUDGE_RANGE_TEXT(range, val, mi, pl) + ' (확인: ' + r.SHORT + ')' : '확인: ' + r.SHORT));   // 2026-12-01 짧은 원인 표시
+    }
+    _judgeSetting = false;
 }
 
 /*********************************************************************************************************************************************************************************/
@@ -409,7 +578,7 @@ ItsButton.Event('btn_ADDSTD').onClick = function () {
         }
     }
 
-    _calcLimitAll();
+    _judgeRefreshAll();
     ItsPop.Close('pop_ADDSTD');
 
 }
@@ -474,7 +643,6 @@ ItsButton.Event('btn_SAVE_DETAIL').onClick = function () {
         for (var i = 0; i < ItsGrid.Length('grid4'); i++) {
             if (ItsGrid.IsChecked('grid4', i)) {
 
-                var stdrange = ItsGrid.GetValue('grid4', i, 'STDRANGE');
                 var samplesize = ItsGrid.GetValue('grid4', i, 'SAMPLESIZE');
 
                 if (samplesize == '') {
@@ -486,27 +654,18 @@ ItsButton.Event('btn_SAVE_DETAIL').onClick = function () {
                     ItsMsg.Alert('시료수는 1~10 사이의 정수만 입력할 수 있습니다.\n - 검사항목 : ' + ItsGrid.GetValue('grid4', i, 'STDNM'));
                     return;
                 }
-                if (stdrange === '06') {
-                    if (ItsGrid.GetValue('grid4', i, 'STDMINUS') === '' || ItsGrid.GetValue('grid4', i, 'STDPLUS') === '') {
-                        var STDNM = ItsGrid.GetValue('grid4', i, 'STDNM');
-                        ItsMsg.Alert(STDNM + '의 오차(-,+) 값이 잘못 입력되었습니다.');
+                // 2026-12-01 측정 항목은 판정기준 글자를 다시 해석해 기준값·범위·오차·단위를 맞춘 뒤 저장 (해석 안 되면 막음)
+                if (ItsGrid.GetValue('grid4', i, 'STDCHKTP') === '02') {
+                    var jr = JUDGE_PARSE(ItsGrid.GetValue('grid4', i, 'STDJUDGE'));
+                    if (jr.ERROR != '') {
+                        ItsGrid.SelectRow('grid4', i);
+                        ItsMsg.Alert((i + 1) + '행 판정기준을 확인하세요.'
+                            + '\n - 검사항목 : ' + ItsGrid.GetValue('grid4', i, 'STDNM')
+                            + '\n - 판정기준 : ' + (ItsGrid.GetValue('grid4', i, 'STDJUDGE') || '') + '\n\n' + jr.ERROR);
                         return;
                     }
                 }
-                if (stdrange === '') {
-                    if (ItsGrid.GetValue('grid4', i, 'STDMINUS') !== 0 || ItsGrid.GetValue('grid4', i, 'STDPLUS') !== 0 || ItsGrid.GetValue('grid4', i, 'STDVAL') !== 0) {
-                        var STDNM = ItsGrid.GetValue('grid4', i, 'STDNM');
-                        ItsMsg.Alert(STDNM + '의 오차(-,+) 값과 기준값은 항상 0입니다');
-                        return;
-                    }
-                } else {
-                    if (ItsGrid.GetValue('grid4', i, 'STDVAL') === '') {
-                        var STDNM = ItsGrid.GetValue('grid4', i, 'STDNM');
-                        ItsMsg.Alert(STDNM + '의 기준값이 잘못 입력되었습니다.');
-                        
-                        return;
-                    }
-                }
+                _judgeApply(i);
 
                 maria2.AddList('STDCD_LIST', ItsGrid.GetValue('grid4', i, 'STDCD'));
                 maria2.AddList('STDNM_LIST', ItsGrid.GetValue('grid4', i, 'STDNM'));
@@ -693,69 +852,18 @@ ItsButton.Event('btn_COPYSTD').onClick = function () {
         }
     }
 
-    _calcLimitAll();
+    _judgeRefreshAll();
     ItsPop.Close('pop_COPYSTD');
 }
 
 ///*********************************************************************************************************************************************************************************/
-////////////////////// 2025-10-30 범위에 따른 판정기준 기준값 오차 넣는 부분 제한 
-// GRID4 에 범위가 07 일때 오차값을 넣으면 -에 넣으면 +값에 바로 똑같은 숫자가 들어갈 수 있도록
+// 2026-12-01 판정기준 글자나 검사방법이 바뀌면 다시 해석 (기준값·범위·오차는 숨김 칸이라 직접 고치지 않음)
+//   (전에는 범위 선택에 따라 기준값·오차를 정리하던 코드가 있었으나 범위를 글자에서 해석하므로 뺐음)
 ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
-    if (_calcingLimit) return;   // 상·하한 자동계산이 값을 넣을 때는 건너뜀
+    if (_judgeSetting) return;   // 해석 결과를 넣을 때는 건너뜀
+    if (field != 'STDJUDGE' && field != 'STDCHKTP') return;
 
-    _grid4Changed(rowIndex, field);   // 범위·검사방법에 따른 기준값·오차 정리
-    _calcLimit(ItsGrid.GetCurrentIndex('grid4'));   // 정리가 끝난 값으로 상·하한 계산
-};
-
-function _grid4Changed(rowIndex, field) {
-    const currentIndex = ItsGrid.GetCurrentIndex('grid4');
-    const stdrange = ItsGrid.GetValue('grid4', currentIndex, 'STDRANGE');
-    const samplesize = ItsGrid.GetValue('grid4', currentIndex, 'SAMPLESIZE');
-    const stdtp = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
-    const stdchktp = ItsGrid.GetValue('grid4', ItsGrid.GetCurrentIndex('grid4'), 'STDCHKTP');
-
-    if (stdchktp === '02') {
-
-        // 검사범위(STDRANGE)에 따른 기준값 초기화
-        switch (stdrange) {
-            case '01':
-                break;
-            case '02':
-                break;
-            case '03':
-                break;
-            case '04':
-                break;
-            case '05':
-                break;
-            case '06':
-                break;
-            case '07':
-                break;
-            case '08':
-                ItsGrid.SetValue('grid4', currentIndex, 'STDMINUS', '0');
-                ItsGrid.SetValue('grid4', currentIndex, 'STDPLUS', '0');
-                break;
-            case '10': // + 
-                ItsGrid.SetValue('grid4', currentIndex, 'STDMINUS', '0');
-                break;
-
-            case '11': // - 
-                ItsGrid.SetValue('grid4', currentIndex, 'STDPLUS', '0');
-                break;
-            case '': // 빈 값일 경우: 모든 기준값 초기화
-                ItsGrid.SetValue('grid4', currentIndex, 'STDVAL', '0');
-                ItsGrid.SetValue('grid4', currentIndex, 'STDMINUS', '0');
-                ItsGrid.SetValue('grid4', currentIndex, 'STDPLUS', '0');
-                break;
-        }
-
-    }
-    else {
-        ItsGrid.SetValue('grid4', currentIndex, 'STDVAL', '0');
-        ItsGrid.SetValue('grid4', currentIndex, 'STDMINUS', '0');
-        ItsGrid.SetValue('grid4', currentIndex, 'STDPLUS', '0');
-    }
+    _judgeApply(rowIndex);
 };
 
 ///*********************************************************************************************************************************************************************************/
@@ -909,10 +1017,11 @@ ItsGrid.Event('grid3').onButtonClick = function (rowIndex, field) {
 //   양식은 "엑셀 양식" 버튼으로 받는다 (첫 시트 = 입력, 둘째 시트 = 콤보 입력값 안내).
 //   검사항목은 검사항목 마스터(MSTSTD) 이름과 같아야 하고, 비워 둔 칸은 마스터 값을 쓴다 (추가(팝업)으로 넣을 때와 같다).
 //   엑셀에서 읽은 줄은 grid4 에 추가만 하고, 확인한 뒤 기존 "저장" 버튼으로 저장한다.
-var XLS_HEAD = ['검사항목', '세부항목', '세부공정', '특성', '검사방법', '측정기기', '측정부위', '검사주기', '기준값', '단위', '범위', '오차(-)', '오차(+)', '판정기준', '시료수', '정렬순서', '비고'];
-var XLS_FIELD = ['STDNM', 'STDPART', 'PRCDETAIL', 'FEATURE', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDVAL', 'STDUNIT', 'STDRANGE', 'STDMINUS', 'STDPLUS', 'STDJUDGE', 'SAMPLESIZE', 'SORTNO', 'REMARK'];
-var XLS_COMBO = ['PRCDETAIL', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT', 'STDRANGE'];   // 이름 또는 코드로 적을 수 있는 칸
-var XLS_NUM = ['STDVAL', 'STDMINUS', 'STDPLUS', 'SAMPLESIZE', 'SORTNO'];
+//   2026-12-01 기준값·범위·오차 열을 빼고 판정기준 글자만 적는다 (측정 항목은 화면 입력과 같이 JUDGE_PARSE 로 해석)
+var XLS_HEAD = ['검사항목', '세부항목', '세부공정', '특성', '검사방법', '측정기기', '측정부위', '검사주기', '단위', '판정기준', '시료수', '정렬순서', '비고'];
+var XLS_FIELD = ['STDNM', 'STDPART', 'PRCDETAIL', 'FEATURE', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT', 'STDJUDGE', 'SAMPLESIZE', 'SORTNO', 'REMARK'];
+var XLS_COMBO = ['PRCDETAIL', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT'];   // 이름 또는 코드로 적을 수 있는 칸
+var XLS_NUM = ['SAMPLESIZE', 'SORTNO'];
 
 // 콤보 칸의 (코드, 이름) 목록
 function _xlsOptions(field) {
@@ -925,12 +1034,13 @@ function _xlsOptions(field) {
 ItsButton.Event('btn_XLS_TEMPLATE').onClick = function () {
     var wb = XLSX.utils.book_new();
 
-    var guide = [XLS_HEAD.slice(), ['외경', '', '', '', '측정', '', '', '', 10, '', '', '', '', '', 1, 1, '']];
+    var guide = [XLS_HEAD.slice(), ['외경', '', '', '', '측정', '', '', '', '', '82 ±0.05', 1, 1, '']];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(guide), '입력');
 
     var info = [['칸', '입력할 수 있는 값 (이름 또는 코드)']];
     info.push(['검사항목', '검사항목 마스터에 등록된 이름과 똑같이 적는다. (필수)']);
-    info.push(['비워 둔 칸', '검사항목 마스터 값을 쓴다. 기준값·오차는 비우면 0, 시료수는 1, 정렬순서는 맨 뒤 순번.']);
+    info.push(['비워 둔 칸', '검사항목 마스터 값을 쓴다. 시료수는 1, 정렬순서는 맨 뒤 순번.']);
+    info.push(['판정기준', '측정 항목은 필수. 82 ±0.05 / 82 +0.086/+0.051 / 81.9~82.1 / 2.5 이하(최대) / 2.5 이내 / 30 이상 / 30 최소 / 5. 단위를 적으면(예: 82 ±0.05mm) 그 단위를 쓴다. 관능 항목은 설명 글자.']);
     info.push(['시료수', '1 ~ 10 정수']);
     for (var i = 0; i < XLS_COMBO.length; i++) {
         var f = XLS_COMBO[i];
@@ -1088,17 +1198,17 @@ function _applyStdExcel(workbook) {
             errors.push((r + 1) + '행: 시료수는 1~10 사이의 정수여야 합니다.');
             continue;
         }
-        if (data.STDRANGE == '' || data.STDCHKTP == '01') {
-            if (data.STDCHKTP != '01' && (data.STDVAL !== '' || data.STDMINUS !== '' || data.STDPLUS !== '')) {
-                errors.push((r + 1) + '행: 범위가 비어 있으면 기준값과 오차는 입력할 수 없습니다. (범위를 적으세요)');
+        // 2026-12-01 측정 항목은 판정기준 글자를 해석해 기준값·범위·오차·단위를 채움 (화면 입력과 같은 규칙)
+        if (data.STDCHKTP == '02') {
+            var jr = JUDGE_PARSE(data.STDJUDGE);
+            if (jr.ERROR != '') {
+                errors.push((r + 1) + '행: 판정기준 ' + (data.STDJUDGE ? "'" + data.STDJUDGE + "' " : '') + '- ' + jr.ERROR.split('\n')[0]);
                 continue;
             }
-            data.STDVAL = 0; data.STDMINUS = 0; data.STDPLUS = 0;
+            data.STDRANGE = jr.STDRANGE; data.STDVAL = jr.STDVAL; data.STDMINUS = jr.STDMINUS; data.STDPLUS = jr.STDPLUS;
+            if (jr.STDUNIT != '') data.STDUNIT = jr.STDUNIT;
         } else {
-            if (data.STDVAL === '') { errors.push((r + 1) + '행: 기준값이 비어 있습니다.'); continue; }
-            if (data.STDRANGE === '06' && (data.STDMINUS === '' || data.STDPLUS === '')) { errors.push((r + 1) + '행: 범위 ~ 는 오차(-), 오차(+) 가 필요합니다.'); continue; }
-            if (data.STDMINUS === '') data.STDMINUS = 0;
-            if (data.STDPLUS === '') data.STDPLUS = 0;
+            data.STDVAL = 0; data.STDMINUS = 0; data.STDPLUS = 0;
         }
 
         var key = data.STDCD + '|' + data.STDPART + '|' + data.PRCDETAIL;
@@ -1125,6 +1235,6 @@ function _applyStdExcel(workbook) {
         indx = ItsGrid.Length('grid4');
     }
 
-    _calcLimitAll();
+    _judgeRefreshAll();
     ItsMsg.Alert(newRows.length + '줄을 검사항목 리스트에 추가했습니다.\n내용을 확인한 뒤 "저장" 버튼을 눌러야 저장됩니다.');
 }

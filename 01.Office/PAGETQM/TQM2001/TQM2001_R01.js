@@ -24,8 +24,16 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 판정일자의 판정이력 (2026-12-01 로트별 → 판정일자별, 어느 로트·품목인지 컬럼 추가)
     ItsGrid.Create('grid2', { isCheckBoxGrid: true }, [
         column.create('판정키', 'JUDGEKEY', { width: 80, hidden: true }),
+        column.create('불량창고', 'WARENM', { width: 100, align: 'center' }),
+        column.create('로트번호', 'LOTKEY', { width: 130, align: 'center' }),
+        column.create('품목코드', 'ITEMCD', { width: 90, align: 'center' }),
+        column.create('품명', 'ITEMNM', { width: 150 }),
+        column.create('규격', 'ITEMSPEC', { width: 90 }),
+        column.create('창고코드', 'WARECD', { width: 80, hidden: true }),
+        column.create('품목ID', 'ITEMID', { width: 80, hidden: true }),
         column.create('판정일자', 'JUDGEDATE', { width: 90, align: 'center', columnType: enumColumnTypes.date, readOnly: false }),
         column.create('판정유형', 'JUDGETP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGETP', readOnly: false }),
         column.create('불량구분', 'JUDGEBADTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGEBADTP', readOnly: false }),
@@ -42,6 +50,14 @@ ItsPage.Load = function () {
     ]);
 
     ItsCombo.SetValue('cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
+    // 판정기간 기본값: 오늘 ~ 오늘
+    ItsDateRange.SetValueFrom('dr_JUDGEDATE', ItsHelper.GetYearMonthDay());
+    ItsDateRange.SetValueTo('dr_JUDGEDATE', ItsHelper.GetYearMonthDay());
+};
+
+/* 판정기간을 바꾸면 그 기간의 판정이력을 다시 조회 */
+ItsDateRange.Event('dr_JUDGEDATE').onChanged = function () {
+    SearchJudge();
 };
 
 /* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
@@ -52,10 +68,8 @@ ItsCombo.Event('cmb_FACTORYCD').onChanged = function (value) {
     ItsFind.SetRef03('find_ITEMID', value);
 };
 
-/* 조회 */
+/* 조회: 위 불량재고 + 아래 판정기간의 판정이력 */
 ItsButton.EventSearch = function () {
-    ItsGrid.Clear('grid2');
-
     var maria = new ItsMaria('TQM2001_R01', 'LIST_LOT');
     maria.AddPanel('sdiv1');
     maria.CallProc();
@@ -66,32 +80,42 @@ ItsButton.EventSearch = function () {
     ItsGrid.SetStore('grid1', maria.store);
     ItsGrid.Get('grid1').autoSizeColumns();
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+
+    SearchJudge();
 };
 
-/* 불량재고 선택 → 판정이력 조회 */
-ItsGrid.Event('grid1').onSelect = function (rowIndex, field) {
+/* 판정기간의 판정이력 조회 (로트 상관없이) */
+function SearchJudge() {
     var maria = new ItsMaria('TQM2001_R01', 'LIST_JUDGE');
-    maria.AddParam('LOTKEY', ItsGrid.GetValue('grid1', rowIndex, 'LOTKEY'));
-    maria.AddParam('WARECD', ItsGrid.GetValue('grid1', rowIndex, 'WARECD'));
+    maria.AddParam('JUDGEDATE', ItsDateRange.GetValueFrom('dr_JUDGEDATE'));
+    maria.AddParam('JUDGEEDATE', ItsDateRange.GetValueTo('dr_JUDGEDATE'));
     maria.CallProc();
     if (maria.isError) {
         maria.ShowErrMsg();
         return;
     }
     ItsGrid.SetStore('grid2', maria.store.YnToBool('PROCYN'));
-};
+}
 
-/* 추가: 선택한 불량재고에 판정 한 줄 추가 (판정수량은 미판정수량으로 채움) */
+/* 추가: 위에서 체크한 불량재고마다 판정 한 줄씩 추가 (체크가 없으면 선택한 불량재고 한 줄)
+   판정일자는 오늘, 판정수량은 미판정수량으로 채움 */
 ItsButton.EventAdd = function () {
     if (ItsGrid.Length('grid1') == 0) {
         ItsMsg.Alert('불량재고를 먼저 조회하세요.');
         return;
     }
 
-    var REMAINQTY = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'REMAINQTY');
-    if (REMAINQTY <= 0) {
-        ItsMsg.Alert('미판정수량이 없습니다. 기존 판정의 수량을 고치거나 삭제하세요.');
-        return;
+    var LOTROWS = [];
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i)) LOTROWS.push(i);
+    }
+    if (LOTROWS.length == 0) LOTROWS.push(ItsGrid.GetCurrentIndex('grid1'));
+
+    for (var i = 0; i < LOTROWS.length; i++) {
+        if (ItsGrid.GetValue('grid1', LOTROWS[i], 'REMAINQTY') <= 0) {
+            ItsMsg.Alert('[' + ItsGrid.GetValue('grid1', LOTROWS[i], 'LOTKEY') + '] 미판정수량이 없습니다. 기존 판정의 수량을 고치거나 삭제하세요.');
+            return;
+        }
     }
 
     // 판정자 기본값: 로그인 사원
@@ -103,23 +127,37 @@ ItsButton.EventAdd = function () {
         return;
     }
 
-    ItsGrid.AddRow('grid2', ItsGrid.Length('grid2'), {
-        isRowCheck: true,
-        JUDGEKEY: '',
-        JUDGEDATE: ItsHelper.GetYearMonthDay(),
-        JUDGETP: '',
-        JUDGEBADTP: '',
-        OSCCUSTCD: '',
-        OSCCUSTNM: '',
-        BADCD: '',
-        BADNM: '',
-        JUDGEQTY: REMAINQTY,
-        EMPCD: ItsPage.EMPCD,
-        EMPNM: maria.store.Length() > 0 ? maria.store.GetValue(0, 'EMPNM') : '',
-        REMARK: '',
-        PROCYN: false
-    });
+    var EMPNM = maria.store.Length() > 0 ? maria.store.GetValue(0, 'EMPNM') : '';
+
+    for (var i = 0; i < LOTROWS.length; i++) {
+        var LOT = ItsGrid.GetRowData('grid1', LOTROWS[i]);
+        ItsGrid.AddRow('grid2', ItsGrid.Length('grid2'), {
+            isRowCheck: true,
+            JUDGEKEY: '',
+            WARECD: LOT.WARECD,
+            WARENM: LOT.WARENM,
+            LOTKEY: LOT.LOTKEY,
+            ITEMID: LOT.ITEMID,
+            ITEMCD: LOT.ITEMCD,
+            ITEMNM: LOT.ITEMNM,
+            ITEMSPEC: LOT.ITEMSPEC,
+            JUDGEDATE: ItsHelper.GetYearMonthDay(),
+            JUDGETP: '',
+            JUDGEBADTP: '',
+            OSCCUSTCD: '',
+            OSCCUSTNM: '',
+            BADCD: '',
+            BADNM: '',
+            JUDGEQTY: LOT.REMAINQTY,
+            EMPCD: ItsPage.EMPCD,
+            EMPNM: EMPNM,
+            REMARK: '',
+            PROCYN: false
+        });
+    }
 };
+
+/* 여러 줄에 같은 판정 내용을 넣을 때는 그리드 복사·붙여넣기(Ctrl+C / Ctrl+V)를 쓴다 (2026-12-01 [일괄적용] 버튼 삭제, 사용자 지시) */
 
 /* 판정자코드 칸 더블클릭·Enter → 사원 찾기 팝업, 발생내용코드 칸 → 폐기 불량코드 찾기 팝업
    외주처코드 칸 → 외주처 찾기 팝업 (불량구분이 외주일 때만) */
@@ -175,24 +213,18 @@ ItsGrid.Event('grid2').onChanged = function (rowIndex, field, newValue) {
     }
 };
 
-/* 저장: 체크된 판정(새로 추가하거나 고친 줄)을 한 번에 저장 */
+/* 저장: 체크된 판정(새로 추가하거나 고친 줄)을 한 번에 저장. 줄마다 로트가 다를 수 있다 (여러 로트 일괄판정 포함) */
 ItsButton.EventSave = function () {
-    if (ItsGrid.Length('grid1') == 0) {
-        ItsMsg.Alert('불량재고를 먼저 조회하세요.');
-        return;
-    }
-
     ItsGrid.FinishEditing('grid2');
 
-    var LOTROW = ItsGrid.GetCurrentIndex('grid1');
     var maria = new ItsMaria('TQM2001_R01', 'SAVE_JUDGE');
-    maria.AddParam('LOTKEY', ItsGrid.GetValue('grid1', LOTROW, 'LOTKEY'));
-    maria.AddParam('WARECD', ItsGrid.GetValue('grid1', LOTROW, 'WARECD'));
 
     var SAVECNT = 0;
     for (var i = 0; i < ItsGrid.Length('grid2'); i++) {
         if (ItsGrid.IsChecked('grid2', i)) {
             var ROWDATA = ItsGrid.GetRowData('grid2', i);
+            maria.AddList('LOTKEY_LIST', ROWDATA.LOTKEY);
+            maria.AddList('WARECD_LIST', ROWDATA.WARECD);
             maria.AddList('JUDGEKEY_LIST', ROWDATA.JUDGEKEY);
             maria.AddList('JUDGEDATE_LIST', ROWDATA.JUDGEDATE);
             maria.AddList('JUDGETP_LIST', ROWDATA.JUDGETP);
@@ -218,8 +250,7 @@ ItsButton.EventSave = function () {
             return;
         }
         ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete(SAVECNT));
-        ItsGrid.Setkey('grid1', 'LOTKEY', ItsGrid.GetValue('grid1', LOTROW, 'LOTKEY'));
-        ItsButton.EventSearch();
+        ItsButton.EventSearch();   // 위 불량재고(판정수량·상태)와 아래 판정일자 이력 다시 조회
         // 공정이동표는 저장할 때 묻지 않고, 필요하면 [공정이동표 출력] 버튼으로 출력한다 (2026-11-26 사용자 지시)
     });
 };
@@ -266,73 +297,8 @@ function PrintMove(JUDGEKEYS) {
     }
 }
 
-/* [일괄판정] → 체크한 불량재고 확인 후 판정 입력 팝업 */
-ItsButton.Event('btn_JUDGE_MULTI').onClick = function () {
-    var LOTCNT = 0;
-    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-        if (!ItsGrid.IsChecked('grid1', i)) continue;
-
-        if (ItsGrid.GetValue('grid1', i, 'REMAINQTY') <= 0) {
-            ItsMsg.Alert('[' + ItsGrid.GetValue('grid1', i, 'LOTKEY') + '] 미판정수량이 없습니다.');
-            return;
-        }
-        LOTCNT++;
-    }
-    if (LOTCNT == 0) {
-        ItsMsg.Alert('일괄판정할 불량재고를 체크하세요.');
-        return;
-    }
-
-    ItsDate.SetValue('pop1_date_JUDGEDATE', ItsHelper.GetYearMonthDay());
-    ItsFind.SetValue('pop1_find_EMPCD', ItsPage.EMPCD);
-    ItsCombo.SetValue('pop1_cmb_JUDGETP', '');
-    ItsCombo.SetValue('pop1_cmb_JUDGEBADTP', '');
-    ItsFind.SetValue('pop1_find_OSCCUSTCD', '');
-    ItsFind.SetValue('pop1_find_BADCD', '');
-    ItsText.SetValue('pop1_txt_REMARK', '');
-    $('#pop1').height(290);   // Type="add" 팝업은 열 때마다 45px 씩 커지는 라이브러리 버그가 있어 되돌림
-    ItsPop.Open('pop1');
-};
-
-/* 팝업 [판정등록] → 체크한 로트마다 미판정수량 전부로 판정 1건씩 등록 */
-ItsPop.Event('pop1').onAddBtnClick = function () {
-    var maria = new ItsMaria('TQM2001_R01', 'SAVE_JUDGE_MULTI');
-    maria.AddPanel('pdiv1');
-
-    var LOTCNT = 0;
-    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-        if (ItsGrid.IsChecked('grid1', i)) {
-            maria.AddList('LOTKEY_LIST', ItsGrid.GetValue('grid1', i, 'LOTKEY'));
-            maria.AddList('WARECD_LIST', ItsGrid.GetValue('grid1', i, 'WARECD'));
-            LOTCNT++;
-        }
-    }
-
-    ItsMsg.Confirm(LOTCNT + '건을 일괄판정 하시겠습니까?', function () {
-        maria.CallProc();
-        if (maria.isError) {
-            maria.ShowErrMsg();
-            return;
-        }
-        ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete(LOTCNT));
-        ItsPop.Close('pop1');
-        ItsButton.EventSearch();
-        // 공정이동표는 일괄판정할 때도 묻지 않고, 필요하면 [공정이동표 출력] 버튼으로 출력한다 (2026-11-26 사용자 지시)
-    });
-};
-
-ItsPop.Event('pop1').onCancelBtnClick = function () {
-    ItsPop.Close('pop1');
-};
-
 /* 삭제: 체크된 판정 삭제 (아직 저장 안 한 줄은 다시 조회하면 사라진다) */
 ItsButton.EventDelete = function () {
-    if (ItsGrid.Length('grid1') == 0) {
-        ItsMsg.Alert('불량재고를 먼저 조회하세요.');
-        return;
-    }
-
-    var LOTROW = ItsGrid.GetCurrentIndex('grid1');
     var maria = new ItsMaria('TQM2001_R01', 'DELETE_JUDGE');
 
     var DELCNT = 0;
@@ -355,7 +321,6 @@ ItsButton.EventDelete = function () {
             return;
         }
         ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete(DELCNT));
-        ItsGrid.Setkey('grid1', 'LOTKEY', ItsGrid.GetValue('grid1', LOTROW, 'LOTKEY'));
         ItsButton.EventSearch();
     });
 };

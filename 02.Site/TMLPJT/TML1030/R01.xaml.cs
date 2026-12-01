@@ -1,39 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.IO;
-using System.Xml;
-using System.Data;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using ITSLIB;
+using DevExpress.Xpf.Grid;
 
 namespace TML1030
 {
     /// <summary>
     /// // 2026-10-27 [생산팀 소모품 입출고] 현장터미널 소모품 재고조회 및 발주연동 입고·출고·이력관리
+    /// // 2026-12-01 김영철 입고등록 전용으로 분리 (출고는 R04). 설비부품 입고(TML1010_R08) 형식:
+    /// //                   [입고등록] 발주 선택 → 품목별 입고수량 입력 → 일괄 입고 / [입고이력] 입고 이력 조회
     /// </summary>
     public partial class R01 : ITSLIB.ItsPageTml
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel();
-
-        ItsModelPanel MODEL_ODR_S = new ItsModelPanel();
-        ItsModelPanel MODEL_IN_INFO = new ItsModelPanel();
         ItsModelPanel MODEL_A2 = new ItsModelPanel();
-        ItsModelPanel MODEL_A3 = new ItsModelPanel();
-        ItsModelPanel MODEL_A1 = new ItsModelPanel();
+        ItsModelPanel MODEL_S2 = new ItsModelPanel();
         ItsModelGrid MODEL_G1 = new ItsModelGrid();
         ItsModelGrid MODEL_G2 = new ItsModelGrid();
-        ItsModelGrid MODEL_ODR = new ItsModelGrid();
+        ItsModelGrid MODEL_G3 = new ItsModelGrid();
 
         public R01()
         {
@@ -42,62 +28,61 @@ namespace TML1030
             ResourceDictionary gridStyle = (ResourceDictionary)Application.LoadComponent(new Uri("/ITSLIB;component/00_Style/StyleGrid.xaml", UriKind.Relative));
             Style btnStyle = (Style)gridStyle["gridbuttonstyle"];
             btnStyle.Setters.Clear();
-
             foreach (SetterBase setter in ((Style)Resources["GRID_BUTTON"]).Setters)
             {
                 btnStyle.Setters.Add(setter);
             }
+            Resources.MergedDictionaries.Add(gridStyle);
 
             MODEL_S1.Binding(PANEL_S1);
             MODEL_S1.InitData();
 
-            Resources.MergedDictionaries.Add(gridStyle);
-
-            MODEL_ODR_S.Binding(PANEL_ODR);
-            MODEL_ODR_S.InitData();
-
-            MODEL_IN_INFO.Binding(PANEL_IN_INFO);
-            MODEL_IN_INFO.InitData();
-
             MODEL_A2.Binding(PANEL_A2);
-            MODEL_A2.FieldType("ITEMID", ItsEnums.FieldTypes.String);
             MODEL_A2.FieldType("MTRODRKEY", ItsEnums.FieldTypes.String);
-            MODEL_A2.FieldType("MTRODRSEQ", ItsEnums.FieldTypes.String);
             MODEL_A2.InitData();
 
-            MODEL_A3.Binding(PANEL_A3);
-            MODEL_A3.FieldType("ITEMCD", ItsEnums.FieldTypes.String);
-            MODEL_A3.FieldType("ITEMID", ItsEnums.FieldTypes.String);
-            MODEL_A3.FieldType("LOTQTY", ItsEnums.FieldTypes.Decimal);
-            MODEL_A3.InitData();
-
-            MODEL_A1.Binding(PANEL_A1);
-            MODEL_A1.FieldType("ITEMID", ItsEnums.FieldTypes.String);
-            MODEL_A1.InitData();
+            MODEL_S2.Binding(PANEL_S2);
+            MODEL_S2.InitData();
 
             MODEL_G1.Binding(GRID_G1);
             MODEL_G2.Binding(GRID_G2);
-            MODEL_ODR.Binding(GRID_ODR);
+            MODEL_G3.Binding(GRID_G3);
+
+            // 태블릿용 그리드 표시: 컬럼을 그리드 폭에 맞춤(가로 스크롤 없음), 행 머리 칸 숨김, 행 높이 키움
+            foreach (TableView view in new TableView[] { GRID_G1.View as TableView, GRID_G2.View as TableView, GRID_G3.View as TableView })
+            {
+                view.AutoWidth = true;
+                view.ShowIndicator = false;
+                view.RowMinHeight = 40;
+            }
         }
 
         public override void EventPageLoaded()
         {
             base.EventPageLoaded();
 
-            PANEL_A2.Close();
-            PANEL_A3.Close();
-            PANEL_A1.Close();
+            MODEL_S1.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-01"));
+            MODEL_S1.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
 
-            MODEL_ODR_S.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-01"));
-            MODEL_ODR_S.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_A1.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_A1.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+            MODEL_A2.SetValue("INDATE", DateTime.Now.ToString("yyyy-MM-dd"));
 
-            MODEL_S1.SetValue("FACTORYCD", "07");
+            // 입고자 기본값 = 로그인 사원. 공통 Pop 은 자기 Loaded 에서 필드명을 잡으므로 그 전에 값을 넣으면 'SetPopInfo GPCD is empty' 오류 → Pop 로드 뒤에 넣음
+            if (pop_IN_EMP.FieldName != "")
+            {
+                SetDefaultInEmp(null, null);
+            }
+            else
+            {
+                pop_IN_EMP.Loaded += SetDefaultInEmp;
+            }
+
+            MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+            MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
 
             try
             {
-                EventCommand("SEARCH_PRDCONSUM");
+                EventCommand("SEARCH_MTRODR");
+                EventCommand("SEARCH_IN_PRDCONSUM");
             }
             catch
             {
@@ -105,260 +90,160 @@ namespace TML1030
             }
         }
 
-        // 2026-10-27 [입출고 팝업] 공통 팝업 동작을 유지 및 컬럼 헤더 배경색 적용
-        private void SetPopColor(UserControl pop)
+        // 입고자 기본값(로그인 사원) 넣기
+        private void SetDefaultInEmp(object sender, RoutedEventArgs e)
         {
-            pop.ApplyTemplate();
-            DockPanel title = (DockPanel)pop.Template.FindName("TML_POP_TITLEBAR", pop);
-            if (title.Background == Brushes.SteelBlue) return;
+            pop_IN_EMP.Loaded -= SetDefaultInEmp;
+            MODEL_A2.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());
+        }
 
-            title.Background = Brushes.SteelBlue;
-            Canvas close = ItsElement.FindChild<Canvas>(title)[0];
-            Style style = new Style(typeof(Canvas), close.Style);
-            style.Setters.Add(new Setter(Panel.BackgroundProperty, Brushes.Transparent));
-            close.Style = style;
-            ItsElement.FindParent<Border>(title).BorderBrush = Brushes.SteelBlue;
+        // 발주 목록 재조회 후 선택했던 발주가 남아 있으면 다시 선택
+        private void ReloadMtrodr()
+        {
+            string odrKey = MODEL_A2.GetText("MTRODRKEY");
+            EventCommand("SEARCH_MTRODR");
+            if (ItsMaria.IsError || string.IsNullOrEmpty(odrKey)) return;
+
+            for (int i = 0; i < MODEL_G1.ModelCount; i++)
+            {
+                if (MODEL_G1.GetText(i, "MTRODRKEY") == odrKey)
+                {
+                    MODEL_G1.SetBackColor(i, "YELLOW");
+                    MODEL_A2.SetValue("MTRODRKEY", odrKey);
+                    EventCommand("SEARCH_MTRODRD");
+                    return;
+                }
+            }
         }
 
         public override void EventCommand(string commandName)
         {
             base.EventCommand(commandName);
 
-            // 소모품 현재고 조회
-            if (commandName == "SEARCH_PRDCONSUM")
+            // [입고등록] 발주 조회 (발주일자·업체·소모품코드)
+            if (commandName == "SEARCH_MTRODR")
             {
-                ItsMaria.Set("TML1030_R01", "LIST_PRDCONSUM");
+                MODEL_A2.SetValue("MTRODRKEY", "");
+                MODEL_G1.Clear();
+                MODEL_G2.Clear();
 
-                try
+                ItsMaria.Set("TML1030_R01", "LIST_MTRODR");
+                ItsMaria.AddModel(MODEL_S1);
+
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
                 {
-                    ItsMaria.AddModel(MODEL_S1);
-                    DataSet ds = ItsMaria.Call();
-                    if (ItsMaria.IsError)
-                    {
-                        ShowMessageBox("", "소모품 조회 오류: " + ItsMaria.ErrMessage);
-                        return;
-                    }
-
-                    MODEL_G1.SetData(ds.Tables[0]);
+                    ShowMessageBox("", "발주 조회 오류: " + ItsMaria.ErrMessage);
+                    return;
                 }
-                catch (Exception ex)
+                MODEL_G1.SetData(ds.Tables[0]);
+                for (int i = 0; i < MODEL_G1.ModelCount; i++)
                 {
-                    ShowMessageBox("", "조회 중 시스템 오류: " + ex.Message);
+                    MODEL_G1.SetBackColor(i, "WHITE");
                 }
             }
-            // 소모품 입고등록 팝업 오픈 (발주 목록 연동)
-            else if (commandName == "POP_IN_PRDCONSUM")
+            // [입고등록] 입고할 발주 선택·해제
+            else if (commandName == "SEL_ODR")
             {
                 if (MODEL_G1.ModelCount <= 0 || MODEL_G1.CurrentIndex < 0)
                 {
                     return;
                 }
 
-                int rowIdx = MODEL_G1.CurrentIndex;
-
-                MODEL_IN_INFO.SetValue("ITEMCD", MODEL_G1.GetText(rowIdx, "ITEMCD"));
-                MODEL_IN_INFO.SetValue("ITEMNM", MODEL_G1.GetText(rowIdx, "ITEMNM"));
-                MODEL_IN_INFO.SetValue("ITEMSPEC", MODEL_G1.GetText(rowIdx, "ITEMSPEC"));
-
-                MODEL_A2.InitData();
-                MODEL_A2.SetValue("ITEMID", MODEL_G1.GetText(rowIdx, "ITEMID"));
-                MODEL_A2.SetValue("INDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-                MODEL_A2.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());
-
-                EventCommand("SEARCH_ODR_PRDCONSUM");
-
-                PANEL_A2.Show();
-                SetPopColor(POP_IN);
+                int odrIdx = MODEL_G1.CurrentIndex;
+                if (MODEL_G1.GetText(odrIdx, "BACKGROUND") == "WHITE")
+                {
+                    for (int i = 0; i < MODEL_G1.ModelCount; i++)
+                    {
+                        if (MODEL_G1.GetText(i, "BACKGROUND") == "YELLOW")
+                        {
+                            MODEL_G1.SetBackColor(i, "WHITE");
+                        }
+                    }
+                    MODEL_G1.SetBackColor(odrIdx, "YELLOW");
+                    MODEL_A2.SetValue("MTRODRKEY", MODEL_G1.GetText(odrIdx, "MTRODRKEY"));
+                    EventCommand("SEARCH_MTRODRD");
+                }
+                else
+                {
+                    MODEL_G1.SetBackColor(odrIdx, "WHITE");
+                    MODEL_A2.SetValue("MTRODRKEY", "");
+                    MODEL_G2.Clear();
+                }
             }
-            // 발주일자·거래처별 선택 소모품 발주 조회
-            else if (commandName == "SEARCH_ODR_PRDCONSUM")
+            // [입고등록] 선택 발주 품목 조회 (입고수량 기본값 = 미입고량)
+            else if (commandName == "SEARCH_MTRODRD")
             {
-                MODEL_A2.SetValue("MTRODRKEY", "");
-                MODEL_A2.SetValue("MTRODRSEQ", "");
-                MODEL_A2.SetValue("INQTY", 0);
-                MODEL_ODR.Clear();
+                ItsMaria.Set("TML1030_R01", "LIST_MTRODRD");
+                ItsMaria.AddOne("MTRODRKEY", MODEL_A2.GetText("MTRODRKEY"));
 
-                ItsMaria.Set("TML1030_R01", "LIST_ODR_PRDCONSUM");
-                ItsMaria.AddModel(MODEL_ODR_S);
-                ItsMaria.AddOne("ITEMID", MODEL_A2.GetValue("ITEMID"));
-
-                DataSet dsOdr = ItsMaria.Call();
+                DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
                     ShowMessageBox("", ItsMaria.ErrMessage);
                     return;
                 }
-                MODEL_ODR.SetData(dsOdr.Tables[0]);
-                for (int i = 0; i < MODEL_ODR.ModelCount; i++)
-                {
-                    MODEL_ODR.SetBackColor(i, "WHITE");
-                }
+                MODEL_G2.SetData(ds.Tables[0]);
             }
-            // 입고 발주 단일 선택은 노란색, 선택 해제는 흰색
-            else if (commandName == "SEL_ODR")
-            {
-                if (MODEL_ODR.ModelCount <= 0 || MODEL_ODR.CurrentIndex < 0)
-                {
-                    return;
-                }
-
-                int odrIdx = MODEL_ODR.CurrentIndex;
-                if (MODEL_ODR.GetText(odrIdx, "BACKGROUND") == "WHITE")
-                {
-                    for (int i = 0; i < MODEL_ODR.ModelCount; i++)
-                    {
-                        if (MODEL_ODR.GetText(i, "BACKGROUND") == "YELLOW")
-                        {
-                            MODEL_ODR.SetBackColor(i, "WHITE");
-                        }
-                    }
-                    MODEL_ODR.SetBackColor(odrIdx, "YELLOW");
-                    MODEL_A2.SetValue("MTRODRKEY", MODEL_ODR.GetText(odrIdx, "MTRODRKEY"));
-                    MODEL_A2.SetValue("MTRODRSEQ", MODEL_ODR.GetText(odrIdx, "MTRODRSEQ"));
-                    MODEL_A2.SetValue("INQTY", MODEL_ODR.GetDecimal(odrIdx, "REMAINQTY"));
-                }
-                else
-                {
-                    MODEL_ODR.SetBackColor(odrIdx, "WHITE");
-                    MODEL_A2.SetValue("MTRODRKEY", "");
-                    MODEL_A2.SetValue("MTRODRSEQ", "");
-                    MODEL_A2.SetValue("INQTY", 0);
-                }
-            }
+            // [입고등록] 소모품 입고등록 확인
             else if (commandName == "IN_PRDCONSUM")
             {
-                string odrKey = (MODEL_A2.GetValue("MTRODRKEY") ?? "").ToString();
-                if (string.IsNullOrEmpty(odrKey))
+                if (MODEL_G2.ModelCount <= 0)
                 {
                     ShowMessageBox("", "입고할 발주를 선택해주세요.");
                     return;
                 }
 
-                decimal inQty = MODEL_A2.GetDecimal("INQTY");
-                if (inQty <= 0)
-                {
-                    ShowMessageBox("", "입고수량을 0보다 크게 입력해주십시오.");
-                    return;
-                }
-
-                string inDate = (MODEL_A2.GetValue("INDATE") ?? "").ToString();
-                if (string.IsNullOrEmpty(inDate))
+                if (string.IsNullOrEmpty((MODEL_A2.GetText("INDATE") ?? "").Trim()))
                 {
                     ShowMessageBox("", "입고일자를 입력해주십시오.");
                     return;
                 }
 
+                decimal sum = 0;
+                for (int i = 0; i < MODEL_G2.ModelCount; i++)
+                {
+                    sum += MODEL_G2.GetDecimal(i, "INQTY");
+                }
+                if (sum <= 0)
+                {
+                    ShowMessageBox("", "입고수량을 0보다 크게 입력해주십시오.");
+                    return;
+                }
+
                 ShowMessageBox("IN_PRDCONSUM", "소모품을 입고하시겠습니까?");
             }
-            // 출고 팝업: 로그인 사원 기본값 및 출고자 선택
-            else if (commandName == "POP_OUT_PRDCONSUM")
+            // [입고이력] 입고 이력 조회 (입고일자·업체·소모품코드)
+            else if (commandName == "SEARCH_IN_PRDCONSUM")
             {
-                if (MODEL_G1.ModelCount <= 0 || MODEL_G1.CurrentIndex < 0)
+                ItsMaria.Set("TML1030_R01", "LIST_IN_PRDCONSUM");
+                ItsMaria.AddModel(MODEL_S2);
+
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
                 {
+                    ShowMessageBox("", "이력 조회 오류: " + ItsMaria.ErrMessage);
                     return;
                 }
-
-                int rowIdx = MODEL_G1.CurrentIndex;
-
-                MODEL_A3.InitData();
-                MODEL_A3.SetValue("ITEMCD", MODEL_G1.GetText(rowIdx, "ITEMCD"));
-                MODEL_A3.SetValue("ITEMID", MODEL_G1.GetText(rowIdx, "ITEMID"));
-                MODEL_A3.SetValue("ITEMNM", MODEL_G1.GetText(rowIdx, "ITEMNM"));
-                MODEL_A3.SetValue("LOTQTY", MODEL_G1.GetDecimal(rowIdx, "LOTQTY"));
-                MODEL_A3.SetValue("OUTDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-                MODEL_A3.SetValue("OUTTP", "OUT_01");
-                MODEL_A3.SetValue("EMPCD", ItsMemberShip.EMPCD);
-
-                PANEL_A3.Show();
-                SetPopColor(POP_OUT);
-            }
-            else if (commandName == "OUT_PRDCONSUM")
-            {
-                decimal outQty = MODEL_A3.GetDecimal("OUTQTY");
-                decimal curQty = MODEL_A3.GetDecimal("LOTQTY");
-                string outDate = (MODEL_A3.GetValue("OUTDATE") ?? "").ToString();
-
-                if (outQty <= 0)
-                {
-                    ShowMessageBox("", "출고수량을 0보다 크게 입력해주십시오.");
-                    return;
-                }
-
-                if (outQty > curQty)
-                {
-                    ShowMessageBox("", "출고수량이 현재고량(" + curQty.ToString("N0") + ")을 초과할 수 없습니다.");
-                    return;
-                }
-
-                if (string.IsNullOrEmpty(outDate))
-                {
-                    ShowMessageBox("", "출고일자를 입력해주십시오.");
-                    return;
-                }
-
-                ShowMessageBox("OUT_PRDCONSUM", "소모품을 출고하시겠습니까?");
-            }
-            // 소모품 입출고이력 팝업 오픈
-            else if (commandName == "POP_PRDCONSUM_INOUT")
-            {
-                if (MODEL_G1.ModelCount <= 0 || MODEL_G1.CurrentIndex < 0)
-                {
-                    return;
-                }
-
-                MODEL_A1.SetValue("ITEMID", MODEL_G1.GetText(MODEL_G1.CurrentIndex, "ITEMID"));
-
-                EventCommand("SEARCH_INOUT_PRDCONSUM");
-
-                PANEL_A1.Show();
-                SetPopColor(POP_INOUT);
-            }
-            // 소모품 입출고이력 조회
-            else if (commandName == "SEARCH_INOUT_PRDCONSUM")
-            {
-                ItsMaria.Set("TML1030_R01", "LIST_INOUT_PRDCONSUM");
-                ItsMaria.AddModel(MODEL_A1);
-
-                try
-                {
-                    DataSet ds = ItsMaria.Call();
-                    if (ItsMaria.IsError)
-                    {
-                        ShowMessageBox("", ItsMaria.ErrMessage);
-                        return;
-                    }
-                    if (ds != null && ds.Tables.Count > 0)
-                    {
-                        MODEL_G2.SetData(ds.Tables[0]);
-                    }
-                    else
-                    {
-                        MODEL_G2.Clear();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ShowMessageBox("", "이력 조회 중 오류: " + ex.Message);
-                }
+                MODEL_G3.SetData(ds.Tables[0]);
             }
         }
 
-        // Yes/No 확인창 - Yes 응답 처리
+        // 확인창 응답 처리
         public override void EventMessageResult(string commandName)
         {
             base.EventMessageResult(commandName);
 
-            // 입고 저장: 선택 발주로 입고이력 등록
+            // 선택 발주 품목별 입고수량 저장
             if (commandName == "IN_PRDCONSUM")
             {
-                if (MODEL_A2.GetText("MTRODRKEY") == "" || MODEL_A2.GetText("MTRODRSEQ") == "")
-                {
-                    ShowMessageBox("", "입고할 발주를 선택해주세요.");
-                    return;
-                }
-
                 ItsMaria.Set("TML1030_R01", "IN_PRDCONSUM");
                 ItsMaria.AddModel(MODEL_A2);
+                for (int i = 0; i < MODEL_G2.ModelCount; i++)
+                {
+                    ItsMaria.AddList("MTRODRSEQ_LIST", MODEL_G2.GetText(i, "MTRODRSEQ"));
+                    ItsMaria.AddList("INQTY_LIST", MODEL_G2.GetDecimal(i, "INQTY"));
+                }
 
                 ItsMaria.Call();
                 if (ItsMaria.IsError)
@@ -367,25 +252,8 @@ namespace TML1030
                     return;
                 }
 
-                PANEL_A2.Close();
-                EventCommand("SEARCH_PRDCONSUM");
-            }
-            // 출고 저장: 선택한 출고자를 입출고 이력에 전달
-            else if (commandName == "OUT_PRDCONSUM")
-            {
-                ItsMaria.Set("TML1030_R01", "OUT_PRDCONSUM");
-                ItsMaria.AddOne("FACTORYCD", MODEL_G1.GetValue(MODEL_G1.CurrentIndex, "FACTORYCD"));
-                ItsMaria.AddModel(MODEL_A3);
-
-                ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                PANEL_A3.Close();
-                EventCommand("SEARCH_PRDCONSUM");
+                ReloadMtrodr();
+                EventCommand("SEARCH_IN_PRDCONSUM");
             }
         }
     }

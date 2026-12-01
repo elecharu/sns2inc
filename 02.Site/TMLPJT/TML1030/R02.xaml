@@ -16,9 +16,11 @@
                 <its:Date Label="불출일자" LabelWidth="70" Width="200" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="12" />
-                <its:Button Width="140" Height="36" CommandName="SEARCH_RELEASE" Label="불출증 조회" SetFontSize="16" BackColor="SteelBlue" />
+                <its:Combo Label="라인" LabelWidth="40" Width="230" GPCD="*OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
                 <UserControl Width="10" />
-                <its:Button Width="110" Height="36" CommandName="POP_RELEASE" Label="불출" SetFontSize="18" BackColor="Green" />
+                <its:Button Width="130" Height="36" CommandName="SEARCH_RELEASE" Label="불출증 조회" SetFontSize="16" BackColor="SteelBlue" />
+                <UserControl Width="10" />
+                <its:Button Width="100" Height="36" CommandName="POP_RELEASE" Label="불출" SetFontSize="18" BackColor="Green" />
                 <UserControl Width="10" />
                 <its:Button Width="120" Height="36" CommandName="PRINT_RELEASE" Label="불출증 출력" SetFontSize="16" BackColor="SteelBlue" />
             </its:WrapContent>

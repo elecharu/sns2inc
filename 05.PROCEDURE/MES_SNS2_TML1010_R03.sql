@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.TML1010_R03(
 --                     작업장 = 로그인 외주처의 작업장 고정 (화면 작업장 콤보 DC_COMBO LINECD 의 REF02 = 외주처), 공정 선택, 설비 없음(EQMCD '')
 --                     투입바코드 스캔 → BOM·라우팅 확인(같은 작업장의 다른 공정이면 기본공정으로 자동변경 안내)
 --                     작업완료 → IO_PRDRST_OSC_LOT (스캔 LOT·사용량으로 외주실적 OSCRST), 실적삭제, 공정이동표(TMLPRINT.PRD_1)
+-- Modify: 2026-12-01 김영철 실적삭제(DEL_RST) 시 외주실적 등록 때 자동 생성한 외주 작업지시(OSCINS·OSCWORK)를 ERP 에 D 송신하고 MES 에서도 삭제
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처 (로그인)
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -32,6 +33,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$WARECD    VARCHAR(100);
   DECLARE _$ITEMID    VARCHAR(100);
   DECLARE _$GROUPKEY  VARCHAR(100);
+  DECLARE _$OSCINSKEY VARCHAR(100);
   DECLARE _$LVL       INT;
 
 -- ****************************************************************************
@@ -372,6 +374,20 @@ WHEN 'DEL_RST' THEN -- 실적삭제 (실적로트를 아직 쓰지 않았을 때
   END IF;
 
   SET _$GROUPKEY = (SELECT COMIN.GROUPKEY FROM COMIN WHERE COMIN.OSCRSTKEY = $OSCRSTKEY LIMIT 1);
+  SET _$OSCINSKEY = IFNULL((SELECT OSCRST.OSCINSKEY FROM OSCRST WHERE OSCRST.OSCRSTKEY = $OSCRSTKEY), '');
+
+  -- 0. 2026-12-01 ERP 에 송신한 외주 생산실적·자동 생성 작업지시 삭제 (D) : 삭제 전에 송신 (자동 생성한 작업지시가 있는 실적만)
+  IF _$OSCINSKEY <> '' THEN
+    CALL IO_ERP_INTERFACE('OSCRST', $OSCRSTKEY, 'D');
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
+
+    CALL IO_ERP_INTERFACE('OSCINS', _$OSCINSKEY, 'D');
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
+  END IF;
 
   -- 1. 실적로트 입고이력
   DELETE FROM COMINLOT WHERE COMINLOT.INKEY IN (SELECT COMIN.INKEY FROM COMIN WHERE COMIN.OSCRSTKEY = $OSCRSTKEY);
@@ -401,6 +417,12 @@ WHEN 'DEL_RST' THEN -- 실적삭제 (실적로트를 아직 쓰지 않았을 때
   DELETE FROM OSCRSTUSE WHERE OSCRSTUSE.OSCRSTKEY = $OSCRSTKEY;
   DELETE FROM OSCRSTLOT WHERE OSCRSTLOT.OSCRSTKEY = $OSCRSTKEY;
   DELETE FROM OSCRST WHERE OSCRST.OSCRSTKEY = $OSCRSTKEY;
+
+  -- 자동 생성한 외주 작업지시·작업이력
+  IF _$OSCINSKEY <> '' THEN
+    DELETE FROM OSCWORK WHERE OSCWORK.OSCINSKEY = _$OSCINSKEY;
+    DELETE FROM OSCINS WHERE OSCINS.OSCINSKEY = _$OSCINSKEY;
+  END IF;
 
 -- ****************************************************************************
 WHEN 'PRINT_MOVE' THEN -- 실적로트 공정이동표 (TMLPRINT.PRD_1, TML2010_R01 PRINT_MOVE 와 같은 결과 구조)
