@@ -33,7 +33,7 @@ ItsPage.Load = function () {
     ItsDateRange.SetInitValueFrom('date_DATE', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
 
     // 2026-10-14 [설비부품 발주관리] 법인 고정(60) 및 공장 "INC 2공장(07)" 디폴트 설정
-    ItsCombo.SetValue('sdiv1_combo_COMPANYCD', '60');
+    // 2026-12-02 법인 조회조건 삭제 (법인 60은 프로시저에서 고정)
     ItsCombo.SetRef01('sdiv1_combo_FACTORYCD', '60');
     ItsCombo.SetValueByIndex('sdiv1_combo_FACTORYCD', 2);
     ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07');

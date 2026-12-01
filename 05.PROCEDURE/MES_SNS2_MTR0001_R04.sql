@@ -5,8 +5,9 @@ PROCEDURE `MES_SNS2`.`MTR0001_R04`(
 -- Create:  2026-10-12  생성    한성수
 -- Modify:  2026-10-14          한성수  발주헤더·상세 분리 조회, 사원명 조인(DOUBLE 에러 방지) 및 발주서 출력 리포트(CALL_RPT) 조회 추가
 --          2026-10-15          한성수  발주서 출력(CALL_RPT) 부서명·직위코드 보완, 사원 조인 타입 불일치(DOUBLE 에러) 방지
+--          2026-12-02          한성수  화면 법인 조회조건 삭제로 발주헤더 목록(LIST_MTRODR) 법인 60 고정
 -- *****************************************************************************
-  IN $COMPANYCD       VARCHAR(100),
+  IN $COMPANYCD       VARCHAR(100),   -- 미사용 (법인 60 고정, 호출 파라미터 유지)
   IN $FACTORYCD       VARCHAR(100),
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -42,7 +43,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       FROM MTRODRD ODRD
       INNER JOIN MSTITEM ITEM ON ITEM.ITEMID = ODRD.ITEMID
       WHERE ITEM.ITEMCG = 'DM100700'
-        AND (COALESCE($COMPANYCD, '') = '' OR ITEM.COMPANYCD = $COMPANYCD)
+        AND ITEM.COMPANYCD = '60'  -- 법인 60 고정 (화면 법인 조회조건 삭제)
     ) EQM_ODR ON EQM_ODR.MTRODRKEY = MTRODR.MTRODRKEY
     LEFT JOIN MSTCUST ON MSTCUST.CUSTCD = MTRODR.CUSTCD
     LEFT JOIN MSTEMP ON MSTEMP.EMPID = CAST(MTRODR.ODREMPID AS CHAR)
