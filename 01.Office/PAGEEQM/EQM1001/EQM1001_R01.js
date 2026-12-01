@@ -277,11 +277,23 @@ ItsPop.Event('pop_PART').onAddBtnClick = function () {
         }
     }
 
+    // 이미 추가된 부품을 선택했으면 경고 후 중단
+    var arrDup = [];
+    for (var k = 0; k < arrPartAll.length; k++) {
+        if (partChecked[arrPartAll[k].INOUTKEY] == true && added[arrPartAll[k].INOUTKEY] == true) {
+            arrDup.push('- ' + arrPartAll[k].ITEMNM);
+        }
+    }
+    if (arrDup.length > 0) {
+        ItsMsg.Alert('이미 추가된 부품입니다.\n' + arrDup.join('\n'));
+        return;
+    }
+
     // 출고 부품 추가: 수량 = 출고수량 (출고 행은 비고만 수정)
     var addCnt = 0;
     for (var i = 0; i < arrPartAll.length; i++) {
         var r = arrPartAll[i];
-        if (partChecked[r.INOUTKEY] != true || added[r.INOUTKEY] == true) {
+        if (partChecked[r.INOUTKEY] != true) {
             continue;
         }
         ItsGrid.AddRow(gridPart, ItsGrid.Length(gridPart), {
@@ -300,7 +312,7 @@ ItsPop.Event('pop_PART').onAddBtnClick = function () {
     }
 
     if (addCnt == 0) {
-        ItsMsg.Toast('추가할 부품을 선택해주세요. (이미 추가된 부품은 제외)');
+        ItsMsg.Toast('추가할 부품을 선택해주세요.');
         return;
     }
     ItsPop.Close('pop_PART');

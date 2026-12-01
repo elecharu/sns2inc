@@ -18,11 +18,11 @@
 
 ## 🕒 2026-12-01 (화) 작업 내역
 
-### 2. EQM1001_R03·R04 프로시저 상단 수정 이력 주석 정리
-- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql)
-- **요청**: 두 프로시저 상단 `Modify` 이력 주석에서 사소·폐기된 이력을 빼고 주요 기능 위주로 간결하게 정리
-- **작업 내용**: `EQM1001_R03`(10행 → 6행), `EQM1001_R04`(10행 → 6행) 주요 기능 기준 1행 요약 정리 (프로시저 본문 변경 없음)
-- **검증**: 2개 `.sql` UTF-8 무BOM + CRLF, `WORK_HISTORY.md` 단일 UTF-8 with BOM + CRLF 확인
+### 2. EQM1001_R01·R03·R04 프로시저 상단 수정 이력 주석 정리
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R01.sql](05.Procedure/MES_SNS2_EQM1001_R01.sql), [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql)
+- **요청**: 세 프로시저 상단 `Modify` 이력 주석에서 사소·중복·폐기된 이력을 빼고 주요 기능 위주 1일 1행으로 정리
+- **작업 내용**: `EQM1001_R01`(11행 → 7행), `EQM1001_R03`(10행 → 6행), `EQM1001_R04`(10행 → 6행) 주요 기능 기준 1행 요약 정리 (프로시저 본문 변경 없음)
+- **검증**: 3개 `.sql` UTF-8 무BOM + CRLF, `WORK_HISTORY.md` 단일 UTF-8 with BOM + CRLF 확인
 
 ### 1. MST1004_R01 호출사원 작업장 구분 삭제, TML2050 호출 대상 전체 사원으로 변경
 - **요청**: MST1004_R01 작업장 구분 없이 등록된 사원 전체를 라인·설비 상관없이 호출. 사용자가 기존 데이터를 M2 라인에 사원 중복 없이 정리함

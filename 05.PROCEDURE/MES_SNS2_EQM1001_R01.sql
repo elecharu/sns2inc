@@ -3,15 +3,12 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`EQM1001_R01`(
 -- Comment: 설비이력관리 
 -- Create: 	2025-06-24  	생성 			이대규
 -- Modify: 	2026-09-16 		마이그레이션	한성수
--- 			2026-09-16 					한성수	MSTEQM.FANO 바인딩 변경 및 서식 정리
--- 			2026-10-06 					한성수	작업자 조회·입력값 검증 보완 및 미사용 정리
 -- 			2026-11-09 					한성수	수리이력 사진(EQMREP_IMG) 조회·등록·삭제 추가
 -- 			2026-11-13 					한성수	2공장 설비 분류 컬럼·검색 조건 추가
 -- 			2026-11-19 					한성수	공무작업일지 등록·조회 추가 및 수리키 형식 변경
--- 			2026-11-20 					한성수	공무작업일지 조회·삭제·출력 정비, 비가동 자동연결 및 미사용 분기 제거
--- 			2026-11-23 					한성수	부품 선택(LIST_PART) 2공장 재고 등록 품목 기준으로 변경
--- 			2026-11-24 					한성수	공무작업일지 수리시간 반환, 등록일자 기준 조회 및 작업자 중복 확인
--- 			2026-11-24 					한성수	부품 선택(LIST_PART) 수리시작일 ~ 종료일에 수리 설비로 출고된 부품 출고이력 기준으로 변경
+-- 			2026-11-20 					한성수	공무작업일지 조회·삭제·출력 정비 및 비가동 자동연결
+-- 			2026-11-24 					한성수	부품 선택(LIST_PART) 출고이력 전환, 수리시간 반환 및 작업자 중복 확인
+-- 			2026-12-01 					한성수	부품 선택(LIST_PART) 기등록 출고 부품 제외
 -- *****************************************************************************
   IN $SDATE            VARCHAR(10),     -- 조회 시작일자
   IN $EDATE            VARCHAR(10),     -- 조회 종료일자
@@ -126,6 +123,7 @@ WHEN 'LIST_PART' THEN  -- 공무작업일지 부품 선택 목록 = 부품 출�
    AND I.INOUTDATE BETWEEN LEFT(R.REPSTIME, 10) AND IF(R.REPETIME = '', LEFT(R.REPSTIME, 10), LEFT(R.REPETIME, 10))  -- 수리시작일 ~ 수리종료일
   LEFT JOIN MSTITEM AS T ON T.ITEMID = I.ITEMID
   WHERE R.EQMREPKEY = $EQMREPKEY
+    AND NOT EXISTS (SELECT 1 FROM EQMREP_PART AS P WHERE P.PARTTP = 'OUT' AND P.INOUTKEY = I.INOUTKEY)  -- 이미 공무작업일지에 등록된 출고 부품 제외
   ORDER BY I.INOUTKEY;
 
 -- *****************************************************************************
