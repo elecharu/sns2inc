@@ -4,7 +4,7 @@
 ItsPage.Load = function () {
     
     /* 그리드 생성 */
-    ItsGrid.Create('grid1', { isCheckBoxGrid: true, allowSorting: false, allowMerging: 'Cells', groupField: 'LINENM' }, [
+    ItsGrid.Create('grid1', { isCheckBoxGrid: true, allowSorting: false }, [
         column.create("사원코드", "EMPCD", { width: 100, align: 'center' }),
         column.create("사원명", "EMPNM", { width: 100, align: 'center' }),
         column.create("호출도착 지연시간(분)", "DELAYMIN_ARRIVE", { width: 150, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
@@ -56,13 +56,8 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
         return;
     }
 
-    if ((ItsFind.GetValue('find_LINECD') || '') == '') {
-        ItsMsg.Alert('작업장을 선택하세요.');
-        return;
-    }
-
     // 3) 등록 여부 확인 → "예"를 눌렀을 때만 저장
-    ItsMsg.Confirm(empIds.length + '명의 사원을 선택한 작업장에 등록하시겠습니까?', function () {
+    ItsMsg.Confirm(empIds.length + '명의 사원을 등록하시겠습니까?', function () {
 
         var maria = new ItsMaria('MST1004_R01', 'INS_EQM_CALLEMP');
         maria.AddPanel('pdiv4');
@@ -93,7 +88,6 @@ ItsButton.EventSave = function () {
     for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
         if (ItsGrid.IsChecked('grid1', i)) {
             list.push({
-                eqmcd: ItsGrid.GetValue('grid1', i, 'EQMCD'),
                 empcd: ItsGrid.GetValue('grid1', i, 'EMPCD'),
                 arrive: Math.trunc(Number(ItsGrid.GetValue('grid1', i, 'DELAYMIN_ARRIVE'))),
                 repair: Math.trunc(Number(ItsGrid.GetValue('grid1', i, 'DELAYMIN_REPAIR')))
@@ -122,7 +116,6 @@ ItsButton.EventSave = function () {
         var maria = new ItsMaria('MST1004_R01', 'UPD_EQM_CALLEMP');
 
         for (var j = 0; j < list.length; j++) {
-            maria.AddList('EQMCD_LIST', list[j].eqmcd);
             maria.AddList('EMPCD_LIST', list[j].empcd);
             maria.AddList('DELAYMIN_ARRIVE_LIST', list[j].arrive);
             maria.AddList('DELAYMIN_REPAIR_LIST', list[j].repair);
@@ -147,7 +140,6 @@ ItsButton.EventDelete = function () {
     for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
         if (ItsGrid.IsChecked('grid1', i)) {
             list.push({
-                eqmcd: ItsGrid.GetValue('grid1', i, 'EQMCD'),
                 empcd: ItsGrid.GetValue('grid1', i, 'EMPCD')
             });
         }
@@ -165,7 +157,6 @@ ItsButton.EventDelete = function () {
         var maria = new ItsMaria('MST1004_R01', 'DEL_EQM_CALLEMP');
 
         for (var j = 0; j < list.length; j++) {
-            maria.AddList('EQMCD_LIST', list[j].eqmcd);
             maria.AddList('EMPCD_LIST', list[j].empcd);
         }
 

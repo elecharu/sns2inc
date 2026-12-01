@@ -27,6 +27,7 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --         2026-11-25 호출 알림(LIST_NOTICE) 추가 - 호출 등록 후 두레이 메신저로 지정한 사람에게 전송
 --         2026-11-27 김영철 LIST_NOTICE 받는 사람을 공통코드 지정 1명에서 작업장 호출사원(MSTEQM_CALLEMP)의 MSTEMP 이메일로 변경 (두레이에서 이메일로 ID 를 조회해 전송).
 --         2026-11-27 김영철 두레이 API 토큰을 공통코드 DOORAY / APIKEY 의 REF01 에서 읽도록 변경 (LIST_NOTICE 두 번째 결과). 받는 사람 지정용 CALL_NOTICE 행은 더 이상 쓰지 않음
+--         2026-12-01 한성수 호출사원 작업장 구분 삭제 (호출·도착·수리 인원·알림 대상 = MSTEQM_CALLEMP 등록 사원 전체)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -245,18 +246,12 @@ WHEN 'LIST_REASON' THEN -- 호출이유 목록 (공통코드 EQMCALLRSN: 생기�
   ORDER BY A.SORTNO, A.TPCD;
 
 -- ****************************************************************************
-WHEN 'LIST_CALLEMP' THEN -- 호출 대상 (작업장에 배치된 생기팀 전원 = MSTEQM_CALLEMP.EQMCD = 작업장)
-
-  IF $LINECD = '' THEN
-    CALL COMERR('작업장을 선택하세요.');
-    LEAVE PROC;
-  END IF;
+WHEN 'LIST_CALLEMP' THEN -- 호출 대상 (MSTEQM_CALLEMP 에 등록된 생기팀 전원, 작업장 구분 없음)
 
   SELECT
     C.EMPCD, IFNULL(P.EMPNM, C.EMPCD) AS EMPNM
   FROM MSTEQM_CALLEMP AS C
   LEFT JOIN MSTEMP AS P ON C.EMPCD = P.EMPCD
-  WHERE C.EQMCD = $LINECD
   ORDER BY P.EMPNM, C.EMPCD;
 
 -- ****************************************************************************
@@ -267,10 +262,10 @@ WHEN 'ADD_CALL' THEN -- 호출 등록
     LEAVE PROC;
   END IF;
 
-  -- 호출 대상 = 작업장에 배치된 생기팀 전원 (인원 선택 없음), $EMPCD_CALL = 단말기 작업자
-  IF NOT EXISTS (SELECT 1 FROM MSTEQM_CALLEMP WHERE EQMCD = $LINECD) THEN
-    CALL COMERR(CONCAT('이 작업장에 배치된 생기팀 호출사원이 없습니다.'
-                      , '\n기준정보(작업장별 호출사원 정보)에서 먼저 등록하세요.'));
+  -- 호출 대상 = 등록된 생기팀 호출사원 전원 (작업장 구분·인원 선택 없음), $EMPCD_CALL = 단말기 작업자
+  IF NOT EXISTS (SELECT 1 FROM MSTEQM_CALLEMP) THEN
+    CALL COMERR(CONCAT('등록된 생기팀 호출사원이 없습니다.'
+                      , '\n기준정보(호출사원 정보)에서 먼저 등록하세요.'));
     LEAVE PROC;
   END IF;
 
@@ -382,14 +377,13 @@ WHEN 'DEL_CALL' THEN -- 호출 취소 (호출이력 삭제)
   END IF;
 
 -- ****************************************************************************
-WHEN 'LIST_ARRVEMP' THEN -- 도착자 후보 (호출 작업장에 등록된 MSTEQM_CALLEMP 생기팀 호출사원)
+WHEN 'LIST_ARRVEMP' THEN -- 도착자 후보 (MSTEQM_CALLEMP 에 등록된 생기팀 호출사원 전원, 작업장 구분 없음)
 
   SELECT
     C.EMPCD, IFNULL(P.EMPNM, C.EMPCD) AS EMPNM
-  FROM EQMCALLEMP AS H
-  INNER JOIN MSTEQM_CALLEMP AS C ON C.EQMCD = H.LINECD
+  FROM MSTEQM_CALLEMP AS C
   LEFT JOIN MSTEMP AS P ON C.EMPCD = P.EMPCD
-  WHERE H.EQMCALLKEY = $EQMCALLKEY
+  WHERE EXISTS (SELECT 1 FROM EQMCALLEMP AS H WHERE H.EQMCALLKEY = $EQMCALLKEY)
   ORDER BY P.EMPNM, C.EMPCD;
 
 -- ****************************************************************************
@@ -437,7 +431,7 @@ WHEN 'ADD_ARRIVE' THEN -- 도착 등록 (호출 단위: 같이 호출된 설비 
   END WHILE;
 
 -- ****************************************************************************
-WHEN 'LIST_REPEMP' THEN -- 수리시작 인원 후보 (작업장에 배치된 생기팀 = MSTEQM_CALLEMP.EQMCD = 작업장)
+WHEN 'LIST_REPEMP' THEN -- 수리시작 인원 후보 (MSTEQM_CALLEMP 에 등록된 생기팀 전원, 작업장 구분 없음)
   -- 선택한 인원이 도착자(도착 전 호출)와 수리자로 함께 등록됨
   -- ARRVYN: 이 호출의 도착자 (화면에서 기본 선택)
 
@@ -448,7 +442,6 @@ WHEN 'LIST_REPEMP' THEN -- 수리시작 인원 후보 (작업장에 배치된 �
                   AND A.EQMPCD_ARRV = C.EMPCD), 'Y', 'N') AS ARRVYN
   FROM MSTEQM_CALLEMP AS C
   LEFT JOIN MSTEMP AS P ON C.EMPCD = P.EMPCD
-  WHERE C.EQMCD = $LINECD
   ORDER BY P.EMPNM, C.EMPCD;
 
 -- ****************************************************************************
@@ -718,13 +711,12 @@ WHEN 'LIST_HISTORY' THEN -- 이력조회 (호출 설비 단위 + 직접 수리, 
   ORDER BY IF(X.CALLTIME = '', X.REPSTIME, X.CALLTIME) DESC, X.EQMCD;
 
 -- ****************************************************************************
-WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저). [0] 받는 사람 = 호출한 작업장의 생기팀 호출사원(MSTEQM_CALLEMP) 중 사원정보(MSTEMP) 이메일이 있는 사람, [1] 두레이 API 토큰 (공통코드 DOORAY / APIKEY : REF01)
+WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저). [0] 받는 사람 = 생기팀 호출사원 전원(MSTEQM_CALLEMP, 작업장 구분 없음) 중 사원정보(MSTEMP) 이메일이 있는 사람, [1] 두레이 API 토큰 (공통코드 DOORAY / APIKEY : REF01)
 
   SELECT P.EMPCD, P.EMPNM, P.EMAIL
     FROM MSTEQM_CALLEMP AS C
    INNER JOIN MSTEMP AS P ON P.EMPCD = C.EMPCD
-   WHERE C.EQMCD = $LINECD
-     AND IFNULL(P.EMAIL, '') <> ''
+   WHERE IFNULL(P.EMAIL, '') <> ''
    ORDER BY P.EMPNM, P.EMPCD;
 
   SELECT T.REF01 AS TOKEN

@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.PRD1001_R02(
 -- Comment: 주간생산계획 등록
 -- Create: 2026-10-01 신정수
 -- Modify: 2026-11-30 신정수 LIST_WEEKPLAN: 주간생산계획 대상 라인(MSTLINE_EQM.WEEKPLANYN = 'Y')만, 라인이 빈 줄은 그 작업장 라인이 모두 해제면 숨김. 파라미터 변경 없음
+--         2026-11-30 신정수 LIST_WEEKPLAN: 주간생산계획 대상 작업장(MSTLINE.WEEKPLANYN = 'Y')만 (작업장 → 라인 순으로 거름)
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),      
   IN $EDATE VARCHAR(10),      
@@ -491,7 +492,8 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                             ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD     
                           WHERE MSTPRC.USEYN = 'Y'
                             AND MSTPRC.FACTORYCD = '07'
-                            AND MSTPRC.WEEKPLANYN = 'Y' -- 주간생산계획 내리는 공정만     
+                            AND MSTPRC.WEEKPLANYN = 'Y' -- 주간생산계획 내리는 공정만
+                            AND MSTLINE.WEEKPLANYN = 'Y' -- 2026-11-30 주간생산계획 내리는 작업장만 (작업장정보 MST1002_R02)
                           GROUP BY  MSTLINE.LINECD
                                   , TEMP_END.ITEMID            
                        ) AS SUBITEM_LIST

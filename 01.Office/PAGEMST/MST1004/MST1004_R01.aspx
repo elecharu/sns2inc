@@ -11,7 +11,6 @@
 <%-- SEARCH --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" Runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
-        <Its:combo runat="server" Label="작업장" Field="LINECD" GPCD="*LINECD" ID="cb_S_LINECD" REF01="07"/>
         <Its:find runat="server" Label="사원" Field="EMPCD" GPCD="EMPCD" REF01="44F30"/>
     </Its:div>
 </asp:Content>
@@ -40,7 +39,6 @@
             <Its:split runat="server" Type="Horizon" />
             <Its:div runat="server" Type="SplitDown" ID="pdiv4">
                 <Its:newline runat="server" Height="10"/>
-                <its:find runat="server" Label="작업장" GPCD="LINECD" Field="LINECD" ID="find_LINECD" InputWidth="80" LabelWidth="70"/>
                 <Its:num runat="server" Label="호출도착&lt;br/&gt;지연시간(분)" Field="DELAYMIN_ARRIVE" Value="0" LabelWidth="70" InputWidth="70"/>
                 <Its:num runat="server" Label="수리종료&lt;br/&gt;지연시간(분)" Field="DELAYMIN_REPAIR" Value="0" LabelWidth="70" InputWidth="70"/>
             </Its:div>

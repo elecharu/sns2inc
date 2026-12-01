@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.SAVE_PRDPLA_W(
     $SDATE VARCHAR(10), $EDATE VARCHAR(10), $PDATE VARCHAR(10)
   , $ITEMID VARCHAR(100)
@@ -10,7 +10,8 @@ PROCEDURE MES_SNS2.SAVE_PRDPLA_W(
   , $PLAN_DAY VARCHAR(100), $PLAN_NIGHT VARCHAR(100))
 PROC: BEGIN
 
-  -- 주간생산계획 저장 프로시저 
+  -- 주간생산계획 저장 프로시저
+  -- 2026-11-30 신정수 지난 일자(오늘 이전)는 저장하지 않음 (이미 저장된 지난 계획도 그대로 둠, 오늘은 저장)
 
   DECLARE _$PMONTH VARCHAR(7);
   DECLARE _$PLANQTY_DAY DECIMAL(20, 8);
@@ -20,8 +21,8 @@ PROC: BEGIN
 
   SET _$PMONTH = LEFT($SDATE, 7);
 
-  IF $PDATE BETWEEN $SDATE AND $EDATE THEN
---     IF $PDATE >= GETDATE() THEN 
+  IF $PDATE BETWEEN $SDATE AND $EDATE
+     AND $PDATE >= GETDATE() THEN   -- 2026-11-30 지난 일자 제외 (주석이던 조건을 살림)
     -- 주간
     IF $PLAN_DAY != '' THEN
       IF $PLAN_DAY = '계획정지' THEN

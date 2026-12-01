@@ -11,7 +11,7 @@
       FontFamily="Malgun Gothic">
     <!--
         구조: 조회조건(작업장) → 진행 중 호출 카드(현황판) → 하단 버튼
-              [호출] → 3단계 팝업 (① 설비 → ② 호출이유 → ③ 호출 대상 = 작업장에 배치된 생기팀 전원)
+              [호출] → 3단계 팝업 (① 설비 → ② 호출이유 → ③ 호출 대상 = 등록된 생기팀 호출사원 전원)
         상태 색: 호출 #E53935 / 도착 #FB8C00 / 수리중 #1E88E5 / 완료 #43A047
         글자: 맑은 고딕, 제목 22~26 / 본문 16~19 / 하단 버튼 24
         ※ 팝업 Show/Close 가 루트 Canvas 의 UserControl 들을 켜고 끄므로 모든 레이어는 UserControl 로 감쌈
@@ -149,7 +149,7 @@
                             <its:ButtonList x:Name="R_EQM_LIST" PanelWidth="908" Height="120"/>
                         </StackPanel>
 
-                        <TextBlock Text="인원 (작업장에 배치된 생기팀 · 여러 명 선택 가능, 첫 번째 선택자가 대표 · 도착도 함께 등록)" FontSize="16" Foreground="#546E7A" Margin="2 4 0 2"/>
+                        <TextBlock Text="인원 (등록된 생기팀 호출사원 · 여러 명 선택 가능, 첫 번째 선택자가 대표 · 도착도 함께 등록)" FontSize="16" Foreground="#546E7A" Margin="2 4 0 2"/>
                         <Grid>
                             <its:ButtonList x:Name="REPEMP_LIST" PanelWidth="908" Height="62"/>
                             <TextBlock x:Name="txt_REPEMP_EMPTY" FontSize="18" Foreground="#78909C" TextWrapping="Wrap" Visibility="Collapsed"
@@ -318,7 +318,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!--③ 호출 대상(작업장에 배치된 생기팀 전원, 선택 없음) + 확인-->
+                    <!--③ 호출 대상(등록된 생기팀 호출사원 전원, 선택 없음) + 확인-->
                     <StackPanel Grid.Row="1" x:Name="STEP3" Margin="16 0 16 0" Visibility="Collapsed">
                         <!--호출 내용 요약: 라벨(회색) / 값(굵게) 정렬-->
                         <Border Background="#FFFFFF" BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="8" Padding="18 8" Margin="0 4 0 10">
@@ -344,14 +344,14 @@
                                 <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="txt_INFO_REASON" FontSize="19" FontWeight="Bold" Foreground="#E53935" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </Border>
-                        <TextBlock Text="호출 대상 (작업장에 배치된 생기팀 전원을 호출합니다)" FontSize="16" Foreground="#546E7A" Margin="2 0 0 2"/>
+                        <TextBlock Text="호출 대상 (등록된 생기팀 호출사원 전원을 호출합니다)" FontSize="16" Foreground="#546E7A" Margin="2 0 0 2"/>
                         <Grid Height="100">
                             <Border Background="#FFFFFF" BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="8" Padding="18 8">
                                 <TextBlock x:Name="txt_CALLEMP_NAMES" FontSize="20" FontWeight="Bold" Foreground="#263238" TextWrapping="Wrap" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock x:Name="txt_CALLEMP_EMPTY" FontSize="18" Foreground="#E53935" TextWrapping="Wrap"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                                       Text="이 작업장에 배치된 생기팀 호출사원이 없습니다.&#10;기준정보(작업장별 호출사원 정보)에서 먼저 등록하세요."/>
+                                       Text="등록된 생기팀 호출사원이 없습니다.&#10;기준정보(호출사원 정보)에서 먼저 등록하세요."/>
                         </Grid>
                     </StackPanel>
 

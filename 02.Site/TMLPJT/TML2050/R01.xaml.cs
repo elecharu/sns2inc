@@ -74,7 +74,7 @@ namespace TML2050
 
         //호출 팝업
         private int callStep = 1;
-        private int callEmpCnt = 0; //호출 대상 인원 (작업장에 배치된 생기팀)
+        private int callEmpCnt = 0; //호출 대상 인원 (등록된 생기팀 호출사원 전원)
         private bool isPopupOpen = false;
         private List<string> selEqmList = new List<string>();                           //선택한 설비코드 (여러 개)
         private HashSet<string> callEqmSet = new HashSet<string>();                     //진행 중인 호출이 있는 설비코드
@@ -522,7 +522,7 @@ namespace TML2050
                 {
                     if (callEmpCnt == 0)
                     {
-                        ShowMessageBox("", "작업장에 배치된 생기팀이 없습니다.\n기준정보에서 먼저 등록하세요.");
+                        ShowMessageBox("", "등록된 생기팀 호출사원이 없습니다.\n기준정보에서 먼저 등록하세요.");
                         return;
                     }
                     ShowMessageBox("ADD_CALL", "생기팀 " + callEmpCnt + "명을 모두 호출하시겠습니까?");
@@ -609,7 +609,7 @@ namespace TML2050
                 ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
                 ItsMaria.AddOne("EQMTP", EQMTP_LIST.Value);
                 ItsMaria.AddOne("EQMGROUP1", EQMGROUP1_LIST.Value);
-                ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP); //호출 대상은 작업장에 배치된 생기팀 전원, 호출자는 단말기 작업자
+                ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP); //호출 대상은 등록된 생기팀 호출사원 전원, 호출자는 단말기 작업자
                 ItsMaria.AddOne("REMARK", GetReasonText());
                 if (selEqmList.Count == 0)
                 {
@@ -855,7 +855,7 @@ namespace TML2050
             StyleButtonList(R_EQM_LIST, 17);
         }
 
-        //인원 후보: 작업장에 배치된 생기팀(MSTEQM_CALLEMP.EQMCD = 작업장). 이 호출의 도착자는 기본 선택
+        //인원 후보: 등록된 생기팀 호출사원 전원(MSTEQM_CALLEMP, 작업장 구분 없음). 이 호출의 도착자는 기본 선택
         private void LoadRepEmp()
         {
             ClearRepEmp("");
@@ -896,7 +896,7 @@ namespace TML2050
 
             if (dt.Rows.Count == 0)
             {
-                txt_REPEMP_EMPTY.Text = "이 작업장에 배치된 생기팀 사원이 없습니다. 기준정보(작업장별 호출사원 정보)에서 먼저 등록하세요.";
+                txt_REPEMP_EMPTY.Text = "등록된 생기팀 호출사원이 없습니다. 기준정보(호출사원 정보)에서 먼저 등록하세요.";
                 txt_REPEMP_EMPTY.Visibility = Visibility.Visible;
             }
         }
@@ -1353,7 +1353,7 @@ namespace TML2050
             }
         }
 
-        //호출 대상: 작업장에 배치된 생기팀 전원 (MSTEQM_CALLEMP.EQMCD = 작업장, 선택 없음)
+        //호출 대상: 등록된 생기팀 호출사원 전원 (MSTEQM_CALLEMP, 작업장 구분 없음, 선택 없음)
         private void LoadCallEmp()
         {
             callEmpCnt = 0;
@@ -1436,7 +1436,7 @@ namespace TML2050
             txt_REASON_EMPTY.Visibility = dt.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        //두레이 메신저 알림: 호출한 작업장의 생기팀 호출사원(MSTEMP 이메일)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
+        //두레이 메신저 알림: 등록된 생기팀 호출사원 전원(MSTEMP 이메일)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
         //1) 사원 이메일 조회(LIST_NOTICE)  2) GET /common/v1/members?userCode=이메일 @ 앞 계정 → 메신저 ID  3) POST /messenger/v1/channels/direct-send (ID + text)
         private void SendCallNotice(string eqmcallkey)
         {

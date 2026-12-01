@@ -19,6 +19,7 @@ ItsPage.Load = function () {
         column.create("폐기출고창고", "DIS_OUT_WH", { width: 100, align: 'center' }),
         column.create("생산성(공수)관리", "MHYN", { width: 100, align: 'center', columnType: enumColumnTypes.check }),
         column.create("사용여부", "USEYN", { width: 100, align: 'center', columnType: enumColumnTypes.check }),
+        column.create("주간생산계획", "WEEKPLANYN", { width: 100, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),   // 2026-11-30 해제하면 주간생산계획 등록(PRD1001_R02)에서 빠짐
         column.create("적용시작일", "SDT", { width: 150, align: 'center' }),
         column.create("적용종료일", "EDT", { width: 150, align: 'center' }),
         column.create("비고", "REMARK", { width: 300, align: 'center' }),
@@ -56,10 +57,38 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    ItsGrid.SetStore('grid1', maria.store.YnToBool('MHYN').YnToBool('USEYN'));
+    ItsGrid.SetStore('grid1', maria.store.YnToBool('MHYN').YnToBool('USEYN').YnToBool('WEEKPLANYN'));
     ItsMsg.Toast(maria.store.Length() + '건이 조회되었습니다.');
 
     //ItsGrid.Get('grid1').autoSizeColumns();
+};
+
+// 2026-11-30 조회된 작업장 전체의 주간생산계획 대상 여부 저장
+ItsButton.EventSave = function () {
+    if (!ItsGrid.Get('grid1').finishEditing()) return;
+
+    if (ItsGrid.Length('grid1') == 0) {
+        ItsMsg.Toast('조회된 작업장이 없습니다.');
+        return;
+    }
+
+    ItsMsg.Confirm('조회된 작업장 ' + ItsGrid.Length('grid1') + '건의 주간생산계획 설정을 저장하시겠습니까?', function () {
+        var maria = new ItsMaria('MST1002_R02', 'SAVE_WEEKPLAN');
+        for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+            var row = ItsGrid.GetRowData('grid1', i);
+            maria.AddList('LINECD_LIST', row.LINECD);
+            maria.AddList('WEEKPLANYN_LIST', row.WEEKPLANYN ? 'Y' : 'N');
+        }
+
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete());
+        ItsButton.EventSearch();
+    });
 };
 
 ItsGrid.Event('grid1').onSelect = function (rowIndex) {

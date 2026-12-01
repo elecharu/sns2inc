@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-11-30
+> **최종 갱신일**: 2026-12-01
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -13,6 +13,23 @@
 2. **주석 및 네이밍 표준**: 소스코드에는 `// YYYY-MM-DD 기능설명` 표준을 준수하며, 본 문서에는 원인 분석, 설계 의도, 수정 파일 링크를 명시합니다.
 3. **컴파일 및 빌드 검증**: 소스 수정 후에는 반드시 컴파일 빌드 무결성(MSBuild 등)을 확인하고 그 결과를 기재합니다.
 4. **대화 기록 및 불러오기 연계**: 모든 사용자 요청 및 작업 결과는 본 문서에 실시간 동기화되어, 새 세션이나 나중에 작업 재개 시 "불러오기"를 통해 이전 맥락을 100% 이어받습니다.
+
+---
+
+## 🕒 2026-12-01 (화) 작업 내역
+
+### 1. MST1004_R01 호출사원 작업장 구분 삭제, TML2050 호출 대상 전체 사원으로 변경
+- **요청**: MST1004_R01 작업장 구분 없이 등록된 사원 전체를 라인·설비 상관없이 호출. 사용자가 기존 데이터를 M2 라인에 사원 중복 없이 정리함
+- **사전 확인**: TML2050_R01 에서 MSTEQM_CALLEMP 를 `EQMCD = 작업장` 으로 쓰는 곳 5곳(LIST_CALLEMP·ADD_CALL·LIST_ARRVEMP(화면 미사용)·LIST_REPEMP·LIST_NOTICE). 호출 헤더(EQMCALLEMP.LINECD)·라인/설비 선택·이력은 이 테이블과 무관. DELAYMIN_ARRIVE/REPAIR 는 MST1004 에서만 사용. 다른 프로시저·화면·리포트 참조 없음
+- **수정**
+  - [MES_SNS2_MST1004_R01.sql](05.Procedure/MES_SNS2_MST1004_R01.sql): `LIST_EQM_CALLEMP` MSTLINE 조인·공장·작업장 조건 제거(사원 조건만, 사원코드 순), `INS_EQM_CALLEMP` 작업장 필수 제거·중복 확인 사원 기준·EQMCD = '' 저장, `UPD_EQM_CALLEMP`·`DEL_EQM_CALLEMP` 사원코드만으로 처리, 미사용 변수 `_$EQMCD` 삭제. 파라미터 변경 없음
+  - [MST1004_R01.aspx](01.Office/PAGEMST/MST1004/MST1004_R01.aspx): 조회조건 작업장 콤보·등록 팝업 작업장 find 삭제 / [MST1004_R01.js](01.Office/PAGEMST/MST1004/MST1004_R01.js): grid1 작업장 그룹(groupField·allowMerging) 삭제, 팝업 작업장 확인 삭제·문구 '등록하시겠습니까?', 저장·삭제에서 EQMCD 전달 삭제
+  - [MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql): 위 5곳 작업장 조건 제거 (LIST_CALLEMP 작업장 필수 확인 삭제, ADD_CALL 은 등록 사원 0명일 때만 오류·문구 '등록된 생기팀 호출사원이 없습니다.'). 파라미터 변경 없음
+  - [R01.xaml](02.Site/TMLPJT/TML2050/R01.xaml)·[R01.xaml.cs](02.Site/TMLPJT/TML2050/R01.xaml.cs): '작업장에 배치된 생기팀', '작업장별 호출사원 정보' 문구·주석 → '등록된 생기팀 호출사원 (전원)', '호출사원 정보'
+- **기존 데이터**: M2 라인 코드가 EQMCD 에 들어 있는 행은 그대로 사용 가능(EQMCD 를 더 이상 보지 않음). 새로 등록하는 행은 EQMCD = ''
+- **빌드**: MSBuild 15.0 TML2050 Rebuild Debug 성공(스크래치 출력 `tml2050_callemp`) → `02.Site/AAABIN/TML2050.exe`·`.pdb`, `TMLPJT/TML2050/TML2050.exe` 복사(md5 df0cf2e7… 일치). 11-30 6번 롤백 후 남아 있던 AAABIN exe 교체도 이것으로 해결(롤백 소스 + 이번 문구)
+- **검증**: `node --check` 정상, 형식 유지(js·aspx BOM·CRLF, sql·xaml·cs BOM 없음·CRLF), TML2050_R01.sql 커밋 대비 차이는 이번 변경분만. 미확인: 프로시저 실DB 컴파일(실DB 조회 권한 거부), 실제 화면(TML 단독 실행 불가)
+- **반영 (사용자)**: MST1004_R01·TML2050_R01 프로시저 저장 → Office 배포 후 Ctrl+F5 → 현장 단말 TML2050 교체
 
 ---
 
@@ -67,6 +84,13 @@
   - [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs): 첫 설비는 이 리포트에 바인딩, 2번째 설비부터 `new R03()` 에 같은 점검 항목·개정 이력 + 해당 설비 상단 바인딩 후 `CreateDocument` → `Pages.AddRange` (같은 프로젝트 S04A 방식). Designer 변경 없음
 - **빌드·배포**: MSBuild 15.0 Rebuild Release 오류 0(경고 기존 R0602 `TAG_H` 1건), `EQM1001.exe` → `04.Report/bin`·`01.Office/Reports` 복사(MD5 일치, 이전 exe 스크래치 `EQM1001_bak_20261130` 백업)
 - **검증**: 미확인: 프로시저 DB 저장 후 실제 출력(설비별 페이지 연속), VS 디자이너 열기(Designer 미변경)
+- **추가 확인 (같은 날)**: 실DB FM116I210N 그룹 출력 21장 = 소속 설비 21대 1장씩(설비번호순), 점검 항목 3개·개정이력 4건 모든 장 동일, 상단 설비정보만 장별로 다름
+
+### 6. TML2050_R01 호출 라인 단위(설비 선택 삭제) + 수리종료 설비 필수 선택 → 롤백
+- **요청(고객 피드백)**: "호출 시 설비 선택은 삭제, 수리종료시 설비 선택 가능하도록 개선 -> 추후 라인 설비별 고장 부위(부품별) 현황 데이터 집계 자료"
+- **경과**: 11-30 프로시저(ADD_CALL·ADD_REPAIR·END_REPAIR·LIST_CALL·LIST_HISTORY)·R01.xaml·R01.xaml.cs 수정 → 12-01 사용자 요청으로 **롤백**
+- **롤백 (12-01)**: R01.xaml·R01.xaml.cs·MES_SNS2_TML2050_R01.sql 커밋(ebe9615) 상태로 복원 (수정본은 스크래치 `tml2050_rollback_bak` 백업). 복원 소스로 TML2050 빌드 성공(`DoorayMessenger.cs` 있음, 스크래치 출력 `tml2050_restore`)
+- **exe**: `TMLPJT/TML2050/TML2050.exe` 는 복원 빌드로 교체(md5 c5834231…). `02.Site/AAABIN/TML2050.exe`·`.pdb` 는 12-01 08:11 빌드(수정 소스 기준) 그대로 — 복원 exe 로 교체 필요 (실행 중 PID 36616, 복사 권한 거부)
 
 ## 🕒 2026-11-27 (금) 작업 내역
 
@@ -6697,7 +6721,9 @@
 | **완료** | [04.Report/PAGEEQM/EQM1001/R03.Designer.cs](04.Report/PAGEEQM/EQM1001/R03.Designer.cs), [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs), [01.Office/Reports/EQM1001.exe](01.Office/Reports/EQM1001.exe) | EQM1001 R03 개정이력 동적 높이(XRTable) 전환 및 하단 확인란 세로 앵커 정렬 | 20개 개별 XRLabel을 xrTableRevHistory(XRTable/Row/Cell)로 전환하여 개정이력 줄바꿈 시 전 셀 높이 동기화 및 하위 행 자동 밀림 구현, 좌측 확인란 AnchorVertical.Both 적용으로 하단 테두리 완벽 일치 정렬, Debug/Release 빌드 및 배포/출력 검증 완료 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx) | EQM1001_R04 정기점검 팝업 특이사항 입력·상단 정렬 서버 반영 및 화면 확인 | 프로시저 저장 후 SYSTEM_PARAMETERS 재등록 필요. 모형 측정으로 정렬 확인, 실제 화면·저장 미확인 |
 | **대기** | MTR0001_R04 프로시저 실서버 반영 및 리포트 출력 최종 확인 | CALL_RPT 분기 포함된 MTR0001_R04.sql 실서버 DBeaver 컴파일 후 발주서 출력 버튼 최종 검증 | - |
-| **대기** | [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs) | EQM1001_R03 설비그룹 계획서 설비번호별 1장씩 연달아 출력 | 빌드·배포 완료. 남은 확인: CALL_PLAN_RPT 서버 반영 후 그룹 계획서 설비별 페이지 출력 |
+| **완료** | [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [04.Report/PAGEEQM/EQM1001/R03.cs](04.Report/PAGEEQM/EQM1001/R03.cs) | EQM1001_R03 설비그룹 계획서 설비번호별 1장씩 연달아 출력 | 빌드·배포·실DB 출력(FM116I210N 21장) 확인 완료 |
+| **완료** | [05.Procedure/MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql), [02.Site/TMLPJT/TML2050/R01.xaml](02.Site/TMLPJT/TML2050/R01.xaml), [R01.xaml.cs](02.Site/TMLPJT/TML2050/R01.xaml.cs) | TML2050 호출 라인 단위 수정 롤백 | 소스 커밋 상태로 복원 완료. AAABIN TML2050.exe·pdb 는 12-01 1번(호출사원 작업장 구분 삭제) 빌드로 교체 |
+| **대기** | [05.Procedure/MES_SNS2_MST1004_R01.sql](05.Procedure/MES_SNS2_MST1004_R01.sql), [05.Procedure/MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql), [MST1004_R01.js](01.Office/PAGEMST/MST1004/MST1004_R01.js), [R01.xaml.cs](02.Site/TMLPJT/TML2050/R01.xaml.cs) | 호출사원 작업장 구분 삭제 (전체 사원 호출) | 빌드·exe 교체 완료. 남은 것: 두 프로시저 실DB 저장, Office 배포, 현장 단말 확인 |
 
 ---
 _위 기록은 사용자 요청에 따라 지속적으로 업데이트됩니다._

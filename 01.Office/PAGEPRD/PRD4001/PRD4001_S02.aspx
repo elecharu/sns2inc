@@ -3,6 +3,7 @@
 
 <%-- HEAD --%>
 <asp:Content ContentPlaceHolderID="CPH_HEAD" runat="Server">
+    <script type="text/javascript" src="../../UserControl/ItsMssql.js?ver=<%= BasePage.srcVersion %>"></script>
     <script type="text/javascript" src="PRD4001_S02.js?ver=<%= BasePage.srcVersion %>"></script>
 </asp:Content>
 

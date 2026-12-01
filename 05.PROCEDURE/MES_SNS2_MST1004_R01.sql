@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.MST1004_R01(
 -- Modify: 2026-10-27: 조회조건 공장·작업장·사원 추가 (LIST_EQM_CALLEMP)
 --         2026-11-24: 한성수 호출사원 작업장 기준 등록·조회로 변경
 --         2026-11-25: 한성수 이미 등록된 호출사원 안내를 한 번에 모아서 표시, 등록 팝업 사원 목록 사원코드 순 정렬
+--         2026-12-01: 한성수 작업장 구분 삭제 (호출사원 전체 공통, 사원 기준 등록·중복확인·수정·삭제)
 -- *****************************************************************************
 
   IN $FACTORYCD       VARCHAR(10),       -- 공장
@@ -32,7 +33,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- SET @DEBUGLOGYN = 'Y';
 
   DECLARE _$EMPCD     VARCHAR(100) DEFAULT '';
-  DECLARE _$EQMCD     VARCHAR(50)  DEFAULT '';
   DECLARE _$DELAYMIN_ARRIVE VARCHAR(100) DEFAULT '';
   DECLARE _$DELAYMIN_REPAIR VARCHAR(100) DEFAULT '';
   DECLARE _$CHK_LIST  MEDIUMTEXT   DEFAULT '';
@@ -43,21 +43,16 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- ****************************************************************************
   WHEN 'LIST_EQM_CALLEMP' THEN
 
+    -- 작업장 구분 없음 (EQMCD 미사용)
     SELECT
-        EQMCD -- 작업장코드
-      , MSTLINE.LINENM
-      , MSTEMP.EMPCD
+        MSTEMP.EMPCD
       , MSTEMP.EMPNM
       , DELAYMIN_ARRIVE
       , DELAYMIN_REPAIR
       FROM MSTEQM_CALLEMP
       INNER JOIN MSTEMP ON MSTEQM_CALLEMP.EMPCD = MSTEMP.EMPCD
-      INNER JOIN MSTLINE ON MSTEQM_CALLEMP.EQMCD = MSTLINE.LINECD
-      WHERE (IFNULL($FACTORYCD, '') = '' OR MSTLINE.FACTORYCD = $FACTORYCD)
-        AND (IFNULL($LINECD, '') = '' OR MSTEQM_CALLEMP.EQMCD = $LINECD)
-        AND (IFNULL($EMPCD, '') = '' OR MSTEQM_CALLEMP.EMPCD = $EMPCD)
-    ORDER BY MSTEQM_CALLEMP.EQMCD
-            , MSTEMP.EMPCD;
+      WHERE (IFNULL($EMPCD, '') = '' OR MSTEQM_CALLEMP.EMPCD = $EMPCD)
+    ORDER BY MSTEMP.EMPCD;
 
 -- ****************************************************************************
   WHEN 'LIST_EMP' THEN
@@ -81,11 +76,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    IF IFNULL($LINECD, '') = '' THEN
-      CALL COMERR('작업장을 선택하세요.');
-      LEAVE PROC;
-    END IF;
-
     -- 사원 확인 및 이미 등록된 사원 모으기 (한 번에 안내)
     SET _$CHK_LIST = $EMPCD_LIST;
     WHILE IFNULL(_$CHK_LIST, '') <> '' DO
@@ -99,12 +89,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
         LEAVE PROC;
       END IF;
 
-      -- 중복 확인
+      -- 중복 확인 (작업장 구분 없이 사원 기준)
       IF EXISTS(
         SELECT 1
           FROM MSTEQM_CALLEMP
-         WHERE EQMCD = $LINECD
-           AND EMPCD = _$EMPCD) THEN
+         WHERE EMPCD = _$EMPCD) THEN
         SET _$DUPNM = CONCAT(_$DUPNM, IF(_$DUPNM = '', '', ', '), GPCD('EMPCD', _$EMPCD));
       END IF;
     END WHILE;
@@ -118,12 +107,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHILE IFNULL($EMPCD_LIST, '') <> '' DO
       CALL COMSPLIT($EMPCD_LIST, _$EMPCD);
 
-      -- EQMCD에 작업장코드 저장
+      -- 작업장 구분 없음: EQMCD는 빈 값
       INSERT INTO MSTEQM_CALLEMP(
         EQMCD, EMPCD, DELAYMIN_ARRIVE, DELAYMIN_REPAIR,
         RTIME, REMP, RPRG)
         VALUES(
-        $LINECD, _$EMPCD, IFNULL($DELAYMIN_ARRIVE, 0), IFNULL($DELAYMIN_REPAIR, 0),
+        '', _$EMPCD, IFNULL($DELAYMIN_ARRIVE, 0), IFNULL($DELAYMIN_REPAIR, 0),
         CALLTIME(), CALLEMP(), CALLPRG()
       );
     END WHILE;
@@ -131,7 +120,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- ****************************************************************************
   WHEN 'UPD_EQM_CALLEMP' THEN
 
-    IF IFNULL($EQMCD_LIST, '') = '' OR IFNULL($EMPCD_LIST, '') = '' THEN
+    IF IFNULL($EMPCD_LIST, '') = '' THEN
       CALL COMERR('수정할 호출사원이 없습니다.');
       LEAVE PROC;
     END IF;
@@ -139,7 +128,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     -- 바깥 루프 : 사원
     WHILE IFNULL($EMPCD_LIST, '') <> '' DO
       CALL COMSPLIT($EMPCD_LIST, _$EMPCD);
-      CALL COMSPLIT($EQMCD_LIST, _$EQMCD);
       CALL COMSPLIT($DELAYMIN_ARRIVE_LIST, _$DELAYMIN_ARRIVE);
       CALL COMSPLIT($DELAYMIN_REPAIR_LIST, _$DELAYMIN_REPAIR);
 
@@ -150,26 +138,23 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              RTIME = CALLTIME(),
              REMP = CALLEMP(),
              RPRG = CALLPRG()
-       WHERE EQMCD = _$EQMCD
-         AND EMPCD = _$EMPCD;
+       WHERE EMPCD = _$EMPCD;
 
     END WHILE;
 
 -- ****************************************************************************
 WHEN 'DEL_EQM_CALLEMP' THEN
 
-    IF IFNULL($EQMCD_LIST, '') = '' OR IFNULL($EMPCD_LIST, '') = '' THEN
+    IF IFNULL($EMPCD_LIST, '') = '' THEN
       CALL COMERR('삭제할 호출사원을 선택하세요.');
       LEAVE PROC;
     END IF;
 
-    WHILE IFNULL($EQMCD_LIST, '') <> '' DO
-      CALL COMSPLIT($EQMCD_LIST, _$EQMCD);
+    WHILE IFNULL($EMPCD_LIST, '') <> '' DO
       CALL COMSPLIT($EMPCD_LIST, _$EMPCD);
 
       DELETE FROM MSTEQM_CALLEMP
-       WHERE EQMCD = _$EQMCD
-         AND EMPCD = _$EMPCD;
+       WHERE EMPCD = _$EMPCD;
 
     END WHILE;
 

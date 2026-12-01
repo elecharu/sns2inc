@@ -337,6 +337,10 @@ ItsButton.Event('btn_INPUT_ONESQTY').onClick = function () {
                 if (SUM_INPUT >= LEFTPLANQTY)
                     break;
 
+                // 2026-11-30 지난 일자(오늘 이전)는 건너뜀
+                if (IS_PAST_PLANDAY(j))
+                    continue;
+
                 // 주간
                 var field_PLAN_DAY = 'PLAN_' + (j + 1) + '_DAY';
 
@@ -381,6 +385,10 @@ ItsButton.Event('btn_INPUT_PLANSTOP').onClick = function () {
     for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
         if (ItsGrid.IsChecked('grid1', i)) {
             for (var j = 0; j < 31; j++) {
+                // 2026-11-30 지난 일자(오늘 이전)는 건너뜀
+                if (IS_PAST_PLANDAY(j))
+                    continue;
+
                 // 주간
                 var field_PLAN_DAY = 'PLAN_' + (j + 1) + '_DAY';
 
@@ -454,10 +462,11 @@ SET_BANDNAME = function () {
         ItsGrid.Get('grid1').columnHeaders.setCellData(0, ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_NIGHT'), daystring);
 
         var isBetween = (day.toLocaleDateString('en-CA') >= SDATE.toLocaleDateString('en-CA') && day.toLocaleDateString('en-CA') <= EDATE.toLocaleDateString('en-CA'));
+        var isPast = IS_PAST_PLANDAY(i);   // 2026-11-30 지난 일자는 읽기 전용 (저장도 안 됨: SAVE_PRDPLA_W)
 
         // 일자컬럼 visible, readonly 설정
         //) : 조회일자 밖이면 visible = false
-        //) : 근무시간 없는 날이면 readonly = true
+        //) : 근무시간 없는 날, 지난 일자(오늘 이전)면 readonly = true
         if (isBetween) {
             ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_DAY')].visible = true;
             ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_NIGHT')].visible = true;
@@ -465,7 +474,7 @@ SET_BANDNAME = function () {
             if (ItsGrid.Length('grid1') > 0) {
                 var WORKTIME_DAY = ItsGrid.GetValue('grid1', 0, 'WORKTIME_' + (i + 1) + '_DAY');
 
-                if (WORKTIME_DAY > 0) {
+                if (WORKTIME_DAY > 0 && !isPast) {
                     ItsGrid.SetReadOnly('grid1', 'PLAN_' + (i + 1) + '_DAY', false);
                     ItsGrid.SetColumnBackColor('grid1', 'PLAN_' + (i + 1) + '_DAY', 'white');
                 }
@@ -475,7 +484,7 @@ SET_BANDNAME = function () {
 
                 var WORKTIME_NIGHT = ItsGrid.GetValue('grid1', 0, 'WORKTIME_' + (i + 1) + '_NIGHT');
 
-                if (WORKTIME_NIGHT > 0) {
+                if (WORKTIME_NIGHT > 0 && !isPast) {
                     ItsGrid.SetReadOnly('grid1', 'PLAN_' + (i + 1) + '_NIGHT', false);
                     ItsGrid.SetColumnBackColor('grid1', 'PLAN_' + (i + 1) + '_NIGHT', 'white');
                 }
@@ -493,6 +502,13 @@ SET_BANDNAME = function () {
     }
 
     ItsGrid.Get('grid1').refresh();
+}
+
+// 2026-11-30 일자컬럼 순번(0 = 조회월 1일)이 오늘보다 앞선 날짜인지 (오늘은 지난 일자 아님)
+IS_PAST_PLANDAY = function (j) {
+    var SDATE = new Date(ItsDateRange.GetValueFrom('dateR'));
+    var day = new Date(SDATE.getFullYear(), SDATE.getMonth(), 1 + j);
+    return day.toLocaleDateString('en-CA') < new Date().toLocaleDateString('en-CA');
 }
 
 // 주간생산계획 합계 계산
