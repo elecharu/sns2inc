@@ -6,8 +6,10 @@ var EVAL_EDIT = true;
 /* 페이지 로드 시 수행 */
 ItsPage.Load = function () {
     // 설비목록 그리드 (MST1002_R06과 같은 방식 : 작업장·공정·라인·설비그룹 같은 값 셀 병합, ItsGrid 공통 allowMerging)
-    // 2026-11-24 기간 전체출력 대상 설비 선택용 체크박스
-    ItsGrid.Create('grid1', { isCheckBoxGrid: true, allowMerging: 'Cells' }, [
+    // 2026-11-24 선택 설비 출력 대상 설비 선택용 체크박스
+    // 2026-12-02 선택 설비 출력 미사용으로 체크박스 주석처리
+    // ItsGrid.Create('grid1', { isCheckBoxGrid: true, allowMerging: 'Cells' }, [
+    ItsGrid.Create('grid1', { allowMerging: 'Cells' }, [
         column.create('작업장', 'LINENM', { width: 90, align: 'center', allowMerging: true }),
         column.create('공정', 'EQMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', allowMerging: true }),
         column.create('라인', 'EQMGROUP1', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', allowMerging: true }),
@@ -197,7 +199,9 @@ ItsGrid.Event('grid2').onButtonClick = function (rowIndex, field) {
     }
 };
 
-// 2026-11-24 [설비목록 영역] 기간 전체출력 : 체크한 설비들의 조회일자 내 평가표를 설비목록 순서대로 한 번에 출력
+// 2026-11-24 [설비목록 영역] 선택 설비 출력 : 체크한 설비들의 조회일자 내 평가표를 설비목록 순서대로 한 번에 출력
+// 2026-12-02 선택 설비 출력 미사용으로 주석처리
+/*
 ItsButton.Event('btn_PRINT_ALL').onClick = function () {
     ItsGrid.Get('grid1').finishEditing();
 
@@ -233,6 +237,7 @@ ItsButton.Event('btn_PRINT_ALL').onClick = function () {
     }
     PRINT_EVAL(keys);
 };
+*/
 
 // 2026-11-24 [평가이력 영역] 선택 출력 : 평가이력 그리드에서 체크한 평가표를 한 번에 출력
 ItsButton.Event('btn_PRINT_CHK').onClick = function () {
