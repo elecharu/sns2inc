@@ -268,11 +268,7 @@ ItsButton.EventSearch = function () {
             return;
         }
 
-        // 2026-11-16 [정기점검 주기관리 탭] 점검주기 횟수를 다 채운 설비 행 배경색 (TQM1002_R01 주간출하계획 합격과 같은 BACKGROUND·LIGHTCYAN)
-        maria.store.data.forEach(function (row) {
-            row.BACKGROUND = GetCycleFullColor(function (f) { return row[f]; });
-        });
-
+        // 2026-12-01 [정기점검 주기관리 탭] 행 배경색은 프로시저 BACKGROUND(계획 대비 실적: 미등록 빨강·부분 완료 노랑·완료 녹색) 사용, 점검주기 충족 하늘색 표시 대체
         ItsGrid.SetStore('grid9', maria.store);
         ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
     }
@@ -676,7 +672,6 @@ ItsGrid.Event('grid9').onKeydown = function (rowIndex, field, keyCode) {
                 // 2026-10-02 [정기점검 주기관리 탭] 월 칸 점검자명·사원코드 함께 삭제
                 SetCycleEmp(rowIndex, field, '', '');
                 ItsGrid.CheckRow('grid9', rowIndex);
-                UpdateCycleFullColor(rowIndex);
             }
         }
     }
@@ -699,7 +694,6 @@ ItsGrid.Event('grid9').onKeydownEnter = function (rowIndex, field) {
             if (cellVal !== '') {
                 SetCycleEmp(rowIndex, field, '', '');
                 ItsGrid.CheckRow('grid9', rowIndex);
-                UpdateCycleFullColor(rowIndex);
             } else {
                 ItsMsg.Toast('점검자를 선택해주세요.');
             }
@@ -717,7 +711,6 @@ ItsGrid.Event('grid9').onKeydownEnter = function (rowIndex, field) {
             SetCycleEmp(rowIndex, field, emp.cd, emp.nm);
         }
         ItsGrid.CheckRow('grid9', rowIndex);
-        UpdateCycleFullColor(rowIndex);
         if (isAdd) ToastCycleGap(rowIndex, field);
     }
 };
@@ -750,22 +743,6 @@ function GetCycleMonths(getVal) {
         if ((getVal((m < 10 ? 'M0' : 'M') + m + 'CD') || '').toString().trim() !== '') arr.push(m);
     }
     return arr;
-}
-
-// 2026-11-16 [정기점검 주기관리 탭] 점검주기 횟수를 다 채우면 행 배경색 LIGHTCYAN, 아니면 ''
-// 주기 안(2년/1회면 앞 또는 뒤 1년 포함) 배정 횟수가 주기 횟수 이상이면 채운 것으로 봄, 주기 문구 해석 불가 등급은 색 없음
-function GetCycleFullColor(getVal) {
-    var n = parseInt(getVal('CHKCNT'), 10), k = parseInt(getVal('CHKYEAR'), 10);
-    if (!(n > 0) || !(k > 0)) return '';
-
-    var cnt = GetCycleMonths(getVal).length;
-    var prev = parseInt(getVal('PREVCNT'), 10) || 0, next = parseInt(getVal('NEXTCNT'), 10) || 0;
-    return (cnt + Math.max(prev, next) >= n) ? 'LIGHTCYAN' : '';
-}
-
-// 2026-11-16 [정기점검 주기관리 탭] 월 칸 변경 후 행 배경색 갱신
-function UpdateCycleFullColor(rowIndex) {
-    ItsGrid.SetRowBackColor('grid9', rowIndex, GetCycleFullColor(function (f) { return ItsGrid.GetValue('grid9', rowIndex, f); }));
 }
 
 // 2026-11-16 [정기점검 주기관리 탭] 대상 월(fields)을 새로 배정하면 점검주기 횟수를 넘을 때 안내 문구, 넘지 않으면 '' (저장 프로시저와 같은 기준)

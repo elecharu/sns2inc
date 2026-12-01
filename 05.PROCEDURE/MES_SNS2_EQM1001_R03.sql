@@ -12,7 +12,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-16 					한성수	설비 분류·공장 필터 추가, 주기관리 잠금·등급별 주기 검증, 승인 제거 및 REV 갱신·삭제 추가, 실적 REV 항목 변경 차단
 -- 			2026-11-17 					한성수	리비전 갱신·첫 REV 생성 시 로그인 사용자 사원코드를 작성자로 기록, 개정내용 저장은 수정자·수정일시만 기록, 작성자·수정자 사원명 표시
 -- 			2026-11-30 					한성수	설비그룹 계획서 상단 소속 설비별 1행 반환 (설비번호별 1장씩 출력)
--- 			2026-12-01 					한성수	주기관리 조회 월별 정기점검 실적 점검자 반환 (점검완료 표기)
+-- 			2026-12-01 					한성수	주기관리 조회 월별 정기점검 실적 점검자 반환 (점검완료 표기), 계획 대비 실적 행 배경색(미등록·부분 완료·완료) 반환
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -900,7 +900,13 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            IFNULL(RST.EMP09, '') AS RST09,
            IFNULL(RST.EMP10, '') AS RST10,
            IFNULL(RST.EMP11, '') AS RST11,
-           IFNULL(RST.EMP12, '') AS RST12
+           IFNULL(RST.EMP12, '') AS RST12,
+           -- 계획 대비 실적 행 배경색 (조회년도 점검자 배정 월 수 대비 실적 월 수, 배정 없으면 색 없음)
+           CASE WHEN IFNULL(PLAN_CNT.PLANCNT, 0) = 0 THEN ''
+                WHEN IFNULL(RST.RSTCNT, 0) = 0 THEN '#FFE1E1'                -- 미등록 (연빨강)
+                WHEN RST.RSTCNT < PLAN_CNT.PLANCNT THEN '#FFF5C2'            -- 부분 완료 (연노랑)
+                ELSE '#E3F6E3'                                               -- 완료 (연녹색)
+           END AS BACKGROUND
     FROM MSTEQM
     LEFT JOIN CHKPLANEQM_YEARPLAN
       ON CHKPLANEQM_YEARPLAN.EQMCD = MSTEQM.FANO
@@ -938,7 +944,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              MAX(IF(RST_MM.MM = '09', RST_MM.EMPNM, NULL)) AS EMP09,
              MAX(IF(RST_MM.MM = '10', RST_MM.EMPNM, NULL)) AS EMP10,
              MAX(IF(RST_MM.MM = '11', RST_MM.EMPNM, NULL)) AS EMP11,
-             MAX(IF(RST_MM.MM = '12', RST_MM.EMPNM, NULL)) AS EMP12
+             MAX(IF(RST_MM.MM = '12', RST_MM.EMPNM, NULL)) AS EMP12,
+             COUNT(DISTINCT RST_MM.MM) AS RSTCNT
       FROM (
         SELECT CHKRSTEQM.EQMCD,
                SUBSTRING(CHKRSTEQM.BASEDATE, 6, 2) AS MM,
@@ -952,6 +959,18 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       GROUP BY RST_MM.EQMCD
     ) RST
       ON RST.EQMCD = MSTEQM.FANO
+    -- 조회년도 점검자 배정 월 수 (계획 대비 실적 행 배경색 기준)
+    LEFT JOIN (
+      SELECT CHKPLANEQM_YEARPLAN.EQMCD,
+             (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_01, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_02, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_03, '') <> '') +
+             (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_04, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_05, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_06, '') <> '') +
+             (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_07, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_08, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_09, '') <> '') +
+             (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_10, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_11, '') <> '') + (IFNULL(CHKPLANEQM_YEARPLAN.MONTH_12, '') <> '') AS PLANCNT
+      FROM CHKPLANEQM_YEARPLAN
+      WHERE CHKPLANEQM_YEARPLAN.YEAR = $SYEAR
+        AND CHKPLANEQM_YEARPLAN.CHKTP = '02'
+    ) PLAN_CNT
+      ON PLAN_CNT.EQMCD = MSTEQM.FANO
     -- 설비등급별 정기점검주기 (설비등급기준 관리의 사용중 리비전, ERP는 등급 코드만 보내고 주기 문구는 MES에서 관리)
     -- 문구 해석: 'N년/M회'·'년 M회 점검' → N년(없으면 1년)에 M회, '오버홀' 등 횟수 없는 문구는 NULL
     LEFT JOIN (
