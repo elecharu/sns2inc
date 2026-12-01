@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-16 					한성수	설비 분류·공장 필터 추가, 주기관리 잠금·등급별 주기 검증, 승인 제거 및 REV 갱신·삭제 추가, 실적 REV 항목 변경 차단
 -- 			2026-11-17 					한성수	리비전 갱신·첫 REV 생성 시 로그인 사용자 사원코드를 작성자로 기록, 개정내용 저장은 수정자·수정일시만 기록, 작성자·수정자 사원명 표시
 -- 			2026-11-30 					한성수	설비그룹 계획서 상단 소속 설비별 1행 반환 (설비번호별 1장씩 출력)
+-- 			2026-12-01 					한성수	주기관리 조회 월별 정기점검 실적 점검자 반환 (점검완료 표기)
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -886,7 +887,20 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            IFNULL(CHKPLANEQM_YEARPLAN.MONTH_12, '') AS M12CD,
            IFNULL(CHKPLANEQM_YEARPLAN.REMARK, '') AS REMARK,
            -- 정기점검 실적이 있는 점검자 배정 월 (예: ',3,11,'), 화면에서 해당 월 점검자 변경·삭제 차단
-           IFNULL(LOCK_MM.LOCKMM, '') AS LOCKMM
+           IFNULL(LOCK_MM.LOCKMM, '') AS LOCKMM,
+           -- 월별 정기점검 실적 점검자 (실적이 있으면 점검완료, 점검자 미배정 월 포함)
+           IFNULL(RST.EMP01, '') AS RST01,
+           IFNULL(RST.EMP02, '') AS RST02,
+           IFNULL(RST.EMP03, '') AS RST03,
+           IFNULL(RST.EMP04, '') AS RST04,
+           IFNULL(RST.EMP05, '') AS RST05,
+           IFNULL(RST.EMP06, '') AS RST06,
+           IFNULL(RST.EMP07, '') AS RST07,
+           IFNULL(RST.EMP08, '') AS RST08,
+           IFNULL(RST.EMP09, '') AS RST09,
+           IFNULL(RST.EMP10, '') AS RST10,
+           IFNULL(RST.EMP11, '') AS RST11,
+           IFNULL(RST.EMP12, '') AS RST12
     FROM MSTEQM
     LEFT JOIN CHKPLANEQM_YEARPLAN
       ON CHKPLANEQM_YEARPLAN.EQMCD = MSTEQM.FANO
@@ -910,6 +924,34 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       GROUP BY CHKRSTEQM.EQMCD
     ) LOCK_MM
       ON LOCK_MM.EQMCD = MSTEQM.FANO
+    -- 조회년도 월별 정기점검 실적 점검자 (설비 정기점검 등록 현황과 같은 기준)
+    LEFT JOIN (
+      SELECT RST_MM.EQMCD,
+             MAX(IF(RST_MM.MM = '01', RST_MM.EMPNM, NULL)) AS EMP01,
+             MAX(IF(RST_MM.MM = '02', RST_MM.EMPNM, NULL)) AS EMP02,
+             MAX(IF(RST_MM.MM = '03', RST_MM.EMPNM, NULL)) AS EMP03,
+             MAX(IF(RST_MM.MM = '04', RST_MM.EMPNM, NULL)) AS EMP04,
+             MAX(IF(RST_MM.MM = '05', RST_MM.EMPNM, NULL)) AS EMP05,
+             MAX(IF(RST_MM.MM = '06', RST_MM.EMPNM, NULL)) AS EMP06,
+             MAX(IF(RST_MM.MM = '07', RST_MM.EMPNM, NULL)) AS EMP07,
+             MAX(IF(RST_MM.MM = '08', RST_MM.EMPNM, NULL)) AS EMP08,
+             MAX(IF(RST_MM.MM = '09', RST_MM.EMPNM, NULL)) AS EMP09,
+             MAX(IF(RST_MM.MM = '10', RST_MM.EMPNM, NULL)) AS EMP10,
+             MAX(IF(RST_MM.MM = '11', RST_MM.EMPNM, NULL)) AS EMP11,
+             MAX(IF(RST_MM.MM = '12', RST_MM.EMPNM, NULL)) AS EMP12
+      FROM (
+        SELECT CHKRSTEQM.EQMCD,
+               SUBSTRING(CHKRSTEQM.BASEDATE, 6, 2) AS MM,
+               COALESCE(MSTEMP.EMPNM, CHKRSTEQM.EMPCD) AS EMPNM
+        FROM CHKRSTEQM
+        LEFT JOIN MSTEMP
+          ON MSTEMP.EMPCD = CHKRSTEQM.EMPCD
+        WHERE CHKRSTEQM.CHKTP = '02'
+          AND CHKRSTEQM.BASEDATE LIKE CONCAT($SYEAR, '-%')
+      ) RST_MM
+      GROUP BY RST_MM.EQMCD
+    ) RST
+      ON RST.EQMCD = MSTEQM.FANO
     -- 설비등급별 정기점검주기 (설비등급기준 관리의 사용중 리비전, ERP는 등급 코드만 보내고 주기 문구는 MES에서 관리)
     -- 문구 해석: 'N년/M회'·'년 M회 점검' → N년(없으면 1년)에 M회, '오버홀' 등 횟수 없는 문구는 NULL
     LEFT JOIN (

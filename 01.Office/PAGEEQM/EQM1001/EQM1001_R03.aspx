@@ -12,7 +12,7 @@
     <Its:tab runat="server" ID="tab1">
         <%-- 설비그룹 점검계획 탭: 화면 영역 --%>
         <Its:div runat="server" Type="SplitSingle" TabTitle="설비그룹 점검계획">         
-            <Its:div runat="server" Type="SplitTop" TopHeightPc="4" BackColor="White" ID="div_GRP">
+            <Its:div runat="server" Type="SplitTop" BackColor="White" ID="div_GRP">
                 <Its:combo runat="server" Label="설비그룹" Field="EQMGRP" GPCD="*FM116" ID="cmb_GRP" MarginLeft="10" MarginTop="6" LabelWidth="60" InputWidth="150"/>
                 <Its:button runat="server" Label="계획서 출력" ID="btn_GRP_PLAN_RPT" Width="100" Float="right" MarginRight="10" MarginTop="6" BackColor="CustomButton2" />
             </Its:div>
@@ -66,7 +66,7 @@
 
         <%-- 설비별 점검계획 탭: 화면 영역 --%>
         <Its:div runat="server" Type="SplitSingle" TabTitle="설비별 점검계획">         
-            <Its:div runat="server" Type="SplitTop" TopHeightPc="4" BackColor="White" ID="div_EQM">                
+            <Its:div runat="server" Type="SplitTop" BackColor="White" ID="div_EQM">
                 <Its:combo runat="server" Label="작업장" ID="cmb_LINECD" Field="LINECD" GPCD="*LINECD" REF01="07" MarginLeft="15" MarginTop="6" LabelWidth="50" />
                 <Its:combo runat="server" Label="공정" ID="cmb_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="70" MarginLeft="15" MarginTop="6" LabelWidth="60" />
                 <Its:combo runat="server" Label="라인" ID="cmb_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="70" MarginLeft="15" MarginTop="6" LabelWidth="70" />
@@ -124,17 +124,18 @@
         
         <%-- 정기점검 주기관리 탭: 화면 영역 --%>
         <Its:div runat="server" Type="SplitSingle" TabTitle="정기점검 주기관리">
-            <Its:div runat="server" Type="SplitTop" TopHeightPc="4" BackColor="White" ID="div_CYCLE_EQM">
-                <Its:combo runat="server" Label="조회년도" ID="cmb_SYEAR" Field="SYEAR" GPCD="YEAR" REF01="-4" REF02="0" MarginLeft="10" MarginTop="6" LabelWidth="60" />
-                <Its:combo runat="server" Label="작업장" ID="cmb_CYCLE_LINECD" Field="LINECD" GPCD="*LINECD" REF01="07" MarginLeft="15" MarginTop="6" LabelWidth="50" />
-                <Its:combo runat="server" Label="공정" ID="cmb_CYCLE_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="70" MarginLeft="15" MarginTop="6" LabelWidth="60" />
-                <Its:combo runat="server" Label="라인" ID="cmb_CYCLE_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="70" MarginLeft="15" MarginTop="6" LabelWidth="70" />
-                <Its:find runat="server" Label="설비" Field="FANO" GPCD="EQMCD" ID="find1" MarginLeft="15" MarginTop="6" LabelWidth="38" InputWidth="80" NameWidth="120"/>
-                <Its:find runat="server" Label="점검자" Field="EMPCD" GPCD="EMPCD" ID="find_EMP" MarginLeft="15" MarginTop="6" LabelWidth="70" InputWidth="90" NameWidth="110" />
-                <Its:button runat="server" Label="일괄 주기설정" ID="btn_OPEN_CYCLE_BATCH" Width="100" MarginLeft="25" MarginTop="6" BackColor="CustomButton2" />
-                <Its:button runat="server" Label="저장" ID="div_SAVE_CYCLE_EQM" MarginLeft="25" MarginTop="6" BackColor="CustomButton" />
+            <%-- 2026-12-01 FHD(좌측 메뉴 펼침) 기준 한 줄 배치: 조회조건·버튼 여백과 라벨·입력 폭, 레포트 출력 버튼 폭 축소, 헤더 높이 비율 제거(내용 높이 자동) --%>
+            <Its:div runat="server" Type="SplitTop" BackColor="White" ID="div_CYCLE_EQM">
+                <Its:combo runat="server" Label="조회년도" ID="cmb_SYEAR" Field="SYEAR" GPCD="YEAR" REF01="-4" REF02="0" MarginLeft="10" MarginTop="6" LabelWidth="60" InputWidth="50" />
+                <Its:combo runat="server" Label="작업장" ID="cmb_CYCLE_LINECD" Field="LINECD" GPCD="*LINECD" REF01="07" MarginLeft="10" MarginTop="6" LabelWidth="50" />
+                <Its:combo runat="server" Label="공정" ID="cmb_CYCLE_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="70" MarginLeft="10" MarginTop="6" LabelWidth="40" />
+                <Its:combo runat="server" Label="라인" ID="cmb_CYCLE_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="70" MarginLeft="10" MarginTop="6" LabelWidth="40" />
+                <Its:find runat="server" Label="설비" Field="FANO" GPCD="EQMCD" ID="find1" MarginLeft="10" MarginTop="6" LabelWidth="38" InputWidth="80" NameWidth="100"/>
+                <Its:find runat="server" Label="점검자" Field="EMPCD" GPCD="EMPCD" ID="find_EMP" MarginLeft="10" MarginTop="6" LabelWidth="50" InputWidth="70" NameWidth="90" />
+                <Its:button runat="server" Label="일괄 주기설정" ID="btn_OPEN_CYCLE_BATCH" Width="100" MarginLeft="10" MarginTop="6" BackColor="CustomButton2" />
+                <Its:button runat="server" Label="저장" ID="div_SAVE_CYCLE_EQM" MarginLeft="10" MarginTop="6" BackColor="CustomButton" />
                 <Its:button runat="server" Label="삭제" ID="div_DEL_CYCLE_EQM" MarginLeft="10" MarginTop="6" BackColor="CustomButton3" />
-                <Its:button runat="server" Label="레포트 출력" ID="btn_CYCLE_RPT" Width="170" Float="right" MarginRight="10" MarginTop="6" BackColor="CustomButton2" />
+                <Its:button runat="server" Label="레포트 출력" ID="btn_CYCLE_RPT" Width="100" Float="right" MarginRight="10" MarginTop="6" BackColor="CustomButton2" />
             </Its:div>
             
             <Its:split runat="server" Type="Horizon" Resizeable="false"/>                

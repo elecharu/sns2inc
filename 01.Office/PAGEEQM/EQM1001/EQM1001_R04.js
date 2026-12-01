@@ -33,6 +33,7 @@ ItsPage.Load = function () {
     ItsGrid.Get('grid1').autoRowHeights = true;
 
     // 1~12월 점검상태 색상 및 점검자 줄바꿈 링크 표시
+    // 2026-12-01 점검필요 적색, 점검완료 녹색으로 구분 표기
     ItsGrid.Get('grid1').formatItem.addHandler(function (s, e) {
         var field = s.columns[e.col].binding;
         if (e.panel != s.cells || !IS_MONTH(field)) return;
@@ -40,7 +41,7 @@ ItsPage.Load = function () {
         var val = ItsGrid.GetValue('grid1', e.row, field) || '';
         if (!val) return;
 
-        var color = val.indexOf('점검완료') >= 0 ? '#1DDB16' : '#337ab7';
+        var color = val.indexOf('점검완료') >= 0 ? '#1DDB16' : 'red';
         var html = e.cell.innerHTML.replace(/\r?\n/g, '<br/>');
         e.cell.innerHTML = '<a href="javascript:void(0);" style="color:' + color + '; display:inline-block; line-height:1.25;" onclick="ItsGrid.Event(\'grid1\').onDoubleClick(' + e.row + ',\'' + field + '\'); return false;">' + html + '</a>';
     });

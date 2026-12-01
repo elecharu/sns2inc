@@ -132,6 +132,26 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 2026-12-01 [정기점검 주기관리 탭] 월 칸 점검상태 표기: 정기점검 실적이 있으면 점검완료(녹색), 점검자만 배정되어 있으면 점검필요(적색)
+    // 점검자 미배정 월의 실적은 실적 점검자명을 녹색으로 표시만 함 (셀 값은 그대로 두어 점검자 배정·저장·잠금 검증 영향 없음)
+    ItsGrid.Get('grid9').formatItem.addHandler(function (s, e) {
+        if (e.panel != s.cells) return;
+
+        var field = s.columns[e.col].binding || '';
+        var color = '';
+        if (/^M(0[1-9]|1[0-2])$/.test(field)) {
+            var val = (ItsGrid.GetValue('grid9', e.row, field) || '').toString().trim();
+            var rst = (ItsGrid.GetValue('grid9', e.row, 'RST' + field.substring(1)) || '').toString().trim();
+            if (val !== '') {
+                color = rst !== '' ? '#1DDB16' : 'red';
+            } else if (rst !== '') {
+                e.cell.textContent = rst;
+                color = '#1DDB16';
+            }
+        }
+        e.cell.style.color = color;
+    });
+
     // 공통 정기점검 추가 팝업: 점검항목 목록 초기화
     ItsGrid.Create('grid10', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
         column.create('점검코드', 'CHKKNDCD', { width: 70, align: 'center' }),
