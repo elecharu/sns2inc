@@ -5,6 +5,7 @@ PROCEDURE `MES_SNS2`.`IO_COMCHK_CANCEL`(
 -- Create: 	2024-11-21  	생성 			이대규
 -- Modify: 	2026-11-11 					한성수	재고실사 승인취소 마이그레이션 및 로트 재고 원복 처리
 -- 			2026-11-24 					한성수	로트 재고 원복을 이전재고(OLDQTY) 덮어쓰기에서 현재고 기준 출고수량 가산·입고수량 차감(로트·창고별 합산)으로 변경
+-- 			2026-12-01 					김영철	승인취소 시 ERP 에 보낸 기타출고(ETC_OUT)·기타입고(ETC_IN) 를 D 로 송신 (COMIN·COMOUT 삭제 전에, 승인 때 I 를 보낸 건만)
 -- *****************************************************************************
   IN $CHKGROUPKEY   VARCHAR(20),
   IN $CHKKEYLIST    MEDIUMTEXT
@@ -17,6 +18,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$WARECD    VARCHAR(100);
   DECLARE _$CHKTIME   VARCHAR(19);
   DECLARE _$EMPCD     VARCHAR(100);
+  DECLARE _$ERPLIST   MEDIUMTEXT;
+  DECLARE _$ERPKEY    VARCHAR(20);
 -- *****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
 -- *****************************************************************************
@@ -66,6 +69,35 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       CALL COMERR('승인 후 출고가 발생하여 취소할 수 없습니다. (동일 창고, 품목 기준)');
       LEAVE PROC;
     END IF;
+
+    -- 0. ERP 인터페이스 D 송신 (COMOUT·COMIN 을 지우기 전에). 승인 때 ERP 로 I 를 보낸 건만 D 를 보냄 (I 없이 D 가 먼저 가지 않게)
+    SET _$ERPLIST = IFNULL((SELECT CONCAT(GROUP_CONCAT(COMOUT.OUTKEY ORDER BY COMOUT.OUTKEY SEPARATOR '»'), '»') FROM COMOUT WHERE COMOUT.CHKKEY = _$CHKKEY), '');
+
+    WHILE LENGTH(_$ERPLIST) > 0 DO
+      CALL COMSPLIT(_$ERPLIST, _$ERPKEY);
+
+      IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE ETCNO = CONCAT('2MES', _$ERPKEY) AND IF_TYPE = 'I') THEN
+        CALL IO_ERP_INTERFACE('ETC_OUT', _$ERPKEY, 'D');
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+      END IF;
+    END WHILE;
+
+    SET _$ERPLIST = IFNULL((SELECT CONCAT(GROUP_CONCAT(COMIN.INKEY ORDER BY COMIN.INKEY SEPARATOR '»'), '»') FROM COMIN WHERE COMIN.CHKKEY = _$CHKKEY), '');
+
+    WHILE LENGTH(_$ERPLIST) > 0 DO
+      CALL COMSPLIT(_$ERPLIST, _$ERPKEY);
+
+      IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE ETCNO = CONCAT('2MES', _$ERPKEY) AND IF_TYPE = 'I') THEN
+        CALL IO_ERP_INTERFACE('ETC_IN', _$ERPKEY, 'D');
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+      END IF;
+    END WHILE;
 
     -- 1. COMLOT 원복 (현재고 기준 가감, 같은 로트·창고는 합산 후 1회 반영)
     -- 실사출고 취소: 현재고 + 출고수량

@@ -16,11 +16,11 @@
             <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="58">
                 <its:Date Label="이동일자" LabelWidth="70" Width="230" Value="{Binding MOVEDATE}" Foreground="Green" FontWeight="Bold"/>
                 <UserControl Width="40"/>
-                <its:Combo Label="출고창고" LabelWidth="70" Width="330" GPCD="WARECD_FAC_OUT" Value="{Binding OUTWARE}"/>
+                <its:Combo Label="출고창고(2공장)" LabelWidth="110" Width="370" GPCD="WARECD_FAC_OUT" Value="{Binding OUTWARE}"/>
                 <UserControl Width="40"/>
                 <its:Text x:Name="txt_BARCODE" Label="바코드 스캔" LabelWidth="90" Width="420" Value="{Binding SCANLOT}" KeyDown="Text_KeyDown"/>
                 <UserControl Width="270"/>
-                <its:Combo Label="입고창고" LabelWidth="70" Width="330" GPCD="WARECD_FAC_IN" Value="{Binding INWARE}"/>
+                <its:Combo Label="입고창고(1공장)" LabelWidth="110" Width="370" GPCD="WARECD_FAC_IN" Value="{Binding INWARE}"/>
             </its:WrapContent>
         </UserControl>
 

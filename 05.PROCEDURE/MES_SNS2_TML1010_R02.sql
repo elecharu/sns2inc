@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R02(
 -- *****************************************************************************
 -- Comment: 무상사급 납품등록
 -- Create: 2026-10-01 김영철
+-- Modify: 2026-12-01 김영철 MOVE_LOT 결과셋 2 추가 - 시편 공정이동표(TMLPRINT.MTR_3) 출력 데이터 (시편수량이 있는 LOT, 시편 LOT 는 전량). 외주입고에서 외주이동으로 출력 시점 이동
 -- Modify: 2026-11-12: 외주이동 시 재고가 움직이지 않도록 변경 - 재고 조회에서 입고 전 거래명세서에 올라간 LOT 제외
 -- Modify: 2026-11-12: 시편수량($TESTQTY_LIST) 추가 (이동량에 포함)
 -- Modify: 2026-11-12: ERP POP 화면 구조(바코드 스캔) 로 변경 - SCAN_LOT 추가 (출고창고 $OUTWARE, 스캔 LOT $SCANLOT)
@@ -167,6 +168,35 @@ WHEN 'MOVE_LOT' THEN  -- 납품 LOT 등록
    INNER JOIN MSTITEM AS I ON D.ITEMID = I.ITEMID
    WHERE D.INVOICEKEY = @INVOICEKEY
    ORDER BY D.LOTKEY, D.LOTTP;
+
+  -- 2026-12-01 시편 공정이동표 출력 데이터 (TMLPRINT.MTR_3) : 시편수량이 있는 LOT 1개당 시편 1장 (시편 LOT(LOTTP 02) 는 전량 시편)
+  --   MTR_3 는 GOODQTY > 0 이면 양품 장도 찍으므로 양품수량은 0 으로 줌 (양품 공정이동표는 외주실적등록에서 출력)
+  --   출고창고 = 외주처 창고, 입고창고 = 시편창고(시편 LOT 는 입고창고), 입고일 = 이동일자, 발행자 = 이동 등록자
+  SELECT I.ITEMCD
+       , I.ITEMNM
+       , I.ITEMSPEC
+       , IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO
+       , IFNULL(NULLIF(OUTWARE.WARENM, ''), GPCD('CUSTCD', H.CUSTCD_GIVER)) AS OUTWARENM
+       , IFNULL(INWARE.WARENM, H.INWARE) AS INWARENM
+       , IF(D.LOTTP = '02', IFNULL(INWARE.WARENM, H.INWARE), IFNULL(TESTWARE.WARENM, '04S132_N')) AS TESTWARENM
+       , IFNULL(NULLIF(GPCD('EMPCD', H.EMPCD), ''), H.EMPCD) AS EMPNM
+       , LEFT(H.INVOICEDATE, 10) AS INDATE
+       , LEFT(H.RTIME, 16) AS REGTIME
+       , H.RTIME AS PRINTTIME
+       , D.LOTKEY
+       , IFNULL(GPCD('DM150', I.ITEMUNIT), '') AS UNITNM
+       , 0 AS GOODQTY
+       , IF(D.LOTTP = '02', D.LOTQTY, IFNULL(D.TESTQTY, 0)) AS TESTQTY
+    FROM MTRCUST_INVOICE_DETAIL AS D
+   INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = D.INVOICEKEY
+   INNER JOIN MSTITEM AS I ON I.ITEMID = D.ITEMID
+    LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = D.LOTKEY
+    LEFT JOIN MSTWARE AS OUTWARE ON OUTWARE.WARECD = D.WARECD
+    LEFT JOIN MSTWARE AS INWARE ON INWARE.WARECD = H.INWARE
+    LEFT JOIN MSTWARE AS TESTWARE ON TESTWARE.WARECD = '04S132_N'
+   WHERE D.INVOICEKEY = @INVOICEKEY
+     AND IF(D.LOTTP = '02', D.LOTQTY, IFNULL(D.TESTQTY, 0)) > 0
+   ORDER BY D.LOTKEY;
 
 -- ****************************************************************************
 WHEN 'LIST_INVOICE' THEN -- 이동 거래명세서 조회 (이동일자 기간, 로그인한 외주처가 낸 무상사급 납품(외주이동) 거래명세서) - [거래명세서 발행]·[이동내역삭제] 탭

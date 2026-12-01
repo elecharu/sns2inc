@@ -4,6 +4,7 @@ PROCEDURE `MES_SNS2`.`IO_COMCHK_CONFIRM`(
 -- Comment: 실사승인
 -- Create: 	2024-10-31  	생성 			이대규
 -- Modify: 	2026-11-11 					한성수	재고실사 승인 처리 마이그레이션 및 차이 로트 처리 최적화
+-- Modify: 	2026-12-01 					김영철	실사 승인 시 ERP 인터페이스 송신 추가 (실사출고 → 기타출고 ETC_OUT, 실사입고 → 기타입고 ETC_IN)
 -- *****************************************************************************
   IN $CHKKEY    VARCHAR(20)
 )
@@ -108,6 +109,23 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   IF _$COUNT_IN > 0 THEN
     INSERT INTO COMIN (INKEY, WARECD, INTP, INDATE, INQTY, ITEMID, EMPCD, CHKKEY, RTIME, REMP, RPRG)
     VALUES (_$INKEY, _$CHKWARECD, _$INTP, GETDATE(), _$INQTY, _$CHKITEMID, _$EMPCD, $CHKKEY, CALLTIME(), CALLEMP(), CALLPRG());
+  END IF;
+
+  -- 3_5. ERP 인터페이스 (실사출고 = 기타출고 ETC_OUT : 출고번호 OUTKEY, 실사입고 = 기타입고 ETC_IN : 입고번호 INKEY)
+  IF _$COUNT_OUT > 0 THEN
+    CALL IO_ERP_INTERFACE('ETC_OUT', _$OUTKEY, 'I');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
+  END IF;
+
+  IF _$COUNT_IN > 0 THEN
+    CALL IO_ERP_INTERFACE('ETC_IN', _$INKEY, 'I');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
   END IF;
 
   -- 4. COMCHK 승인 처리

@@ -195,21 +195,8 @@ namespace TML1020
                 MODEL_G1.Clear();
                 MODEL_S1.SetValue("BARCODE", "");
 
-                // 입고된 LOT 마다 공정이동표(입고) 양품 + 공정이동표(시편, 시편수량이 있을 때) 출력 (확인창 없이 POP 에서 고른 프린터로). 양식은 COMPJT\TMLPRINT 의 MTR_3
-                // 거래명세서는 납품등록(TML1010 R01) 에서 출력하므로 입고등록에서는 출력하지 않음
-                try
-                {
-                    if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
-                    {
-                        TMLPRINT.MTR_3 rptMove = new TMLPRINT.MTR_3(ds.Tables[0]);
-                        rptMove.PrintDirect(ItsPrinter.BarcodePrintName);
-                    }
-                    ShowMessageBox("", "입고되었습니다.");
-                }
-                catch (Exception ex)
-                {
-                    ShowMessageBox("", "입고는 되었으나 공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-                }
+                // 2026-12-01 입고등록에서는 출력물 없음 (공정이동표 양품은 외주실적등록 TML1010 R03·R09, 시편은 외주이동 TML1010 R02 에서 출력. 거래명세서도 외주이동에서 출력)
+                ShowMessageBox("", "입고되었습니다.");
                 txt_BARCODE.Focus();
             }
         }

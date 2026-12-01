@@ -48,7 +48,10 @@ D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R07.g.cs
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R08.g.cs
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R07.baml
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R08.baml
-D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\TML1020.csprojAssemblyReference.cache
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R09.g.cs
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\R09.baml
+C:\Users\ITSCO\AppData\Local\Temp\claude\7d8ce028e927911d\a4098aee-e571-441d-963c-18d41797eead\scratchpad\build_TML1020\TML1020.exe.config
+C:\Users\ITSCO\AppData\Local\Temp\claude\7d8ce028e927911d\a4098aee-e571-441d-963c-18d41797eead\scratchpad\build_TML1020\TML1020.exe
+C:\Users\ITSCO\AppData\Local\Temp\claude\7d8ce028e927911d\a4098aee-e571-441d-963c-18d41797eead\scratchpad\build_TML1020\TML1020.pdb
+D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\TML1020.csprojAssemblyReference.cache
 D:\ITS_MES_SNSINC_FAC2_VA.1.0\02.Site\TMLPJT\TML1020\obj\Debug\TML1020.csproj.CopyComplete

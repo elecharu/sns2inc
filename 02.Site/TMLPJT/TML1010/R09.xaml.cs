@@ -415,8 +415,9 @@ namespace TML1010
 
                 EventCommand("LIST_INPUT");
 
-                // 2026-11-16 외주실적등록은 출력물 없음 (필요하면 최근 실적에서 공정이동표 재출력)
+                // 2026-12-01 외주실적등록 직후 양품 공정이동표 출력 (외주입고에서 이쪽으로 이동. 이후 재출력은 최근 실적에서 선택)
                 string lotKey = ItsData.GetText(ds.Tables[0], 0, "LOTKEY");
+                PrintMove(lotKey);
                 ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + lotKey);
             }
             else if (commandName == "DEL_RST")
