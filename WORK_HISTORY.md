@@ -27,9 +27,29 @@
   - [MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql): 위 5곳 작업장 조건 제거 (LIST_CALLEMP 작업장 필수 확인 삭제, ADD_CALL 은 등록 사원 0명일 때만 오류·문구 '등록된 생기팀 호출사원이 없습니다.'). 파라미터 변경 없음
   - [R01.xaml](02.Site/TMLPJT/TML2050/R01.xaml)·[R01.xaml.cs](02.Site/TMLPJT/TML2050/R01.xaml.cs): '작업장에 배치된 생기팀', '작업장별 호출사원 정보' 문구·주석 → '등록된 생기팀 호출사원 (전원)', '호출사원 정보'
 - **기존 데이터**: M2 라인 코드가 EQMCD 에 들어 있는 행은 그대로 사용 가능(EQMCD 를 더 이상 보지 않음). 새로 등록하는 행은 EQMCD = ''
-- **빌드**: MSBuild 15.0 TML2050 Rebuild Debug 성공(스크래치 출력 `tml2050_callemp`) → `02.Site/AAABIN/TML2050.exe`·`.pdb`, `TMLPJT/TML2050/TML2050.exe` 복사(md5 df0cf2e7… 일치). 11-30 6번 롤백 후 남아 있던 AAABIN exe 교체도 이것으로 해결(롤백 소스 + 이번 문구)
+- **빌드**: MSBuild 15.0 TML2050 Rebuild Debug 성공(스크래치 출력 `tml2050_callemp`) → `02.Site/AAABIN/TML2050.exe`·`.pdb`, `TMLPJT/TML2050/TML2050.exe` 복사(md5 df0cf2e7… 일치). 커밋(19ea2d5) 후 같은 소스로 다시 Rebuild(오류·경고 0, 스크래치 `tml2050_build2`) → 세 곳 다시 교체(exe md5 47771532…, pdb 960b100a… 일치). 11-30 6번 롤백 후 남아 있던 AAABIN exe 교체도 이것으로 해결(롤백 소스 + 이번 문구)
 - **검증**: `node --check` 정상, 형식 유지(js·aspx BOM·CRLF, sql·xaml·cs BOM 없음·CRLF), TML2050_R01.sql 커밋 대비 차이는 이번 변경분만. 미확인: 프로시저 실DB 컴파일(실DB 조회 권한 거부), 실제 화면(TML 단독 실행 불가)
 - **반영 (사용자)**: MST1004_R01·TML2050_R01 프로시저 저장 → Office 배포 후 Ctrl+F5 → 현장 단말 TML2050 교체
+
+### 2. TML2050 호출 라인 단위(설비 선택 삭제)·수리종료 설비 선택 재적용, '(설비 모름)' 문구 삭제
+- **요청(고객 피드백)**: "호출 시 설비 선택은 삭제, 수리종료시 설비 선택 가능하도록 개선 -> 추후 라인 설비별 고장 부위(부품별) 현황 데이터 집계 자료" + TML2050 의 '(설비 모름)' 같은 문구 모두 삭제
+- **방식**: 11-30 6번(롤백)의 수정본(다른 세션 스크래치 `tml2050_rollback_bak`)을 기준으로 다시 적용하고, 12-01 1번 호출사원 전체 변경을 다시 반영
+- **수정**
+  - [MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql): `ADD_CALL` 라인 1건만 등록(`$EQMCD_LIST` 미사용, 같은 라인 수리 시작 전 호출 중복 방지), `ADD_REPAIR` 라인 호출은 설비 없이(EQMREP.EQMCD = '') 시작·호출당 수리 1건, `END_REPAIR` 라인 호출 수리는 수리한 설비 필수(그 라인 설비·다른 수리 중 아님 확인) → EQMREP.EQMCD 기록·EQMCALLEMP_EQM 연결, `LIST_CALL`·`LIST_HISTORY` 수리 조인 `IFNULL(E.EQMCD, '')`, 이력 설비명 '(설비 모름)' 삭제(라인명만). 기존 설비 지정 호출·직접 수리는 그대로. 파라미터 변경 없음, Modify 12-01 한 줄로 통합
+  - [R01.xaml](02.Site/TMLPJT/TML2050/R01.xaml)·[R01.xaml.cs](02.Site/TMLPJT/TML2050/R01.xaml.cs): 호출 ① 단계 설비 목록·'설비 모름' 안내 삭제(설비구분·라인만), 확인 정보 설비 줄 삭제, 수리시작은 라인 호출이면 설비 선택 없이, 수리종료 팝업에 라인 호출 수리의 '수리한 설비'(필수, 수리 중 설비 빨간색·선택 불가) 추가(940x440). 카드·수리 대상 이름 '(설비 모름)'·'(설비 선택 전)'·'(수리한 설비는 수리종료 때 선택)' 삭제 → 라인명만
+- **영향**: 라인 호출 수리 중에는 EQMREP.EQMCD = '' → EQM1001_R01·EQM1001_R06·PRD6001_S03 의 진행 중 수리 목록에서는 수리종료 전까지 설비 없이 보이거나 빠짐(종료 후 설비 기록)
+- **두레이 알림 확인**: 아래 원인 후보 정리(코드는 미변경). ① 12-01 이전 LIST_NOTICE 는 호출한 작업장에 등록된 호출사원만 받아, M2 외 라인 호출은 받는 사람 0명 → 1번 변경으로 해결 ② 실패가 `Debug.WriteLine` 으로만 남아 단말에서 원인 확인 불가 ③ 사원 조회 `userCode` 는 부분 일치일 가능성(정확 일치 `userCodeExact` 별도), 응답에서 `"result":[{"id"` 순서를 가정한 정규식 ④ .NET 4.0 대상 + TLS1.2(3072)라 단말에 .NET 4.5 이상 필요, 단말 외부 인터넷 차단 여부 ⑤ 공통코드 DOORAY/APIKEY(USEYN Y·REF01 토큰), MSTEMP.EMAIL 등록 여부
+- **빌드**: MSBuild 15.0 TML2050 Rebuild Debug 오류·경고 0(스크래치 `tml2050_build3`, exe md5 625af36e…·pdb 77cc761d…) → `TMLPJT/TML2050/TML2050.exe` 교체. `02.Site/AAABIN/TML2050.exe`·`.pdb` 는 TML2050 종료 후 교체(md5 일치)
+- **검증**: 형식 유지(sql·xaml·cs BOM 없음·CRLF), '(설비 모름)'·'작업장에 배치' 문구 0건. 미확인: 프로시저 실DB 컴파일, 실제 단말 화면(TML 단독 실행 불가)
+
+### 3. TML2050_R01 수리종료 시간이 겹치는 같은 설비 기록 차단 (A안)
+- **요청**: 같은 라인(T3) 호출 두 건을 각각 수리종료하며 같은 설비를 고르면 겹치는 수리 기록 2건 → 고장 통계 중복. 동시 종료도 우려
+- **원인**: 라인 호출 수리는 종료 전까지 EQMREP.EQMCD = '' 라 '수리 중인 설비' 확인에 안 걸리고, 먼저 종료된 기록은 REPETIME 이 있어 안 걸림. 동시 종료는 COMCALLC 트랜잭션 스냅샷(시작 시 SYSTEM_PARAMETERS 조회) 때문에 일반 조회로는 상대 단말이 방금 종료한 기록이 안 보임
+- **수정** ([MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql) `END_REPAIR`, 라인 호출 수리 분기): 수리한 설비 MSTEQM 행 `FOR UPDATE` 잠금(같은 설비 동시 종료 순서대로) → 같은 설비 EQM01 다른 수리 중 이 수리 시작 ~ 지금과 겹치는 것(`REPSTIME <= 지금`, `REPETIME = '' OR REPETIME >= 이 수리 시작`)을 잠금 조회로 확인. 수리 중이면 '이미 수리 중인 설비입니다.', 종료된 기록이면 '같은 시간에 이미 수리 기록된 설비입니다.' 후 종료 안 함. 기존 수리 중 확인은 이 조회로 통합, `_$NOW` 를 앞으로 이동, 변수 `_$REPSTIME`·`_$DUPETIME`·`_$LOCKKEY` 추가. 잠금 방식은 EQM1001_R03 과 같은 `SET 변수 = (SELECT … LIMIT 1 FOR UPDATE)`. 파라미터 변경 없음, 화면(exe) 변경 없음
+- **검증**: 로컬 격리 MariaDB 11.8(WSL) 임시 스키마에 CREATE 성공 후 삭제. 미확인: 실DB 컴파일, 실제 두 단말 동시 종료
+
+### 4. TML2050 두레이 알림 동작 확인 요청
+- **결과**: 실DB 읽기 조회가 권한 거부되어 확인 못 함(코드 변경 없음). 사용자 확인용 SQL 안내: 호출사원 이메일·두레이 토큰 공통코드·실DB TML2050_R01 LIST_NOTICE 버전
 
 ---
 

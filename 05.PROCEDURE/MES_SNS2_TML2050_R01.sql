@@ -27,7 +27,7 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --         2026-11-25 호출 알림(LIST_NOTICE) 추가 - 호출 등록 후 두레이 메신저로 지정한 사람에게 전송
 --         2026-11-27 김영철 LIST_NOTICE 받는 사람을 공통코드 지정 1명에서 작업장 호출사원(MSTEQM_CALLEMP)의 MSTEMP 이메일로 변경 (두레이에서 이메일로 ID 를 조회해 전송).
 --         2026-11-27 김영철 두레이 API 토큰을 공통코드 DOORAY / APIKEY 의 REF01 에서 읽도록 변경 (LIST_NOTICE 두 번째 결과). 받는 사람 지정용 CALL_NOTICE 행은 더 이상 쓰지 않음
---         2026-12-01 한성수 호출사원 작업장 구분 삭제 (호출·도착·수리 인원·알림 대상 = MSTEQM_CALLEMP 등록 사원 전체)
+--         2026-12-01 한성수 호출사원 작업장 구분 삭제(등록 사원 전체), 호출 라인 단위로 변경(설비 선택 삭제)·라인 호출 수리는 설비 없이 시작·수리종료에서 수리한 설비 필수 기록, 이력 '(설비 모름)' 문구 삭제, 수리종료 시 시간이 겹치는 같은 설비 수리 기록 차단(설비 행 잠금)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -51,10 +51,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$EMPCD VARCHAR(100);
   DECLARE _$CHK_LIST MEDIUMTEXT;
   DECLARE _$EQMCALLKEY VARCHAR(100);
-  DECLARE _$FIRSTKEY VARCHAR(100);
   DECLARE _$FIRSTEMP VARCHAR(100);
   DECLARE _$EQMREPKEY VARCHAR(100);
   DECLARE _$NOW VARCHAR(19);
+  DECLARE _$REPSTIME VARCHAR(20);
+  DECLARE _$DUPETIME VARCHAR(20);
+  DECLARE _$LOCKKEY VARCHAR(100);
 -- *****************************************************************************
   CASE $CALLTYPE
 -- ****************************************************************************
@@ -143,7 +145,7 @@ WHEN 'LIST_EQM' THEN -- 라인별 설비 목록 (진행 중인 호출 포함)
 
 -- ****************************************************************************
 WHEN 'LIST_CALL' THEN -- 진행 중인 호출 (현황판, 설비 단위)
-  -- 1) 호출: 1행 = 호출설비(EQMCALLEMP_EQM) 1건. 설비를 모르는 라인 호출은 EQMCD = '' 로 1행
+  -- 1) 호출: 1행 = 호출설비(EQMCALLEMP_EQM) 1건. 라인 호출은 수리종료로 설비가 정해지기 전까지 EQMCD = '' 로 1행
   --    완료: 그 설비의 수리가 종료(EQMREP.REPETIME <> '') → 제외
   --    상태: REPAIR(그 설비 수리중) > ARRIVE(호출 도착) > CALL(호출)
   -- 2) 직접 수리: 호출 없이 시작한 수리(EQMREP.EQMCALLKEY = '') 중 진행 중인 것 → REPAIR
@@ -193,7 +195,7 @@ WHEN 'LIST_CALL' THEN -- 진행 중인 호출 (현황판, 설비 단위)
     LEFT JOIN MSTEQM AS M ON E.EQMCD = M.FANO
     LEFT JOIN MSTEMP AS P ON C.EMPCD_CALL = P.EMPCD
     LEFT JOIN EQMREP AS R ON R.EQMCALLKEY = C.EQMCALLKEY
-                         AND R.EQMCD = E.EQMCD
+                         AND R.EQMCD = IFNULL(E.EQMCD, '') -- 라인 호출 수리는 수리종료 전까지 설비 없음
                          AND R.REPETIME = ''
     WHERE C.LINECD = $LINECD
       AND NOT EXISTS (SELECT 1 FROM EQMREP AS R2
@@ -269,84 +271,44 @@ WHEN 'ADD_CALL' THEN -- 호출 등록
     LEAVE PROC;
   END IF;
 
-  IF $EQMCD_LIST = '' THEN
-    -- 라인 호출(설비 모름): 같은 라인에 설비가 정해지지 않은 호출이 있으면 중복
-    IF EXISTS (SELECT 1 FROM EQMCALLEMP AS C
-                WHERE C.LINECD = $LINECD
-                  AND C.EQMTP = $EQMTP
-                  AND C.EQMGROUP1 = $EQMGROUP1
-                  AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM AS E WHERE E.EQMCALLKEY = C.EQMCALLKEY)) THEN
-      CALL COMERR('이 라인은 이미 호출되어 있습니다.');
-      LEAVE PROC;
-    END IF;
-  ELSE
-    -- 설비 호출: 수리가 끝나지 않은 호출이 있는 설비는 중복
-    SET _$CHK_LIST = $EQMCD_LIST;
-    WHILE LENGTH(_$CHK_LIST) > 0 DO
-      CALL COMSPLIT(_$CHK_LIST, _$EQMCD);
-
-      IF EXISTS (SELECT 1 FROM EQMCALLEMP AS C
-                  INNER JOIN EQMCALLEMP_EQM AS E ON C.EQMCALLKEY = E.EQMCALLKEY
-                  WHERE E.EQMCD = _$EQMCD
-                    AND NOT EXISTS (SELECT 1 FROM EQMREP AS R
-                                     WHERE R.EQMCALLKEY = C.EQMCALLKEY
-                                       AND R.EQMCD = E.EQMCD
-                                       AND R.REPETIME <> '')) THEN
-        CALL COMERR(CONCAT('이미 호출된 설비입니다.'
-                          , '\n- 설비: ', IFNULL((SELECT EQMNM FROM MSTEQM WHERE FANO = _$EQMCD), _$EQMCD)
-                          ));
-        LEAVE PROC;
-      END IF;
-    END WHILE;
+  -- 호출은 라인 단위 (설비 선택 없음, 수리한 설비는 수리종료에서 선택)
+  -- 같은 라인에 수리 시작 전 호출이 있으면 중복
+  IF EXISTS (SELECT 1 FROM EQMCALLEMP AS C
+              WHERE C.LINECD = $LINECD
+                AND C.EQMTP = $EQMTP
+                AND C.EQMGROUP1 = $EQMGROUP1
+                AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM AS E WHERE E.EQMCALLKEY = C.EQMCALLKEY)
+                AND NOT EXISTS (SELECT 1 FROM EQMREP AS R WHERE R.EQMCALLKEY = C.EQMCALLKEY)) THEN
+    CALL COMERR('이 라인은 이미 호출되어 있습니다.');
+    LEAVE PROC;
   END IF;
 
-  -- 호출은 설비 1대당 1건 (설비 여러 대 선택 → 호출 여러 건). 라인 호출은 설비 없이 1건
   SET _$NOW = CALLTIME();
-  SET _$FIRSTKEY = '';
-  SET _$CHK_LIST = IF($EQMCD_LIST = '', '»', $EQMCD_LIST); -- 라인 호출도 한 번 돌도록
+  SET _$EQMCALLKEY = GETKEY('EQMCALLKEY');
 
-  WHILE LENGTH(_$CHK_LIST) > 0 DO
-    CALL COMSPLIT(_$CHK_LIST, _$EQMCD);
+  INSERT INTO EQMCALLEMP (
+      EQMCALLKEY
+    , LINECD
+    , EQMTP
+    , EQMGROUP1
+    , CALLDATE
+    , CALLTIME
+    , EMPCD_CALL
+    , REMARK
+    , RTIME, REMP, RPRG)
+  VALUES (
+      _$EQMCALLKEY
+    , $LINECD
+    , $EQMTP
+    , $EQMGROUP1
+    , LEFT(_$NOW, 10)
+    , _$NOW
+    , $EMPCD_CALL
+    , $REMARK
+    , _$NOW, CALLEMP(), CALLPRG()
+  );
 
-    SET _$EQMCALLKEY = GETKEY('EQMCALLKEY');
-    IF _$FIRSTKEY = '' THEN SET _$FIRSTKEY = _$EQMCALLKEY; END IF;
-
-    INSERT INTO EQMCALLEMP (
-        EQMCALLKEY
-      , LINECD
-      , EQMTP
-      , EQMGROUP1
-      , CALLDATE
-      , CALLTIME
-      , EMPCD_CALL
-      , REMARK
-      , RTIME, REMP, RPRG)
-    VALUES (
-        _$EQMCALLKEY
-      , $LINECD
-      , $EQMTP
-      , $EQMGROUP1
-      , LEFT(_$NOW, 10)
-      , _$NOW
-      , $EMPCD_CALL
-      , $REMARK
-      , _$NOW, CALLEMP(), CALLPRG()
-    );
-
-    IF _$EQMCD <> '' THEN
-      INSERT INTO EQMCALLEMP_EQM (
-          EQMCALLKEY
-        , EQMCD
-        , RTIME, REMP, RPRG)
-      VALUES (
-          _$EQMCALLKEY
-        , _$EQMCD
-        , _$NOW, CALLEMP(), CALLPRG()
-      );
-    END IF;
-  END WHILE;
-
-  SELECT _$FIRSTKEY AS EQMCALLKEY;
+  SELECT _$EQMCALLKEY AS EQMCALLKEY;
 
 -- ****************************************************************************
 WHEN 'DEL_CALL' THEN -- 호출 취소 (호출이력 삭제)
@@ -447,16 +409,21 @@ WHEN 'LIST_REPEMP' THEN -- 수리시작 인원 후보 (MSTEQM_CALLEMP 에 등록
 -- ****************************************************************************
 WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
   -- $EQMCALLKEY 있음: 호출 기준 수리. 도착 전이면 도착도 함께 등록(도착자 = 수리자)
-  --                   라인 호출(설비 없음)이면 선택한 설비를 호출설비로 연결
+  --                   라인 호출(호출설비 없음)이면 설비 없이 수리시작, 수리한 설비는 수리종료(END_REPAIR)에서 선택
   -- $EQMCALLKEY 없음: 직접 수리 (호출 없이 설비 선택)
   -- 수리유형 EQM01(설비), 시간 형식은 설비이력(EQM1001)과 같게 yyyy-mm-dd hh:mi
 
-  IF $EQMCD = '' THEN
-    CALL COMERR('수리할 설비를 선택하세요.');
+  IF $EQMCALLKEY <> '' AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP WHERE EQMCALLKEY = $EQMCALLKEY) THEN
+    CALL COMERR('이미 처리되었거나 없는 호출입니다.');
     LEAVE PROC;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM MSTEQM WHERE FANO = $EQMCD) THEN
+  IF $EQMCALLKEY <> '' AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM WHERE EQMCALLKEY = $EQMCALLKEY) THEN
+    SET $EQMCD = ''; -- 라인 호출: 설비는 수리종료에서 선택
+  ELSEIF $EQMCD = '' THEN
+    CALL COMERR('수리할 설비를 선택하세요.');
+    LEAVE PROC;
+  ELSEIF NOT EXISTS (SELECT 1 FROM MSTEQM WHERE FANO = $EQMCD) THEN
     CALL COMERR(CONCAT('없는 설비입니다.', '\n- 설비: ', $EQMCD));
     LEAVE PROC;
   END IF;
@@ -466,7 +433,7 @@ WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
     LEAVE PROC;
   END IF;
 
-  IF EXISTS (SELECT 1 FROM EQMREP WHERE EQMCD = $EQMCD AND EQMREPTP = 'EQM01' AND REPETIME = '') THEN
+  IF $EQMCD <> '' AND EXISTS (SELECT 1 FROM EQMREP WHERE EQMCD = $EQMCD AND EQMREPTP = 'EQM01' AND REPETIME = '') THEN
     CALL COMERR(CONCAT('이미 수리 중인 설비입니다.'
                       , '\n- 설비: ', IFNULL((SELECT EQMNM FROM MSTEQM WHERE FANO = $EQMCD), $EQMCD)));
     LEAVE PROC;
@@ -476,43 +443,16 @@ WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
 
   IF $EQMCALLKEY <> '' THEN
 
-    IF NOT EXISTS (SELECT 1 FROM EQMCALLEMP WHERE EQMCALLKEY = $EQMCALLKEY) THEN
-      CALL COMERR('이미 처리되었거나 없는 호출입니다.');
-      LEAVE PROC;
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM EQMREP WHERE EQMCALLKEY = $EQMCALLKEY AND EQMCD = $EQMCD) THEN
+    -- 라인 호출은 호출당 수리 1건, 설비가 정해진 호출(이전 설비 호출)은 설비당 1건
+    IF EXISTS (SELECT 1 FROM EQMREP WHERE EQMCALLKEY = $EQMCALLKEY AND ($EQMCD = '' OR EQMCD = $EQMCD)) THEN
       CALL COMERR('이미 수리가 등록된 호출입니다.');
       LEAVE PROC;
     END IF;
 
-    IF EXISTS (SELECT 1 FROM EQMCALLEMP_EQM WHERE EQMCALLKEY = $EQMCALLKEY) THEN
-      -- 설비가 정해진 호출: 호출된 설비만
-      IF NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM WHERE EQMCALLKEY = $EQMCALLKEY AND EQMCD = $EQMCD) THEN
-        CALL COMERR('호출된 설비가 아닙니다.');
-        LEAVE PROC;
-      END IF;
-    ELSE
-      -- 라인 호출: 그 라인 설비인지 확인 후 호출설비로 연결
-      IF NOT EXISTS (SELECT 1 FROM EQMCALLEMP AS H
-                      INNER JOIN MSTEQM AS M ON M.LINECD = H.LINECD
-                                            AND M.EQMTP = H.EQMTP
-                                            AND M.EQMGROUP1 = H.EQMGROUP1
-                      WHERE H.EQMCALLKEY = $EQMCALLKEY
-                        AND M.FANO = $EQMCD) THEN
-        CALL COMERR('호출한 라인의 설비가 아닙니다.');
-        LEAVE PROC;
-      END IF;
-
-      INSERT INTO EQMCALLEMP_EQM (
-          EQMCALLKEY
-        , EQMCD
-        , RTIME, REMP, RPRG)
-      VALUES (
-          $EQMCALLKEY
-        , $EQMCD
-        , _$NOW, CALLEMP(), CALLPRG()
-      );
+    -- 설비가 정해진 호출: 호출된 설비만
+    IF $EQMCD <> '' AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM WHERE EQMCALLKEY = $EQMCALLKEY AND EQMCD = $EQMCD) THEN
+      CALL COMERR('호출된 설비가 아닙니다.');
+      LEAVE PROC;
     END IF;
 
     -- 도착 전이면 도착도 함께 등록 (도착자 = 수리자)
@@ -593,8 +533,9 @@ WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
   SELECT _$EQMREPKEY AS EQMREPKEY;
 
 -- ****************************************************************************
-WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일만 기록)
+WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일 기록, 라인 호출 수리는 수리한 설비도 기록)
   -- 소요일(REPUTIME) = 설비이력(EQM1001) 과 같게 종료일 - 시작일 + 1
+  -- 라인 호출 수리(EQMREP.EQMCD = ''): 호출한 라인의 설비 중 수리한 설비($EQMCD) 필수, 설비별 고장 통계 기준
 
   IF NOT EXISTS (SELECT 1 FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY) THEN
     CALL COMERR('없는 수리입니다.');
@@ -603,8 +544,58 @@ WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일만 기록)
 
   SET _$NOW = CALLTIME();
 
+  SELECT IFNULL(EQMCD, ''), IFNULL(EQMCALLKEY, ''), IFNULL(REPSTIME, '')
+    INTO _$EQMCD, _$EQMCALLKEY, _$REPSTIME
+    FROM EQMREP
+   WHERE EQMREPKEY = $EQMREPKEY;
+
+  IF _$EQMCD = '' THEN
+    IF $EQMCD = '' THEN
+      CALL COMERR('수리한 설비를 선택하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM EQMCALLEMP AS H
+                    INNER JOIN MSTEQM AS M ON M.LINECD = H.LINECD
+                                          AND M.EQMTP = H.EQMTP
+                                          AND M.EQMGROUP1 = H.EQMGROUP1
+                    WHERE H.EQMCALLKEY = _$EQMCALLKEY
+                      AND M.FANO = $EQMCD) THEN
+      CALL COMERR('호출한 라인의 설비가 아닙니다.');
+      LEAVE PROC;
+    END IF;
+
+    -- 같은 설비를 여러 단말에서 동시에 종료하면 설비 행 잠금으로 한 건씩 처리
+    SET _$LOCKKEY = (SELECT FANO FROM MSTEQM WHERE FANO = $EQMCD LIMIT 1 FOR UPDATE);
+
+    -- 이 수리(시작 ~ 지금)와 시간이 겹치는 같은 설비 수리 (수리 중 포함, 잠금 조회라 먼저 종료된 기록까지 확인)
+    SET _$DUPETIME = (SELECT REPETIME
+                        FROM EQMREP
+                       WHERE EQMCD = $EQMCD
+                         AND EQMREPTP = 'EQM01'
+                         AND EQMREPKEY <> $EQMREPKEY
+                         AND REPSTIME <= LEFT(_$NOW, 16)
+                         AND (REPETIME = '' OR REPETIME >= _$REPSTIME)
+                       ORDER BY REPETIME
+                       LIMIT 1
+                       FOR UPDATE);
+
+    IF _$DUPETIME = '' THEN
+      CALL COMERR(CONCAT('이미 수리 중인 설비입니다.'
+                        , '\n- 설비: ', IFNULL((SELECT EQMNM FROM MSTEQM WHERE FANO = $EQMCD), $EQMCD)));
+      LEAVE PROC;
+    ELSEIF _$DUPETIME IS NOT NULL THEN
+      CALL COMERR(CONCAT('같은 시간에 이미 수리 기록된 설비입니다.'
+                        , '\n- 설비: ', IFNULL((SELECT EQMNM FROM MSTEQM WHERE FANO = $EQMCD), $EQMCD)));
+      LEAVE PROC;
+    END IF;
+
+    SET _$EQMCD = $EQMCD;
+  END IF;
+
   UPDATE EQMREP
-     SET REPETIME = LEFT(_$NOW, 16)
+     SET EQMCD = _$EQMCD
+       , REPETIME = LEFT(_$NOW, 16)
        , REPUTIME = DATEDIFF(LEFT(_$NOW, 10), LEFT(REPSTIME, 10)) + 1
        , MTIME = _$NOW, MEMP = CALLEMP(), MPRG = CALLPRG()
    WHERE EQMREPKEY = $EQMREPKEY
@@ -613,6 +604,19 @@ WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일만 기록)
   IF ROW_COUNT() = 0 THEN
     CALL COMERR('이미 종료된 수리입니다.');
     LEAVE PROC;
+  END IF;
+
+  -- 라인 호출: 수리한 설비를 호출설비로 연결 (현황판·이력의 호출 설비 단위 유지)
+  IF _$EQMCALLKEY <> '' AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP_EQM WHERE EQMCALLKEY = _$EQMCALLKEY AND EQMCD = _$EQMCD) THEN
+    INSERT INTO EQMCALLEMP_EQM (
+        EQMCALLKEY
+      , EQMCD
+      , RTIME, REMP, RPRG)
+    VALUES (
+        _$EQMCALLKEY
+      , _$EQMCD
+      , _$NOW, CALLEMP(), CALLPRG()
+    );
   END IF;
 
 -- ****************************************************************************
@@ -640,7 +644,7 @@ WHEN 'LIST_HISTORY' THEN -- 이력조회 (호출 설비 단위 + 직접 수리, 
       '호출' AS GUBUN,
       C.EQMCALLKEY,
       IFNULL(E.EQMCD, '') AS EQMCD,
-      IF(E.EQMCD IS NULL, CONCAT(GPCD('FM113', C.EQMGROUP1), ' (설비 모름)'), IFNULL(M.EQMNM, E.EQMCD)) AS EQMNM,
+      IF(E.EQMCD IS NULL, GPCD('FM113', C.EQMGROUP1), IFNULL(M.EQMNM, E.EQMCD)) AS EQMNM,
       C.REMARK,
       IFNULL(P.EMPNM, C.EMPCD_CALL) AS EMPNM_CALL,
       C.CALLTIME,
@@ -670,7 +674,7 @@ WHEN 'LIST_HISTORY' THEN -- 이력조회 (호출 설비 단위 + 직접 수리, 
     LEFT JOIN MSTEQM AS M ON E.EQMCD = M.FANO
     LEFT JOIN MSTEMP AS P ON C.EMPCD_CALL = P.EMPCD
     LEFT JOIN EQMREP AS R ON R.EQMCALLKEY = C.EQMCALLKEY
-                         AND R.EQMCD = E.EQMCD
+                         AND R.EQMCD = IFNULL(E.EQMCD, '') -- 라인 호출 수리는 수리종료 전까지 설비 없음
     WHERE C.LINECD = $LINECD
       AND C.CALLDATE BETWEEN $SDATE AND $EDATE
       AND ($EQMCD = '' OR E.EQMCD = $EQMCD)

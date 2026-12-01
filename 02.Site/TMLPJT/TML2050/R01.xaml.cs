@@ -51,7 +51,8 @@ namespace TML2050
 
         //수리시작 팝업
         private string repCallKey = "";                                                     //호출키 ('' = 직접 수리)
-        private string repLineKey = "";                                                     //라인 호출이면 호출키 (설비 선택 필요)
+        private string repLineKey = "";                                                     //라인 호출이면 호출키 (설비는 수리종료에서 선택)
+        private string repLineNm = "";                                                      //라인 호출의 라인명 (확인 메시지)
         private string repEqmcd = "";                                                       //수리할 설비
         private List<string> repEqmKeys = new List<string>();
         private HashSet<string> repBusyEqm = new HashSet<string>();                         //이미 수리 중인 설비
@@ -64,6 +65,11 @@ namespace TML2050
         private string endRepKey = "";
         private string endEqmNm = "";
         private List<string> endRepKeys = new List<string>(); //수리 중 설비 버튼 (수리키, 버튼 순서)
+        private bool endNeedEqm = false;                                                    //라인 호출 수리: 수리한 설비 선택 필요
+        private string endEqmcd = "";                                                       //수리한 설비 (라인 호출 수리)
+        private List<string> endEqmKeys = new List<string>();
+        private HashSet<string> endBusyEqm = new HashSet<string>();                         //다른 수리 중인 설비
+        private Dictionary<string, string> endEqmNmDic = new Dictionary<string, string>();
 
         //이력조회
         private bool hisReady = false; //팝업 여는 중에는 조건 변경으로 조회하지 않음
@@ -76,9 +82,6 @@ namespace TML2050
         private int callStep = 1;
         private int callEmpCnt = 0; //호출 대상 인원 (등록된 생기팀 호출사원 전원)
         private bool isPopupOpen = false;
-        private List<string> selEqmList = new List<string>();                           //선택한 설비코드 (여러 개)
-        private HashSet<string> callEqmSet = new HashSet<string>();                     //진행 중인 호출이 있는 설비코드
-        private Dictionary<string, string> eqmNmDic = new Dictionary<string, string>(); //설비코드 → 설비명
         private Dictionary<string, string> eqmtpNmDic = new Dictionary<string, string>();
         private Dictionary<string, string> eqmgroup1NmDic = new Dictionary<string, string>();
 
@@ -107,6 +110,7 @@ namespace TML2050
             FitButtonList(R_GROUP1_LIST);
             FitButtonList(R_EQM_LIST);
             FitButtonList(REPEMP_LIST);
+            FitButtonList(E_EQM_LIST);
 
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(1);
@@ -264,9 +268,9 @@ namespace TML2050
                 else repEmpSel.Add(empcd);
                 PaintMulti(REPEMP_LIST, repEmpKeys, repEmpSel, COLOR_FILTER, COLOR_FILTER_SELECT);
             }
-            else if (commandName == "ADD_REPAIR") //수리시작 등록 (도착 전 호출이면 도착 등록 후 수리시작)
+            else if (commandName == "ADD_REPAIR") //수리시작 등록 (도착 전 호출이면 도착 등록 후 수리시작, 라인 호출은 설비 없이)
             {
-                if (repEqmcd == "")
+                if (repLineKey == "" && repEqmcd == "")
                 {
                     ShowMessageBox("", "수리할 설비를 선택하세요.");
                     return;
@@ -276,7 +280,7 @@ namespace TML2050
                     ShowMessageBox("", "인원을 선택하세요.");
                     return;
                 }
-                ShowMessageBox("ADD_REPAIR", "수리를 시작할까요?\n" + GetDicText(repEqmNmDic, repEqmcd));
+                ShowMessageBox("ADD_REPAIR", "수리를 시작할까요?\n" + (repLineKey != "" ? repLineNm : GetDicText(repEqmNmDic, repEqmcd)));
                 return;
             }
             else if (commandName == "CLOSE_REPAIR")
@@ -297,14 +301,31 @@ namespace TML2050
             {
                 ShowEndInfo(END_EQM_LIST.Value);
             }
-            else if (commandName == "END_REPAIR") //수리종료 등록 (종료시각만 기록)
+            else if (commandName == "E_EQM_LIST") //라인 호출 수리: 수리한 설비 선택 (다른 수리 중인 설비는 선택 불가)
+            {
+                string eqmcd = E_EQM_LIST.Value;
+                if (endBusyEqm.Contains(eqmcd))
+                {
+                    PaintSingle(E_EQM_LIST, endEqmKeys, endEqmcd, endBusyEqm);
+                    ShowMessageBox("", "이미 수리 중인 설비입니다.");
+                    return;
+                }
+                endEqmcd = eqmcd;
+                PaintSingle(E_EQM_LIST, endEqmKeys, endEqmcd, endBusyEqm);
+            }
+            else if (commandName == "END_REPAIR") //수리종료 등록 (종료시각, 라인 호출 수리는 수리한 설비도 기록)
             {
                 if (endRepKey == "")
                 {
                     ShowMessageBox("", "종료할 설비를 선택하세요.");
                     return;
                 }
-                ShowMessageBox("END_REPAIR", "수리를 종료할까요?\n" + endEqmNm);
+                if (endNeedEqm && endEqmcd == "")
+                {
+                    ShowMessageBox("", "수리한 설비를 선택하세요.");
+                    return;
+                }
+                ShowMessageBox("END_REPAIR", "수리를 종료할까요?\n" + (endNeedEqm ? GetDicText(endEqmNmDic, endEqmcd) : endEqmNm));
                 return;
             }
             else if (commandName == "CLOSE_END")
@@ -339,12 +360,11 @@ namespace TML2050
                 isPopupOpen = false;
             }
 
-            // ---------------------------------------------------------------- 호출 팝업 ① 설비
+            // ---------------------------------------------------------------- 호출 팝업 ① 라인 (설비 선택 없음)
             else if (commandName == "LIST_EQMTP") //설비구분 조회
             {
                 EQMTP_LIST.Clear();
                 EQMGROUP1_LIST.Clear();
-                ClearEqmList();
 
                 ItsMaria.Set("TML2050_R01", "LIST_EQMTP");
                 ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
@@ -380,7 +400,6 @@ namespace TML2050
             else if (commandName == "LIST_EQMGROUP1") //라인 조회
             {
                 EQMGROUP1_LIST.Clear();
-                ClearEqmList();
 
                 ItsMaria.Set("TML2050_R01", "LIST_EQMGROUP1");
                 ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
@@ -410,72 +429,6 @@ namespace TML2050
                     EQMGROUP1_LIST.Value = ItsData.GetText(dt, 0, "EQMGROUP1");
                 }
             }
-            else if (commandName == "EQMGROUP1_LIST") //라인 선택
-            {
-                EventCommand("LIST_EQM");
-            }
-            else if (commandName == "LIST_EQM") //설비 조회
-            {
-                ClearEqmList();
-
-                if (EQMGROUP1_LIST.Value == "")
-                {
-                    return;
-                }
-
-                ItsMaria.Set("TML2050_R01", "LIST_EQM");
-                ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
-                ItsMaria.AddOne("EQMTP", EQMTP_LIST.Value);
-                ItsMaria.AddOne("EQMGROUP1", EQMGROUP1_LIST.Value);
-                DataTable dt = ItsMaria.Call().Tables[0];
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                EQM_LIST.ButtonWidth = "190";
-                EQM_LIST.ButtonHeight = "58";
-                EQM_LIST.ButtonBackColor = COLOR_EQM;
-                EQM_LIST.ButtonSelectBackColor = COLOR_EQM_SELECT;
-
-                for (int i = 0; i < dt.Rows.Count; i++)
-                {
-                    string eqmcd = ItsData.GetText(dt, i, "EQMCD");
-                    eqmNmDic[eqmcd] = ItsData.GetText(dt, i, "EQMNM");
-
-                    //작업자에게는 설비명만 표시 (설비번호 코드 X), 호출 중은 빨간색으로 구분
-                    if (ItsData.GetText(dt, i, "CALLYN") == "Y")
-                    {
-                        callEqmSet.Add(eqmcd);
-                        EQM_LIST.SelectColor(eqmcd, COLOR_CALL);
-                    }
-                    EQM_LIST.AddButton(ItsData.GetText(dt, i, "EQMNM"), eqmcd);
-                }
-                StyleButtonList(EQM_LIST, 18);
-            }
-            else if (commandName == "EQM_LIST") //설비 선택 (누르면 선택, 다시 누르면 해제)
-            {
-                string eqmcd = EQM_LIST.Value;
-
-                if (callEqmSet.Contains(eqmcd))
-                {
-                    PaintEqmList();
-                    ShowMessageBox("", "이미 호출된 설비입니다.");
-                    return;
-                }
-
-                if (selEqmList.Contains(eqmcd))
-                {
-                    selEqmList.Remove(eqmcd);
-                }
-                else
-                {
-                    selEqmList.Add(eqmcd);
-                }
-                PaintEqmList();
-            }
-
             // ---------------------------------------------------------------- 호출 팝업 ② 호출이유
             else if (commandName == "REASON_LIST")
             {
@@ -494,12 +447,6 @@ namespace TML2050
                     if (EQMTP_LIST.Value == "" || EQMGROUP1_LIST.Value == "")
                     {
                         ShowMessageBox("", "설비구분과 라인을 선택하세요.");
-                        return;
-                    }
-                    if (selEqmList.Count == 0)
-                    {
-                        //설비를 모를 때: 라인 전체로 호출
-                        ShowMessageBox("CALL_LINE", "설비를 선택하지 않았습니다.\n라인 전체로 호출하시겠습니까?");
                         return;
                     }
                     ShowStep(2);
@@ -540,14 +487,11 @@ namespace TML2050
         {
             base.EventMessageResult(commandName);
 
-            if (commandName == "CALL_LINE")
-            {
-                ShowStep(2);
-            }
-            else if (commandName == "END_REPAIR")
+            if (commandName == "END_REPAIR")
             {
                 ItsMaria.Set("TML2050_R01", "END_REPAIR");
                 ItsMaria.AddOne("EQMREPKEY", endRepKey);
+                ItsMaria.AddOne("EQMCD", endNeedEqm ? endEqmcd : ""); //라인 호출 수리: 수리한 설비
                 ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
@@ -611,14 +555,7 @@ namespace TML2050
                 ItsMaria.AddOne("EQMGROUP1", EQMGROUP1_LIST.Value);
                 ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP); //호출 대상은 등록된 생기팀 호출사원 전원, 호출자는 단말기 작업자
                 ItsMaria.AddOne("REMARK", GetReasonText());
-                if (selEqmList.Count == 0)
-                {
-                    ItsMaria.AddOne("EQMCD_LIST", "");
-                }
-                foreach (string eqmcd in selEqmList)
-                {
-                    ItsMaria.AddList("EQMCD_LIST", eqmcd);
-                }
+                ItsMaria.AddOne("EQMCD_LIST", ""); //호출은 라인 단위 (설비는 수리종료에서 선택)
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
@@ -631,7 +568,7 @@ namespace TML2050
 
                 PANEL_A1.Close();
                 isPopupOpen = false;
-                selCardKey = eqmcallkey + "|" + (selEqmList.Count > 0 ? selEqmList[0] : ""); //새 호출의 첫 설비 카드 선택
+                selCardKey = eqmcallkey + "|"; //새 호출 카드 선택
                 LoadCalls(true);
                 ShowMessageBox("", "호출되었습니다.");
             }
@@ -704,6 +641,7 @@ namespace TML2050
         {
             repCallKey = "";
             repLineKey = "";
+            repLineNm = "";
             repEqmcd = "";
             R_EQMTP_LIST.Clear();
             R_GROUP1_LIST.Clear();
@@ -722,7 +660,7 @@ namespace TML2050
 
                 txt_REP_TITLE.Text = "수리시작 - 호출";
                 txt_REP_EQM.Text = eqmcd == ""
-                    ? ItsData.GetText(callTable, sel, "EQMGROUP1NM") + " (설비 모름 → 아래에서 설비 선택)"
+                    ? ItsData.GetText(callTable, sel, "EQMGROUP1NM")
                     : ItsData.GetText(callTable, sel, "EQMNM");
                 txt_REP_REASON.Text = ItsData.GetText(callTable, sel, "REMARK");
                 txt_REP_CALL.Text = ItsData.GetText(callTable, sel, "EMPNM_CALL") + "  " + (callTime.Length >= 16 ? callTime.Substring(11, 5) : callTime);
@@ -732,22 +670,21 @@ namespace TML2050
                 REP_SUMMARY.Visibility = Visibility.Visible;
                 REP_FILTER.Visibility = Visibility.Collapsed;
 
+                REP_EQM.Visibility = Visibility.Collapsed;
+                REPEMP_LIST.Height = 200; //설비 선택 영역이 없으므로 인원 영역을 3줄 높이로
                 if (eqmcd == "")
                 {
-                    //라인 호출: 그 라인 설비 중에서 수리할 설비 선택
+                    //라인 호출: 설비 없이 수리시작, 수리한 설비는 수리종료에서 선택
                     repLineKey = repCallKey;
-                    REP_EQM.Visibility = Visibility.Visible;
-                    REPEMP_LIST.Height = 62; //설비 선택 영역(2줄)이 있어 남는 높이 1줄
-                    LoadRepEqm(ItsData.GetText(callTable, sel, "EQMTP"), ItsData.GetText(callTable, sel, "EQMGROUP1"));
+                    repLineNm = ItsData.GetText(callTable, sel, "EQMGROUP1NM");
                 }
                 else
                 {
-                    REP_EQM.Visibility = Visibility.Collapsed;
-                    REPEMP_LIST.Height = 200; //설비 선택 영역이 없으므로 인원 영역을 3줄 높이로
+                    //설비가 정해진 호출 (이전 설비 호출)
                     repEqmcd = eqmcd;
                     repEqmNmDic[eqmcd] = ItsData.GetText(callTable, sel, "EQMNM");
-                    LoadRepEmp();
                 }
+                LoadRepEmp();
             }
             else
             {
@@ -937,7 +874,7 @@ namespace TML2050
                 if (ItsData.GetText(callTable, i, "CALLSTAT") != "REPAIR") continue;
                 string repKey = ItsData.GetText(callTable, i, "EQMREPKEY");
                 endRepKeys.Add(repKey);
-                END_EQM_LIST.AddButton(ItsData.GetText(callTable, i, "EQMNM"), repKey);
+                END_EQM_LIST.AddButton(GetRepTitle(i), repKey);
             }
             StyleButtonList(END_EQM_LIST, 17);
 
@@ -965,6 +902,8 @@ namespace TML2050
                 }
             }
 
+            ClearEndEqm();
+
             if (sel < 0)
             {
                 endRepKey = "";
@@ -979,18 +918,82 @@ namespace TML2050
             }
 
             endRepKey = repKey;
-            endEqmNm = ItsData.GetText(callTable, sel, "EQMNM");
+            endEqmNm = GetRepTitle(sel);
+
+            //라인 호출 수리: 그 라인 설비 중 수리한 설비 선택 (필수, 설비별 고장 통계 기준)
+            if (ItsData.GetText(callTable, sel, "EQMCD") == "")
+            {
+                endNeedEqm = true;
+                END_EQM.Visibility = Visibility.Visible;
+                txt_END_GUIDE.Visibility = Visibility.Collapsed;
+                LoadEndEqm(ItsData.GetText(callTable, sel, "EQMTP"), ItsData.GetText(callTable, sel, "EQMGROUP1"));
+            }
             bool isDirect = ItsData.GetText(callTable, sel, "EQMCALLKEY") == "";
             string repStart = ItsData.GetText(callTable, sel, "REPSTIME");
             int repCnt = 0;
             int.TryParse(ItsData.GetText(callTable, sel, "REPCNT"), out repCnt);
 
-            txt_END_EQM.Text = ItsData.GetText(callTable, sel, "EQMNM");
+            txt_END_EQM.Text = endEqmNm;
             txt_END_EMP.Text = ItsData.GetText(callTable, sel, "REPEMPNM") + (repCnt > 1 ? " 외 " + (repCnt - 1) + "명" : "");
             txt_END_GUBUN.Text = isDirect ? "직접 수리" : "호출 (" + ItsData.GetText(callTable, sel, "REMARK") + ")";
             txt_END_START.Text = repStart.Length >= 16 ? repStart.Substring(11, 5) : repStart;
             txt_END_ELAPSE.Text = ItsData.GetText(callTable, sel, "ELAPSEMIN") + "분";
             txt_END_GUIDE.Text = "수리가 끝났으면 [수리종료]를 누르세요.";
+        }
+
+        //라인 호출 수리: 수리한 설비 목록 (다른 수리 중인 설비는 빨간색, 선택 불가)
+        private void LoadEndEqm(string eqmtp, string eqmgroup1)
+        {
+            ItsMaria.Set("TML2050_R01", "LIST_EQM");
+            ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
+            ItsMaria.AddOne("EQMTP", eqmtp);
+            ItsMaria.AddOne("EQMGROUP1", eqmgroup1);
+            DataTable dt = ItsMaria.Call().Tables[0];
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+
+            E_EQM_LIST.ButtonWidth = "222";
+            E_EQM_LIST.ButtonHeight = "44";
+            E_EQM_LIST.ButtonBackColor = COLOR_EQM;
+            E_EQM_LIST.ButtonSelectBackColor = COLOR_EQM_SELECT;
+
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                string eqmcd = ItsData.GetText(dt, i, "EQMCD");
+                endEqmKeys.Add(eqmcd);
+                endEqmNmDic[eqmcd] = ItsData.GetText(dt, i, "EQMNM");
+
+                if (ItsData.GetText(dt, i, "REPYN") == "Y")
+                {
+                    endBusyEqm.Add(eqmcd);
+                    E_EQM_LIST.SelectColor(eqmcd, COLOR_CALL);
+                }
+                E_EQM_LIST.AddButton(ItsData.GetText(dt, i, "EQMNM"), eqmcd);
+            }
+            StyleButtonList(E_EQM_LIST, 17);
+        }
+
+        private void ClearEndEqm()
+        {
+            endNeedEqm = false;
+            endEqmcd = "";
+            endEqmKeys.Clear();
+            endBusyEqm.Clear();
+            endEqmNmDic.Clear();
+            E_EQM_LIST.Clear();
+            END_EQM.Visibility = Visibility.Collapsed;
+            txt_END_GUIDE.Visibility = Visibility.Visible;
+        }
+
+        //수리 카드 이름: 설비명 / 라인 호출 수리는 수리종료 전까지 라인명
+        private string GetRepTitle(int i)
+        {
+            return ItsData.GetText(callTable, i, "EQMCD") == ""
+                ? ItsData.GetText(callTable, i, "EQMGROUP1NM")
+                : ItsData.GetText(callTable, i, "EQMNM");
         }
 
         //현황판에 수리 중 설비가 있는지
@@ -1161,15 +1164,12 @@ namespace TML2050
         private Border MakeCard(int i, string selCallKey)
         {
             string key = GetCardKey(i);
-            string eqmcd = ItsData.GetText(callTable, i, "EQMCD");
             string stat = ItsData.GetText(callTable, i, "CALLSTAT");
             bool isSel = key == selCardKey;
             bool isSameCall = !isSel && selCallKey != "" && ItsData.GetText(callTable, i, "EQMCALLKEY") == selCallKey; //같이 호출된 설비
 
-            //제목: 설비명 / 설비를 모르는 라인 호출 → 라인 (설비 모름)
-            string title = eqmcd == ""
-                ? ItsData.GetText(callTable, i, "EQMGROUP1NM") + " (설비 모름)"
-                : ItsData.GetText(callTable, i, "EQMNM");
+            //제목: 설비명 / 라인 호출은 수리종료로 설비가 정해지기 전까지 라인명
+            string title = GetRepTitle(i);
 
             Border card = new Border();
             card.Width = 226;
@@ -1341,13 +1341,12 @@ namespace TML2050
 
             if (step == 2)
             {
-                txt_STEP2_TARGET.Text = GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value) + "  ·  " + GetEqmText();
+                txt_STEP2_TARGET.Text = GetDicText(eqmtpNmDic, EQMTP_LIST.Value) + "  ·  " + GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value);
             }
             else if (step == 3)
             {
                 txt_INFO_LINE.Text = GetLineNm(MODEL_S1.GetText("LINECD"));
                 txt_INFO_PRC.Text = GetDicText(eqmtpNmDic, EQMTP_LIST.Value) + " / " + GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value);
-                txt_INFO_EQM.Text = GetEqmText();
                 txt_INFO_REASON.Text = GetReasonText();
                 LoadCallEmp();
             }
@@ -1383,18 +1382,12 @@ namespace TML2050
         //지난 단계는 회색 ✔, 지금 단계는 빨강 굵게, 남은 단계는 회색
         private void SetStepText(TextBlock tb, int nowStep, int myStep)
         {
-            string[] names = { "", "설비", "호출이유", "호출 대상" };
+            string[] names = { "", "라인", "호출이유", "호출 대상" };
             string[] nums = { "", "①", "②", "③" };
 
             tb.Text = (myStep < nowStep ? "✔ " : nums[myStep] + " ") + names[myStep];
             tb.FontWeight = myStep == nowStep ? FontWeights.Bold : FontWeights.Normal;
             tb.Foreground = ToBrush(myStep == nowStep ? COLOR_CALL : "#78909C");
-        }
-
-        private string GetEqmText()
-        {
-            if (selEqmList.Count == 0) return "라인 전체 (설비 모름)";
-            return string.Join(", ", selEqmList.Select(x => GetDicText(eqmNmDic, x)).ToArray());
         }
 
         private string GetReasonText()
@@ -1451,7 +1444,7 @@ namespace TML2050
 
                 string token = ItsData.GetText(dsNotice.Tables[1], 0, "TOKEN");
                 string text = "[생산기술팀 호출] " + GetLineNm(MODEL_S1.GetText("LINECD"))
-                            + " - " + GetEqmText()
+                            + " - " + GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value)
                             + " - " + GetReasonText()
                             + " - " + DateTime.Now.ToString("HH:mm");
 
@@ -1477,32 +1470,6 @@ namespace TML2050
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
-            }
-        }
-
-        private void ClearEqmList()
-        {
-            EQM_LIST.Clear();
-            selEqmList.Clear();
-            callEqmSet.Clear();
-            eqmNmDic.Clear();
-        }
-
-        //설비 버튼 색 다시 칠하기 (ButtonList는 하나만 선택되므로 선택 목록 기준으로 색 지정)
-        private void PaintEqmList()
-        {
-            foreach (string eqmcd in eqmNmDic.Keys)
-            {
-                string color = COLOR_EQM;
-                if (callEqmSet.Contains(eqmcd))
-                {
-                    color = COLOR_CALL;
-                }
-                else if (selEqmList.Contains(eqmcd))
-                {
-                    color = COLOR_EQM_SELECT;
-                }
-                EQM_LIST.SetBackColor(eqmcd, color, false);
             }
         }
 
