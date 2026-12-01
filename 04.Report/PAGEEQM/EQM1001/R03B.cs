@@ -40,6 +40,8 @@ namespace XtraRpt
         {
             string year = param.ContainsKey("SYEAR") ? param["SYEAR"] : "";
             string fano = param.ContainsKey("FANO") ? param["FANO"] : "";
+            // 2026-12-01 [월별 점검계획] 화면에서 체크한 설비번호 목록 (쉼표 구분, 없으면 전체 출력)
+            string fanoList = param.ContainsKey("FANO_LIST") ? param["FANO_LIST"] : "";
             if (string.IsNullOrEmpty(year))
             {
                 throw new InvalidOperationException("조회년도를 지정해주세요.");
@@ -48,6 +50,7 @@ namespace XtraRpt
             ItsMaria maria = new ItsMaria("EQM1001_R03", "CALL_CYCLE_RPT");
             maria.AddParam("SYEAR", year);
             maria.AddParam("FANO", fano);
+            maria.AddParam("FANO_LIST", fanoList);
             DataSet dataSet = maria.CallProc();
             if (maria.IsError)
             {

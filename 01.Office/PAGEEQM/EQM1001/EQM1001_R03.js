@@ -1533,9 +1533,17 @@ ItsButton.Event('btn_CYCLE_RPT').onClick = function () {
         ItsMsg.Toast('조회년도를 지정해주세요.');
         return;
     }
+    // 2026-12-01 [정기점검 주기관리 탭] 체크한 설비만 출력 (체크 없으면 기존처럼 전체 출력)
+    var arrFano = [];
+    for (var i = 0; i < ItsGrid.Length('grid9'); i++) {
+        if (ItsGrid.IsChecked('grid9', i)) {
+            arrFano.push(ItsGrid.GetValue('grid9', i, 'FANO'));
+        }
+    }
     var rpt = new ItsXtraRpt('EQM1001_R03B');
     rpt.AddParam('SYEAR', year);
     rpt.AddParam('FANO', (ItsFind.GetValue('find1') || '').trim());
+    rpt.AddParam('FANO_LIST', arrFano.join(','));
     rpt.CallPop();
     if (rpt.isError) {
         ItsMsg.Alert(rpt.errMessage);

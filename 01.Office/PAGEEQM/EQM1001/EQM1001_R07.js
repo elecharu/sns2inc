@@ -80,9 +80,10 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-
-    ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+    // 2026-12-01 설비 목록 그리드 바인딩 누락 복구 (이력·항목 초기화 후 바인딩해 첫 행 설비 이력 표시), 정기점검 계획(Y/N) 체크 표시 변환
     CLEAR_PM();
+    ItsGrid.SetStore('grid1', maria.store.YnToBool('PLANYN'));
+    ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
 
 // 설비 선택 시 예방보전 이력 조회
@@ -152,7 +153,8 @@ function SET_NG_COLOR(arrRow) {
 function CLEAR_PM() {
     ItsGrid.Clear('grid2');
     ItsGrid.Clear('grid3');
-    ItsLabel.SetText('lbl_PM', '■ 예방보전 이력 (좌측에서 설비를 선택하세요)');
+    // 2026-12-01 제목 안내 문구 제거
+    ItsLabel.SetText('lbl_PM', '■ 예방보전 이력');
 }
 
 // 좌측 그리드에서 선택한 설비번호

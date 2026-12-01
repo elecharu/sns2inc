@@ -28,7 +28,7 @@
     <Its:div runat="server" Type="SplitRight">
         <Its:div runat="server" Type="SplitTop" TopHeightPc="50">
             <Its:div runat="server" Type="SplitTop">
-                <Its:label runat="server" Text="■ 예방보전 이력 (좌측에서 설비를 선택하세요)" Bold="true" MarginLeft="10" ID="lbl_PM" />
+                <Its:label runat="server" Text="■ 예방보전 이력" Bold="true" MarginLeft="10" ID="lbl_PM" />
                 <Its:button runat="server" Label="삭제" ID="btn_PM_DEL" Float="right" MarginRight="10" BackColor="CustomButton3" />
                 <Its:button runat="server" Label="수정" ID="btn_PM_EDIT" Float="right" MarginRight="6" BackColor="CustomButton2" />
                 <Its:button runat="server" Label="점검 등록" ID="btn_PM_ADD" Float="right" MarginRight="6" BackColor="CustomButton" />
