@@ -5,10 +5,10 @@ PROCEDURE `MES_SNS2`.`MTR0001_R04`(
 -- Create:  2026-10-12  생성    한성수
 -- Modify:  2026-10-14          한성수  발주헤더·상세 분리 조회, 사원명 조인(DOUBLE 에러 방지) 및 발주서 출력 리포트(CALL_RPT) 조회 추가
 --          2026-10-15          한성수  발주서 출력(CALL_RPT) 부서명·직위코드 보완, 사원 조인 타입 불일치(DOUBLE 에러) 방지
---          2026-12-02          한성수  화면 법인 조회조건 삭제로 발주헤더 목록(LIST_MTRODR) 법인 60 고정
+--          2026-12-02          한성수  화면 법인·공장 조회조건 삭제로 발주헤더 목록 INC 2공장(07) 고정, 생기팀(발주부서 44F30) 발주 대상·총금액(구매금액 합) 추가, 품목유형(DM100700) 제한 삭제
 -- *****************************************************************************
   IN $COMPANYCD       VARCHAR(100),   -- 미사용 (법인 60 고정, 호출 파라미터 유지)
-  IN $FACTORYCD       VARCHAR(100),
+  IN $FACTORYCD       VARCHAR(100),   -- 미사용 (INC 2공장 07 고정, 호출 파라미터 유지)
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
   IN $CUSTCD          VARCHAR(20),
@@ -24,7 +24,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   CASE $CALLTYPE
   -- *****************************************************************************
 
-  WHEN 'LIST_MTRODR' THEN -- 설비부품 발주헤더 목록 조회
+  WHEN 'LIST_MTRODR' THEN -- 생기팀 발주헤더 목록 조회 (INC 2공장)
 
     SELECT MTRODR.MTRODRDATE,
            MTRODR.MTRODRKEY,
@@ -36,26 +36,30 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              WHEN MSTEMP.EMPNM IS NOT NULL THEN MSTEMP.EMPNM
              WHEN MTRODR.ODREMPID > 0 THEN CAST(MTRODR.ODREMPID AS CHAR)
              ELSE ''
-           END AS ODREMPID
+           END AS ODREMPID,
+           COALESCE(ODR_AMT.TOTAMT, 0) AS TOTAMT
     FROM MTRODR
-    INNER JOIN (
-      SELECT DISTINCT ODRD.MTRODRKEY
-      FROM MTRODRD ODRD
-      INNER JOIN MSTITEM ITEM ON ITEM.ITEMID = ODRD.ITEMID
-      WHERE ITEM.ITEMCG = 'DM100700'
-        AND ITEM.COMPANYCD = '60'  -- 법인 60 고정 (화면 법인 조회조건 삭제)
-    ) EQM_ODR ON EQM_ODR.MTRODRKEY = MTRODR.MTRODRKEY
+    LEFT JOIN (
+      SELECT MTRODRD.MTRODRKEY,
+             SUM(MTRODRD.MTRODRAMT) AS TOTAMT
+      FROM MTRODRD
+      INNER JOIN MTRODR ODR ON ODR.MTRODRKEY = MTRODRD.MTRODRKEY
+      WHERE ODR.ODRFACTORY = '07'  -- INC 2공장 고정
+        AND ODR.ODRDEPT = '44F30'  -- 생산기술보전팀
+      GROUP BY MTRODRD.MTRODRKEY
+    ) ODR_AMT ON ODR_AMT.MTRODRKEY = MTRODR.MTRODRKEY
     LEFT JOIN MSTCUST ON MSTCUST.CUSTCD = MTRODR.CUSTCD
     LEFT JOIN MSTEMP ON MSTEMP.EMPID = CAST(MTRODR.ODREMPID AS CHAR)
-    WHERE (COALESCE($SDATE, '') = '' OR MTRODR.MTRODRDATE >= $SDATE)
+    WHERE MTRODR.ODRFACTORY = '07'  -- INC 2공장 고정 (화면 공장 조회조건 삭제)
+      AND MTRODR.ODRDEPT = '44F30'  -- 생산기술보전팀 발주만
+      AND (COALESCE($SDATE, '') = '' OR MTRODR.MTRODRDATE >= $SDATE)
       AND (COALESCE($EDATE, '') = '' OR MTRODR.MTRODRDATE <= $EDATE)
-      AND (COALESCE($FACTORYCD, '') = '' OR MTRODR.ODRFACTORY = $FACTORYCD)
       AND (COALESCE($CUSTCD, '') = '' OR MTRODR.CUSTCD = $CUSTCD)
     ORDER BY MTRODR.MTRODRDATE DESC, MTRODR.MTRODRKEY DESC;
 
   -- *****************************************************************************
 
-  WHEN 'LIST_MTRODRD' THEN -- 선택된 발주헤더의 설비부품 발주상세 목록 조회
+  WHEN 'LIST_MTRODRD' THEN -- 선택된 발주헤더의 발주상세 목록 조회
 
     SELECT MTRODRD.MTRODRSEQ,
            MTRODRD.MTRODRSTT,
@@ -72,12 +76,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     FROM MTRODRD
     INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRODRD.ITEMID
     WHERE MTRODRD.MTRODRKEY = $MTRODRKEY
-      AND MSTITEM.ITEMCG = 'DM100700'
     ORDER BY MTRODRD.MTRODRSEQ ASC;
 
   -- *****************************************************************************
 
-  WHEN 'CALL_RPT' THEN -- 설비부품 발주서 출력 리포트 데이터 조회
+  WHEN 'CALL_RPT' THEN -- 발주서 출력 리포트 데이터 조회
 
   	IF COALESCE($MTRODRKEY, '') = '' THEN
       CALL COMERR('출력할 발주를 선택해주세요.');
@@ -125,7 +128,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     FROM MTRODRD
     INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRODRD.ITEMID
     WHERE MTRODRD.MTRODRKEY = $MTRODRKEY
-      AND MSTITEM.ITEMCG = 'DM100700'
     ORDER BY MTRODRD.MTRODRSEQ ASC;
 
   -- *****************************************************************************

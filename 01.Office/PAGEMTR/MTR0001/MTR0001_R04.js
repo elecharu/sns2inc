@@ -3,7 +3,7 @@
 // 2026-10-14 [설비부품 발주관리] 페이지 초기 로드 및 발주헤더·상세 그리드 정의 (MTR0001_R01 기반)
 ItsPage.Load = function () {
 
-    // 2026-10-14 [발주헤더 목록] 좌측 발주헤더 그리드 생성 (설비부품 포함 발주헤더 대상)
+    // 2026-10-14 [발주헤더 목록] 좌측 발주헤더 그리드 생성 (2026-12-02 생기팀 발주헤더 대상)
     ItsGrid.Create('grid1', {}, [
         column.create('발주일자', 'MTRODRDATE', { width: 90, align: 'center' }),
         column.create('발주번호', 'MTRODRKEY', { width: 100, align: 'center' }),
@@ -12,6 +12,8 @@ ItsPage.Load = function () {
         column.create('거래처명', 'CUSTNM', { width: 150, align: 'center' }),
         column.create('납기일자', 'EXPDATE', { width: 100, align: 'center' }),
         column.create('구매담당자', 'ODREMPID', { width: 80, align: 'center' }),
+        // 2026-12-02 총금액(발주상세 구매금액 합) 추가
+        column.create('총금액', 'TOTAMT', { width: 100, columnType: enumColumnTypes.number }),
     ]);
 
     // 2026-10-14 [발주상세 목록] 우측 발주상세 그리드 생성 (MTR0001_R01 컬럼 구성 기반)
@@ -32,11 +34,7 @@ ItsPage.Load = function () {
 
     ItsDateRange.SetInitValueFrom('date_DATE', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
 
-    // 2026-10-14 [설비부품 발주관리] 법인 고정(60) 및 공장 "INC 2공장(07)" 디폴트 설정
-    // 2026-12-02 법인 조회조건 삭제 (법인 60은 프로시저에서 고정)
-    ItsCombo.SetRef01('sdiv1_combo_FACTORYCD', '60');
-    ItsCombo.SetValueByIndex('sdiv1_combo_FACTORYCD', 2);
-    ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07');
+    // 2026-12-02 법인·공장 조회조건 삭제 (INC 2공장 07은 프로시저에서 고정)
 };
 
 // 2026-10-14 [설비부품 발주관리] 설비부품이 포함된 발주헤더 목록 조회
