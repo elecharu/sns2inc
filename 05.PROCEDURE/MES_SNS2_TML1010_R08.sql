@@ -5,6 +5,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R08`(
 -- Create:  2026-11-17  생성          한성수  TML1010_R05 설비부품 입출고에서 입고등록·입고이력·라벨출력 분리
 -- Modify:  2026-11-18                한성수  재고조회 등급·로케이션 조건, 입고취소 추가, 발주 잔량 MES 입고 기준 계산, 입고공장 기준 발주 조회
 --          2026-11-24                한성수  재고조회 삭제, 발주조회·발주 품목별 일괄 입고 추가, 입고 이력 일괄 취소·라벨 재발행, 입고 가능 상태 발주확정·발주승인 제한
+--          2026-12-02                한성수  입고 가능 상태에 발주(MM110100) 추가 (발주·발주확정·발주승인)
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE          VARCHAR(10),
@@ -68,7 +69,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                  AND INSUM.MTRODRSEQ = MTRODRD.MTRODRSEQ
                 WHERE MSTITEM.COMPANYCD = '60'
                   AND MSTITEM.ITEMCG = 'DM100700'
-                  AND MTRODRD.MTRODRSTT IN ('MM110200', 'MM110201')
+                  AND MTRODRD.MTRODRSTT IN ('MM110100', 'MM110200', 'MM110201')
                   AND IFNULL(MTRODRD.ODRQTY, 0) > IFNULL(INSUM.INQTY, 0)
                 GROUP BY MTRODRD.MTRODRKEY) ODRD
       ON ODRD.MTRODRKEY = MTRODR.MTRODRKEY
@@ -103,7 +104,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHERE MTRODRD.MTRODRKEY = $MTRODRKEY
       AND MSTITEM.COMPANYCD = '60'
       AND MSTITEM.ITEMCG = 'DM100700'
-      AND MTRODRD.MTRODRSTT IN ('MM110200', 'MM110201')
+      AND MTRODRD.MTRODRSTT IN ('MM110100', 'MM110200', 'MM110201')
       AND IFNULL(MTRODRD.ODRQTY, 0) > IFNULL(INSUM.INQTY, 0)
     ORDER BY MTRODRD.MTRODRSEQ;
 
@@ -167,7 +168,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    -- 입고 가능 품목 확인 (설비부품·발주확정·발주승인 상태)
+    -- 입고 가능 품목 확인 (설비부품·발주·발주확정·발주승인 상태)
     SET _$ITEMCD = (SELECT IFNULL(MSTITEM.ITEMCD, CAST(TEMP_IN.MTRODRSEQ AS CHAR))
                     FROM TEMP_IN
                     LEFT JOIN MTRODRD
@@ -177,7 +178,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                       ON MSTITEM.ITEMID = MTRODRD.ITEMID
                     WHERE MTRODRD.MTRODRKEY IS NULL
                        OR IFNULL(MSTITEM.ITEMCG, '') <> 'DM100700'
-                       OR IFNULL(MTRODRD.MTRODRSTT, '') NOT IN ('MM110200', 'MM110201')
+                       OR IFNULL(MTRODRD.MTRODRSTT, '') NOT IN ('MM110100', 'MM110200', 'MM110201')
                     LIMIT 1);
 
     IF _$ITEMCD IS NOT NULL THEN
