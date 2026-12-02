@@ -4,8 +4,12 @@ PROCEDURE `MES_SNS2`.`MST1005_S02`(
 -- Comment: 설비등급별 설비 조회
 -- Create: 	2026-11-25  	생성 			한성수
 -- Modify: 	2026-11-25 					한성수	공장 조건 설비등급별 설비대수·등급 기준 집계(설비 없는 등급 포함), 선택 등급 설비 목록 조회
+-- Modify: 	2026-12-02 					한성수	작업장·공정·라인 조건 추가 (설비대수 집계·설비 목록), 설비대수 집계 단순화
 -- *****************************************************************************
   IN $FACTORYCD         VARCHAR(10),   -- 공장
+  IN $LINECD            VARCHAR(10),   -- 작업장
+  IN $EQMTP             VARCHAR(10),   -- 공정(설비구분)
+  IN $EQMGROUP1         VARCHAR(10),   -- 라인(설비대분류)
   IN $EQMGRADE          VARCHAR(10),   -- 설비등급
 
 -- *****************************************************************************
@@ -19,34 +23,40 @@ CASE $CALLTYPE
 
   WHEN 'LIST_GRADE' THEN -- 설비등급별 설비대수 집계 (설비등급기준 사용중 리비전의 모든 등급, 설비 없는 등급은 0대)
 
-    WITH EQM_CNT AS (
-      SELECT EQMGRADE, COUNT(*) AS EQMCNT
+    SELECT
+      GRADE.EQMGRADE,
+      MAX(GRADE.SCORENM) AS SCORENM,
+      MAX(GRADE.MNGNM) AS MNGNM,
+      MAX(GRADE.CHKCYCLE2) AS CHKCYCLE2,
+      COUNT(GRADE.FANO) AS EQMCNT
+    FROM (
+      -- 사용중 리비전의 등급 기준 (설비 없음)
+      SELECT MSTEQM_GRADEREV_SCORE.EQMGRADE,
+             MSTEQM_GRADEREV_SCORE.SCORENM,
+             MSTEQM_GRADEREV_SCORE.MNGNM,
+             MSTEQM_GRADEREV_SCORE.CHKCYCLE2,
+             NULL AS FANO
+      FROM MSTEQM_GRADEREV_SCORE
+      INNER JOIN MSTEQM_GRADEREV
+        ON MSTEQM_GRADEREV.REVCD = MSTEQM_GRADEREV_SCORE.REVCD
+       AND MSTEQM_GRADEREV.USEYN = 'Y'
+
+      UNION ALL
+
+      -- 조건에 맞는 설비 (설비 1건 = 1대)
+      SELECT EQMGRADE, NULL, NULL, NULL, FANO
       FROM MSTEQM
       WHERE USEYN = 'Y'
         AND FACTORYCD = $FACTORYCD
-      GROUP BY EQMGRADE
-    ), GRADE_SCORE AS (
-      SELECT EQMGRADE, SCORENM, MNGNM, CHKCYCLE2
-      FROM MSTEQM_GRADEREV_SCORE
-      WHERE REVCD = (SELECT REVCD FROM MSTEQM_GRADEREV WHERE USEYN = 'Y' LIMIT 1)
-    )
-    SELECT GRADE_LIST.EQMGRADE, GRADE_SCORE.SCORENM, GRADE_SCORE.MNGNM, GRADE_SCORE.CHKCYCLE2,
-           IFNULL(EQM_CNT.EQMCNT, 0) AS EQMCNT
-    FROM (
-      SELECT EQMGRADE FROM GRADE_SCORE
-
-      UNION
-
-      SELECT EQMGRADE FROM EQM_CNT
-    ) GRADE_LIST
-    LEFT JOIN GRADE_SCORE
-      ON GRADE_SCORE.EQMGRADE = GRADE_LIST.EQMGRADE
-    LEFT JOIN EQM_CNT
-      ON EQM_CNT.EQMGRADE = GRADE_LIST.EQMGRADE
+        AND ($LINECD = '' OR LINECD = $LINECD)
+        AND ($EQMTP = '' OR EQMTP = $EQMTP)
+        AND ($EQMGROUP1 = '' OR EQMGROUP1 = $EQMGROUP1)
+    ) GRADE
     LEFT JOIN COMTYPE
       ON COMTYPE.GPCD = 'FM110'
-     AND COMTYPE.TPCD = GRADE_LIST.EQMGRADE
-    ORDER BY COMTYPE.SORTNO IS NULL, COMTYPE.SORTNO, GRADE_LIST.EQMGRADE;
+     AND COMTYPE.TPCD = GRADE.EQMGRADE
+    GROUP BY GRADE.EQMGRADE
+    ORDER BY MAX(COMTYPE.SORTNO) IS NULL, MAX(COMTYPE.SORTNO), GRADE.EQMGRADE;
 
 -- *****************************************************************************
 
@@ -58,6 +68,9 @@ CASE $CALLTYPE
     WHERE MSTEQM.USEYN = 'Y'
       AND MSTEQM.FACTORYCD = $FACTORYCD
       AND MSTEQM.EQMGRADE = $EQMGRADE
+      AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
+      AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
+      AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
     ORDER BY MSTEQM.LINECD, MSTEQM.EQMTP, MSTEQM.EQMGROUP1, MSTEQM.FANO;
 
 -- *****************************************************************************

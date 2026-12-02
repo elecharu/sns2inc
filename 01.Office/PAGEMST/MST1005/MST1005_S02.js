@@ -35,6 +35,22 @@ ItsPage.Load = function () {
     ]);
 };
 
+// 2026-12-02 작업장 변경 시 공정·라인 콤보를 그 작업장 기준으로 변경
+ItsCombo.Event('cmb_LINECD').onChanged = function () {
+    ItsCombo.SetRef01('cmb_EQMTP', ItsCombo.GetValue('cmb_LINECD'));
+    ItsCombo.SetValue('cmb_EQMTP', '', false);
+
+    ItsCombo.SetRef01('cmb_EQMGROUP1', ItsCombo.GetValue('cmb_LINECD'), false);
+    ItsCombo.SetRef02('cmb_EQMGROUP1', '');
+    ItsCombo.SetValue('cmb_EQMGROUP1', '', false);
+};
+
+// 2026-12-02 공정 변경 시 라인 콤보를 그 공정 기준으로 변경
+ItsCombo.Event('cmb_EQMTP').onChanged = function () {
+    ItsCombo.SetRef02('cmb_EQMGROUP1', ItsCombo.GetValue('cmb_EQMTP'));
+    ItsCombo.SetValue('cmb_EQMGROUP1', '', false);
+};
+
 // 설비등급별 설비대수 조회
 ItsButton.EventSearch = function () {
     ItsGrid.Clear('grid2');

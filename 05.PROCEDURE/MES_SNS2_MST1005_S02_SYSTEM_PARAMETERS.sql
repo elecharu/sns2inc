@@ -1,6 +1,7 @@
 -- *****************************************************************************
 -- Comment: MST1005_S02 설비등급별 설비 조회 호출 파라미터 등록
 -- Create:  2026-11-25  한성수  신규 프로시저, 공장 조건 FACTORYCD 포함 (4건)
+-- Modify:  2026-12-02  한성수  작업장(LINECD)·공정(EQMTP)·라인(EQMGROUP1) 추가 (7건)
 -- *****************************************************************************
 -- MST1005_S02 프로시저 저장 후 아래 트랜잭션을 실행
 START TRANSACTION;
@@ -14,7 +15,7 @@ WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
   AND SPECIFIC_NAME = 'MST1005_S02';
 COMMIT;
 
--- 정상 4건: FACTORYCD 1번, EQMGRADE 2번, CALLTYPE 3번, KEYWORD 4번
+-- 정상 7건: FACTORYCD 1번, LINECD 2번, EQMTP 3번, EQMGROUP1 4번, EQMGRADE 5번, CALLTYPE 6번, KEYWORD 7번
 SELECT ORDINAL_POSITION, PARAMETER_NAME, DATA_TYPE
 FROM MES_SNS2.SYSTEM_PARAMETERS
 WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
