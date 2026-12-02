@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.TML1010_R06(
 --          사내 입고확인(TML1020_R07) 때 사내창고(04S100_N) 입고(INTP 011) 후 자재투입창고(04S111_N) 재고이동
 --          수량 수정 불가 (납품 LOT 전량). 외주이동(TML1010_R02) 과 같은 화면 구조
 -- Create: 2026-11-16
+-- Modify: 2026-12-02 김영철 [이동내역삭제] 탭 LOT 단위 삭제 - LIST_INVOICE_LOT(거래명세서 LOT 목록), DEL_INVOICE_LOT(체크한 LOT 만 삭제)
 -- Modify: 2026-11-19: 납품등록 때 입고하지 않으므로 사내창고 입고 여부·재고 확인 제거 (입고는 입고확인 TML1020_R07 에서)
 -- Modify: 2026-11-23: 납품등록이 거래명세서(01) 를 만들지 않으므로 납품 LOT(MTRCUSTLOT) 기준으로 스캔·거래명세서(05) 발행. 거래명세서는 여기서 처음 생김
 -- Modify: 2026-11-23: ERP 화면과 같게 출고창고(= 발주입고창고 MTRODR.INWARECD)·입고창고 표시. 첫 스캔 LOT 의 발주입고창고로 정하고 이후 스캔 LOT 는 같은 창고인지 확인
@@ -27,6 +28,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   DECLARE _$LOTKEY       VARCHAR(100);
   DECLARE _$INVOICEKEY   VARCHAR(100);
+  DECLARE _$LOTLIST      MEDIUMTEXT;
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -267,6 +269,69 @@ WHEN 'LIST_INVOICE' THEN -- 자재이동 거래명세서 조회 (이동일자 �
    GROUP BY MTRCUST_INVOICE_HEADER.INVOICEKEY, MTRCUST_INVOICE_HEADER.INVOICEDATE, MTRCUST_INVOICE_HEADER.INWARE,
             MTRCUST_INVOICE_HEADER.MOVEGROUPKEY, MTRCUST_INVOICE_HEADER.EMPCD, MTRCUST_INVOICE_HEADER.RTIME
    ORDER BY MTRCUST_INVOICE_HEADER.RTIME DESC;
+
+-- ****************************************************************************
+WHEN 'LIST_INVOICE_LOT' THEN -- 거래명세서의 LOT 목록 - [이동내역삭제] 탭에서 고른 거래명세서의 LOT 별 삭제용
+
+  SELECT D.LOTKEY
+       , I.ITEMCD
+       , I.ITEMNM
+       , I.ITEMSPEC
+       , D.LOTQTY
+       , IFNULL(D.TESTQTY, 0) AS TESTQTY
+       , GPCD('LOTTP', D.LOTTP) AS LOTTP
+    FROM MTRCUST_INVOICE_DETAIL AS D
+   INNER JOIN MSTITEM AS I ON I.ITEMID = D.ITEMID
+   WHERE D.INVOICEKEY = $INVOICEKEY
+   ORDER BY D.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'DEL_INVOICE_LOT' THEN -- 자재이동 LOT 단위 삭제 (체크한 LOT 만, 입고확인 전만). 남은 LOT 이 없으면 거래명세서도 삭제
+
+  IF IFNULL($INVOICEKEY, '') = '' OR IFNULL($LOTKEY_LIST, '') = '' THEN
+    CALL COMERR('삭제할 LOT 을 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER
+                  WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY AND MTRCUST_INVOICE_HEADER.INVOICETP = '05') THEN
+    CALL COMERR('존재하지 않는 자재이동 거래명세서입니다.');
+    LEAVE PROC;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER
+              WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY AND IFNULL(MTRCUST_INVOICE_HEADER.MOVEGROUPKEY, '') <> '') THEN
+    CALL COMERR('입고확인이 끝난 자재이동은 삭제할 수 없습니다. (자재반출로 처리하세요)');
+    LEAVE PROC;
+  END IF;
+
+  -- 1. 전부 확인한 뒤에 쓴다
+  SET _$LOTLIST = $LOTKEY_LIST;
+
+  WHILE LENGTH(_$LOTLIST) > 0 DO
+    CALL COMSPLIT(_$LOTLIST, _$LOTKEY);
+
+    IF IFNULL(_$LOTKEY, '') <> '' AND
+       NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY AND MTRCUST_INVOICE_DETAIL.LOTKEY = _$LOTKEY) THEN
+      CALL COMERR(CONCAT('이미 삭제되었거나 없는 LOT 입니다.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+  END WHILE;
+
+  -- 2. 삭제
+  SET _$LOTLIST = $LOTKEY_LIST;
+
+  WHILE LENGTH(_$LOTLIST) > 0 DO
+    CALL COMSPLIT(_$LOTLIST, _$LOTKEY);
+
+    IF IFNULL(_$LOTKEY, '') <> '' THEN
+      DELETE FROM MTRCUST_INVOICE_DETAIL WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY AND MTRCUST_INVOICE_DETAIL.LOTKEY = _$LOTKEY;
+    END IF;
+  END WHILE;
+
+  DELETE FROM MTRCUST_INVOICE_HEADER
+   WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY
+     AND NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = $INVOICEKEY);
 
 -- ****************************************************************************
 WHEN 'DEL_MOVE_LOT' THEN -- 자재이동 삭제 (입고확인 전만)

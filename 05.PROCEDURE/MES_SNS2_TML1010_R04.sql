@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R04(
 -- *****************************************************************************
 -- Comment: 외주간 재고 이동
 -- Create: 2026-10-08 : 김영철
+-- Modify: 2026-12-02 김영철 [이동내역삭제] 탭 LOT 단위 삭제 - LIST_INVOICE_LOT(거래명세서 LOT 목록), DEL_INVOICE_LOT(체크한 LOT 만 삭제)
 -- Modify: 2026-11-12: [거래명세서 발행]·[이동내역삭제] 탭 - LIST_INVOICE, DEL_MOVE_LOT(IO_MOVELOT_OSC_DEL) 추가 ($INVOICEKEY, $SDATE, $EDATE)
 -- Modify: 2026-11-12: 시편수량($TESTQTY_LIST) 추가 (이동량에 포함)
 -- Modify: 2026-11-12: ERP POP 화면 구조(바코드 스캔) 로 변경 - SCAN_LOT 추가 (출고창고 $OUTWARE, 스캔 LOT $SCANLOT)
@@ -180,6 +181,26 @@ WHEN 'LIST_INVOICE' THEN -- 이동 거래명세서 조회 (이동일자 기간, 
      AND LEFT(H.INVOICEDATE, 10) BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
    GROUP BY H.INVOICEKEY, H.INVOICEDATE, H.INWARE, H.CUSTCD_RECIEVER, H.EMPCD, H.RTIME
    ORDER BY H.RTIME DESC;
+
+-- ****************************************************************************
+WHEN 'LIST_INVOICE_LOT' THEN -- 거래명세서의 LOT 목록 - [이동내역삭제] 탭에서 고른 거래명세서의 LOT 별 삭제용
+
+  SELECT D.LOTKEY
+       , I.ITEMCD
+       , I.ITEMNM
+       , I.ITEMSPEC
+       , D.LOTQTY
+       , IFNULL(D.TESTQTY, 0) AS TESTQTY
+       , GPCD('LOTTP', D.LOTTP) AS LOTTP
+    FROM MTRCUST_INVOICE_DETAIL AS D
+   INNER JOIN MSTITEM AS I ON I.ITEMID = D.ITEMID
+   WHERE D.INVOICEKEY = $INVOICEKEY
+   ORDER BY D.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'DEL_INVOICE_LOT' THEN -- LOT 단위 삭제 (체크한 LOT 만, 거래명세서 전체가 아니라) - IO_MOVELOT_OSC_DEL_LOT
+
+  CALL IO_MOVELOT_OSC_DEL_LOT($INVOICEKEY, $LOTKEY_LIST);
 
 -- ****************************************************************************
 WHEN 'DEL_MOVE_LOT' THEN -- 외주간 이동 삭제 (재고 원복)

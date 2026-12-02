@@ -17,6 +17,12 @@
         <Its:combo runat="server" Label="품목유형" ID="cmb_ITEMCG" Field="ITEMCG" GPCD="*DM100" />
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
         <Its:find runat="server" Label="품목" ID="find_ITEMID" Field="ITEMID" GPCD="ITEMID" NameWidth="150" />
+        <%-- 2026-12-02 외주불량 확정: 외주불량창고 → 폐기창고 이동 + 자동 기타출고(불량폐기). 확정취소는 ERP 마감 전만 --%>
+        <Its:button runat="server" Label="확정" ID="btn_CONFIRM" MarginLeft="20" BackColor="CustomButton2" />
+        <Its:button runat="server" Label="확정취소" ID="btn_CANCEL" MarginLeft="10" BackColor="CustomButton3" />
+        <Its:label runat="server" Text="확정대기" BackColorHex="#FFF2CC" Width="70" Align="center" MarginLeft="20"/>
+        <Its:label runat="server" Text="폐기" BackColorHex="SkyBlue" Width="70" Align="center" MarginLeft="5"/>
+        <Its:label runat="server" Text="양품이동" BackColorHex="#E2F0D9" Width="70" Align="center" MarginLeft="5"/>
     </Its:div>
 </asp:Content>
 
@@ -25,4 +31,15 @@
     <Its:div runat="server" Type="SplitSingle">
         <Its:grid runat="server" ID="grid1" />
     </Its:div>
+</asp:Content>
+
+<%-- POP --%>
+<asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
+    <Its:pop runat="server" Type="add" ID="pop1" Title="외주불량 확정" Width="420" Height="170" AddBtnName="확정">
+        <Its:div runat="server" Type="SplitSingle" ID="pdiv1">
+            <Its:date runat="server" Label="확정일자" ID="pop1_date_CONFIRMDATE" Field="CONFIRMDATE" />
+            <Its:newline runat="server" />
+            <Its:find runat="server" Label="확정자" ID="pop1_find_EMPCD_CONFIRM" Field="EMPCD_CONFIRM" GPCD="EMPCD" InputWidth="80" NameWidth="160" />
+        </Its:div>
+    </Its:pop>
 </asp:Content>

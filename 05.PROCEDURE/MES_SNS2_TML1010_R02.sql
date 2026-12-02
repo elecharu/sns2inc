@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R02(
 -- *****************************************************************************
 -- Comment: 무상사급 납품등록
 -- Create: 2026-10-01 김영철
+-- Modify: 2026-12-02 김영철 [이동내역삭제] 탭 LOT 단위 삭제 - LIST_INVOICE_LOT(거래명세서 LOT 목록), DEL_INVOICE_LOT(체크한 LOT 만 삭제)
 -- Modify: 2026-12-01 김영철 MOVE_LOT 결과셋 2 추가 - 시편 공정이동표(TMLPRINT.MTR_3) 출력 데이터 (시편수량이 있는 LOT, 시편 LOT 는 전량). 외주입고에서 외주이동으로 출력 시점 이동
 -- Modify: 2026-11-12: 외주이동 시 재고가 움직이지 않도록 변경 - 재고 조회에서 입고 전 거래명세서에 올라간 LOT 제외
 -- Modify: 2026-11-12: 시편수량($TESTQTY_LIST) 추가 (이동량에 포함)
@@ -217,6 +218,26 @@ WHEN 'LIST_INVOICE' THEN -- 이동 거래명세서 조회 (이동일자 기간, 
      AND LEFT(H.INVOICEDATE, 10) BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
    GROUP BY H.INVOICEKEY, H.INVOICEDATE, H.INWARE, H.CUSTCD_RECIEVER, H.EMPCD, H.RTIME
    ORDER BY H.RTIME DESC;
+
+-- ****************************************************************************
+WHEN 'LIST_INVOICE_LOT' THEN -- 거래명세서의 LOT 목록 - [이동내역삭제] 탭에서 고른 거래명세서의 LOT 별 삭제용
+
+  SELECT D.LOTKEY
+       , I.ITEMCD
+       , I.ITEMNM
+       , I.ITEMSPEC
+       , D.LOTQTY
+       , IFNULL(D.TESTQTY, 0) AS TESTQTY
+       , GPCD('LOTTP', D.LOTTP) AS LOTTP
+    FROM MTRCUST_INVOICE_DETAIL AS D
+   INNER JOIN MSTITEM AS I ON I.ITEMID = D.ITEMID
+   WHERE D.INVOICEKEY = $INVOICEKEY
+   ORDER BY D.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'DEL_INVOICE_LOT' THEN -- LOT 단위 삭제 (체크한 LOT 만, 거래명세서 전체가 아니라) - IO_MOVELOT_DEL_LOT
+
+  CALL IO_MOVELOT_DEL_LOT($INVOICEKEY, $LOTKEY_LIST);
 
 -- ****************************************************************************
 WHEN 'DEL_MOVE_LOT' THEN  

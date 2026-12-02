@@ -79,9 +79,34 @@ namespace TML1010
             return sum;
         }
 
+        // 2026-12-02 BOX 수량(박스 개수)은 한 번에 40개까지만 (납품 LOT 는 박스마다 1개라 일자별 LOT 번호 순번 999 가 금방 바닥남)
+        private const decimal MAX_BOXCNT = 40;
+
+        // 2026-12-02 [납품내역삭제] 체크한 납품로트번호 (체크가 없으면 선택한 줄 1건)
+        private List<string> CheckedDlvLots()
+        {
+            List<string> lots = new List<string>();
+            for (int i = 0; i < MODEL_G5.Rows.Count; i++)
+            {
+                if (MODEL_G5.IsChecked(i)) lots.Add(MODEL_G5.GetText(i, "LOTKEY"));
+            }
+            if (lots.Count == 0 && MODEL_G5.Rows.Count > 0 && MODEL_G5.CurrentIndex >= 0)
+            {
+                lots.Add(MODEL_G5.GetText(MODEL_G5.CurrentIndex, "LOTKEY"));
+            }
+            return lots;
+        }
+
         // BOX 단위 수량·BOX 수량을 바꾸면 행 합계와 납품량(전체 합계)을 다시 계산
         private void MODEL_G3_EventValueChanged(int rowIndex, string fieldName)
         {
+            // BOX 수량이 40 을 넘으면 40 으로 되돌리고 알림 (셀 편집이 끝난 뒤에 처리)
+            if (fieldName == "BOXCNT" && MODEL_G3.GetDecimal(rowIndex, "BOXCNT") > MAX_BOXCNT)
+            {
+                MODEL_G3.SetValue(rowIndex, "BOXCNT", MAX_BOXCNT);
+                Dispatcher.BeginInvoke(new Action(() => ShowMessageBox("", "BOX 수량은 " + MAX_BOXCNT.ToString("0") + "개를 넘을 수 없습니다.")));
+            }
+
             if (fieldName == "BOXQTY" || fieldName == "BOXCNT")
             {
                 CALCUL_TOTQTY();
@@ -185,13 +210,17 @@ namespace TML1010
             // [납품내역삭제] 고른 줄의 납품 삭제 (확인 후 EventMessageResult 에서 처리)
             else if (commandName == "DEL_DLV")
             {
-                if (MODEL_G5.Rows.Count == 0 || MODEL_G5.CurrentIndex < 0)
+                List<string> delLots = CheckedDlvLots();
+                if (delLots.Count == 0)
                 {
-                    ShowMessageBox("", "삭제할 납품을 선택하세요.");
+                    ShowMessageBox("", "삭제할 납품을 체크하세요.");
                     return;
                 }
 
-                ShowMessageBox(commandName, "납품로트번호 [" + MODEL_G5.GetText(MODEL_G5.CurrentIndex, "LOTKEY") + "] 의 납품을 삭제하시겠습니까?\n(자재이동에 올라간 납품은 삭제할 수 없습니다.)");
+                string delMsg = delLots.Count == 1
+                    ? "납품로트번호 [" + delLots[0] + "] 의 납품을 삭제하시겠습니까?"
+                    : "체크한 납품 " + delLots.Count + "건을 삭제하시겠습니까?";
+                ShowMessageBox(commandName, delMsg + "\n(자재이동에 올라간 납품은 삭제할 수 없고, 하나라도 삭제할 수 없으면 전체가 취소됩니다.)");
             }
             // 정보입력 팝업 열기 (발주 행의 [입력] 버튼)
             else if (commandName == "POP_INPUT")
@@ -256,6 +285,11 @@ namespace TML1010
                     if (boxCnt <= 0 || boxCnt != Math.Floor(boxCnt))
                     {
                         ShowMessageBox("", "BOX 수량을 1 이상의 정수로 입력하세요. (행 : " + (i + 1) + ")");
+                        return;
+                    }
+                    if (boxCnt > MAX_BOXCNT)
+                    {
+                        ShowMessageBox("", "BOX 수량은 " + MAX_BOXCNT.ToString("0") + "개를 넘을 수 없습니다. (행 : " + (i + 1) + ")");
                         return;
                     }
                     boxCount += (int)boxCnt;
@@ -346,7 +380,10 @@ namespace TML1010
             if (commandName == "DEL_DLV")
             {
                 ItsMaria.Set("TML1010_R01", "DEL_DLV_LOT");
-                ItsMaria.AddOne("LOTKEY", MODEL_G5.GetText(MODEL_G5.CurrentIndex, "LOTKEY"));
+                foreach (string delLot in CheckedDlvLots())
+                {
+                    ItsMaria.AddList("LOTKEY_LIST", delLot);
+                }
 
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)

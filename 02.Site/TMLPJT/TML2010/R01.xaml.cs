@@ -1391,7 +1391,7 @@ namespace TML2010
                 // 2026-12-01 팝업은 열어 두고 불량코드·불량상세·불량수량만 비워 이어서 입력 (공장·대분류·중분류는 그대로)
                 MODEL_A2.SetValue("BADCD", "");
                 MODEL_A2.SetValue("BADDETAIL", "");
-                MODEL_A2.SetValue("BADQTY", "");
+                MODEL_A2.SetValue("BADQTY", 0);   // 숫자 칸이라 "" 를 넣으면 SetValue 오류 (2026-12-02)
             }
             else if (commandName == "DEL_BAD")
             {

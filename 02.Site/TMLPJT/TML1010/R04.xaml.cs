@@ -28,6 +28,7 @@ namespace TML1010
         ItsModelGrid MODEL_G3 = new ItsModelGrid();     // [거래명세서 발행] 탭 거래명세서 목록
         ItsModelPanel MODEL_S3 = new ItsModelPanel();   // [이동내역삭제] 탭 조회조건
         ItsModelGrid MODEL_G4 = new ItsModelGrid();     // [이동내역삭제] 탭 이동 목록
+        ItsModelGrid MODEL_G5 = new ItsModelGrid();     // [이동내역삭제] 탭 고른 거래명세서의 LOT 목록 (2026-12-02, 체크한 LOT 만 삭제)
 
         private bool inHouse = false;   // 사내 계정 (외주처 창고를 직접 선택)
 
@@ -57,6 +58,8 @@ namespace TML1010
             MODEL_S3.InitData();
             MODEL_G4.Binding(GRID_G4);
             MODEL_G4.InitData();
+            MODEL_G4.EventRowChanged += MODEL_G4_EventRowChanged;
+            MODEL_G5.Binding(GRID_G5);
         }
 
         public override void EventPageLoaded()
@@ -135,6 +138,33 @@ namespace TML1010
             }
 
             modelG.SetData(ds.Tables[0]);
+
+            // 2026-12-02 [이동내역삭제] 탭 : 아래 LOT 목록도 다시 채움
+            if (modelG == MODEL_G4)
+            {
+                MODEL_G5.Clear();
+                if (MODEL_G4.ModelCount > 0)
+                {
+                    MODEL_G4_EventRowChanged(MODEL_G4.CurrentIndex < 0 ? 0 : MODEL_G4.CurrentIndex);
+                }
+            }
+        }
+
+        // [이동내역삭제] 거래명세서 선택 → 그 거래명세서의 LOT 목록 (2026-12-02)
+        private void MODEL_G4_EventRowChanged(int rowIndex)
+        {
+            MODEL_G5.Clear();
+            if (rowIndex < 0 || rowIndex >= MODEL_G4.ModelCount) return;
+
+            ItsMaria.Set("TML1010_R04", "LIST_INVOICE_LOT");
+            ItsMaria.AddOne("INVOICEKEY", MODEL_G4.GetText(rowIndex, "INVOICEKEY"));
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+            MODEL_G5.SetData(ds.Tables[0]);
         }
 
         // 조회·발행·삭제 버튼 처리. 처리했으면 true
@@ -182,6 +212,31 @@ namespace TML1010
                 ShowMessageBox(commandName, "체크한 이동 " + cnt + "건을 삭제하시겠습니까?");
                 return true;
             }
+            else if (commandName == "DEL_INVOICE_LOT")
+            {
+                if (MODEL_G4.ModelCount <= 0 || MODEL_G4.CurrentIndex < 0)
+                {
+                    ShowMessageBox("", "거래명세서를 선택하세요.");
+                    return true;
+                }
+
+                int lotCnt = 0;
+                decimal lotQty = 0;
+                for (int i = 0; i < MODEL_G5.ModelCount; i++)
+                {
+                    if (!MODEL_G5.IsChecked(i)) continue;
+                    lotCnt++;
+                    lotQty += MODEL_G5.GetDecimal(i, "LOTQTY");
+                }
+                if (lotCnt == 0)
+                {
+                    ShowMessageBox("", "삭제할 LOT 을 체크하세요.");
+                    return true;
+                }
+
+                ShowMessageBox(commandName, "거래명세번호 " + MODEL_G4.GetText(MODEL_G4.CurrentIndex, "INVOICEKEY") + " 의 LOT " + lotCnt + "개, 총 " + lotQty.ToString("#,0") + " 을(를) 삭제하시겠습니까?");
+                return true;
+            }
 
             return false;
         }
@@ -189,6 +244,27 @@ namespace TML1010
         // 삭제 확인 후 처리. 처리했으면 true
         private bool EventMessageHistory(string commandName)
         {
+            if (commandName == "DEL_INVOICE_LOT")
+            {
+                ItsMaria.Set("TML1010_R04", "DEL_INVOICE_LOT");
+                ItsMaria.AddOne("INVOICEKEY", MODEL_G4.GetText(MODEL_G4.CurrentIndex, "INVOICEKEY"));
+                for (int i = 0; i < MODEL_G5.ModelCount; i++)
+                {
+                    if (MODEL_G5.IsChecked(i)) ItsMaria.AddList("LOTKEY_LIST", MODEL_G5.GetText(i, "LOTKEY"));
+                }
+                ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    SearchInvoice(MODEL_S3, MODEL_G4);
+                    return true;
+                }
+
+                ShowMessageBox("", "삭제되었습니다.");
+                SearchInvoice(MODEL_S3, MODEL_G4);
+                return true;
+            }
+
             if (commandName != "DEL_INVOICE") return false;
 
             int delCnt = 0;

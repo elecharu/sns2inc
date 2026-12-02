@@ -20,6 +20,8 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- Modify: 2026-11-24 : 마감 확인 누락 보완 - DLV_INV(납품일자), CSM_RETURN(반출일자)
 -- Modify: 2026-11-27 김영철 DLV·DLV_INV 의 FACTORYCD 를 거래처코드(외주처)에서 공장코드 '07' 로 수정 (외주처는 CUSTCD 칸에 이미 송신)
 -- Modify: 2026-11-27 김영철 창고이동·외주간이동 삭제 시 D 송신 추가 (WORK_DEL : 송신한 I 행을 D 로 다시 송신)
+-- Modify: 2026-12-02 김영철 기타입고(ETC_IN) 송신 시 MES 입고구분 99(기타입고)는 ERP 기타 입출고 구분 LE900701 로 변환해 송신 (MES 이력은 99 그대로)
+-- Modify: 2026-12-02 김영철 WORK_DEL - @ERP_WORK_LOTKEY 가 있으면 그 LOT 의 I 행만 D 로 송신 (LOT 단위 이동 삭제 IO_MOVELOT_WARE_DEL_LOT·IO_MOVELOT_OSC_DEL_LOT), 이미 보낸 D 확인도 LOT 별로
 -- Modify: 2026-12-01 김영철 생산실적(PRDRST)·외주 생산실적(OSCRST) 송신 시 실적키를 1&2공장 구분을 위해 앞에 2MES 를 붙여 송신
 --                      (FAC2_ERP_IF_PRDRST·PRDRSTLOT·WORKEMP·PRDRSTBAD 의 PRDRSTKEY, FAC2_ERP_IF_PRDRSTUSE 의 PRDRSTUSEKEY·PRDRSTKEY)
 -- Modify: 2026-12-01 김영철 재고실사 승인(IO_COMCHK_CONFIRM) 송신 대응 - ETC_OUT 의 기타 입출고 구분(ETCTP)은 실사 출고(COMOUT.CHKKEY 있음)면 LE200999, ETC_IN 은 실사 입고(COMIN.CHKKEY 있음)면 LE900701 로 송신
@@ -793,7 +795,7 @@ WHEN $INTERFACENAME = 'ETC_IN' THEN -- 기타입고 송신 (KEY = 입고번호 I
     ROW_NUMBER() OVER (ORDER BY COMINLOT.LOTKEY), COMIN.INDATE,
     IFNULL(NULLIF(MSTWARE.FACTORYCD, ''), '07'), COMIN.WARECD, COMIN.ITEMID, COMINLOT.LOTKEY,
     IFNULL(COMLOT.HEATNO, ''), IFNULL(MSTITEM.ITEMUNIT, ''), COMINLOT.INQTY,
-    IF(IFNULL(COMIN.CHKKEY, '') <> '', 'LE900701', COMIN.INTP),   -- 기타 입출고 구분 : 입고구분(INTP), 재고실사 입고는 LE900701
+    IF(IFNULL(COMIN.CHKKEY, '') <> '' OR COMIN.INTP = '99', 'LE900701', COMIN.INTP),   -- 기타 입출고 구분 : 재고실사 입고·기타입고(99)는 LE900701, 그 외는 입고구분(INTP)
     IFNULL(MSTEMP.DEPTCD, ''), IFNULL(COMIN.EMPCD, ''), '',
     LEFT(IFNULL(COMIN.REMARK, ''), 255), IFNULL(COMINLOT.REMP, ''), IFNULL(COMINLOT.RTIME, ''), IFNULL(COMINLOT.RPRG, ''),
     IFNULL(COMINLOT.MEMP, ''), IFNULL(COMINLOT.MTIME, ''), IFNULL(COMINLOT.MPRG, ''),
@@ -1072,9 +1074,10 @@ WHEN $INTERFACENAME = 'WORK_DEL' THEN -- 창고이동(WORK) 삭제 : 이미 송�
     FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_WORK AS W
    WHERE W.MOVENO = CONCAT('2MES', $KEY)
      AND W.IF_TYPE = 'I'
+     AND (IFNULL(@ERP_WORK_LOTKEY, '') = '' OR W.LOTKEY = @ERP_WORK_LOTKEY)   -- 2026-12-02 LOT 단위 삭제 : 그 LOT 의 I 만 D 로
      AND W.IF_KEY > IFNULL((SELECT MAX(D.IF_KEY)
                               FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_WORK AS D
-                             WHERE D.MOVENO = W.MOVENO AND D.IF_TYPE = 'D'), 0)
+                             WHERE D.MOVENO = W.MOVENO AND D.LOTKEY = W.LOTKEY AND D.IF_TYPE = 'D'), 0)
    ORDER BY W.IF_KEY;
 
 -- ****************************************************************************

@@ -26,7 +26,12 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    일괄판정 팝업 SAVE_JUDGE_MULTI 삭제 (파라미터는 그대로 둠 → SYSTEM_PARAMETERS 갱신 불필요)
 --         2026-12-01 신정수 재작업(REWORK) 판정 신규 등록·변경 막음 (공통코드 JUDGETP REWORK 는 USEYN = 'N')
 --         2026-12-01 신정수 판정이력을 판정일자 하루 → 판정기간으로 조회 ($JUDGEEDATE 파라미터 추가, SYSTEM_PARAMETERS 갱신 필요)
--- *****************************************************************************
+--         2026-12-02 김영철 판정을 저장하면 바로 재고를 옮긴다 (SAVE_JUDGE, 이동일자 = 판정일자, 출고·입고구분 OUTTP·INTP 026, ERP 창고이동은 송신하지 않음)
+--                    양품       : 재공불량창고(04S130_N) → 재공품창고(04S131_N), 제품불량창고(04S230_N) → 제품창고(04S200_N)
+--                    불량-2공장 : → 폐기창고(04U001_N) 로 옮긴 뒤 폐기창고에서 자동 기타출고 (ETCTP LE200901 불량폐기, ERP 기타출고 송신)
+--                    불량-외주  : → 외주불량창고(04U030_N). 폐기는 부적합 판정조회(TQM2001_S01) 의 [확정] 에서 (폐기창고 이동 + 기타출고)
+--                    불량-1공장 : 이동하지 않고 판정이력만 (이전과 같음, 후처리 화면에서)
+--                    이동한 판정은 후처리 완료(PROCYN Y)가 되어 수정·삭제할 수 없다 (TQMJUDGE.GROUPKEY·ETCOUTKEY 에 이동 이력 기록)-- *****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
   IN $ITEMID VARCHAR(100),            -- 품목ID
@@ -85,6 +90,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$NEWQTY DECIMAL(20, 8);
   DECLARE _$PRINTKEYS MEDIUMTEXT;    -- 저장한 판정키 (쉼표 구분, 공정이동표 출력용)
   DECLARE _$LVL INT;
+  DECLARE _$INWARE VARCHAR(100);       -- 판정 즉시 이동 입고창고
+  DECLARE _$MOVEGROUP VARCHAR(100);    -- 이동 GROUPKEY
+  DECLARE _$ETCOUTKEY VARCHAR(100);   -- 폐기 자동 기타출고 출고번호
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -481,6 +489,50 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
         WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
     END IF;
 
+    -- 2026-12-02 판정 즉시 창고이동 (양품 / 불량-2공장 / 불량-외주). 재작업·불량-1공장은 이동하지 않는다
+    SET _$INWARE = '';
+
+    IF _$JUDGETP = 'GOOD' THEN
+      SET _$INWARE = IF(_$WARECD = '04S230_N', '04S200_N', '04S131_N');   -- 제품불량창고 → 제품창고, 그 외 → 재공품창고
+    ELSEIF _$JUDGETP = 'BAD' AND _$JUDGEBADTP = 'OSC' THEN
+      SET _$INWARE = '04U030_N';                                          -- 외주불량창고
+    ELSEIF _$JUDGETP = 'BAD' AND _$JUDGEBADTP = 'FAC2' THEN
+      SET _$INWARE = '04U001_N';                                          -- 폐기창고
+    END IF;
+
+    IF _$INWARE <> '' THEN
+      CALL IO_MOVELOT_WARE(_$JUDGEDATE, _$WARECD, _$INWARE, '026', '026', CONCAT(_$LOTKEY, '»'), CONCAT(_$JUDGEQTY, '»'));
+
+      IF IFNULL(@ERRMSG, '') <> '' THEN
+        LEAVE PROC;
+      END IF;
+
+      SET _$MOVEGROUP = @MOVEGROUPKEY;
+      SET _$ETCOUTKEY = '';
+
+      -- 불량-2공장 : 폐기창고에서 바로 기타출고 (불량폐기) → 수량 0
+      IF _$INWARE = '04U001_N' THEN
+        SET _$ITEMID = (SELECT COMLOT.ITEMID FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD LIMIT 1);
+
+        CALL IO_ETC_OUT_WARE(_$ITEMID, _$JUDGEDATE, 'LE200901', _$EMPCD, '부적합 판정 불량폐기(사내불량)'
+                           , '04U001_N', CONCAT(_$LOTKEY, '»'), CONCAT(_$JUDGEQTY, '»'));
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+
+        SET _$ETCOUTKEY = IFNULL(@ETCOUTKEY, '');
+      END IF;
+
+      UPDATE TQMJUDGE
+        SET PROCYN = 'Y'
+          , GROUPKEY = _$MOVEGROUP
+          , ETCOUTKEY = _$ETCOUTKEY
+          , MTIME = CALLTIME()
+          , MEMP = CALLEMP()
+          , MPRG = CALLPRG()
+        WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+    END IF;
     SET _$PRINTKEYS = CONCAT(_$PRINTKEYS, IF(_$PRINTKEYS = '', '', ','), _$JUDGEKEY);
   END WHILE;
 

@@ -144,7 +144,7 @@
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="58">
-            <its:Grid x:Name="GRID_G4" Width="860" Height="397">
+            <its:Grid x:Name="GRID_G4" Width="860" Height="165">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="95" Header="이동일자" FieldName="MOVEDATE" ALGIN="Center"/>
@@ -159,9 +159,26 @@
             </its:Grid>
         </UserControl>
 
+        <!-- 2026-12-02 위: 거래명세서 목록 / 아래: 고른 거래명세서의 LOT 목록 (체크한 LOT 만 [LOT 삭제]) -->
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="223">
+            <its:Grid x:Name="GRID_G5" Width="860" Height="232">
+                <its:Grid.Columns>
+                    <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
+                    <its:Column Width="140" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
+                    <its:Column Width="120" Header="품목코드" FieldName="ITEMCD"/>
+                    <its:Column Width="170" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="120" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="85" Header="수량" FieldName="LOTQTY" DecimalPoint="0"/>
+                    <its:Column Width="80" Header="LOT구분" FieldName="LOTTP" ALGIN="Center"/>
+                </its:Grid.Columns>
+            </its:Grid>
+        </UserControl>
+
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="58" Width="120" Height="397">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
-                <its:Button Label="삭 제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_INVOICE" BackColor="IndianRed"/>
+                <its:Button Label="LOT 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_INVOICE_LOT" BackColor="Chocolate"/>
+                <UserControl Height="10"/>
+                <its:Button Label="이동 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_INVOICE" BackColor="IndianRed"/>
             </StackPanel>
         </UserControl>
     </Canvas>

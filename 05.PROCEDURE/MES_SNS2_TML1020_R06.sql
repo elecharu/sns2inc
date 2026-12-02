@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.TML1020_R06(
 --          이동할 LOT 바코드 스캔 → 그리드에 추가 (이동량 기본 = 현재고, 수정 가능) → 등록
 --          같은 LOT 번호로 창고별 재고 관리 (IO_MOVELOT_WARE), 입출고구분 02 창고이동
 -- Create: 2026-11-12
+-- Modify: 2026-12-02 김영철 DEL_MOVE 를 체크한 LOT 행만 삭제 (IO_MOVELOT_WARE_DEL_LOT, 이동 건 전체 삭제 아님). $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 -- Modify:
 -- *****************************************************************************
   IN $MOVEDATE      VARCHAR(10),    -- 이동일자
@@ -131,9 +132,9 @@ WHEN 'LIST_MOVE' THEN -- 이동내역 조회 (이동일자 기간, 이 메뉴로
   ORDER BY COMOUT.RTIME DESC, COMOUTLOT.LOTKEY;
 
 -- ****************************************************************************
-WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (선택한 이동 건 전체를 되돌림, 재고 원복)
+WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (체크한 LOT 행만 되돌림, 재고 원복) - $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 
-  CALL IO_MOVELOT_WARE_DEL($GROUPKEY_LIST);
+  CALL IO_MOVELOT_WARE_DEL_LOT($GROUPKEY_LIST, $LOTKEY_LIST);
 
   IF IFNULL(@ERRMSG, '') <> '' THEN
     LEAVE PROC;

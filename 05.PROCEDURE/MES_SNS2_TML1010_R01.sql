@@ -3,6 +3,8 @@ PROCEDURE MES_SNS2.TML1010_R01(
 -- *****************************************************************************
 -- Comment: 납품 등록
 -- Create: 2026-09-08 김영철
+-- Modify: 2026-12-02: 납품 삭제(DEL_DLV_LOT)를 납품로트번호 여러 건()을 한 번에 삭제하도록 변경 (하나라도 삭제할 수 없으면 전체 취소, 단건 $LOTKEY 호출도 그대로 가능)
+--                     ADD_MTRCUSTLOT BOX 수량은 1건당 40개까지만 (일자별 납품 LOT 번호가 3자리(999)라 한 번에 너무 많이 등록하면 하루 순번이 바닥남)
 -- Modify: 2026-11-23: 납품등록은 거래명세서(01) 를 만들지 않고 납품 LOT(MTRCUSTLOT) 만 등록. 거래명세서는 유상사급 자재이동(TML1010_R06)에서 만든다.
 --                     ADD_MTRCUSTLOT 결과는 공정이동표(MTR_2) 출력 데이터, 납품내역삭제 탭(LIST_DLV·DEL_DLV_LOT)은 납품로트번호 기준. LIST_MTRCUSTLOT 삭제
 --                     PRINT_INVOICE(거래명세서 출력)·DEL_MTRCUSTLOT(거래명세서 기준 삭제)는 외주이동 R02·외주간 재고이동 R04·자재이동 R06 이 쓰므로 그대로 둔다
@@ -73,6 +75,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$SEQ         INT;
   DECLARE _$BOXHEATNO   VARCHAR(100);
   DECLARE _$ODRBC       VARCHAR(20);
+  DECLARE _$DELLIST    MEDIUMTEXT;   -- DEL_DLV_LOT 삭제할 납품로트번호 목록
+  DECLARE _$DELLOT     VARCHAR(100);
+  DECLARE _$KEYLIST_TMP MEDIUMTEXT;  -- COMSPLIT 이 줄여 가는 임시 목록
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -170,6 +175,12 @@ WHEN 'ADD_MTRCUSTLOT' THEN  -- 납품로트 등록 (2026-11-10 화면 오른쪽 
 
       IF IFNULL(_$BOXCNT, 0) <= 0 OR _$BOXCNT <> FLOOR(_$BOXCNT) THEN
         CALL COMERR('BOX 수량은 1 이상의 정수로 입력하세요.');
+        LEAVE PROC;
+      END IF;
+
+      -- 2026-12-02 BOX 수량(박스 개수)은 1건당 40개까지만 (납품 LOT 는 박스마다 1개, 일자별 순번 999 한도)
+      IF _$BOXCNT > 40 THEN
+        CALL COMERR(CONCAT('BOX 수량은 40개를 넘을 수 없습니다. (', FORMAT(_$BOXCNT, 0), '개)'));
         LEAVE PROC;
       END IF;
 
@@ -381,41 +392,56 @@ WHEN 'DEL_MTRCUSTLOT' THEN  -- 출하 취소
   WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY;
 
 -- ****************************************************************************
-WHEN 'DEL_DLV_LOT' THEN  -- 납품 삭제 ([납품내역삭제] 탭, 납품로트번호 기준)
+WHEN 'DEL_DLV_LOT' THEN  -- 납품 삭제 ([납품내역삭제] 탭, 납품로트번호 기준, 여러 건 $LOTKEY_LIST 또는 단건 $LOTKEY)
 
-  IF IFNULL($LOTKEY, '') = '' THEN
+  SET _$DELLIST = IF(IFNULL($LOTKEY_LIST, '') <> '', $LOTKEY_LIST, IF(IFNULL($LOTKEY, '') <> '', CONCAT($LOTKEY, '»'), ''));
+
+  IF _$DELLIST = '' THEN
     CALL COMERR('납품로트번호가 없습니다.');
     LEAVE PROC;
   END IF;
 
-  IF NOT EXISTS (SELECT 1
-                   FROM MTRCUSTLOT
-                   INNER JOIN MTRODR ON MTRODR.MTRODRKEY = MTRCUSTLOT.MTRODRKEY
-                   WHERE MTRCUSTLOT.LOTKEY = $LOTKEY
-                     AND MTRODR.ODRBC = 'MM100900') THEN
-    CALL COMERR('존재하지 않는 납품 LOT 입니다.');
-    LEAVE PROC;
-  END IF;
+  -- 1. 먼저 전부 확인 (하나라도 삭제할 수 없으면 아무것도 지우지 않음)
+  SET _$KEYLIST_TMP = _$DELLIST;
 
-  -- 자재이동(05) 거래명세서에 올라간 LOT 는 삭제 불가 (자재이동 삭제 또는 자재반출 후 삭제)
-  IF EXISTS (SELECT 1
-               FROM MTRCUST_INVOICE_DETAIL
-               INNER JOIN MTRCUST_INVOICE_HEADER ON MTRCUST_INVOICE_HEADER.INVOICEKEY = MTRCUST_INVOICE_DETAIL.INVOICEKEY
-                                                AND MTRCUST_INVOICE_HEADER.INVOICETP = '05'
-               WHERE MTRCUST_INVOICE_DETAIL.LOTKEY = $LOTKEY) THEN
-    CALL COMERR(CONCAT('자재이동에 등록된 LOT 라 삭제할 수 없습니다. 자재이동 삭제(또는 자재반출) 후 삭제하세요.', '\n- 로트번호: ', $LOTKEY));
-    LEAVE PROC;
-  END IF;
+  WHILE LENGTH(_$KEYLIST_TMP) > 0 DO
+    CALL COMSPLIT(_$KEYLIST_TMP, _$DELLOT);
 
-  -- 이미 입고된 LOT (예전 방식으로 납품등록 때 입고된 것) 는 삭제 불가
-  IF EXISTS (SELECT 1 FROM MTRINLOT WHERE MTRINLOT.LOTKEY = $LOTKEY)
-     OR EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY) THEN
-    CALL COMERR(CONCAT('이미 입고된 LOT 라 삭제할 수 없습니다.', '\n- 로트번호: ', $LOTKEY));
-    LEAVE PROC;
-  END IF;
+    IF NOT EXISTS (SELECT 1
+                     FROM MTRCUSTLOT
+                     INNER JOIN MTRODR ON MTRODR.MTRODRKEY = MTRCUSTLOT.MTRODRKEY
+                     WHERE MTRCUSTLOT.LOTKEY = _$DELLOT
+                       AND MTRODR.ODRBC = 'MM100900') THEN
+      CALL COMERR(CONCAT('존재하지 않는 납품 LOT 입니다.', '\n- 로트번호: ', _$DELLOT));
+      LEAVE PROC;
+    END IF;
 
-  DELETE FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = $LOTKEY;
+    -- 자재이동(05) 거래명세서에 올라간 LOT 는 삭제 불가 (자재이동 삭제 또는 자재반출 후 삭제)
+    IF EXISTS (SELECT 1
+                 FROM MTRCUST_INVOICE_DETAIL
+                 INNER JOIN MTRCUST_INVOICE_HEADER ON MTRCUST_INVOICE_HEADER.INVOICEKEY = MTRCUST_INVOICE_DETAIL.INVOICEKEY
+                                                  AND MTRCUST_INVOICE_HEADER.INVOICETP = '05'
+                 WHERE MTRCUST_INVOICE_DETAIL.LOTKEY = _$DELLOT) THEN
+      CALL COMERR(CONCAT('자재이동에 등록된 LOT 라 삭제할 수 없습니다. 자재이동 삭제(또는 자재반출) 후 삭제하세요.', '\n- 로트번호: ', _$DELLOT));
+      LEAVE PROC;
+    END IF;
 
+    -- 이미 입고된 LOT (예전 방식으로 납품등록 때 입고된 것) 는 삭제 불가
+    IF EXISTS (SELECT 1 FROM MTRINLOT WHERE MTRINLOT.LOTKEY = _$DELLOT)
+       OR EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$DELLOT) THEN
+      CALL COMERR(CONCAT('이미 입고된 LOT 라 삭제할 수 없습니다.', '\n- 로트번호: ', _$DELLOT));
+      LEAVE PROC;
+    END IF;
+  END WHILE;
+
+  -- 2. 삭제
+  SET _$KEYLIST_TMP = _$DELLIST;
+
+  WHILE LENGTH(_$KEYLIST_TMP) > 0 DO
+    CALL COMSPLIT(_$KEYLIST_TMP, _$DELLOT);
+
+    DELETE FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = _$DELLOT;
+  END WHILE;
 -- ****************************************************************************
 WHEN 'PRINT_INVOICE' THEN -- 거래명세서 + 공정이동표(재고) 출력 (TMLPRINT.MTR_1 / MTR_2)
 

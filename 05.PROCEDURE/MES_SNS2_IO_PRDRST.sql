@@ -21,7 +21,7 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --           생산수량 = 그 값 (자품목 1개 기준, 다른 공정은 지금처럼 사용량 합계)
 --         2026-11-30 신정수 채번한 실적로트번호가 이미 재고(COMLOT)에 있으면 알아볼 수 있는 메시지로 막음 (DB 중복키 오류 대신)
 --         2026-12-01 신정수 실적등록/작업완료 분리 (TML2010_R01 REG_RST 에서 호출, 한 작업조에 여러 번)
---           작업지시는 작업조(라인 + 작업시작일 + 주야구분)당 1건: 있으면 그 작업지시에 작업이력·실적만 추가(ERP 작업지시는 처음 만들 때만 I)
+--           작업지시는 작업조(작업장 + 공정 + 라인 + 작업시작일 + 주야구분, 12-02 작업장·공정 추가)당 1건: 있으면 그 작업지시에 작업이력·실적만 추가(ERP 작업지시는 처음 만들 때만 I)
 --             작업완료된 작업조(PRDLINEDONE)·다른 품목이면 막음. 새 작업지시 상태는 ING (작업완료 때 END)
 --           양품 0 허용 (사용량 = 불량이면 불량로트만, 양품로트 입고·재고는 만들지 않음)
 --           라인 정리: 다 쓴 투입로트(재고 0)·이번 불량만 지움. 남은 투입로트·생산품·작업자는 그대로 (작업완료 때 정리)
@@ -336,8 +336,12 @@ PROC: BEGIN
 
   -- 2026-12-01 작업지시는 작업조(라인 + 작업시작일 + 주야구분)당 1건: 이미 있으면 그 작업지시를 씀
   --   (SELECT … INTO 는 줄이 없으면 경고가 나서 SET = (SELECT …) 로 읽음)
+  -- 2026-12-02 작업조 = 작업장 + 공정 + 라인 + 작업시작일 + 주야구분
+  --   (GP-12·출하검사는 전공정 라인을 같이 써서, 라인만으로 찾으면 전공정 작업조가 잡혀 작업완료·다른 품목으로 막혔음)
   SET _$PRDINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
-                      WHERE PRDINS.EQMCD = $EQMCD
+                      WHERE PRDINS.LINECD = $LINECD
+                        AND PRDINS.PRCCD = $PRCCD
+                        AND PRDINS.EQMCD = $EQMCD
                         AND PRDINS.INSDATE = $WORKSDAY
                         AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
                       ORDER BY PRDINS.PRDINSKEY LIMIT 1);

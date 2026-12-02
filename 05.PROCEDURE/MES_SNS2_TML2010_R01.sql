@@ -29,6 +29,9 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-01 신정수 LIST_SHIFT: 작업조 총 양품·불량수량, 실적 불량 목록 (불량실적 탭)
 --         2026-12-01 신정수 CHK_DUE: 자주검사 등록 알림 (한 작업조에 여러 번 하는 3회/shift·1회/1hr·1회/2hr 만)
 --           지금 시각의 작업조 기준, 지금까지 해야 할 횟수보다 적게 한 항목 (화면이 1분마다 호출)
+--         2026-12-01 신정수 SCAN_LOT: 라인 기준정보 없는 공정(GP-12·출하검사)은 로트 생산 라인으로 자동선택, 다르면 막음
+--         2026-12-02 신정수 작업조 = 작업장 + 공정 + 라인 + 작업시작일 + 주야 (CHK_DONE·WORK_DONE·LIST_SHIFT)
+--           GP-12 가 전공정 라인을 같이 쓰면서 전공정 작업조의 작업완료에 막히던 문제 (IO_PRDRST 도 같이)
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -158,14 +161,14 @@ WHEN 'SCAN_LOT' THEN  -- 투입로트 스캔
       SELECT
           'SET_EQM' AS RESULT
         , _$LOTEQMCD AS EQMCD
-        , IFNULL((SELECT MSTEQM.EQMNM FROM MSTEQM WHERE MSTEQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD) AS EQMNM;
+        , IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD) AS EQMNM;
       LEAVE PROC;
     END IF;
 
     IF IFNULL(_$LOTEQMCD, '') <> '' AND _$LOTEQMCD <> $EQMCD THEN
       CALL COMERR(CONCAT('선택한 생산라인과 로트를 생산한 라인이 다릅니다.'
-                        , '\n- 선택한 라인: ', IFNULL((SELECT MSTEQM.EQMNM FROM MSTEQM WHERE MSTEQM.EQMCD = $EQMCD LIMIT 1), $EQMCD)
-                        , '\n- 로트 생산 라인: ', IFNULL((SELECT MSTEQM.EQMNM FROM MSTEQM WHERE MSTEQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD)
+                        , '\n- 선택한 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = $EQMCD LIMIT 1), $EQMCD)
+                        , '\n- 로트 생산 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD)
                         , '\n- 로트번호: ', $SCANLOT
                         )
                  );
@@ -797,9 +800,11 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
     LEAVE PROC;
   END IF;
 
-  -- 이 작업조(라인 + 작업시작일 + 주야구분)의 작업지시
+  -- 이 작업조(작업장 + 공정 + 라인 + 작업시작일 + 주야구분, 2026-12-02 작업장·공정 추가)의 작업지시
   SET _$DONEINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
-                       WHERE PRDINS.EQMCD = $EQMCD
+                       WHERE PRDINS.LINECD = $LINECD
+                         AND PRDINS.PRCCD = $PRCCD
+                         AND PRDINS.EQMCD = $EQMCD
                          AND PRDINS.INSDATE = $WORKSDAY
                          AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
                        ORDER BY PRDINS.PRDINSKEY LIMIT 1);
@@ -995,7 +1000,9 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
 WHEN 'LIST_SHIFT' THEN  -- 2026-12-01 이 작업조(라인 + 작업시작일 + 주야구분)에 등록된 실적의 총 양품·불량수량, 실적 불량 목록 (불량실적 탭)
 
   SET _$DONEINSKEY = IFNULL((SELECT PRDINS.PRDINSKEY FROM PRDINS
-                              WHERE PRDINS.EQMCD = $EQMCD
+                              WHERE PRDINS.LINECD = $LINECD   -- 2026-12-02 작업조에 작업장·공정 추가
+                                AND PRDINS.PRCCD = $PRCCD
+                                AND PRDINS.EQMCD = $EQMCD
                                 AND PRDINS.INSDATE = $WORKSDAY
                                 AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
                               ORDER BY PRDINS.PRDINSKEY LIMIT 1), '');
@@ -1127,7 +1134,9 @@ WHEN 'WORK_DONE' THEN  -- 2026-12-01 작업완료 (CHK_DONE 확인 뒤 호출): 
   END IF;
 
   SET _$DONEINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
-                       WHERE PRDINS.EQMCD = $EQMCD
+                       WHERE PRDINS.LINECD = $LINECD   -- 2026-12-02 작업조에 작업장·공정 추가
+                         AND PRDINS.PRCCD = $PRCCD
+                         AND PRDINS.EQMCD = $EQMCD
                          AND PRDINS.INSDATE = $WORKSDAY
                          AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
                        ORDER BY PRDINS.PRDINSKEY LIMIT 1);

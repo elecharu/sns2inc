@@ -114,7 +114,7 @@ namespace TML1020
                     return true;
                 }
 
-                ShowMessageBox(commandName, "체크한 이동내역 " + cnt + "건이 속한 이동 건 전체를 삭제하시겠습니까?\n(입고창고 재고를 출고창고로 되돌립니다)");
+                ShowMessageBox(commandName, "체크한 LOT " + cnt + "건을 삭제하시겠습니까?\n(입고창고 재고를 출고창고로 되돌립니다)");
                 return true;
             }
 
@@ -127,15 +127,13 @@ namespace TML1020
             if (commandName != "DEL_MOVE") return false;
 
             ItsMaria.Set("TML1020_R05", "DEL_MOVE");
-            List<string> keys = new List<string>();
             for (int i = 0; i < MODEL_G2.ModelCount; i++)
             {
                 if (!MODEL_G2.IsChecked(i)) continue;
 
-                string gk = MODEL_G2.GetText(i, "GROUPKEY");
-                if (keys.Contains(gk)) continue;   // 같은 이동 건은 한 번만
-                keys.Add(gk);
-                ItsMaria.AddList("GROUPKEY_LIST", gk);
+                // 2026-12-02 체크한 LOT 행만 삭제 (GROUPKEY·LOTKEY 쌍)
+                ItsMaria.AddList("GROUPKEY_LIST", MODEL_G2.GetText(i, "GROUPKEY"));
+                ItsMaria.AddList("LOTKEY_LIST", MODEL_G2.GetText(i, "LOTKEY"));
             }
             DataSet ds = ItsMaria.Call();
             if (ItsMaria.IsError)

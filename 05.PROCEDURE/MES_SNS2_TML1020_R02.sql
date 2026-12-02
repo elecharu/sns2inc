@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.TML1020_R02(
 --          이동할 LOT 바코드 스캔 → 그리드에 추가 (이동량 기본 = 현재고, 수정 가능) → 등록
 --          같은 LOT 번호로 창고별 재고 관리 (IO_MOVELOT_WARE), 입출고구분 02 창고이동
 -- Create: 2026-11-10
+-- Modify: 2026-12-02 김영철 DEL_MOVE 를 체크한 LOT 행만 삭제 (IO_MOVELOT_WARE_DEL_LOT, 이동 건 전체 삭제 아님). $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 -- Modify: 2026-11-23: 거래명세서 이력 저장 - ADD_MOVE 에서 GETKEY('INVOICEKEY') 로 MOVEINVOICE·MOVEINVOICED 생성(GROUPKEY 와 매칭)
 --                     + COMOUT·COMIN.INVOICEKEY 기록, 외주반출증 번호(MOVENO) = INVOICEKEY. DEL_MOVE 에서 같이 삭제
 -- Modify: 2026-11-23: 출고·입고구분을 02 → 021 (OUTTP 창고이동(외주반출) / INTP 창고이동(To외주처)). LIST_MOVE 는 02 와 021 모두 조회
@@ -210,26 +211,15 @@ WHEN 'LIST_MOVE' THEN -- 이동내역 조회 (이동일자 기간, 이 메뉴로
   ORDER BY COMOUT.RTIME DESC, COMOUTLOT.LOTKEY;
 
 -- ****************************************************************************
-WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (선택한 이동 건 전체를 되돌림, 재고 원복)
+WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (체크한 LOT 행만 되돌림, 재고 원복) - $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 
-  CALL IO_MOVELOT_WARE_DEL($GROUPKEY_LIST);
+  CALL IO_MOVELOT_WARE_DEL_LOT($GROUPKEY_LIST, $LOTKEY_LIST);
 
   IF IFNULL(@ERRMSG, '') <> '' THEN
     LEAVE PROC;
   END IF;
 
-  -- 거래명세서 이력 삭제 (삭제한 이동 GROUPKEY 마다)
-  WHILE LENGTH($GROUPKEY_LIST) > 0 DO
-    CALL COMSPLIT($GROUPKEY_LIST, _$GROUPKEY);
 
-    IF IFNULL(_$GROUPKEY, '') <> '' THEN
-      DELETE MOVEINVOICED FROM MOVEINVOICED
-      INNER JOIN MOVEINVOICE ON MOVEINVOICE.INVOICEKEY = MOVEINVOICED.INVOICEKEY
-      WHERE MOVEINVOICE.GROUPKEY = _$GROUPKEY;
-
-      DELETE FROM MOVEINVOICE WHERE MOVEINVOICE.GROUPKEY = _$GROUPKEY;
-    END IF;
-  END WHILE;
 
 -- ****************************************************************************
 END CASE; END

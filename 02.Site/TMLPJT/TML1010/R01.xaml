@@ -79,7 +79,7 @@
     </Canvas>
     </TabItem>
 
-    <!-- [납품내역삭제] 납품일자 기간의 유상사급 납품(거래명세서 단위) 조회 → 고른 줄의 납품 삭제 (자재이동에 올라간 납품은 삭제 불가) -->
+    <!-- [납품내역삭제] 납품일자 기간의 유상사급 납품 조회 → 체크한 납품을 한 번에 삭제 (체크가 없으면 선택한 줄, 자재이동에 올라간 납품은 삭제 불가) -->
     <TabItem Height="25">
     <TabItem.Header><TextBlock Text="  납품내역삭제  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
     <Canvas Background="WhiteSmoke">
@@ -98,11 +98,12 @@
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="30">
             <its:Grid x:Name="GRID_G5" Width="1056" Height="521">
                 <its:Grid.Columns>
+                    <its:Column Width="50" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="90" Header="납품일자" FieldName="PRDDATE" ALGIN="Center"/>
                     <its:Column Width="130" Header="납품로트번호" FieldName="LOTKEY" ALGIN="Center"/>
                     <its:Column Width="150" Header="거래처명" FieldName="CUSTNM"/>
                     <its:Column Width="130" Header="품목코드" FieldName="ITEMCD"/>
-                    <its:Column Width="190" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="140" Header="품명" FieldName="ITEMNM"/>
                     <its:Column Width="80" Header="납품량" FieldName="LOTQTY" DecimalPoint="0"/>
                     <its:Column Width="90" Header="HEAT NO" FieldName="HEATNO" ALGIN="Center"/>
                     <its:Column Width="100" Header="상태" FieldName="STATUSNM" ALGIN="Center"/>

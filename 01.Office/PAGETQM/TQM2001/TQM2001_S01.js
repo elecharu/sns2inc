@@ -1,13 +1,15 @@
 ﻿/* TQM2001_S01: 품질관리 ▶ 부적합관리 ▷ 부적합 판정조회 */
 /* 판정일자 기준으로 부적합 판정이력과 후처리 여부를 조회한다.
-   후처리 후 재고가 불량창고에서 다른 창고로 옮겨지면 판정등록(TQM2001_R01)에서는 안 보이므로 여기서 본다. */
+   후처리 후 재고가 불량창고에서 다른 창고로 옮겨지면 판정등록(TQM2001_R01)에서는 안 보이므로 여기서 본다.
+   2026-12-02 외주불량은 판정 때 외주불량창고로 옮겨지고, 여기서 [확정] 하면 폐기창고 이동 + 자동 기타출고(불량폐기). [확정취소] 는 ERP 마감 전만. */
 
 /// <reference path="../../Script/reference.js" />
 
 /* 페이지 로드 시 수행 */
 ItsPage.Load = function () {
 
-    ItsGrid.Create('grid1', { isCheckBoxGrid: false }, [
+    ItsGrid.Create('grid1', { isCheckBoxGrid: true }, [
+        column.create('상태', 'STATUSNM', { width: 85, align: 'center' }),
         column.create('판정일자', 'JUDGEDATE', { width: 90, align: 'center' }),
         column.create('판정유형', 'JUDGETP', { width: 75, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGETP' }),
         column.create('불량구분', 'JUDGEBADTP', { width: 75, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGEBADTP' }),
@@ -18,12 +20,15 @@ ItsPage.Load = function () {
         column.create('품명', 'ITEMNM', { width: 150 }),
         column.create('규격', 'ITEMSPEC', { width: 90 }),
         column.create('판정창고', 'WARENM', { width: 100, align: 'center' }),
+        column.create('현재창고', 'NOWWARENM', { width: 100, align: 'center' }),
         column.create('판정수량', 'JUDGEQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('판정자', 'EMPNM', { width: 70, align: 'center' }),
         column.create('비고', 'REMARK', { width: 150 }),
         column.create('후처리', 'PROCYN', { width: 55, columnType: enumColumnTypes.check }),
         column.create('후처리일시', 'PROCTIME', { width: 120, align: 'center' }),
         column.create('후처리화면', 'PROCPRGNM', { width: 130 }),
+        column.create('확정일자', 'CONFIRMDATE', { width: 90, align: 'center' }),
+        column.create('확정자', 'EMPNM_CONFIRM', { width: 70, align: 'center' }),
         column.create('판정키', 'JUDGEKEY', { width: 80, hidden: true }),
         column.split()
     ]);
@@ -52,4 +57,90 @@ ItsButton.EventSearch = function () {
     ItsGrid.SetStore('grid1', maria.store.YnToBool('PROCYN'));
     ItsGrid.Get('grid1').autoSizeColumns();
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+};
+
+/* [확정] → 체크한 외주불량 판정 검사 후 확정일자·확정자 팝업 (외주불량창고 → 폐기창고 + 자동 기타출고) */
+ItsButton.Event('btn_CONFIRM').onClick = function () {
+    var cnt = 0;
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (!ItsGrid.IsChecked('grid1', i)) continue;
+
+        var row = ItsGrid.GetRowData('grid1', i);
+        if (row.OSCYN != 'Y') {
+            ItsMsg.Alert('[' + row.JUDGEDATE + ' ' + row.LOTKEY + '] 외주불량으로 판정·이동된 건만 확정할 수 있습니다.');
+            return;
+        }
+        if (row.CONFIRMYN == 'Y') {
+            ItsMsg.Alert('[' + row.JUDGEDATE + ' ' + row.LOTKEY + '] 이미 확정된 판정입니다.');
+            return;
+        }
+        cnt++;
+    }
+    if (cnt == 0) {
+        ItsMsg.Alert('확정할 외주불량 판정을 체크하십시오.');
+        return;
+    }
+
+    ItsDate.SetValue('pop1_date_CONFIRMDATE', ItsHelper.GetYearMonthDay());
+    ItsFind.SetValue('pop1_find_EMPCD_CONFIRM', ItsPage.EMPCD);
+    $('#pop1').height(170);   // Type="add" 팝업은 열 때마다 45px 씩 커지는 라이브러리 버그가 있어 되돌림
+    ItsPop.Open('pop1');
+};
+
+/* 팝업 [확정] → 체크한 판정 확정 */
+ItsPop.Event('pop1').onAddBtnClick = function () {
+    var maria = new ItsMaria('TQM2001_S01', 'CONFIRM');
+    maria.AddPanel('pdiv1');
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i)) {
+            maria.AddList('JUDGEKEY_LIST', ItsGrid.GetValue('grid1', i, 'JUDGEKEY'));
+        }
+    }
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return;
+    }
+    ItsMsg.Toast('확정 되었습니다.');
+    ItsPop.Close('pop1');
+    ItsButton.EventSearch();
+};
+
+ItsPop.Event('pop1').onCancelBtnClick = function () {
+    ItsPop.Close('pop1');
+};
+
+/* [확정취소] → 체크한 확정 판정을 되돌림 (기타출고 ERP D 송신, 폐기창고 이동 취소. ERP 마감 일자면 불가) */
+ItsButton.Event('btn_CANCEL').onClick = function () {
+    var cnt = 0;
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (!ItsGrid.IsChecked('grid1', i)) continue;
+
+        var row = ItsGrid.GetRowData('grid1', i);
+        if (row.CONFIRMYN != 'Y') {
+            ItsMsg.Alert('[' + row.JUDGEDATE + ' ' + row.LOTKEY + '] 확정되지 않은 판정입니다.');
+            return;
+        }
+        cnt++;
+    }
+    if (cnt == 0) {
+        ItsMsg.Alert('확정취소할 판정을 체크하십시오.');
+        return;
+    }
+
+    ItsMsg.Confirm(cnt + '건 확정을 취소하시겠습니까?', function () {
+        var maria = new ItsMaria('TQM2001_S01', 'CANCEL_CONFIRM');
+        for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+            if (ItsGrid.IsChecked('grid1', i)) {
+                maria.AddList('JUDGEKEY_LIST', ItsGrid.GetValue('grid1', i, 'JUDGEKEY'));
+            }
+        }
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+        ItsMsg.Toast('확정취소 되었습니다.');
+        ItsButton.EventSearch();
+    });
 };
