@@ -335,11 +335,34 @@ namespace TML2040
             TXT_ARROW.Visibility = Visibility.Visible;
             END_TIME_BOX.Visibility = Visibility.Visible;
             ELAPSED_BOX.Visibility = Visibility.Visible;
+            SetStartTimeReadOnly(true);   // 2026-12-02 종료 때는 시작시간을 고칠 수 없음 (종료 저장은 시작시간을 바꾸지 않음)
             TXT_CODENOTE.Visibility = Visibility.Collapsed;
             BTN_NONSTART.Visibility = Visibility.Collapsed;
             BTN_NONEND.Visibility = Visibility.Visible;
             SetTMLPOPTitle(POPUP_A5, "비가동 종료 - " + TXT_LINENM.Text);
             PANEL_A5.Show();
+        }
+
+        // 2026-12-02 시작·종료 팝업의 시작일자·시간 읽기 전용 (종료 모드 true, 시작 모드 false)
+        private void SetStartTimeReadOnly(bool readOnly)
+        {
+            DT_NONSDAY.ReadOnly = readOnly;
+            TM_NONSTIME.ReadOnly = readOnly;
+        }
+
+        // 2026-12-02 시작·종료 팝업의 시작·종료 시각 (yyyy-MM-dd HH:mm:ss, HH:mm 이면 :00 붙임)
+        private string StartTimeText()
+        {
+            string t = MODEL_A5.GetText("NONSTIME");
+            if (t.Length == 5) t += ":00";
+            return MODEL_A5.GetText("NONSDAY") + " " + t;
+        }
+
+        private string EndTimeText()
+        {
+            string t = MODEL_A5.GetText("NONETIME");
+            if (t.Length == 5) t += ":00";
+            return MODEL_A5.GetText("NONEDAY") + " " + t;
         }
 
         // 분할 시각 (yyyy-MM-dd HH:mm:ss)
@@ -777,6 +800,7 @@ namespace TML2040
                 TXT_ARROW.Visibility = Visibility.Collapsed;
                 END_TIME_BOX.Visibility = Visibility.Collapsed;
                 ELAPSED_BOX.Visibility = Visibility.Collapsed;
+                SetStartTimeReadOnly(false);   // 2026-12-02 시작 때는 시작시간 입력 가능
                 TXT_CODENOTE.Visibility = Visibility.Visible;
                 BTN_NONSTART.Visibility = Visibility.Visible;
                 BTN_NONEND.Visibility = Visibility.Collapsed;
@@ -808,6 +832,20 @@ namespace TML2040
             }
             else if (commandName == "END_SEL_SAVE")
             {
+                // 2026-12-02 종료시간은 시작시간보다 뒤여야 함 (프로시저 END_NON_KEY 도 같은 검사)
+                DateTime st, et;
+                if (!DateTime.TryParse(StartTimeText(), out st) || !DateTime.TryParse(EndTimeText(), out et))
+                {
+                    ShowMessageBox("", "비가동 종료시간을 입력하세요.");
+                    return;
+                }
+                if (et <= st)
+                {
+                    ShowMessageBox("", "종료시간은 시작시간보다 뒤여야 합니다.\n- 시작시간: " + st.ToString("yyyy-MM-dd HH:mm:ss")
+                                     + "\n- 종료시간: " + et.ToString("yyyy-MM-dd HH:mm:ss"));
+                    return;
+                }
+
                 ShowMessageBox(commandName, "비가동을 종료하시겠습니까?");
                 return;
             }
@@ -843,11 +881,9 @@ namespace TML2040
 
             if (commandName == "END_SEL_SAVE")
             {   // 2026-11-27 고른 진행 중 비가동 종료 (비가동키로)
-                string etime = MODEL_A5.GetText("NONETIME");
-                if (etime.Length == 5) etime += ":00";   // HH:mm → HH:mm:ss
                 ItsMaria.Set("TML2040_R01", "END_NON_KEY");
                 ItsMaria.AddOne("PRDNONKEY", _endNonKey);
-                ItsMaria.AddOne("NONETIME", MODEL_A5.GetText("NONEDAY") + " " + etime);
+                ItsMaria.AddOne("NONETIME", EndTimeText());   // HH:mm 이면 :00 붙임
                 ItsMaria.AddOne("NONCD", END_NONCD_LIST.Value);
                 ItsMaria.AddOne("REMARK", MODEL_A5.GetText("REMARK"));
                 ItsMaria.Call();

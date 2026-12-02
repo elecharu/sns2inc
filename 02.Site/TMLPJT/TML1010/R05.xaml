@@ -98,9 +98,17 @@
 
                     <Border Grid.Row="0" Grid.ColumnSpan="3" Background="White" BorderBrush="#C9D3E0" BorderThickness="1" CornerRadius="6" Padding="16,8">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
-                                <TextBlock Text="현재고" FontSize="13" Foreground="#6B7480" HorizontalAlignment="Right" />
-                                <TextBlock Text="{Binding LOTQTY, StringFormat={}{0:N0}}" FontSize="28" FontWeight="Bold" Foreground="SteelBlue" HorizontalAlignment="Right" />
+                            <!-- 2026-12-02 바코드 스캔 시 부품 로케이션 함께 표시 (로케이션 | 현재고 두 칸, 제목·값 크기 통일) -->
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
+                                    <TextBlock Text="로케이션" FontSize="13" Foreground="#6B7480" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding LOCANM}" FontSize="26" FontWeight="Bold" Foreground="SteelBlue" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                <Border Width="1" Background="#C9D3E0" Margin="0,4" />
+                                <StackPanel VerticalAlignment="Center" Margin="18,0,0,0">
+                                    <TextBlock Text="현재고" FontSize="13" Foreground="#6B7480" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding LOTQTY, StringFormat={}{0:N0}}" FontSize="26" FontWeight="Bold" Foreground="SteelBlue" HorizontalAlignment="Right" />
+                                </StackPanel>
                             </StackPanel>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding ITEMCD}" FontSize="14" Foreground="#6B7480" />

@@ -17,11 +17,19 @@ namespace TMLPRINT
     /// - 라벨 양식은 그대로 PRD_2(MAGNA)·PRD_3(일반). 한 장씩 600dpi 그림으로 뽑아 90도 돌려 칸에 넣는다
     ///   (라벨 네모는 가로로 길고 A4 칸은 세로로 길어서)
     /// - 로트가 홀수면 마지막 장 왼쪽 열은 비운다 (사용자 지시)
+    /// - 2026-12-02 라벨 위쪽이 (세운 A4 의) 오른쪽을 보게, A4 는 눕혀(가로) 출력하고 세운 A4 의 오른쪽이 위로 (사용자 지시)
     /// </summary>
     public static class PRD_A4
     {
-        // 라벨을 돌리는 각도. -90 = 라벨 위쪽이 용지 왼쪽, 90 = 용지 오른쪽 (시험 출력 보고 맞출 것)
-        public static float ROTATE = -90f;
+        // 라벨을 돌리는 각도 (세운 A4 기준). -90 = 라벨 위쪽이 용지 왼쪽, 90 = 용지 오른쪽
+        // 2026-12-02 사용자 지시: 라벨 위쪽이 오른쪽을 보도록 (-90 → 90)
+        public static float ROTATE = 90f;
+
+        // 2026-12-02 사용자 지시: A4 를 눕혀(가로) 출력, 세운 A4 의 오른쪽이 위로 가게
+        //   칸 배치(2열×2행)는 세운 A4 기준 그대로 계산하고, 그린 판 전체를 왼쪽으로 90도 돌려 가로 용지에 올린다
+        //   (세운 판 (x, y) → 가로 용지 (y, 210 - x) : 세운 판 오른쪽 끝(x = 210)이 가로 용지 맨 위)
+        //   → 라벨(위쪽이 세운 판 오른쪽)은 가로 용지에서 위쪽이 위로 바로 선다
+        public static bool LANDSCAPE = true;
 
         // A4 와 칸 크기 (mm). 4칸이 붙어 있고 용지 가운데에 있다고 본다 (좌우 여백 5.8, 위아래 9.9)
         private const float A4_W = 210f;
@@ -64,7 +72,7 @@ namespace TMLPRINT
                         break;
                     }
                 }
-                doc.DefaultPageSettings.Landscape = false;
+                doc.DefaultPageSettings.Landscape = LANDSCAPE;   // 2026-12-02 가로
                 doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
 
                 int pageCount = (lots.Count + 1) / 2;
@@ -74,6 +82,7 @@ namespace TMLPRINT
                     // 그리는 원점은 프린터가 못 찍는 가장자리(HardMargin) 안쪽이므로 그만큼 되돌려 용지 모서리를 0,0 으로
                     e.Graphics.PageUnit = GraphicsUnit.Millimeter;
                     e.Graphics.TranslateTransform(-e.PageSettings.HardMarginX * 0.254f, -e.PageSettings.HardMarginY * 0.254f);
+                    ToPortrait(e.Graphics);   // 2026-12-02 가로 용지면 세운 판 좌표로 (오른쪽이 위)
 
                     // 그림은 이 장에 들어갈 것만 그때 만들고 바로 버린다 (600dpi 라 한 장에 수십 MB)
                     Image right = ToImage(lots[page * 2]);
@@ -100,7 +109,18 @@ namespace TMLPRINT
         }
 
         /// <summary>
-        /// A4 한 장 그리기 (단위 mm, 용지 왼쪽 위 = 0,0). right = 오른쪽 열 로트, left = 왼쪽 열 로트 (없으면 null = 비움)
+        /// 2026-12-02 가로(LANDSCAPE) 용지에서 이후 그리기를 세운 A4 좌표(210 x 297, 왼쪽 위 0,0)로 하게 바꾼다.
+        /// 세운 판 (x, y) → 가로 용지 (y, 210 - x) : 세운 판의 오른쪽이 가로 용지의 위. 세로 용지면 아무것도 안 함
+        /// </summary>
+        public static void ToPortrait(Graphics g)
+        {
+            if (!LANDSCAPE) return;
+            g.TranslateTransform(0f, A4_W);
+            g.RotateTransform(-90f);
+        }
+
+        /// <summary>
+        /// A4 한 장 그리기 (단위 mm, 세운 용지 왼쪽 위 = 0,0. 가로 출력이면 ToPortrait 를 먼저). right = 오른쪽 열 로트, left = 왼쪽 열 로트 (없으면 null = 비움)
         /// </summary>
         public static void DrawPage(Graphics g, Image right, Image left)
         {

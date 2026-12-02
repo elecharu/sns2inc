@@ -15,6 +15,8 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">        
         <Its:dateRange runat="server" Label="조회일자" FieldFrom="SDATE" FieldTo="EDATE" ID="dateR"/>
+        <%-- 2026-12-02 기준월: 월생산계획·월생산수량 등은 이 달, 저장도 이 달 일자만 (조회일자는 월이 달라도 됨, 최대 31일) --%>
+        <Its:month runat="server" Label="기준월" Field="BASEMONTH" ID="month_BASEMONTH" InputWidth="80"/>
         <%--<Its:combo runat="server" Label="법인" InputWidth="130" Field="COMPANYCD" GPCD="COMPANYCD" ID="sdiv1_cmb_COMPANYCD" />--%>
         <Its:combo runat="server" Label="공장" Field="FACTORYCD" GPCD="FACTORYCD" ID="sdiv1_cmb_FACTORYCD" ReadOnly="true" Value="07"/>        
         <Its:find runat="server" Label="품목코드" Field="ITEMID" GPCD="ITEMID" ID="sdiv1_find_ITEMID" />

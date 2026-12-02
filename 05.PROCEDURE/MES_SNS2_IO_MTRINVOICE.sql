@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE(
 -- Modify: 2026-11-12: 거래명세서에 입고창고(INWARE, 외주이동 TML1010 R02 에서 선택)가 있으면 그 창고로 입고, 입고 후 ERP 인터페이스(WORK_21 외주입고) 송신 추가
 -- Modify: 2026-11-19: 원자재·상품 구매(MM100910) 거래명세서 입고구분(INTP) 82 → 01 (구매입고)
 -- Modify: 2026-11-19: 유상사급 구매(MM100900) 거래명세서 입고구분(INTP) 82 → 011 (구매입고(유상사급)). 입고는 유상사급 자재입고확인(TML1020_R07)에서 호출
+-- Modify: 2026-12-02 김영철 LOT 단위 입고 : 세션변수 @MTRIN_LOTLIST('»' 구분 LOT 목록) 가 있으면 그 LOT 만 입고 (비우면 거래명세서 전체). 자재입고확인(TML1020_R09) 에서 사용
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50),
   IN $MATERWARECD     VARCHAR(20),
@@ -38,10 +39,13 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$OUTWARE_LIST MEDIUMTEXT;
 
   DECLARE _$ITEMID_LIST MEDIUMTEXT;
+  DECLARE _$LOTLIST     MEDIUMTEXT;    -- LOT 단위 입고 대상 ('»LOT»LOT»' 형태, '»»' 이면 전체)
 
 -- ****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
 -- ****************************************************************************
+
+  SET _$LOTLIST = CONCAT('»', IFNULL(@MTRIN_LOTLIST, ''), '»');
 
   -- 1. 입력값 검증
   IF IFNULL($INVOICEKEY, '') = '' THEN
@@ -51,7 +55,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
   SET _$ITEMID_LIST = IFNULL((SELECT GROUP_CONCAT(DISTINCT ITEMID ORDER BY ITEMID ASC SEPARATOR '»')
                                 FROM MTRCUST_INVOICE_DETAIL
-                                WHERE INVOICEKEY = $INVOICEKEY), ''); 
+                                WHERE INVOICEKEY = $INVOICEKEY
+                                  AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0)), '');
 
   IF IFNULL(_$ITEMID_LIST, '') = '' THEN
     CALL COMERR('입고할 품목이 없습니다.');
@@ -83,9 +88,21 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
-  IF EXISTS (SELECT 1 FROM MTRIN WHERE INVOICEKEY = $INVOICEKEY) THEN
-    CALL COMERR('입고이력이 존재하는 거래명세서 입니다.');
-    LEAVE PROC;
+  IF _$LOTLIST = '»»' THEN
+    IF EXISTS (SELECT 1 FROM MTRIN WHERE INVOICEKEY = $INVOICEKEY) THEN
+      CALL COMERR('입고이력이 존재하는 거래명세서 입니다.');
+      LEAVE PROC;
+    END IF;
+  ELSE
+    -- LOT 단위 입고 : 이미 입고된 LOT 이 있으면 불가
+    IF EXISTS (SELECT 1
+                 FROM MTRIN
+                INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                WHERE MTRIN.INVOICEKEY = $INVOICEKEY
+                  AND LOCATE(CONCAT('»', MTRINLOT.LOTKEY, '»'), _$LOTLIST) > 0) THEN
+      CALL COMERR('이미 입고된 LOT 이 있습니다.');
+      LEAVE PROC;
+    END IF;
   END IF;
 
   -- 입고구분 : 원자재·상품 구매(MM100910, 자재입고확인 TML1020_R09) 는 01(구매입고), 유상사급 구매(MM100900, 자재입고확인 TML1020_R07) 는 011(구매입고(유상사급)),
@@ -159,6 +176,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
        AND ITEMID = _$ITEMID
+       AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0)
     GROUP BY ITEMID;
 
     -- 재고상세이력
@@ -170,7 +188,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
            CALLTIME(), CALLEMP(), CALLPRG()
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
-       AND ITEMID = _$ITEMID;
+       AND ITEMID = _$ITEMID
+       AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0);
 
     -- 입고이력
     INSERT INTO MTRIN (
@@ -185,6 +204,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
      INNER JOIN MTRCUST_INVOICE_DETAIL AS B ON A.INVOICEKEY = B.INVOICEKEY
      WHERE A.INVOICEKEY = $INVOICEKEY
        AND B.ITEMID     = _$ITEMID
+       AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', B.LOTKEY, '»'), _$LOTLIST) > 0)
      GROUP BY B.ITEMID;
 
     -- 입고상세이력
@@ -195,7 +215,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
            CALLTIME(), CALLEMP(), CALLPRG()
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
-       AND ITEMID = _$ITEMID;
+       AND ITEMID = _$ITEMID
+       AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0);
 
     -- ERP 인터페이스 (외주처 원자재 납품, 입고번호 기준)
     CALL IO_ERP_INTERFACE('DLV', _$MTRINKEY, 'I');
@@ -281,7 +302,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       FROM MTRCUST_INVOICE_HEADER AS A
      INNER JOIN MTRCUST_INVOICE_DETAIL AS B ON A.INVOICEKEY = B.INVOICEKEY
      WHERE A.INVOICEKEY = $INVOICEKEY
-       AND B.ITEMID = _$ITEMID;
+       AND B.ITEMID = _$ITEMID
+       AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', B.LOTKEY, '»'), _$LOTLIST) > 0);
 
   END WHILE;
 

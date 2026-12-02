@@ -17,6 +17,7 @@ PROCEDURE MES_SNS2.TML5000_R01(
 --         2026-12-01 : 신정수 : 출하내역삭제 탭 LOT 개별 삭제 - LIST_SALOUTLOT(출하번호의 LOT 목록), DEL_SALOUTLOT(체크한 LOT 삭제, IO_SALOUTLOT_DEL) 추가
 --                      (파라미터 추가 없음: $SALOUTGROUPKEY + $LOTKEY_LIST. 한 출하번호 안에서 같은 LOT 는 한 번만 출하되므로 둘로 출하가 정해짐)
 --                      수주 출하잔량 → 수주잔량 (문구)
+--         2026-12-02 : 신정수 : PRINT_SALOUT [2] 거래명세서 품목 줄을 품목 + 로트수량별 → 품목별 1줄 (BOX 빈칸, BOX 수량 = LOT 갯수)
 --         2026-12-01 : 신정수 : 유상사급 수주 = 2공장 수주 중 1공장(06)에만 등록된 품목 (사용자 지시)
 --                      출고구분 SALOUTTP 011/01 을 출고창고(04S140_N) 대신 수주 품목으로 수주(상세)마다 정함
 --                      LIST_SALODR·SCAN_LOT 의 매출구분(SALBCNM) = 유상사급 / 고객사 (공통코드 SD310 이름 대신)
@@ -567,22 +568,23 @@ WHEN 'PRINT_SALOUT' THEN -- 거래명세서 (출고부서용) : 출하번호(SAL
   WHERE IFNULL(NULLIF(SALOUT.SALOUTGROUPKEY, ''), SALOUT.SALOUTKEY) = $SALOUTGROUPKEY
   GROUP BY SALOUT.CUSTCD;
 
-  -- [2] 품목 (2026-11-26 품목 + 로트수량이 같은 LOT 끼리 1줄)
-  --     수량 = LOT 수량 합계, BOX = 로트수량, BOX 수량(BOXNM) = LOT 갯수, 비고 = LOT 비고를 중복 없이 이어 붙임
+  -- [2] 품목 (2026-12-02 품목별 1줄. 전에는 품목 + 로트수량별 1줄, 사용자 지시)
+  --     수량 = LOT 수량 합계, BOX = 빈칸(로트수량이 다른 LOT 가 섞이므로, 사용자 선택), BOX 수량(BOXNM) = LOT 갯수,
+  --     비고 = LOT 비고를 중복 없이 이어 붙임
   SELECT
       MSTITEM.ITEMCD AS ITEMCD
     , MSTITEM.ITEMNM AS ITEMNM
     , MSTITEM.ITEMSPEC AS ITEMSPEC
     , FORMAT(SUM(SALOUTLOT.LOTQTY), 0) AS OUTQTY
-    , FORMAT(SALOUTLOT.LOTQTY, 0) AS BOX
+    , '' AS BOX
     , FORMAT(COUNT(*), 0) AS BOXNM
     , IFNULL(GROUP_CONCAT(DISTINCT NULLIF(SALOUTLOT.REMARK, '') ORDER BY SALOUTLOT.REMARK SEPARATOR ', '), '') AS REMARK
   FROM SALOUT
   INNER JOIN SALOUTLOT ON SALOUTLOT.SALOUTKEY = SALOUT.SALOUTKEY
   INNER JOIN MSTITEM ON MSTITEM.ITEMID = SALOUT.ITEMID
   WHERE IFNULL(NULLIF(SALOUT.SALOUTGROUPKEY, ''), SALOUT.SALOUTKEY) = $SALOUTGROUPKEY
-  GROUP BY MSTITEM.ITEMID, MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, SALOUTLOT.LOTQTY
-  ORDER BY MIN(SALOUT.SALOUTKEY), SALOUTLOT.LOTQTY DESC;
+  GROUP BY MSTITEM.ITEMID, MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC
+  ORDER BY MIN(SALOUT.SALOUTKEY);
 
   -- [3] 총 수량·출하번호 (명세서에 보이는 출하번호 = INVOICEKEY, 없는 예전 출하는 빈값)
   SELECT

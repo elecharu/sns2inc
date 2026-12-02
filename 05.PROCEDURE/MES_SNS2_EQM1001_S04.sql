@@ -10,6 +10,7 @@ PROCEDURE `MES_SNS2`.`EQM1001_S04`(
 -- 			2026-11-10 					한성수	점검실적 입력 특이사항 단독 표기 (계획 특이사항 대체 제거)
 -- 			2026-11-16 					한성수	설비 분류·공장 필터 추가, 점검이력 승인·승인취소 및 점검시트 담당란 승인자 표시, 개정이력 계획 승인 조회 제거, 개정이력 REV 번호 저장값 그대로 표시
 -- 			2026-11-17 					한성수	점검이력 점검일자·등록일시 오래된 순 정렬, 예방보전 점검시트 개정이력에 정기점검 계획 REV 표시, 개정이력 작성자 사원명 표시(이전 로그인 ID 저장분은 사용자 사원코드로 연결)
+-- 			2026-12-02 					신정수	점검이력 조회에서 일상점검(CHKTP 01) 제외, 승인된 이력 줄 색(BACKGROUND) 표시
 -- *****************************************************************************
   IN $SDATE          VARCHAR(20),
   IN $EDATE          VARCHAR(20),
@@ -54,7 +55,9 @@ WHEN 'LIST_CHKRSTEQM' THEN
     -- 승인자·승인일시 (승인 안 했으면 빈 값)
     CHKRSTEQM.APRVEMP,
     COALESCE(APRV_EMP.EMPNM, CHKRSTEQM.APRVEMP) AS APRVEMPNM,
-    LEFT(CHKRSTEQM.APRVTIME, 16) AS APRVTIME
+    LEFT(CHKRSTEQM.APRVTIME, 16) AS APRVTIME,
+    -- 2026-12-02 승인된 이력은 승인 버튼 색(초록)으로 줄 표시
+    IF(IFNULL(CHKRSTEQM.APRVEMP, '') <> '', '#74D178', '') AS BACKGROUND
   FROM CHKRSTEQM
   JOIN COMTYPE ON COMTYPE.TPCD = CHKRSTEQM.CHKTP
                     AND COMTYPE.GPCD = 'CHKTP'
@@ -63,6 +66,7 @@ WHEN 'LIST_CHKRSTEQM' THEN
 
   WHERE CHKRSTEQM.BASEDATE BETWEEN $SDATE AND $EDATE
     AND CHKRSTEQM.CHKTP LIKE CONCAT ('%', $CHKTP, '%')
+    AND CHKRSTEQM.CHKTP <> '01'   -- 2026-12-02 일상점검(01)은 PRD6001_S01 에서 조회, 여기선 제외
     AND ($FACTORYCD = '' OR MSTEQM.FACTORYCD = $FACTORYCD)
     AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
     AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)

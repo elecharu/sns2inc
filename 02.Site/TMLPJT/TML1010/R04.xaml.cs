@@ -388,6 +388,20 @@ namespace TML1010
 
                 // 등록 직후 거래명세서 출력
                 PrintInvoice(invoiceKey);
+
+                // 2026-12-02 시편 공정이동표 출력 (시편수량이 있는 LOT 만, 결과셋 2. 외주이동 R02 와 같은 양식 MTR_3)
+                try
+                {
+                    if (ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0)
+                    {
+                        TMLPRINT.MTR_3 rptTest = new TMLPRINT.MTR_3(ds.Tables[1]);
+                        rptTest.PrintDirect(ItsPrinter.BarcodePrintName);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ShowMessageBox("", "이동은 등록되었으나 시편 공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+                }
             }
         }
 

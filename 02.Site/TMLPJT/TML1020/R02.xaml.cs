@@ -47,7 +47,7 @@ namespace TML1020
             base.EventPageLoaded();
 
             MODEL_S1.SetValue("MOVEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_S1.SetValue("OUTWARE", "04S111_N");   // 기본 출고창고 : 자재투입창고
+            MODEL_S1.SetValue("OUTWARE", "04S131_N");   // 기본 출고창고 : 재공품창고
             MODEL_S1.SetValue("SCANLOT", "");
 
             MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));

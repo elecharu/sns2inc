@@ -42,6 +42,7 @@ namespace TML1010
             MODEL_A3.FieldType("ITEMNM", ItsEnums.FieldTypes.String);
             MODEL_A3.FieldType("ITEMID", ItsEnums.FieldTypes.String);
             MODEL_A3.FieldType("LOTQTY", ItsEnums.FieldTypes.Decimal);
+            MODEL_A3.FieldType("LOCANM", ItsEnums.FieldTypes.String);
             MODEL_A3.InitData();
             MODEL_A3.EventValueChanged += MODEL_A3_EventValueChanged;
 
@@ -184,6 +185,8 @@ namespace TML1010
             MODEL_A3.SetValue("ITEMID", MODEL_G1.GetText(rowIdx, "ITEMID"));
             MODEL_A3.SetValue("ITEMNM", MODEL_G1.GetText(rowIdx, "ITEMNM"));
             MODEL_A3.SetValue("LOTQTY", MODEL_G1.GetDecimal(rowIdx, "LOTQTY"));
+            // 2026-12-02 바코드 스캔 시 부품 로케이션 함께 표시 (미지정이면 '미지정')
+            MODEL_A3.SetValue("LOCANM", MODEL_G1.GetText(rowIdx, "LOCACD") == "" ? "미지정" : MODEL_G1.GetText(rowIdx, "LOCANM"));
             MODEL_A3.SetValue("OUTDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_A3.SetValue("OUTTP", "OUT_01");
             MODEL_A3.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());

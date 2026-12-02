@@ -17,6 +17,7 @@ namespace TMLPRINT
     ///                LOTKEY, LINENM, PRCNM, EQMNM, UNITNM, GOODQTY, BADQTY, BADTPNM, PRINTEMPNM, PRINTTIME)
     ///      Tables[1] 로트추적 (NO, ITEMCD, LINENM, PRCNM, LOTKEY) 현공정 생산로트 → 이전 공정 → 원소재 순
     /// isBad = true 면 불량로트: 수량은 불량수량, 제목 뒤에 "(불량 대분류)"
+    /// 2026-12-02 불량은 불량유형(불량코드)별로 한 장씩 (PRINT_MOVE PRINTTP = BAD + BADCD), 맨 위 불량유형 줄 = BADTYPENM(불량명-중분류명)
     /// </summary>
     public partial class PRD_1 : ITSLIB.ItsReport
     {
@@ -55,6 +56,27 @@ namespace TMLPRINT
             this.C_LOTKEY.Text = ItsData.GetText(head, 0, "LOTKEY");
             this.C_UNITNM.Text = ItsData.GetText(head, 0, "UNITNM");
             this.C_QTY.Text = ItsData.GetText(head, 0, isBad ? "BADQTY" : "GOODQTY");
+
+            // 2026-12-02 불량 공정이동표: 맨 위 불량유형 줄(불량명-중분류명), 수량 칸 제목 "불량수량"
+            //   양품·잔량은 불량유형 줄을 숨기고 그 아래를 50 올림 (디자이너에서는 불량유형 줄이 있는 모양)
+            //   불량유형 값이 없으면(다른 화면: TML6001 반입 등) 불량유형 줄도 숨김
+            string badType = head.Columns.Contains("BADTYPENM") ? ItsData.GetText(head, 0, "BADTYPENM") : "";
+            if (isBad) this.H_QTY.Text = "불량수량";
+
+            if (isBad && badType != "")
+            {
+                this.C_BADTYPE.Text = badType;
+            }
+            else
+            {
+                const float badTypeHeight = 50F;
+                this.tbl_BADTYPE.Visible = false;
+                this.tbl_HEAD.TopF -= badTypeHeight;
+                this.bar_LOTKEY.TopF -= badTypeHeight;
+                this.tbl_LOT.TopF -= badTypeHeight;
+                this.tbl_TRACE_HEAD.TopF -= badTypeHeight;
+                this.ReportHeader.HeightF -= badTypeHeight;
+            }
 
             this.lbl_PRINT.Text = ItsData.GetText(head, 0, "PRINTEMPNM") + " " + ItsData.GetText(head, 0, "PRINTTIME");
 

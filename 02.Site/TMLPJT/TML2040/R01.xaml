@@ -174,9 +174,10 @@
                         <StackPanel Orientation="Horizontal">
                             <StackPanel>
                                 <TextBlock x:Name="TXT_STARTLBL" Text="시작시간" FontSize="12" FontWeight="Bold" Foreground="#555555"/>
+                                <!--2026-12-02 종료 모드에서는 시작일자·시간 읽기 전용 (R01.xaml.cs SetStartTimeReadOnly)-->
                                 <StackPanel Orientation="Horizontal">
-                                    <its:Date HidenLabel="Y" Value="{Binding NONSDAY}"/>
-                                    <its:Time HidenLabel="Y" Value="{Binding NONSTIME}" ShowSecond="Y"/>
+                                    <its:Date HidenLabel="Y" Value="{Binding NONSDAY}" x:Name="DT_NONSDAY"/>
+                                    <its:Time HidenLabel="Y" Value="{Binding NONSTIME}" ShowSecond="Y" x:Name="TM_NONSTIME"/>
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock x:Name="TXT_ARROW" Text="→" FontSize="20" Foreground="#999999" Margin="10,18,10,0"/>

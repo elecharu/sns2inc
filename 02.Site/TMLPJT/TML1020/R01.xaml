@@ -34,7 +34,8 @@
                     <its:Column Width="100" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
                     <its:Column Width="100" Header="HEAT NO" FieldName="HEATNO" ALGIN="Center"/>
                     <its:Column Width="50" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
-                    <its:Column Width="80" Header="입고수량" FieldName="INQTY" DecimalPoint="0"/>
+                    <its:Column Width="80" Header="양품수량" FieldName="GOODQTY" DecimalPoint="0"/>
+                    <its:Column Width="80" Header="시편수량" FieldName="TESTQTY" DecimalPoint="0"/>
                     <its:Column Width="100" Header="비고" FieldName="REMARK"/>
                 </its:Grid.Columns>
             </its:Grid>

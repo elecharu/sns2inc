@@ -2156,15 +2156,15 @@ PROC: BEGIN
                 IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 _$DRAW_NO,
                 _$ECO_NO,
-                _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+                IF(_$USE_YN = '1', 'Y', 'N'),
                 _$RMKS,
                 GETTIME(),
                 'ERP',
                 'IF'
             );
-  
+
         END IF;
-  
+
     -- *************************************************************
     -- U : 수정
     -- FAC2_MES_BOM → MSTBOM
@@ -2220,13 +2220,13 @@ PROC: BEGIN
                 IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 _$DRAW_NO,
                 _$ECO_NO,
-                _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+                IF(_$USE_YN = '1', 'Y', 'N'),
                 _$RMKS,
                 GETTIME(),
                 'ERP',
                 'IF'
             );
-  
+
         ELSE
   
             UPDATE MES_SNS2.MSTBOM
@@ -2244,7 +2244,7 @@ PROC: BEGIN
                 USETODT = IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 DRAWNO  = IF(_$DRAW_NO <> '', _$DRAW_NO, DRAWNO),
                 ECONO   = IF(_$ECO_NO <> '', _$ECO_NO, ECONO),
-                USEYN   = IF(_$USE_YN <> '', _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
+                USEYN   = IF(_$USE_YN <> '', IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
                 REMARK  = IF(_$RMKS <> '', _$RMKS, REMARK),
                 MTIME   = GETTIME(),
                 MEMP    = 'ERP',
@@ -10442,7 +10442,7 @@ PROC: BEGIN
               IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               _$OLD_CD,
-              _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+              IF(_$USE_YN = '1', 'Y', 'N'),
               _$RMKS,
               GETTIME(),
               'ERP',
@@ -10491,7 +10491,7 @@ PROC: BEGIN
               IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               _$OLD_CD,
-              _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+              IF(_$USE_YN = '1', 'Y', 'N'),
               _$RMKS,
               GETTIME(),
               'ERP',
@@ -10509,7 +10509,7 @@ PROC: BEGIN
               EDT       = IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               ENTID     = IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               OLDROUTCD = IF(_$OLD_CD <> '', _$OLD_CD, OLDROUTCD),
-              USEYN     = IF(_$USE_YN <> '', _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
+              USEYN     = IF(_$USE_YN <> '', IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
               REMARK    = IF(_$RMKS <> '', _$RMKS, REMARK),
               MTIME     = GETTIME(),
               MEMP      = 'ERP',

@@ -23,16 +23,20 @@
 
         <!--투입품번정보-->
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="80" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S1" Width="1096" Height="100">
+            <its:WrapContent x:Name="PANEL_S1" Width="1096" Height="133">
                 <!-- REF02 = 로그인 외주처 코드 (코드에서 설정) → 외주처 작업장만. 사내 계정은 REF02 = * (외주 작업장 전체) 에서 직접 선택 -->
                 <its:Combo Label="생산작업장" LabelWidth="95" Width="365" GPCD="LINECD" Value="{Binding LINECD}" REF01="07" x:Name="CMB_LINECD"/>
                 <!-- PRCCD_LINEPRC : REF01 = 작업장, 작업장 공정설정(MSTLINE_PRC) 기준 (외주처 작업장은 설비가 없어 PRCCD_LINE 은 비어 나옴) -->
                 <its:Combo Label="생산공정" LabelWidth="95" Width="365" GPCD="PRCCD_LINEPRC" Value="{Binding PRCCD}"/>
-                <its:Text Label="생산설비" LabelWidth="95" Width="365" Value="{Binding EQMNM}" ReadOnly="True"/>
+                <!-- 2026-12-02 생산구분 : 일반 / 피스(N) / 콤비 (생산품 CBYN). 콤비는 상대품도 같이 등록 -->
+                <its:Text Label="생산구분" LabelWidth="95" Width="365" Value="{Binding PRDTPNM}" ReadOnly="True"/>
                 <its:Text Label="생산품목코드" LabelWidth="95" Width="365" Value="{Binding ITEMCD}" ReadOnly="True"/>
                 <its:Text Label="생산품명" LabelWidth="95" Width="365" Value="{Binding ITEMNM}" ReadOnly="True"/>
                 <its:Text Label="생산규격" LabelWidth="95" Width="365" Value="{Binding ITEMSPEC}" ReadOnly="True"/>
-                <UserControl Width="730"/>
+                <!-- 콤비 상대품 (생산구분이 콤비일 때만 값이 나옴) -->
+                <its:Text Label="콤비품목코드" LabelWidth="95" Width="365" Value="{Binding PARTNERCD}" ReadOnly="True" x:Name="TXT_PARTNERCD" Visibility="Collapsed"/>
+                <its:Text Label="콤비품명" LabelWidth="95" Width="365" Value="{Binding PARTNERNM}" ReadOnly="True" x:Name="TXT_PARTNERNM" Visibility="Collapsed"/>
+                <its:Text Label="콤비규격" LabelWidth="95" Width="365" Value="{Binding PARTNERSPEC}" ReadOnly="True" x:Name="TXT_PARTNERSPEC" Visibility="Collapsed"/>
                 <its:Text Label="투입바코드스캔" LabelWidth="95" Width="365" Value="{Binding SCANLOT}" x:Name="TXT_SCANLOT" KeyDown="TXT_SCANLOT_KeyDown"/>
                 <its:Text Label="외주처" Value="{Binding CUSTCD}" Visibility="Collapsed"/>
                 <its:Text Label="품목ID" Value="{Binding ITEMID}" Visibility="Collapsed"/>
@@ -40,8 +44,8 @@
         </UserControl>
 
         <!--투입 그리드-->
-        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="80" Canvas.Top="100">
-            <its:Grid x:Name="GRID_G1" Width="1096" Height="346">
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="80" Canvas.Top="133">
+            <its:Grid x:Name="GRID_G1" Width="1096" Height="313">
                 <its:Grid.Columns>
                     <its:Column Width="55" Header="삭제" CellType="Button" ButtonText="삭제" CommandName="DEL_INPUT"/>
                     <its:Column Width="140" Header="품목코드" FieldName="ITEMCD"/>
@@ -62,12 +66,15 @@
         <!--생산실적정보-->
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="80" Canvas.Top="446">
             <its:WrapContent x:Name="PANEL_B1" Width="490" Height="130">
-                <its:Combo Label="주야구분" LabelWidth="60" Width="230" GPCD="PP161" Value="{Binding DNTP}" REF05="07" x:Name="CMB_DNTP"/>
-                <its:Text Label="양품수량" LabelWidth="60" Width="200" Value="{Binding GOODQTY}" ReadOnly="True"/>
+                <its:Combo Label="주야구분" LabelWidth="60" Width="300" GPCD="PP161" Value="{Binding DNTP}" REF05="07" x:Name="CMB_DNTP"/>
+                <UserControl Width="190"/>
                 <its:Date Label="작업시작일" LabelWidth="60" Width="230" Value="{Binding WORKSDAY}"/>
                 <its:Time Label="시작시간" LabelWidth="60" Width="200" Value="{Binding WORKSTIME}"/>
                 <its:Date Label="작업종료일" LabelWidth="60" Width="230" Value="{Binding WORKEDAY}"/>
                 <its:Time Label="종료시간" LabelWidth="60" Width="200" Value="{Binding WORKETIME}"/>
+                <its:Text Label="양품수량" LabelWidth="60" Width="230" Value="{Binding GOODQTY}" ReadOnly="True"/>
+                <!-- 콤비 생산품일 때만 보임 (코드에서 Visibility 설정) -->
+                <its:Text Label="콤비양품" LabelWidth="60" Width="200" Value="{Binding PARTNERQTY}" ReadOnly="True" x:Name="TXT_PARTNERQTY" Visibility="Collapsed"/>
             </its:WrapContent>
         </UserControl>
 
@@ -85,6 +92,7 @@
                             <its:Column Width="45" Header="주야" FieldName="DNTPNM" ALGIN="CENTER"/>
                             <its:Column Width="100" Header="실적로트" FieldName="LOTKEY" ALGIN="CENTER"/>
                             <its:Column Width="80" Header="실적키" FieldName="OSCRSTKEY" Visible="False"/>
+                            <its:Column Width="80" Header="묶음키" FieldName="RSTGROUPKEY" Visible="False"/>
                         </its:Grid.Columns>
                     </its:Grid>
                 </TabItem>
@@ -94,15 +102,20 @@
         <!--생산품목선택 팝업-->
         <UserControl x:Name="POPUP_A1" Style="{DynamicResource TML_POP}" Canvas.Left="188" Canvas.Top="50" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A1" Width="800" Height="450">
-                <its:Text Label="스캔품번" Width="265" Value="{Binding ITEMCD}" ReadOnly="True"/>
+                <its:Text Label="스캔품번" Width="265" Value="{Binding SCANITEMCD}" ReadOnly="True"/>
                 <its:Text Label="스캔LOT NO" Width="265" Value="{Binding LOTKEY}" ReadOnly="True"/>
-                <UserControl Width="100"/>
+                <its:Text Label="스캔HEAT NO" Width="265" Value="{Binding SCANHEATNO}" ReadOnly="True"/>
+                <its:Text Label="스캔품명" Width="530" Value="{Binding SCANITEMNM}" ReadOnly="True"/>
+                <its:Text Label="스캔SP NO" Width="265" Value="{Binding SCANSPNO}" ReadOnly="True"/>
+                <UserControl Width="640"/>
                 <its:Button Label="확    인" Width="150" Height="40" SetFontSize="18" CommandName="SEL_ITEM" BackColor="DARKORANGE" FontWeight="Bold"/>
-                <its:Grid x:Name="GRID_G5" Width="795" Height="360">
+                <its:Grid x:Name="GRID_G5" Width="795" Height="355">
                     <its:Grid.Columns>
-                        <its:Column Width="300" Header="품목명" FieldName="ITEMNM"/>
-                        <its:Column Width="220" Header="품목코드" FieldName="ITEMCD"/>
-                        <its:Column Width="220" Header="규격" FieldName="ITEMSPEC"/>
+                        <its:Column Width="240" Header="품목명" FieldName="ITEMNM"/>
+                        <its:Column Width="170" Header="품목코드" FieldName="ITEMCD"/>
+                        <its:Column Width="130" Header="규격" FieldName="ITEMSPEC"/>
+                        <its:Column Width="100" Header="SP NO" FieldName="SPNO"/>
+                        <its:Column Width="60" Header="구분" FieldName="PRDTPNM" ALGIN="CENTER"/>
                         <its:Column Width="80" Header="품목ID" FieldName="ITEMID" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>

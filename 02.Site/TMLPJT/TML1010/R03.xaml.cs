@@ -32,6 +32,8 @@ namespace TML1010
 
         private bool inHouse = false;   // 사내 계정 (외주 작업장을 직접 선택)
         private string chgPrccd = "";  // 라우팅 불일치 시 바꿀 기본공정
+        private int cbVal = 0;          // 생산품 CBYN (0 일반, 1 콤비, 2 이상 피스수)
+        private string partnerCd = "";  // 콤비 상대품 품목코드
 
         public R03()
         {
@@ -164,7 +166,7 @@ namespace TML1010
             if (fieldName == "USEQTY") CalcGoodQty();
         }
 
-        // 양품수량 = 투입 LOT 사용량 합계
+        // 양품수량 : 일반·콤비 = 투입 LOT 사용량 합계 (콤비는 상대품도 같은 수량으로 등록), 피스(CBYN 2 이상) = 합계 × 피스수
         private void CalcGoodQty()
         {
             decimal sumqty = 0;
@@ -172,12 +174,31 @@ namespace TML1010
             {
                 sumqty += MODEL_G1.GetDecimal(i, "USEQTY");
             }
+            if (cbVal >= 2) sumqty *= cbVal;
             MODEL_B1.SetValue("GOODQTY", sumqty > 0 ? sumqty.ToString("#,0") : "");
+            MODEL_B1.SetValue("PARTNERQTY", cbVal == 1 && sumqty > 0 ? sumqty.ToString("#,0") : "");   // 콤비 상대품 양품수량 (= 같은 수량)
         }
 
         // 생산품 표시 (dt 가 없으면 비움)
         private void SetItem(DataTable dt)
         {
+            // 생산구분 (일반/피스/콤비)·피스수
+            int cb = 0;
+            if (dt != null) int.TryParse(ItsData.GetText(dt, 0, "CBVAL"), out cb);
+            cbVal = cb;
+            partnerCd = dt == null ? "" : ItsData.GetText(dt, 0, "PARTNERCD");
+            MODEL_S1.SetValue("PRDTPNM", dt == null ? "" : ItsData.GetText(dt, 0, "PRDTPNM"));
+            MODEL_S1.SetValue("PARTNERCD", partnerCd);
+            MODEL_S1.SetValue("PARTNERNM", dt == null ? "" : ItsData.GetText(dt, 0, "PARTNERNM"));
+            MODEL_S1.SetValue("PARTNERSPEC", dt == null ? "" : ItsData.GetText(dt, 0, "PARTNERSPEC"));
+
+            // 콤비 생산품일 때만 상대품 정보·콤비양품수량 표시
+            Visibility vis = cb == 1 ? Visibility.Visible : Visibility.Collapsed;
+            TXT_PARTNERCD.Visibility = vis;
+            TXT_PARTNERNM.Visibility = vis;
+            TXT_PARTNERSPEC.Visibility = vis;
+            TXT_PARTNERQTY.Visibility = vis;
+
             MODEL_S1.SetValue("ITEMID", dt == null ? "" : ItsData.GetText(dt, 0, "ITEMID"));
             MODEL_S1.SetValue("ITEMCD", dt == null ? "" : ItsData.GetText(dt, 0, "ITEMCD"));
             MODEL_S1.SetValue("ITEMNM", dt == null ? "" : ItsData.GetText(dt, 0, "ITEMNM"));
@@ -331,7 +352,17 @@ namespace TML1010
                         return;
                     }
                 }
-                ShowMessageBox(commandName, "작업을 완료하시겠습니까?\n양품수량 : " + MODEL_B1.GetText("GOODQTY"));
+                // 확인창 : 생산품 정보, 콤비면 콤비 생산품 정보도 같이 표시 (외주는 불량을 등록하지 않음)
+                string msg = "생산품번 : " + MODEL_S1.GetText("ITEMCD")
+                           + "\n생산품명 : " + MODEL_S1.GetText("ITEMNM")
+                           + "\n양품수량 : " + MODEL_B1.GetText("GOODQTY");
+                if (cbVal == 1)
+                {
+                    msg += "\n\n콤비생산품번 : " + MODEL_S1.GetText("PARTNERCD")
+                         + "\n콤비생산품명 : " + MODEL_S1.GetText("PARTNERNM")
+                         + "\n콤비양품수량 : " + MODEL_B1.GetText("PARTNERQTY");
+                }
+                ShowMessageBox(commandName, msg + "\n\n입력 정보가 정확합니까?");
             }
             else if (commandName == "DEL_RST")
             {
@@ -340,7 +371,11 @@ namespace TML1010
                     ShowMessageBox("", "아래 생산실적에서 삭제할 실적을 선택하세요.");
                     return;
                 }
-                ShowMessageBox(commandName, "선택한 실적을 삭제하시겠습니까?\n실적로트 : " + MODEL_G3.GetText(MODEL_G3.CurrentIndex, "LOTKEY"));
+                string grp = MODEL_G3.GetText(MODEL_G3.CurrentIndex, "RSTGROUPKEY");
+                int grpCnt = 0;
+                for (int i = 0; i < MODEL_G3.Rows.Count; i++) if (MODEL_G3.GetText(i, "RSTGROUPKEY") == grp) grpCnt++;
+                ShowMessageBox(commandName, "선택한 실적을 삭제하시겠습니까?\n실적로트 : " + MODEL_G3.GetText(MODEL_G3.CurrentIndex, "LOTKEY")
+                    + (grpCnt > 1 ? "\n콤비 실적 " + grpCnt + "건이 같이 삭제됩니다." : ""));
             }
             else if (commandName == "PRINT_MOVE")
             {   // 선택한 실적의 공정이동표 재출력
@@ -349,7 +384,12 @@ namespace TML1010
                     ShowMessageBox("", "아래 생산실적에서 출력할 실적을 선택하세요.");
                     return;
                 }
-                PrintMove(MODEL_G3.GetText(MODEL_G3.CurrentIndex, "LOTKEY"));
+                // 콤비는 같은 묶음의 실적로트를 모두 출력
+                string pgrp = MODEL_G3.GetText(MODEL_G3.CurrentIndex, "RSTGROUPKEY");
+                for (int i = 0; i < MODEL_G3.Rows.Count; i++)
+                {
+                    if (MODEL_G3.GetText(i, "RSTGROUPKEY") == pgrp) PrintMove(MODEL_G3.GetText(i, "LOTKEY"));
+                }
             }
         }
 
@@ -406,8 +446,14 @@ namespace TML1010
                 EventCommand("LIST_INPUT");
 
                 // 2026-12-01 외주실적등록 직후 양품 공정이동표 출력 (외주입고에서 이쪽으로 이동. 이후 재출력은 최근 실적에서 선택)
-                string lotKey = ItsData.GetText(ds.Tables[0], 0, "LOTKEY");
-                PrintMove(lotKey);
+                // 콤비는 결과가 2행 (선택한 생산품 + 상대품) → 모두 출력
+                string lotKey = "";
+                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
+                {
+                    string lk = ItsData.GetText(ds.Tables[0], i, "LOTKEY");
+                    lotKey += (lotKey == "" ? "" : ", ") + lk;
+                    PrintMove(lk);
+                }
                 ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + lotKey);
             }
             else if (commandName == "DEL_RST")

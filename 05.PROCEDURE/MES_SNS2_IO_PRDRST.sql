@@ -25,6 +25,9 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --             작업완료된 작업조(PRDLINEDONE)·다른 품목이면 막음. 새 작업지시 상태는 ING (작업완료 때 END)
 --           양품 0 허용 (사용량 = 불량이면 불량로트만, 양품로트 입고·재고는 만들지 않음)
 --           라인 정리: 다 쓴 투입로트(재고 0)·이번 불량만 지움. 남은 투입로트·생산품·작업자는 그대로 (작업완료 때 정리)
+--         2026-12-02 신정수 한 작업조에서 생산품이 바뀔 수 있음 (사용자): 작업지시 = 작업조 + 품목
+--           작업조의 진행 중(ING) 작업지시를 씀. 진행 중 작업지시가 다른 품목이면 막음 (이전 품목은 작업완료 후 바꿈)
+--           진행 중 작업지시가 없으면(첫 실적, 또는 이전 품목 작업완료 뒤) 새로 만듦 → 작업조에 END 작업지시가 있어도 막지 않음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -338,28 +341,25 @@ PROC: BEGIN
   --   (SELECT … INTO 는 줄이 없으면 경고가 나서 SET = (SELECT …) 로 읽음)
   -- 2026-12-02 작업조 = 작업장 + 공정 + 라인 + 작업시작일 + 주야구분
   --   (GP-12·출하검사는 전공정 라인을 같이 써서, 라인만으로 찾으면 전공정 작업조가 잡혀 작업완료·다른 품목으로 막혔음)
+  -- 2026-12-02 생산품이 바뀔 수 있어 작업지시 = 작업조 + 품목: 작업조의 진행 중(ING, 작업완료 안 된) 작업지시를 씀
   SET _$PRDINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
                       WHERE PRDINS.LINECD = $LINECD
                         AND PRDINS.PRCCD = $PRCCD
                         AND PRDINS.EQMCD = $EQMCD
                         AND PRDINS.INSDATE = $WORKSDAY
                         AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
-                      ORDER BY PRDINS.PRDINSKEY LIMIT 1);
+                        AND PRDINS.WORKSTT <> 'END'
+                      ORDER BY PRDINS.PRDINSKEY DESC LIMIT 1);
   SET _$INSITEMID = (SELECT PRDINS.ITEMID FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY);
-  SET _$INSSTT = (SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY);
 
-  IF IFNULL(_$PRDINSKEY, '') <> '' THEN
-    IF _$INSSTT = 'END' THEN
-      CALL COMERR(CONCAT('이 작업조는 작업완료되었습니다. 실적을 더 등록할 수 없습니다.'
-                        , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
-      LEAVE PROC;
-    END IF;
-    IF _$INSITEMID <> $ITEMID THEN
-      CALL COMERR(CONCAT('이 작업조는 다른 품목으로 작업지시가 있습니다. 한 작업조에는 한 품목만 등록할 수 있습니다.'
-                        , '\n- 작업지시 품목: ', IFNULL((SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$INSITEMID), _$INSITEMID)));
-      LEAVE PROC;
-    END IF;
+  -- 진행 중 작업지시가 다른 품목이면 막음 (이전 생산품 작업은 작업완료한 뒤 다른 품목 실적을 등록)
+  IF IFNULL(_$PRDINSKEY, '') <> '' AND _$INSITEMID <> $ITEMID THEN
+    CALL COMERR(CONCAT('이전 생산품 작업이 진행 중입니다. 이전 생산품을 작업완료한 뒤 실적등록하세요.'
+                      , '\n- 진행 중 품목: ', IFNULL((SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$INSITEMID), _$INSITEMID)
+                      , '\n- 이번 품목: ', IFNULL((SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = $ITEMID), $ITEMID)));
+    LEAVE PROC;
   END IF;
+  -- 진행 중 작업지시가 없으면 아래에서 새로 만듦 (작업조에 작업완료된 다른 품목 작업지시가 있어도 됨)
 
   -- 실적로트번호 (작업일 기준, 주간 D / 야간 N) - 실패하면 아무것도 쓰기 전에 끝냄
   SET _$RSTLOTKEY = GETLOTKEY_PRD($WORKSDAY, $PRCCD, IF($DNTP = 'PP161102N', 'N', 'D'));
@@ -378,7 +378,7 @@ PROC: BEGIN
     LEAVE PROC;
   END IF;
 
-  -- 2. 작업지시 (2026-12-01 작업조에 아직 없을 때만 만듦, 상태 ING → 작업완료 때 END)
+  -- 2. 작업지시 (2026-12-01 작업조에 아직 없을 때만 만듦, 상태 ING → 작업완료 때 END. 2026-12-02 진행 중 작업지시가 없을 때)
   IF IFNULL(_$PRDINSKEY, '') = '' THEN
   SET _$PRDINSKEY = GETKEY('PRDINSKEY');
   SET _$INSNEW = 'Y';

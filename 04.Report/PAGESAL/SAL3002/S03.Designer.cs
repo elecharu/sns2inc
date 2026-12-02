@@ -52,6 +52,9 @@
             this.H_ITEMSPEC = new DevExpress.XtraReports.UI.XRTableCell();
             this.H_QTY = new DevExpress.XtraReports.UI.XRTableCell();
             this.H_TESTQTY = new DevExpress.XtraReports.UI.XRTableCell();
+            this.H_LOTKEY = new DevExpress.XtraReports.UI.XRTableCell();
+            this.D_LOTKEY = new DevExpress.XtraReports.UI.XRTableCell();
+            this.F_LOTKEY = new DevExpress.XtraReports.UI.XRTableCell();
             this.T_HEAD = new DevExpress.XtraReports.UI.XRTable();
             this.R_HEAD = new DevExpress.XtraReports.UI.XRTableRow();
             this.D_GUBUN = new DevExpress.XtraReports.UI.XRTableCell();
@@ -356,7 +359,7 @@
             this.H_IODATE.StylePriority.UseBackColor = false;
             this.H_IODATE.Text = "일자";
             this.H_IODATE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_IODATE.Weight = 100D;
+            this.H_IODATE.Weight = 80D;
             this.H_IODATE.WordWrap = false;
             // 
             // H_CUSTNM
@@ -373,7 +376,7 @@
             this.H_CUSTNM.StylePriority.UseBackColor = false;
             this.H_CUSTNM.Text = "거래처명";
             this.H_CUSTNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_CUSTNM.Weight = 164D;
+            this.H_CUSTNM.Weight = 150D;
             this.H_CUSTNM.WordWrap = false;
             // 
             // H_DOCNO
@@ -390,7 +393,7 @@
             this.H_DOCNO.StylePriority.UseBackColor = false;
             this.H_DOCNO.Text = "명세서번호";
             this.H_DOCNO.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_DOCNO.Weight = 111D;
+            this.H_DOCNO.Weight = 105D;
             this.H_DOCNO.WordWrap = false;
             // 
             // H_ITEMCD
@@ -407,7 +410,7 @@
             this.H_ITEMCD.StylePriority.UseBackColor = false;
             this.H_ITEMCD.Text = "품목코드";
             this.H_ITEMCD.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_ITEMCD.Weight = 122D;
+            this.H_ITEMCD.Weight = 115D;
             this.H_ITEMCD.WordWrap = false;
             // 
             // H_ITEMNM
@@ -424,7 +427,7 @@
             this.H_ITEMNM.StylePriority.UseBackColor = false;
             this.H_ITEMNM.Text = "품목명";
             this.H_ITEMNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_ITEMNM.Weight = 218D;
+            this.H_ITEMNM.Weight = 185D;
             this.H_ITEMNM.WordWrap = false;
             // 
             // H_ITEMSPEC
@@ -441,9 +444,26 @@
             this.H_ITEMSPEC.StylePriority.UseBackColor = false;
             this.H_ITEMSPEC.Text = "규격";
             this.H_ITEMSPEC.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_ITEMSPEC.Weight = 124D;
+            this.H_ITEMSPEC.Weight = 104D;
             this.H_ITEMSPEC.WordWrap = false;
-            // 
+            //
+            // H_LOTKEY (2026-12-02 로트번호, 인쇄 항목에서 고를 때만 보임 - S03.cs)
+            //
+            this.H_LOTKEY.BackColor = System.Drawing.Color.FromArgb(217, 217, 217);
+            this.H_LOTKEY.BorderColor = System.Drawing.Color.Black;
+            this.H_LOTKEY.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.H_LOTKEY.BorderWidth = 0.5F;
+            this.H_LOTKEY.CanGrow = false;
+            this.H_LOTKEY.Dpi = 100F;
+            this.H_LOTKEY.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
+            this.H_LOTKEY.Name = "H_LOTKEY";
+            this.H_LOTKEY.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
+            this.H_LOTKEY.StylePriority.UseBackColor = false;
+            this.H_LOTKEY.Text = "로트번호";
+            this.H_LOTKEY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.H_LOTKEY.Weight = 110D;
+            this.H_LOTKEY.WordWrap = false;
+            //
             // H_QTY
             // 
             this.H_QTY.BackColor = System.Drawing.Color.FromArgb(217, 217, 217);
@@ -458,7 +478,7 @@
             this.H_QTY.StylePriority.UseBackColor = false;
             this.H_QTY.Text = "수량";
             this.H_QTY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.H_QTY.Weight = 120D;
+            this.H_QTY.Weight = 110D;
             this.H_QTY.WordWrap = false;
             //
             // H_TESTQTY (2026-12-01 시편수량, 제일 오른쪽)
@@ -488,6 +508,7 @@
             this.H_ITEMCD,
             this.H_ITEMNM,
             this.H_ITEMSPEC,
+            this.H_LOTKEY,
             this.H_QTY,
             this.H_TESTQTY});
             this.R_HEAD.Dpi = 100F;
@@ -534,7 +555,7 @@
             this.D_IODATE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_IODATE.Text = "";
             this.D_IODATE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.D_IODATE.Weight = 100D;
+            this.D_IODATE.Weight = 80D;
             this.D_IODATE.WordWrap = false;
             // 
             // D_CUSTNM
@@ -551,7 +572,7 @@
             this.D_CUSTNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_CUSTNM.Text = "";
             this.D_CUSTNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.D_CUSTNM.Weight = 164D;
+            this.D_CUSTNM.Weight = 150D;
             this.D_CUSTNM.WordWrap = false;
             // 
             // D_DOCNO
@@ -568,7 +589,7 @@
             this.D_DOCNO.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_DOCNO.Text = "";
             this.D_DOCNO.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.D_DOCNO.Weight = 111D;
+            this.D_DOCNO.Weight = 105D;
             this.D_DOCNO.WordWrap = false;
             // 
             // D_ITEMCD
@@ -585,7 +606,7 @@
             this.D_ITEMCD.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_ITEMCD.Text = "";
             this.D_ITEMCD.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.D_ITEMCD.Weight = 122D;
+            this.D_ITEMCD.Weight = 115D;
             this.D_ITEMCD.WordWrap = false;
             // 
             // D_ITEMNM
@@ -602,7 +623,7 @@
             this.D_ITEMNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_ITEMNM.Text = "";
             this.D_ITEMNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.D_ITEMNM.Weight = 218D;
+            this.D_ITEMNM.Weight = 185D;
             this.D_ITEMNM.WordWrap = false;
             // 
             // D_ITEMSPEC
@@ -619,9 +640,26 @@
             this.D_ITEMSPEC.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_ITEMSPEC.Text = "";
             this.D_ITEMSPEC.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.D_ITEMSPEC.Weight = 124D;
+            this.D_ITEMSPEC.Weight = 104D;
             this.D_ITEMSPEC.WordWrap = false;
-            // 
+            //
+            // D_LOTKEY (2026-12-02 로트번호)
+            //
+            this.D_LOTKEY.BorderColor = System.Drawing.Color.Black;
+            this.D_LOTKEY.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.D_LOTKEY.BorderWidth = 0.5F;
+            this.D_LOTKEY.CanGrow = false;
+            this.D_LOTKEY.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] {
+            new DevExpress.XtraReports.UI.XRBinding("Text", null, "LOTKEY")});
+            this.D_LOTKEY.Dpi = 100F;
+            this.D_LOTKEY.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.D_LOTKEY.Name = "D_LOTKEY";
+            this.D_LOTKEY.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
+            this.D_LOTKEY.Text = "";
+            this.D_LOTKEY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.D_LOTKEY.Weight = 110D;
+            this.D_LOTKEY.WordWrap = false;
+            //
             // D_QTY
             // 
             this.D_QTY.BorderColor = System.Drawing.Color.Black;
@@ -636,7 +674,7 @@
             this.D_QTY.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.D_QTY.Text = "";
             this.D_QTY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
-            this.D_QTY.Weight = 120D;
+            this.D_QTY.Weight = 110D;
             this.D_QTY.WordWrap = false;
             //
             // D_TESTQTY (2026-12-01 시편수량)
@@ -666,6 +704,7 @@
             this.D_ITEMCD,
             this.D_ITEMNM,
             this.D_ITEMSPEC,
+            this.D_LOTKEY,
             this.D_QTY,
             this.D_TESTQTY});
             this.R_ROW.Dpi = 100F;
@@ -708,7 +747,7 @@
             this.F_IODATE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_IODATE.Text = "";
             this.F_IODATE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_IODATE.Weight = 100D;
+            this.F_IODATE.Weight = 80D;
             this.F_IODATE.WordWrap = false;
             // 
             // F_CUSTNM
@@ -723,7 +762,7 @@
             this.F_CUSTNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_CUSTNM.Text = "";
             this.F_CUSTNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_CUSTNM.Weight = 164D;
+            this.F_CUSTNM.Weight = 150D;
             this.F_CUSTNM.WordWrap = false;
             // 
             // F_DOCNO
@@ -738,7 +777,7 @@
             this.F_DOCNO.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_DOCNO.Text = "";
             this.F_DOCNO.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_DOCNO.Weight = 111D;
+            this.F_DOCNO.Weight = 105D;
             this.F_DOCNO.WordWrap = false;
             // 
             // F_ITEMCD
@@ -753,7 +792,7 @@
             this.F_ITEMCD.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_ITEMCD.Text = "";
             this.F_ITEMCD.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_ITEMCD.Weight = 122D;
+            this.F_ITEMCD.Weight = 115D;
             this.F_ITEMCD.WordWrap = false;
             // 
             // F_ITEMNM
@@ -768,7 +807,7 @@
             this.F_ITEMNM.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_ITEMNM.Text = "";
             this.F_ITEMNM.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_ITEMNM.Weight = 218D;
+            this.F_ITEMNM.Weight = 185D;
             this.F_ITEMNM.WordWrap = false;
             // 
             // F_ITEMSPEC
@@ -783,9 +822,24 @@
             this.F_ITEMSPEC.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.F_ITEMSPEC.Text = "";
             this.F_ITEMSPEC.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.F_ITEMSPEC.Weight = 124D;
+            this.F_ITEMSPEC.Weight = 104D;
             this.F_ITEMSPEC.WordWrap = false;
-            // 
+            //
+            // F_LOTKEY (2026-12-02)
+            //
+            this.F_LOTKEY.BorderColor = System.Drawing.Color.Black;
+            this.F_LOTKEY.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.F_LOTKEY.BorderWidth = 0.5F;
+            this.F_LOTKEY.CanGrow = false;
+            this.F_LOTKEY.Dpi = 100F;
+            this.F_LOTKEY.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.F_LOTKEY.Name = "F_LOTKEY";
+            this.F_LOTKEY.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
+            this.F_LOTKEY.Text = "";
+            this.F_LOTKEY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.F_LOTKEY.Weight = 110D;
+            this.F_LOTKEY.WordWrap = false;
+            //
             // F_QTY
             // 
             this.F_QTY.BorderColor = System.Drawing.Color.Black;
@@ -801,7 +855,7 @@
             this.F_QTY.Summary = new DevExpress.XtraReports.UI.XRSummary(DevExpress.XtraReports.UI.SummaryRunning.Report, DevExpress.XtraReports.UI.SummaryFunc.Sum, "{0:#,##0}");
             this.F_QTY.Text = "";
             this.F_QTY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
-            this.F_QTY.Weight = 120D;
+            this.F_QTY.Weight = 110D;
             this.F_QTY.WordWrap = false;
             //
             // F_TESTQTY (2026-12-01 시편수량 합계)
@@ -832,6 +886,7 @@
             this.F_ITEMCD,
             this.F_ITEMNM,
             this.F_ITEMSPEC,
+            this.F_LOTKEY,
             this.F_QTY,
             this.F_TESTQTY});
             this.R_SUM.Dpi = 100F;
@@ -986,6 +1041,9 @@
         private DevExpress.XtraReports.UI.XRTableCell H_ITEMSPEC;
         private DevExpress.XtraReports.UI.XRTableCell H_QTY;
         private DevExpress.XtraReports.UI.XRTableCell H_TESTQTY;
+        private DevExpress.XtraReports.UI.XRTableCell H_LOTKEY;   // 2026-12-02
+        private DevExpress.XtraReports.UI.XRTableCell D_LOTKEY;
+        private DevExpress.XtraReports.UI.XRTableCell F_LOTKEY;
         private DevExpress.XtraReports.UI.XRTable T_HEAD;
         private DevExpress.XtraReports.UI.XRTableRow R_HEAD;
         private DevExpress.XtraReports.UI.XRTableCell D_GUBUN;

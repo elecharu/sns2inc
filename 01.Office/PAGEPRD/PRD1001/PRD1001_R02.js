@@ -168,6 +168,7 @@ ItsPage.Load = function () {
     $grid.frozenColumns = $grid.getColumn('ONESQTY').index + 1;
 
     ItsCombo.SetValue('sdiv1_cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
+    ItsMonth.SetValue('month_BASEMONTH', new Date().toLocaleDateString('en-CA').substr(0, 7));   // 2026-12-02 기준월 기본값: 오늘이 속한 달
 };
 /**********************************************************************************************************************************************************/
 /* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
@@ -305,7 +306,7 @@ var ADDPLAN_ROW = -1;   // 2026-12-02 [추가] 를 누른 줄 (등록 때 선택
 ItsGrid.Event('grid1').onButtonClick = function (rowindex, field) {
     if (field == 'OPENPOP_ADDPLAN') {
         ADDPLAN_ROW = rowindex;
-        ItsMonth.SetValue('month_ADDMONTH', ItsDateRange.GetValueFrom('dateR').substr(0, 7));
+        ItsMonth.SetValue('month_ADDMONTH', ItsMonth.GetValue('month_BASEMONTH'));   // 2026-12-02 추가월 기본값 = 기준월
         ItsPop.Open('pop_ADDPLAN');
     }
 };
@@ -345,6 +346,10 @@ ItsButton.Event('btn_INPUT_ONESQTY').onClick = function () {
 
                 // 2026-11-30 지난 일자(오늘 이전)는 건너뜀
                 if (IS_PAST_PLANDAY(j))
+                    continue;
+
+                // 2026-12-02 기준월이 아닌 일자는 건너뜀 (저장도 안 됨)
+                if (!IS_BASEMONTH_PLANDAY(j))
                     continue;
 
                 // 주간
@@ -466,8 +471,8 @@ SET_BANDNAME = function () {
     var week = new Array("(일)", "(월)", "(화)", "(수)", "(목)", "(금)", "(토)");
     var SDATE = new Date(ItsDateRange.GetValueFrom('dateR'));
     var EDATE = new Date(ItsDateRange.GetValueTo('dateR'));
-    var firstDay = new Date(SDATE.getFullYear(), SDATE.getMonth(), 1);
-    var lastDay = new Date(SDATE.getFullYear(), SDATE.getMonth() + 1, 0);
+    // 2026-12-02 첫 일자컬럼(PLAN_1) = 조회시작일. 월이 달라도 시작일부터 하루씩 이어 붙임 (프로시저와 같은 기준)
+    var firstDay = new Date(SDATE.getFullYear(), SDATE.getMonth(), SDATE.getDate());
 
 
     for (var i = 0; i < 31; i++) {
@@ -480,11 +485,12 @@ SET_BANDNAME = function () {
         ItsGrid.Get('grid1').columnHeaders.setCellData(0, ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_NIGHT'), daystring);
 
         var isBetween = (day.toLocaleDateString('en-CA') >= SDATE.toLocaleDateString('en-CA') && day.toLocaleDateString('en-CA') <= EDATE.toLocaleDateString('en-CA'));
-        var isPast = IS_PAST_PLANDAY(i);   // 2026-11-30 지난 일자는 읽기 전용 (저장도 안 됨: SAVE_PRDPLA_W)
+        // 2026-11-30 지난 일자, 2026-12-02 기준월이 아닌 일자는 읽기 전용 (저장도 안 됨)
+        var isPast = IS_PAST_PLANDAY(i) || !IS_BASEMONTH_PLANDAY(i);
 
         // 일자컬럼 visible, readonly 설정
         //) : 조회일자 밖이면 visible = false
-        //) : 근무시간 없는 날, 지난 일자(오늘 이전)면 readonly = true
+        //) : 근무시간 없는 날, 지난 일자(오늘 이전), 기준월이 아닌 일자면 readonly = true
         if (isBetween) {
             ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_DAY')].visible = true;
             ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', 'PLAN_' + (i + 1) + '_NIGHT')].visible = true;
@@ -522,11 +528,20 @@ SET_BANDNAME = function () {
     ItsGrid.Get('grid1').refresh();
 }
 
-// 2026-11-30 일자컬럼 순번(0 = 조회월 1일)이 오늘보다 앞선 날짜인지 (오늘은 지난 일자 아님)
-IS_PAST_PLANDAY = function (j) {
+// 일자컬럼 순번 j 의 날짜 (2026-12-02 0 = 조회시작일, 전에는 조회월 1일)
+PLANDAY = function (j) {
     var SDATE = new Date(ItsDateRange.GetValueFrom('dateR'));
-    var day = new Date(SDATE.getFullYear(), SDATE.getMonth(), 1 + j);
-    return day.toLocaleDateString('en-CA') < new Date().toLocaleDateString('en-CA');
+    return new Date(SDATE.getFullYear(), SDATE.getMonth(), SDATE.getDate() + j);
+}
+
+// 2026-11-30 일자컬럼 순번 j 가 오늘보다 앞선 날짜인지 (오늘은 지난 일자 아님)
+IS_PAST_PLANDAY = function (j) {
+    return PLANDAY(j).toLocaleDateString('en-CA') < new Date().toLocaleDateString('en-CA');
+}
+
+// 2026-12-02 일자컬럼 순번 j 가 기준월 일자인지 (기준월 일자만 입력·저장)
+IS_BASEMONTH_PLANDAY = function (j) {
+    return PLANDAY(j).toLocaleDateString('en-CA').substr(0, 7) == ItsMonth.GetValue('month_BASEMONTH');
 }
 
 // 주간생산계획 합계 계산

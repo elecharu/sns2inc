@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_TEST(
 --          입고·출고 이력은 거래명세서(INVOICEKEY) 없이 남김 (ERP 송신에서 거래명세서 단위 이력과 섞이지 않게)
 -- Create: 2026-11-12
 -- Modify: 2026-11-19: 같은 품목은 COMOUT·COMIN 1건으로 묶고 LOT 상세만 LOT 마다 남김
+-- Modify: 2026-12-02 김영철 세션변수 @MTRIN_LOTLIST 가 있으면 그 LOT 의 시편수량만 이동 (LOT 단위 입고)
 -- *****************************************************************************
   IN $INVOICEKEY    VARCHAR(50),
   IN $FROMWARECD    VARCHAR(20),    -- 출발창고. 비우면 거래명세서 입고이력(MTRIN) 의 입고창고
@@ -37,7 +38,9 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   SET _$LIST = IFNULL((SELECT GROUP_CONCAT(MTRCUST_INVOICE_DETAIL.LOTKEY ORDER BY MTRCUST_INVOICE_DETAIL.LOTKEY ASC SEPARATOR '»')
                          FROM MTRCUST_INVOICE_DETAIL
                         WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY
-                          AND IFNULL(MTRCUST_INVOICE_DETAIL.TESTQTY, 0) > 0), '');
+                          AND IFNULL(MTRCUST_INVOICE_DETAIL.TESTQTY, 0) > 0
+                          AND (IFNULL(@MTRIN_LOTLIST, '') = ''
+                               OR LOCATE(CONCAT('»', MTRCUST_INVOICE_DETAIL.LOTKEY, '»'), CONCAT('»', @MTRIN_LOTLIST, '»')) > 0)), '');   -- 2026-12-02 LOT 단위 입고(@MTRIN_LOTLIST) 면 그 LOT 만
 
   IF _$LIST = '' THEN
     LEAVE PROC;   -- 시편수량 없음

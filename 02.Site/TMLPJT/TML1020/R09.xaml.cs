@@ -184,6 +184,11 @@ namespace TML1020
                 {
                     ItsMaria.AddList("INVOICEKEY_LIST", invoiceKey);
                 }
+                // 2026-12-02 스캔한 LOT 만 입고
+                for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+                {
+                    ItsMaria.AddList("LOTKEY_LIST", MODEL_G1.GetText(i, "LOTKEY"));
+                }
 
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
@@ -222,11 +227,16 @@ namespace TML1020
             DataTable dt = ds.Tables[0];
             if (dt.Rows.Count == 0) return;
 
-            // 같은 거래명세서를 다시 스캔하면 (LOT 번호로 스캔해도) 추가하지 않음
-            string invoiceKey = ItsData.GetText(dt, 0, "INVOICEKEY");
-            if (GetInvoiceKeys().Contains(invoiceKey))
+            // 2026-12-02 이미 스캔한 LOT 은 건너뜀 (LOT 번호로 스캔하면 그 LOT 하나만 온다)
+            List<string> scanned = new List<string>();
+            for (int i = 0; i < MODEL_G1.Rows.Count; i++) scanned.Add(MODEL_G1.GetText(i, "LOTKEY"));
+            for (int i = dt.Rows.Count - 1; i >= 0; i--)
             {
-                ShowMessageBox("", "이미 스캔한 거래명세서입니다. (" + invoiceKey + ")");
+                if (scanned.Contains(ItsData.GetText(dt, i, "LOTKEY"))) dt.Rows.RemoveAt(i);
+            }
+            if (dt.Rows.Count == 0)
+            {
+                ShowMessageBox("", "이미 스캔한 LOT 입니다. (" + barcode + ")");
                 return;
             }
 

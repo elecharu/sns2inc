@@ -3,10 +3,12 @@ PROCEDURE MES_SNS2.TML1020_R09(
 -- *****************************************************************************
 -- Comment: 자재입고확인 (원자재·상품 납품 거래명세서 입고확인, TML1020_R01 외주입고를 복사. 출력물 없음)
 -- Create: 2026-11-16 (TML1020_R01 복사)
+-- Modify: 2026-12-02 김영철 LOT 번호 스캔 시 그 LOT 하나만 조회·입고 (기존: 거래명세서의 모든 LOT). 거래명세서번호 스캔은 미입고 LOT 전체. 입고는 LOT 목록($LOTKEY_LIST)만 (IO_MTRINVOICE @MTRIN_LOTLIST)
 -- *****************************************************************************
   IN $MTRINDATE       VARCHAR(10),
   IN $BARCODE         VARCHAR(100),
   IN $INVOICEKEY_LIST MEDIUMTEXT,
+  IN $LOTKEY_LIST     MEDIUMTEXT,    -- 입고할 LOT 목록 ('»' 구분)
   IN $SDATE          VARCHAR(10),    -- 입고내역 조회 시작일
   IN $EDATE          VARCHAR(10),    -- 입고내역 조회 종료일
 -- *****************************************************************************
@@ -17,6 +19,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   DECLARE _$INVOICEKEY  VARCHAR(100);
   DECLARE _$LIST        MEDIUMTEXT;
+  DECLARE _$LOTS        MEDIUMTEXT;
+  DECLARE _$SCANLOT     VARCHAR(100) DEFAULT '';   -- LOT 번호로 스캔했으면 그 LOT
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -39,6 +43,7 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
                           FROM MTRCUST_INVOICE_DETAIL
                           WHERE MTRCUST_INVOICE_DETAIL.LOTKEY = TRIM($BARCODE)
                           LIMIT 1);
+    SET _$SCANLOT = TRIM($BARCODE);   -- LOT 스캔 : 그 LOT 하나만
   END IF;
 
   IF IFNULL(_$INVOICEKEY, '') = '' THEN
@@ -68,7 +73,24 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
     LEAVE PROC;
   END IF;
 
-  IF EXISTS (SELECT 1 FROM MTRIN WHERE MTRIN.INVOICEKEY = _$INVOICEKEY) THEN
+  -- 입고 여부는 LOT 단위 (LOT 스캔이면 그 LOT, 거래명세서번호 스캔이면 미입고 LOT 이 하나도 없을 때)
+  IF _$SCANLOT <> '' THEN
+    IF EXISTS (SELECT 1
+                 FROM MTRIN
+                INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                WHERE MTRIN.INVOICEKEY = _$INVOICEKEY
+                  AND MTRINLOT.LOTKEY = _$SCANLOT) THEN
+      CALL COMERR(CONCAT('이미 입고된 LOT 입니다. (', _$SCANLOT, ')'));
+      LEAVE PROC;
+    END IF;
+  ELSEIF NOT EXISTS (SELECT 1
+                       FROM MTRCUST_INVOICE_DETAIL AS D
+                      WHERE D.INVOICEKEY = _$INVOICEKEY
+                        AND NOT EXISTS (SELECT 1
+                                          FROM MTRIN
+                                         INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                                         WHERE MTRIN.INVOICEKEY = D.INVOICEKEY
+                                           AND MTRINLOT.LOTKEY = D.LOTKEY)) THEN
     CALL COMERR(CONCAT('이미 입고된 거래명세서입니다. (', _$INVOICEKEY, ')'));
     LEAVE PROC;
   END IF;
@@ -97,6 +119,12 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
                                              WHEN MSTITEM.ITEMCG = 'DM100200' THEN '04S120_N'
                                         END
   WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
+    AND (_$SCANLOT = '' OR MTRCUST_INVOICE_DETAIL.LOTKEY = _$SCANLOT)
+    AND NOT EXISTS (SELECT 1
+                      FROM MTRIN
+                     INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                     WHERE MTRIN.INVOICEKEY = MTRCUST_INVOICE_DETAIL.INVOICEKEY
+                       AND MTRINLOT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY)
   ORDER BY MTRCUST_INVOICE_DETAIL.LOTKEY;
 
 -- ****************************************************************************
@@ -132,8 +160,21 @@ WHEN 'ADD_MTRIN' THEN -- 스캔한 거래명세서들을 입고일자로 입고
         CALL COMERR('원자재·상품 납품 거래명세서가 아닙니다. (자재입고확인 대상이 아닙니다)');
         LEAVE PROC;
       END IF;
+      -- 이 거래명세서에서 입고할 LOT (스캔한 LOT 만)
+      SET _$LOTS = IFNULL((SELECT GROUP_CONCAT(D.LOTKEY ORDER BY D.LOTKEY SEPARATOR '»')
+                             FROM MTRCUST_INVOICE_DETAIL AS D
+                            WHERE D.INVOICEKEY = _$INVOICEKEY
+                              AND LOCATE(CONCAT('»', D.LOTKEY, '»'), CONCAT('»', IFNULL($LOTKEY_LIST, ''), '»')) > 0), '');
+
+      IF _$LOTS = '' THEN
+        CALL COMERR(CONCAT('입고할 LOT 이 없습니다. (', _$INVOICEKEY, ')'));
+        LEAVE PROC;
+      END IF;
+
       -- 원자재 04S100_N / 반제품 04S131_N / 상품 04S120_N / 시편 04S132_N
+      SET @MTRIN_LOTLIST = _$LOTS;
       CALL IO_MTRINVOICE(_$INVOICEKEY, '04S100_N', '04S131_N', '04S120_N', '04S132_N', $MTRINDATE);
+      SET @MTRIN_LOTLIST = '';
 
       IF IFNULL(@ERRMSG, '') <> '' THEN
         LEAVE PROC;
@@ -156,7 +197,7 @@ WHEN 'LIST_MTRIN' THEN -- 입고내역 조회 (입고일자 기간, 거래명세
        , GPCD('CUSTCD', H.CUSTCD_GIVER) AS OUTCUSTNM
        , IF(H.INVOICETP = '03', '무상사급', '납품') AS INVOICETPNM
        , GROUP_CONCAT(DISTINCT IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = MTRIN.WARECD), MTRIN.WARECD) SEPARATOR ',') AS INWARENM
-       , (SELECT COUNT(*) FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = MTRIN.INVOICEKEY) AS LOTCNT
+       , (SELECT COUNT(*) FROM MTRIN AS M2 INNER JOIN MTRINLOT AS ML2 ON ML2.MTRINKEY = M2.MTRINKEY WHERE M2.INVOICEKEY = MTRIN.INVOICEKEY) AS LOTCNT
        , SUM(MTRIN.INQTY) AS INQTY
        , GPCD('EMPCD', MIN(MTRIN.EMPCD)) AS EMPNM
        , MIN(MTRIN.RTIME) AS RTIME

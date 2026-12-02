@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.PRD4001_S01(
 -- Comment: 재고조회
 -- Create: 2026-08-31 13:56 : 김영철 
 -- Modify: 2026-11-30 신정수 INFO_COMLOT(오른쪽 로트 목록)에 LOT번호 조건 추가. 파라미터 변경 없음
+--         2026-12-02 신정수 키워드($KEYWORD) 조건: 관리번호(EONO) → 품목코드·품명·로트번호 포함 (LIST_COMLOT·INFO_COMLOT). 파라미터 변경 없음
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -54,12 +55,16 @@ WHEN 'LIST_COMLOT' THEN
           FROM COMLOT
           WHERE ($WARECD = '' OR WARECD LIKE CONCAT('%', $WARECD, '%'))
             AND ($LOTKEY = '' OR LOTKEY LIKE CONCAT('%', $LOTKEY, '%'))
+            -- 2026-12-02 키워드: 품목코드·품명이 맞으면 그 품목 로트 전부, 로트번호만 맞으면 그 로트만 합산
+            AND ($KEYWORD = '' OR LOTKEY LIKE CONCAT('%', $KEYWORD, '%')
+                 OR ITEMID IN (SELECT KW.ITEMID FROM MSTITEM AS KW
+                                WHERE KW.ITEMCD LIKE CONCAT('%', $KEYWORD, '%')
+                                   OR KW.ITEMNM LIKE CONCAT('%', $KEYWORD, '%')))
           GROUP BY WARECD, ITEMID
   ) AS LOT
           ON LOT.ITEMID = ITEM.ITEMID
   WHERE ($FACTORYCD = '' OR SAFT.FACTORYCD LIKE CONCAT('%', $FACTORYCD, '%'))
     AND ($ITEMCG    = '' OR ITEM.ITEMCG    LIKE CONCAT('%', $ITEMCG, '%'))
-    AND ($KEYWORD   = '' OR ITEM.EONO      LIKE CONCAT('%', $KEYWORD, '%'))
     AND ($ITEMID    = '' OR ITEM.ITEMID    LIKE CONCAT('%', $ITEMID, '%'))
     AND (
           $CONDITION <> 'Y'
@@ -90,6 +95,11 @@ WHEN 'INFO_COMLOT' THEN
     WHERE COMLOT.ITEMID = $ITEMID
       AND COMLOT.WARECD = $WARECD
       AND ($LOTKEY = '' OR COMLOT.LOTKEY LIKE CONCAT('%', $LOTKEY, '%'))   -- 2026-11-30 조회조건 LOT번호가 있으면 그 로트만 (LIST_COMLOT 과 같은 조건)
+      -- 2026-12-02 키워드 (LIST_COMLOT 과 같은 조건)
+      AND ($KEYWORD = '' OR COMLOT.LOTKEY LIKE CONCAT('%', $KEYWORD, '%')
+           OR EXISTS (SELECT 1 FROM MSTITEM AS KW
+                       WHERE KW.ITEMID = COMLOT.ITEMID
+                         AND (KW.ITEMCD LIKE CONCAT('%', $KEYWORD, '%') OR KW.ITEMNM LIKE CONCAT('%', $KEYWORD, '%'))))
       AND COMLOT.LOTQTY > 0;
 
 -- *****************************************************************************

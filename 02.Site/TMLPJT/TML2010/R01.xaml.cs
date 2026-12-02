@@ -1327,26 +1327,15 @@ namespace TML2010
                     return;
                 }
 
-                ItsMaria.Set("TML2010_R01", "CHK_DONE");
-                ItsMaria.AddModel(MODEL_S1);
-                ItsMaria.AddModel(MODEL_B1);
-                DataSet ds = ItsMaria.Call();
-                if (ItsMaria.IsError)
+                // 2026-12-02 투입로트에 사용량을 입력해 두었으면 그 사용량으로 실적등록 후 작업완료 (사용자 요청)
+                _doneRstLot = "";
+                if (HasUseQty())
                 {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    ShowMessageBox("WORK_DONE_RST", "입력한 사용량으로 실적등록 후 작업완료하시겠습니까?");
                     return;
                 }
 
-                string doneMsg = ItsData.GetText(ds.Tables[0], 0, "DONEMSG").Trim();
-                string shift = MODEL_B1.GetText("WORKSDAY") + " " + (MODEL_B1.GetText("DNTP") == "PP161102N" ? "야간" : "주간");
-                if (doneMsg == "")
-                {
-                    ShowMessageBox("WORK_DONE_GO", "작업을 완료하시겠습니까? (" + shift + ")\n작업완료 후에는 이 작업조에 실적을 더 등록할 수 없습니다.");
-                }
-                else
-                {
-                    ShowMessageBox("WORK_DONE_GO", "확인되지 않은 항목이 있습니다. (" + shift + ")\n\n" + doneMsg + "\n\n그래도 작업완료 하시겠습니까?");
-                }
+                CheckDone();
                 return;
             }
             else if (commandName == "POP_BAD")
@@ -2334,27 +2323,15 @@ namespace TML2010
                 CalcGoodQty();
             }
             else if (commandName == "REG_RST")
-            {   // 2026-12-01 실적등록 (작업지시·작업이력·생산실적·자재출고·실적로트 입고). 작업지시는 작업조당 1건
-                ItsMaria.Set("TML2010_R01", "REG_RST");
-                ItsMaria.AddModel(MODEL_S1);
-                ItsMaria.AddModel(MODEL_B1);
-                ItsMaria.AddListGridAll("LOTKEY_LIST", MODEL_G1, "LOTKEY");
-                ItsMaria.AddListGridAll("USEQTY_LIST", MODEL_G1, "USEQTY");
-                DataSet ds = ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
+            {   // 2026-12-01 실적등록 (작업지시·작업이력·생산실적·자재출고·실적로트 입고). 2026-12-02 작업지시는 작업조 + 품목
+                RegisterResult(true);
+            }
+            else if (commandName == "WORK_DONE_RST")
+            {   // 2026-12-02 작업완료 전에 입력한 사용량으로 실적등록 → 이어서 작업완료 확인 (실적등록이 실패하면 멈춤)
+                _doneRstLot = RegisterResult(false);
+                if (_doneRstLot == null) return;
 
-                // 같은 작업조에서 이어서 등록하므로 주야구분·작업일·작업시간은 그대로 둠 (작업조 = 작업시작일 + 주야구분)
-
-                // 다 쓴 투입로트·불량만 지워졌으므로 다시 조회 (남은 투입로트·생산품·작업자는 그대로)
-                EventCommand("LIST_INPUT");
-
-                PrintMove(ItsData.GetText(ds.Tables[0], 0, "LOTKEY"));
-                ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + ItsData.GetText(ds.Tables[0], 0, "LOTKEY")
-                    + (ItsData.GetDecimal(ds.Tables[0], 0, "GOODQTY") <= 0 ? "\n(양품 0, 불량만 등록)" : ""));
+                CheckDone();
             }
             else if (commandName == "WORK_DONE_GO")
             {   // 2026-12-01 작업완료 (확인창에서 예): 작업지시 종료 + ERP, 라인 정보(투입로트·생산품·작업자) 정리
@@ -2376,7 +2353,85 @@ namespace TML2010
                 // 라인 정보가 지워졌으므로 다시 조회 (투입로트·생산품·작업자 비워짐)
                 EventCommand("LIST_INPUT");
 
-                ShowMessageBox("", "작업완료되었습니다.");
+                ShowMessageBox("", string.IsNullOrEmpty(_doneRstLot)
+                    ? "작업완료되었습니다."
+                    : "실적등록 후 작업완료되었습니다.\n실적로트: " + _doneRstLot);
+                _doneRstLot = "";
+            }
+        }
+
+        // 2026-12-02 [작업완료] 때 이어서 등록한 실적로트 (없으면 "") - 마지막 안내에 씀
+        private string _doneRstLot = "";
+
+        // 2026-12-02 투입로트 중 사용량을 입력한 줄이 있는지
+        private bool HasUseQty()
+        {
+            for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+            {
+                decimal useqty;
+                if (decimal.TryParse(MODEL_G1.GetText(i, "USEQTY"), out useqty) && useqty > 0) return true;
+            }
+            return false;
+        }
+
+        // 실적등록 (REG_RST). 성공하면 실적로트, 실패하면 null
+        //   showMsg = true : [실적등록] 버튼 - 등록 안내창을 띄움
+        //   showMsg = false: [작업완료] 에서 이어서 부를 때 - 안내는 작업완료 끝에 한 번만
+        private string RegisterResult(bool showMsg)
+        {
+            ItsMaria.Set("TML2010_R01", "REG_RST");
+            ItsMaria.AddModel(MODEL_S1);
+            ItsMaria.AddModel(MODEL_B1);
+            ItsMaria.AddListGridAll("LOTKEY_LIST", MODEL_G1, "LOTKEY");
+            ItsMaria.AddListGridAll("USEQTY_LIST", MODEL_G1, "USEQTY");
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return null;
+            }
+
+            // 같은 작업조에서 이어서 등록하므로 주야구분·작업일·작업시간은 그대로 둠 (작업조 = 작업시작일 + 주야구분)
+
+            // 다 쓴 투입로트·불량만 지워졌으므로 다시 조회 (남은 투입로트·생산품·작업자는 그대로)
+            EventCommand("LIST_INPUT");
+
+            string lotKey = ItsData.GetText(ds.Tables[0], 0, "LOTKEY");
+            PrintMove(lotKey);
+            if (showMsg)
+            {
+                ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + lotKey
+                    + (ItsData.GetDecimal(ds.Tables[0], 0, "GOODQTY") <= 0 ? "\n(양품 0, 불량만 등록)" : ""));
+            }
+            return lotKey;
+        }
+
+        // 2026-12-01 작업완료 전 확인 (CHK_DONE). 자주검사·일상점검 미등록, 진행 중 비가동이 있으면 내용을 보여주고 그래도 완료할지 물음
+        //   예 → EventMessageResult("WORK_DONE_GO")
+        private void CheckDone()
+        {
+            ItsMaria.Set("TML2010_R01", "CHK_DONE");
+            ItsMaria.AddModel(MODEL_S1);
+            ItsMaria.AddModel(MODEL_B1);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage
+                    + (string.IsNullOrEmpty(_doneRstLot) ? "" : "\n\n(실적은 등록되었습니다. 실적로트: " + _doneRstLot + ")"));
+                _doneRstLot = "";
+                return;
+            }
+
+            string doneMsg = ItsData.GetText(ds.Tables[0], 0, "DONEMSG").Trim();
+            string shift = MODEL_B1.GetText("WORKSDAY") + " " + (MODEL_B1.GetText("DNTP") == "PP161102N" ? "야간" : "주간");
+            string rstMsg = string.IsNullOrEmpty(_doneRstLot) ? "" : "실적이 등록되었습니다. (실적로트: " + _doneRstLot + ")\n";
+            if (doneMsg == "")
+            {
+                ShowMessageBox("WORK_DONE_GO", rstMsg + "작업을 완료하시겠습니까? (" + shift + ")\n작업완료 후에는 이 생산품으로 실적을 더 등록하려면 새로 시작해야 합니다.");
+            }
+            else
+            {
+                ShowMessageBox("WORK_DONE_GO", rstMsg + "확인되지 않은 항목이 있습니다. (" + shift + ")\n\n" + doneMsg + "\n\n그래도 작업완료 하시겠습니까?");
             }
         }
 

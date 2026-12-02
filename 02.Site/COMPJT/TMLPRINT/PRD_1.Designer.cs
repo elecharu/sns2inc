@@ -33,6 +33,10 @@
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.lbl_TITLE = new DevExpress.XtraReports.UI.XRLabel();
             this.bar_LOTKEY = new DevExpress.XtraReports.UI.XRBarCode();
+            this.tbl_BADTYPE = new DevExpress.XtraReports.UI.XRTable();
+            this.tbl_BADTYPE_R1 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.H_BADTYPE = new DevExpress.XtraReports.UI.XRTableCell();
+            this.C_BADTYPE = new DevExpress.XtraReports.UI.XRTableCell();
             this.tbl_HEAD = new DevExpress.XtraReports.UI.XRTable();
             this.tbl_HEAD_R1 = new DevExpress.XtraReports.UI.XRTableRow();
             this.H_ITEMCD = new DevExpress.XtraReports.UI.XRTableCell();
@@ -87,6 +91,7 @@
             this.PageFooter = new DevExpress.XtraReports.UI.PageFooterBand();
             this.lbl_PRINT = new DevExpress.XtraReports.UI.XRLabel();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
+            ((System.ComponentModel.ISupportInitialize)(this.tbl_BADTYPE)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_HEAD)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_LOT)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_TRACE_HEAD)).BeginInit();
@@ -102,11 +107,12 @@
             //
             this.ReportHeader.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.lbl_TITLE,
+            this.tbl_BADTYPE,
             this.tbl_HEAD,
             this.bar_LOTKEY,
             this.tbl_LOT,
             this.tbl_TRACE_HEAD});
-            this.ReportHeader.HeightF = 472F;
+            this.ReportHeader.HeightF = 522F;   // 2026-12-02 불량유형 줄(50) 추가. 양품·잔량은 PRD_1.cs 가 불량유형 줄을 숨기고 50 줄임
             this.ReportHeader.Name = "ReportHeader";
             //
             // lbl_TITLE ("공 정 이 동 표", 불량로트는 뒤에 "(불량 대분류)")
@@ -118,10 +124,51 @@
             this.lbl_TITLE.Text = "공 정 이 동 표";
             this.lbl_TITLE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             //
+            // tbl_BADTYPE (2026-12-02 불량유형: 불량명-중분류명. 불량 공정이동표에만 보임)
+            //
+            this.tbl_BADTYPE.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.tbl_BADTYPE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 95F);
+            this.tbl_BADTYPE.Name = "tbl_BADTYPE";
+            this.tbl_BADTYPE.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tbl_BADTYPE_R1});
+            this.tbl_BADTYPE.SizeF = new System.Drawing.SizeF(727.0F, 50F);
+            //
+            // tbl_BADTYPE_R1
+            //
+            this.tbl_BADTYPE_R1.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.H_BADTYPE,
+            this.C_BADTYPE});
+            this.tbl_BADTYPE_R1.Name = "tbl_BADTYPE_R1";
+            this.tbl_BADTYPE_R1.Weight = 1D;
+            //
+            // H_BADTYPE
+            //
+            this.H_BADTYPE.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.H_BADTYPE.Name = "H_BADTYPE";
+            this.H_BADTYPE.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 0, 0, 100F);
+            this.H_BADTYPE.StylePriority.UseFont = false;
+            this.H_BADTYPE.StylePriority.UsePadding = false;
+            this.H_BADTYPE.StylePriority.UseTextAlignment = false;
+            this.H_BADTYPE.Text = "불량유형";
+            this.H_BADTYPE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.H_BADTYPE.Weight = 100D;
+            //
+            // C_BADTYPE (불량명-중분류명, 크게)
+            //
+            this.C_BADTYPE.Font = new System.Drawing.Font("맑은 고딕", 22F, System.Drawing.FontStyle.Bold);
+            this.C_BADTYPE.Name = "C_BADTYPE";
+            this.C_BADTYPE.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 0, 0, 100F);
+            this.C_BADTYPE.StylePriority.UseFont = false;
+            this.C_BADTYPE.StylePriority.UsePadding = false;
+            this.C_BADTYPE.StylePriority.UseTextAlignment = false;
+            this.C_BADTYPE.Text = "";
+            this.C_BADTYPE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_BADTYPE.Weight = 627D;
+            //
             // tbl_HEAD (생산품정보·생산정보)
             //
             this.tbl_HEAD.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.tbl_HEAD.LocationFloat = new DevExpress.Utils.PointFloat(0F, 95F);
+            this.tbl_HEAD.LocationFloat = new DevExpress.Utils.PointFloat(0F, 145F);
             this.tbl_HEAD.Name = "tbl_HEAD";
             this.tbl_HEAD.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.tbl_HEAD_R1,
@@ -365,7 +412,7 @@
             // tbl_LOT (생산로트정보)
             //
             this.tbl_LOT.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.tbl_LOT.LocationFloat = new DevExpress.Utils.PointFloat(0F, 330F);
+            this.tbl_LOT.LocationFloat = new DevExpress.Utils.PointFloat(0F, 380F);
             this.tbl_LOT.Name = "tbl_LOT";
             this.tbl_LOT.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.tbl_LOT_R1,
@@ -543,7 +590,7 @@
             // tbl_TRACE_HEAD (로트추적 머리)
             //
             this.tbl_TRACE_HEAD.Borders = DevExpress.XtraPrinting.BorderSide.All;
-            this.tbl_TRACE_HEAD.LocationFloat = new DevExpress.Utils.PointFloat(0F, 440F);
+            this.tbl_TRACE_HEAD.LocationFloat = new DevExpress.Utils.PointFloat(0F, 490F);
             this.tbl_TRACE_HEAD.Name = "tbl_TRACE_HEAD";
             this.tbl_TRACE_HEAD.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.tbl_TRACE_HEAD_R1});
@@ -624,7 +671,7 @@
             //
             this.bar_LOTKEY.AutoModule = true;
             this.bar_LOTKEY.Font = new System.Drawing.Font("맑은 고딕", 9F);
-            this.bar_LOTKEY.LocationFloat = new DevExpress.Utils.PointFloat(213F, 250F);
+            this.bar_LOTKEY.LocationFloat = new DevExpress.Utils.PointFloat(213F, 300F);
             this.bar_LOTKEY.Name = "bar_LOTKEY";
             this.bar_LOTKEY.SizeF = new System.Drawing.SizeF(300F, 65F);
             this.bar_LOTKEY.Symbology = code128Generator1;
@@ -762,6 +809,7 @@
             this.PageWidth = 827;
             this.PaperKind = System.Drawing.Printing.PaperKind.A4;
             this.Version = "16.1";
+            ((System.ComponentModel.ISupportInitialize)(this.tbl_BADTYPE)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_HEAD)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_LOT)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbl_TRACE_HEAD)).EndInit();
@@ -776,6 +824,10 @@
         private DevExpress.XtraReports.UI.ReportHeaderBand ReportHeader;
         private DevExpress.XtraReports.UI.XRLabel lbl_TITLE;
         private DevExpress.XtraReports.UI.XRBarCode bar_LOTKEY;
+        private DevExpress.XtraReports.UI.XRTable tbl_BADTYPE;
+        private DevExpress.XtraReports.UI.XRTableRow tbl_BADTYPE_R1;
+        private DevExpress.XtraReports.UI.XRTableCell H_BADTYPE;
+        private DevExpress.XtraReports.UI.XRTableCell C_BADTYPE;
         private DevExpress.XtraReports.UI.XRTable tbl_HEAD;
         private DevExpress.XtraReports.UI.XRTableRow tbl_HEAD_R1;
         private DevExpress.XtraReports.UI.XRTableCell H_ITEMCD;

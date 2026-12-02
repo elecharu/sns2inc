@@ -18,7 +18,8 @@ ItsPage.Load = function () {
     ]);
 
     // 공장 기본값 (법인은 공장의 법인코드를 씀)
-    //ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07');
+    // 2026-12-02 2공장 기본값. 변경 이벤트로 품목 find 의 법인·공장도 같이 맞춤
+    ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07', true);
 };
 
 /* 2026-11-30 김영철 공통매출 창고 (ERP 재고) 조회
@@ -95,16 +96,17 @@ ItsButton.EventSearch = function () {
         if (lots == null) {
             ItsMsg.Alert(erpLoad.errMessage);   // ERP 가 안 되면 MES 재고만 보여줌 (공통매출창고만 고른 경우는 빈 화면)
         } else {
-            // ERP 에는 관리번호가 없으므로 그 조건이 있으면 ERP 는 제외
+            // 2026-12-02 키워드: 품목코드·품명·로트번호에 포함 (MES 프로시저와 같은 조건)
             var itemId = ItsFind.GetValue('sdiv1_find_ITEMID') || '';
             var lotKey = (ItsText.GetValue('txt_LOTKEY') || '').toUpperCase();
             var itemCg = ItsCombo.GetValue('sdiv1_find_ITEMCG') || '';
-            var noErp = (ItsText.GetValue('sdiv1_text_KEYWORD') || '') != '';
-            var erpData = noErp ? [] : lots.filter(function (r) {
+            var kw = (ItsText.GetValue('sdiv1_text_KEYWORD') || '').toUpperCase();
+            var erpData = lots.filter(function (r) {
                 return r.LOTQTY > 0
                     && (itemCg == '' || r.ITEMCG.indexOf(itemCg) > -1)
                     && (itemId == '' || r.ITEMID.indexOf(itemId) > -1)
-                    && (lotKey == '' || r.LOTKEY.toUpperCase().indexOf(lotKey) > -1);
+                    && (lotKey == '' || r.LOTKEY.toUpperCase().indexOf(lotKey) > -1)
+                    && (kw == '' || r.ITEMCD.toUpperCase().indexOf(kw) > -1 || r.ITEMNM.toUpperCase().indexOf(kw) > -1 || r.LOTKEY.toUpperCase().indexOf(kw) > -1);
             });
             erpData.sort(function (a, b) { return (a.WARECD + a.ITEMCD + a.LOTKEY) < (b.WARECD + b.ITEMCD + b.LOTKEY) ? -1 : 1; });
             data = data.concat(erpData);

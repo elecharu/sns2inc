@@ -32,6 +32,11 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-01 신정수 SCAN_LOT: 라인 기준정보 없는 공정(GP-12·출하검사)은 로트 생산 라인으로 자동선택, 다르면 막음
 --         2026-12-02 신정수 작업조 = 작업장 + 공정 + 라인 + 작업시작일 + 주야 (CHK_DONE·WORK_DONE·LIST_SHIFT)
 --           GP-12 가 전공정 라인을 같이 쓰면서 전공정 작업조의 작업완료에 막히던 문제 (IO_PRDRST 도 같이)
+--         2026-12-02 신정수 한 작업조에서 생산품이 바뀔 수 있음 (사용자): 작업지시 = 작업조 + 품목. 파라미터 변경 없음
+--           생산품을 바꿀 때는 이전 생산품을 [작업완료] 한 뒤 새 품목 실적등록 (IO_PRDRST 가 진행 중 작업지시가 다른 품목이면 막음)
+--           CHK_DONE·WORK_DONE: 작업조의 진행 중(ING) 작업지시를 완료. LIST_SHIFT: 작업조의 작업지시 전부로 집계
+--         2026-12-02 신정수 불량 공정이동표를 불량유형(불량코드)별로 한 장씩: LIST_MOVE_BAD 추가,
+--           PRINT_MOVE 에 $PRINTTP = 'BAD' + $BADCD → 그 유형 불량수량·대분류, BADTYPENM(불량명-중분류명) 열 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -58,7 +63,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
   IN $SDATE VARCHAR(10),       -- 공정이동표 발행: 생산일자 시작일
   IN $EDATE VARCHAR(10),       -- 공정이동표 발행: 생산일자 종료일
   IN $ALLYN VARCHAR(1),        -- 공정이동표 발행: 실적 조회 (Y 면 현재고 없는 로트까지)
-  IN $PRINTTP VARCHAR(10),     -- 공정이동표 출력 구분 ('' 실적로트, REMAIN 자재로트 잔량)
+  IN $PRINTTP VARCHAR(10),     -- 공정이동표 출력 구분 ('' 실적로트, REMAIN 자재로트 잔량, BAD 불량유형별 = $BADCD)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -800,24 +805,27 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
     LEAVE PROC;
   END IF;
 
-  -- 이 작업조(작업장 + 공정 + 라인 + 작업시작일 + 주야구분, 2026-12-02 작업장·공정 추가)의 작업지시
+  -- 이 작업조(작업장 + 공정 + 라인 + 작업시작일 + 주야구분, 2026-12-02 작업장·공정 추가)의 진행 중 작업지시
+  -- 2026-12-02 작업지시 = 작업조 + 품목 (생산품이 바뀌면 이전 품목을 작업완료하고 새 작업지시) → 진행 중(ING) 작업지시를 완료
   SET _$DONEINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
                        WHERE PRDINS.LINECD = $LINECD
                          AND PRDINS.PRCCD = $PRCCD
                          AND PRDINS.EQMCD = $EQMCD
                          AND PRDINS.INSDATE = $WORKSDAY
                          AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
-                       ORDER BY PRDINS.PRDINSKEY LIMIT 1);
+                         AND PRDINS.WORKSTT <> 'END'
+                       ORDER BY PRDINS.PRDINSKEY DESC LIMIT 1);
 
   IF IFNULL(_$DONEINSKEY, '') = '' THEN
-    CALL COMERR(CONCAT('이 작업조에 등록된 실적이 없습니다. 실적등록 후 작업완료하세요.'
-                      , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
-    LEAVE PROC;
-  END IF;
-
-  IF (SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$DONEINSKEY) = 'END' THEN
-    CALL COMERR(CONCAT('이미 작업완료된 작업조입니다.'
-                      , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
+    IF EXISTS (SELECT 1 FROM PRDINS
+                WHERE PRDINS.LINECD = $LINECD AND PRDINS.PRCCD = $PRCCD AND PRDINS.EQMCD = $EQMCD
+                  AND PRDINS.INSDATE = $WORKSDAY AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')) THEN
+      CALL COMERR(CONCAT('이미 작업완료되었습니다. 새 생산품은 실적등록 후 작업완료하세요.'
+                        , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
+    ELSE
+      CALL COMERR(CONCAT('이 작업조에 등록된 실적이 없습니다. 실적등록 후 작업완료하세요.'
+                        , '\n- 작업일: ', $WORKSDAY, ' ', IF($DNTP = 'PP161102N', '야간', '주간')));
+    END IF;
     LEAVE PROC;
   END IF;
 
@@ -999,23 +1007,29 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
 -- ****************************************************************************
 WHEN 'LIST_SHIFT' THEN  -- 2026-12-01 이 작업조(라인 + 작업시작일 + 주야구분)에 등록된 실적의 총 양품·불량수량, 실적 불량 목록 (불량실적 탭)
 
-  SET _$DONEINSKEY = IFNULL((SELECT PRDINS.PRDINSKEY FROM PRDINS
-                              WHERE PRDINS.LINECD = $LINECD   -- 2026-12-02 작업조에 작업장·공정 추가
-                                AND PRDINS.PRCCD = $PRCCD
-                                AND PRDINS.EQMCD = $EQMCD
-                                AND PRDINS.INSDATE = $WORKSDAY
-                                AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
-                              ORDER BY PRDINS.PRDINSKEY LIMIT 1), '');
+  -- 2026-12-02 작업지시 = 작업조 + 품목 (생산품이 바뀌면 작업지시가 여러 건) → 작업조의 작업지시 전부로 집계
+  DROP TEMPORARY TABLE IF EXISTS TEMP_SHIFTINS;
+  CREATE TEMPORARY TABLE TEMP_SHIFTINS AS
+    SELECT PRDINS.PRDINSKEY, PRDINS.WORKSTT
+      FROM PRDINS
+     WHERE PRDINS.LINECD = $LINECD   -- 2026-12-02 작업조에 작업장·공정 추가
+       AND PRDINS.PRCCD = $PRCCD
+       AND PRDINS.EQMCD = $EQMCD
+       AND PRDINS.INSDATE = $WORKSDAY
+       AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY');
+
+  -- 작업완료 여부: 진행 중 작업지시가 있으면 ING, 모두 완료면 END, 없으면 ''
+  SET _$DONEINSKEY = IFNULL((SELECT IF(SUM(TEMP_SHIFTINS.WORKSTT <> 'END') > 0, 'ING', 'END') FROM TEMP_SHIFTINS
+                              HAVING COUNT(*) > 0), '');
 
   -- 0. 총 양품·불량수량, 실적 건수, 작업완료 여부
   SELECT IFNULL(SUM(PRDRST.GOODQTY), 0) AS SUMGOOD
        , IFNULL(SUM(PRDRST.BADQTY), 0) AS SUMBAD
        , COUNT(PRDRST.PRDRSTKEY) AS RSTCNT
-       , IFNULL((SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$DONEINSKEY), '') AS WORKSTT
+       , _$DONEINSKEY AS WORKSTT
     FROM PRDRST
    INNER JOIN PRDWORK ON PRDWORK.PRDWORKKEY = PRDRST.PRDWORKKEY
-   WHERE PRDWORK.PRDINSKEY = _$DONEINSKEY
-     AND _$DONEINSKEY <> '';
+   INNER JOIN TEMP_SHIFTINS ON TEMP_SHIFTINS.PRDINSKEY = PRDWORK.PRDINSKEY;
 
   -- 1. 실적 불량 목록 (실적에 반영된 불량)
   SELECT IFNULL(PRDRSTLOT.LOTKEY, '') AS LOTKEY
@@ -1028,11 +1042,12 @@ WHEN 'LIST_SHIFT' THEN  -- 2026-12-01 이 작업조(라인 + 작업시작일 + �
     FROM PRDRSTBAD
    INNER JOIN PRDRST ON PRDRST.PRDRSTKEY = PRDRSTBAD.PRDRSTKEY
    INNER JOIN PRDWORK ON PRDWORK.PRDWORKKEY = PRDRST.PRDWORKKEY
+   INNER JOIN TEMP_SHIFTINS ON TEMP_SHIFTINS.PRDINSKEY = PRDWORK.PRDINSKEY   -- 2026-12-02 작업조의 작업지시 전부
     LEFT JOIN PRDRSTLOT ON PRDRSTLOT.PRDRSTKEY = PRDRST.PRDRSTKEY
     LEFT JOIN MSTBAD ON MSTBAD.BADCD = PRDRSTBAD.BADCD
-   WHERE PRDWORK.PRDINSKEY = _$DONEINSKEY
-     AND _$DONEINSKEY <> ''
    ORDER BY PRDRST.RSTTIME, PRDRSTBAD.BADCD, PRDRSTBAD.BADDETAIL;
+
+  DROP TEMPORARY TABLE IF EXISTS TEMP_SHIFTINS;
 
 -- ****************************************************************************
 WHEN 'CHK_DUE' THEN  -- 2026-12-01 자주검사 등록 알림: 선택된 라인·생산품의 자주검사 중 한 작업조에 여러 번 하는 항목의 미등록
@@ -1133,21 +1148,18 @@ WHEN 'WORK_DONE' THEN  -- 2026-12-01 작업완료 (CHK_DONE 확인 뒤 호출): 
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-02 작업조의 진행 중(ING) 작업지시 (작업지시 = 작업조 + 품목, 생산품이 바뀌면 이전 품목을 작업완료)
   SET _$DONEINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
                        WHERE PRDINS.LINECD = $LINECD   -- 2026-12-02 작업조에 작업장·공정 추가
                          AND PRDINS.PRCCD = $PRCCD
                          AND PRDINS.EQMCD = $EQMCD
                          AND PRDINS.INSDATE = $WORKSDAY
                          AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
-                       ORDER BY PRDINS.PRDINSKEY LIMIT 1);
+                         AND PRDINS.WORKSTT <> 'END'
+                       ORDER BY PRDINS.PRDINSKEY DESC LIMIT 1);
 
   IF IFNULL(_$DONEINSKEY, '') = '' THEN
-    CALL COMERR('이 작업조에 등록된 실적이 없습니다. 실적등록 후 작업완료하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF (SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$DONEINSKEY) = 'END' THEN
-    CALL COMERR('이미 작업완료된 작업조입니다.');
+    CALL COMERR('진행 중인 작업이 없습니다. 실적등록 후 작업완료하세요. (이미 작업완료했을 수 있습니다)');
     LEAVE PROC;
   END IF;
 
@@ -1758,7 +1770,24 @@ WHEN 'LIST_REMAIN' THEN  -- 공정이동표 잔량발행: 실적로트가 사용
 -- 공정이동표 (작업완료 후 양품로트·불량로트 각 1장, 양식 TMLPRINT.PRD_1)
 --   $PRINTTP = 'REMAIN' 이면 자재투입창고(04S111_N)·재공품창고(04S131_N, 반제품) 자재로트의 현재고로 출력 (공정이동표 발행 팝업의 잔량발행)
 -- ****************************************************************************
-WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표
+WHEN 'LIST_MOVE_BAD' THEN  -- 2026-12-02 실적로트의 불량유형(불량코드)별 불량수량 (불량 공정이동표를 유형별로 한 장씩)
+  --   불량유형 = 불량명-중분류명. 불량상세가 달라도 같은 불량코드면 한 줄
+  SELECT
+      PRDRSTBAD.BADCD
+    , CONCAT(IFNULL(MSTBAD.BADNM, PRDRSTBAD.BADCD), IFNULL(CONCAT('-', NULLIF(GPCD('QM220', MSTBAD.BADTP2), '')), '')) AS BADTYPENM
+    , SUM(PRDRSTBAD.BADQTY) AS BADQTY
+  FROM PRDRSTLOT
+  INNER JOIN PRDRSTBAD
+    ON PRDRSTBAD.PRDRSTKEY = PRDRSTLOT.PRDRSTKEY
+  LEFT JOIN MSTBAD
+    ON MSTBAD.BADCD = PRDRSTBAD.BADCD
+  WHERE PRDRSTLOT.LOTKEY = $LOTKEY
+  GROUP BY PRDRSTBAD.BADCD, MSTBAD.BADNM, MSTBAD.BADTP2
+  HAVING SUM(PRDRSTBAD.BADQTY) > 0
+  ORDER BY PRDRSTBAD.BADCD;
+
+-- ****************************************************************************
+WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표 (2026-12-02 $PRINTTP = 'BAD' + $BADCD 면 그 불량유형의 불량 공정이동표)
 
   IF $LOTKEY = '' THEN
     CALL COMERR('실적로트번호가 없습니다.');
@@ -1789,6 +1818,7 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표
       , FORMAT(COMLOT.LOTQTY, 0) AS GOODQTY
       , '0' AS BADQTY
       , '' AS BADTPNM
+      , '' AS BADTYPENM
       , IFNULL((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP() LIMIT 1), CALLEMP()) AS PRINTEMPNM
       , CALLTIME() AS PRINTTIME
     FROM COMLOT
@@ -1828,12 +1858,21 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표
     , IFNULL(MSTLINE_EQM.EQMNM, '') AS EQMNM
     , IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM
     , FORMAT(PRDRSTLOT.LOTQTY, 0) AS GOODQTY
-    , FORMAT(PRDRSTLOT.BADQTY, 0) AS BADQTY
+    -- 2026-12-02 불량유형별 출력($PRINTTP = 'BAD', $BADCD): 그 불량코드의 불량수량·대분류, 불량유형 = 불량명-중분류명
+    , IF($PRINTTP = 'BAD' AND IFNULL($BADCD, '') <> ''
+       , FORMAT(IFNULL((SELECT SUM(PRDRSTBAD.BADQTY) FROM PRDRSTBAD
+                         WHERE PRDRSTBAD.PRDRSTKEY = PRDRST.PRDRSTKEY AND PRDRSTBAD.BADCD = $BADCD), 0), 0)
+       , FORMAT(PRDRSTLOT.BADQTY, 0)) AS BADQTY
     , IFNULL((SELECT GROUP_CONCAT(DISTINCT GPCD('QM210', MSTBAD.BADTP1) ORDER BY MSTBAD.BADTP1 SEPARATOR ', ')
                 FROM PRDRSTBAD
                 INNER JOIN MSTBAD
                   ON MSTBAD.BADCD = PRDRSTBAD.BADCD
-                WHERE PRDRSTBAD.PRDRSTKEY = PRDRST.PRDRSTKEY), '') AS BADTPNM
+                WHERE PRDRSTBAD.PRDRSTKEY = PRDRST.PRDRSTKEY
+                  AND ($PRINTTP <> 'BAD' OR IFNULL($BADCD, '') = '' OR PRDRSTBAD.BADCD = $BADCD)), '') AS BADTPNM
+    , IF($PRINTTP = 'BAD' AND IFNULL($BADCD, '') <> ''
+       , IFNULL((SELECT CONCAT(MSTBAD.BADNM, IFNULL(CONCAT('-', NULLIF(GPCD('QM220', MSTBAD.BADTP2), '')), ''))
+                   FROM MSTBAD WHERE MSTBAD.BADCD = $BADCD), $BADCD)
+       , '') AS BADTYPENM
     , IFNULL((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP() LIMIT 1), CALLEMP()) AS PRINTEMPNM
     , CALLTIME() AS PRINTTIME
   FROM PRDRSTLOT
@@ -2038,6 +2077,7 @@ WHEN 'DEL_RST' THEN  -- 실적삭제 (실적로트 = $LOTKEY). 실적로트(양�
   END IF;
 
   -- 2026-12-01 작업지시는 작업조당 1건이라, 이 작업지시에 다른 실적(작업이력)이 없을 때만 같이 지움 (아니면 '')
+  --   (2026-12-02 작업지시 = 작업조 + 품목이 되어도 그대로: 이 실적의 작업지시(그 품목)에 남은 실적이 없을 때만)
   SET _$DONEINSKEY = IF(EXISTS (SELECT 1 FROM PRDWORK
                                  WHERE PRDWORK.PRDINSKEY = _$PRDINSKEY
                                    AND PRDWORK.PRDWORKKEY <> _$PRDWORKKEY), '', _$PRDINSKEY);

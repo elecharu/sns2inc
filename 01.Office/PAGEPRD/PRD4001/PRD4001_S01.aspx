@@ -13,7 +13,8 @@
         <%-- 2026-11-30 창고: 2공장 사용 중인 창고 전체 (외주처 창고 포함, 공장 콤보와 상관없이) --%>
         <Its:combo runat="server" Label="창고" Field="WARECD" ID="sdiv1_find_WARECD" GPCD="*WARECD_FAC2_ALL" InputWidth="120"/>
         <Its:text runat="server" Label="LOT번호(*)" Field="LOTKEY" ID="txt_LOTKEY"/>
-        <Its:text runat="server" Label="관리번호(*)" Field="KEYWORD" ID="sdiv1_text_KEYWORD"/>
+        <%-- 2026-12-02 관리번호 → 키워드 (품목코드·품명·로트번호에 포함) --%>
+        <Its:text runat="server" Label="키워드(*)" Field="KEYWORD" ID="sdiv1_text_KEYWORD"/>
         <Its:newline runat="server" />
         <Its:combo runat="server" Label="공장" ID="sdiv1_combo_FACTORYCD" Field="FACTORYCD" GPCD="*FACTORYCD" InputWidth="120"/>
         <Its:find runat="server" Label="품목" Field="ITEMID" ID="sdiv1_find_ITEMID" InputWidth="120" NameWidth="120" GPCD="ITEMID" LabelWidth="91"/>       

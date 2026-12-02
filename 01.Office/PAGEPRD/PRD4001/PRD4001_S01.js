@@ -80,14 +80,17 @@ function erpLoad(factorycd) {
     });
 }
 
-/* 조회조건에 맞는 ERP 로트만 남기기. ERP 에는 관리번호·안전재고가 없으므로 그 조건이 있으면 ERP 는 제외 */
+/* 조회조건에 맞는 ERP 로트만 남기기. ERP 에는 안전재고가 없으므로 그 조건이 있으면 ERP 는 제외
+   2026-12-02 키워드: 품목코드·품명·로트번호에 포함 (MES 프로시저와 같은 조건) */
 function erpFilter(rows, itemId, lotKey, itemCg, keyword, condition) {
-    if (keyword != '' || condition) return [];
+    if (condition) return [];
+    var kw = keyword.toUpperCase();
     return rows.filter(function (r) {
         return r.LOTQTY > 0
             && (itemCg == '' || r.ITEMCG.indexOf(itemCg) > -1)
             && (itemId == '' || r.ITEMID.indexOf(itemId) > -1)
-            && (lotKey == '' || r.LOTKEY.toUpperCase().indexOf(lotKey.toUpperCase()) > -1);
+            && (lotKey == '' || r.LOTKEY.toUpperCase().indexOf(lotKey.toUpperCase()) > -1)
+            && (kw == '' || r.ITEMCD.toUpperCase().indexOf(kw) > -1 || r.ITEMNM.toUpperCase().indexOf(kw) > -1 || r.LOTKEY.toUpperCase().indexOf(kw) > -1);
     });
 }
 
