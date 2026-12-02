@@ -17,6 +17,7 @@ namespace TMLPRINT
         public MTR_1_DOC(DataRow dr, DataSet ds)
         {
             InitializeComponent();
+            this.xrPictureBox1.Image = RptKit.FitImage(this.xrPictureBox1.Image, this.xrPictureBox1.WidthF, this.xrPictureBox1.HeightF);   // 2026-12-02 화면 배율 PC 에서 로고가 커져 잘리는 것 방지 (출하 SAL_1 과 같게)
 
             this.DataSource = ds.Tables[2];
             // 거래명세서 공급자 부분

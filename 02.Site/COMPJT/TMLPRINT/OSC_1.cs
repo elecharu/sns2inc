@@ -31,6 +31,7 @@ namespace TMLPRINT
         public OSC_1(DataSet ds)
         {
             InitializeComponent();
+            this.pic_LOGO.Image = RptKit.FitImage(this.pic_LOGO.Image, this.pic_LOGO.WidthF, this.pic_LOGO.HeightF);   // 2026-12-02 화면 배율 PC 에서 로고가 커져 잘리는 것 방지 (출하 SAL_1 과 같게)
 
             SET_DATA(ds);
         }

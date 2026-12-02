@@ -20,10 +20,8 @@ namespace TML1010
     public partial class R04 : ITSLIB.ItsPageTml
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel();
-        ItsModelPanel MODEL_A1 = new ItsModelPanel();
 
         ItsModelGrid MODEL_G1 = new ItsModelGrid();
-        ItsModelGrid MODEL_G2 = new ItsModelGrid();
         ItsModelPanel MODEL_S2 = new ItsModelPanel();   // [거래명세서 발행] 탭 조회조건
         ItsModelGrid MODEL_G3 = new ItsModelGrid();     // [거래명세서 발행] 탭 거래명세서 목록
         ItsModelPanel MODEL_S3 = new ItsModelPanel();   // [이동내역삭제] 탭 조회조건
@@ -41,13 +39,8 @@ namespace TML1010
             MODEL_S1.InitData();
             MODEL_S1.EventValueChanged += MODEL_S1_EventValueChanged;
 
-            MODEL_A1.Binding(PANEL_A1);
-            MODEL_A1.InitData();
-
             MODEL_G1.Binding(GRID_G1);
             MODEL_G1.InitData();
-
-            MODEL_G2.Binding(GRID_G2);
 
             MODEL_S2.Binding(PANEL_S2);
             MODEL_S2.InitData();
@@ -92,7 +85,6 @@ namespace TML1010
             MODEL_S3.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S1.SetValue("SCANLOT", "");
 
-            PANEL_A1.Close();
             txt_BARCODE.Focus();
         }
 
@@ -356,23 +348,6 @@ namespace TML1010
 
                 ShowMessageBox(commandName, MODEL_S1.GetText("MOVEDATE") + " 일자로 LOT " + MODEL_G1.Rows.Count + "개, 총 " + totQty.ToString("#,0") + " 을(를) 외주간이동 하시겠습니까?");
             }
-            // 취소 (등록 직후 팝업에서)
-            else if (commandName == "MTRCUST_INVOICE_CANCEL")
-            {
-                ShowMessageBox(commandName, "이동 취소 하시겠습니까??");
-                return;
-            }
-            // 거래명세표 출력 (재출력)
-            else if (commandName == "MTRCUST_INVOICE_PRINT")
-            {
-                if (MODEL_A1.GetText("INVOICEKEY") == "")
-                {
-                    ShowMessageBox("", "출력할 거래명세서가 없습니다.");
-                    return;
-                }
-
-                PrintInvoice(MODEL_A1.GetText("INVOICEKEY"));
-            }
         }
 
         public override void EventMessageResult(string commandName)
@@ -381,27 +356,8 @@ namespace TML1010
 
             if (EventMessageHistory(commandName)) return;
 
-            // 취소
-            if (commandName == "MTRCUST_INVOICE_CANCEL")
-            {
-                ItsMaria.Set("TML1010_R01", "DEL_MTRCUSTLOT");
-
-                ItsMaria.AddModel(MODEL_A1);
-
-                DataSet ds = ItsMaria.Call();
-
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                PANEL_A1.Close();
-                MODEL_G1.Clear();
-                txt_BARCODE.Focus();
-            }
             // 등록
-            else if (commandName == "MOVE_LOT")
+            if (commandName == "MOVE_LOT")
             {
                 ItsMaria.Set("TML1010_R04", "MOVE_LOT");
                 ItsMaria.AddOne("MOVEDATE", MODEL_S1.GetValue("MOVEDATE"));
@@ -424,19 +380,11 @@ namespace TML1010
                     return;
                 }
 
-                MODEL_A1.SetValue("INVOICEKEY", ds.Tables[0].Rows[0]["INVOICEKEY"]);
-                MODEL_A1.SetValue("OUTDATE", ds.Tables[0].Rows[0]["MOVEDATE"]);
-                MODEL_A1.SetValue("INDATE", ds.Tables[0].Rows[0]["INDATE"]);
-                MODEL_A1.SetValue("OUTCUSTCD", ds.Tables[0].Rows[0]["OUTCUSTCD"]);
-                MODEL_A1.SetValue("INCUSTCD", ds.Tables[0].Rows[0]["INCUSTCD"]);
-                MODEL_G2.SetData(ds.Tables[0]);
-
-                PANEL_A1.Show();
-
                 string invoiceKey = ItsData.GetText(ds.Tables[0], 0, "INVOICEKEY");
 
                 MODEL_G1.Clear();
                 MODEL_S1.SetValue("SCANLOT", "");
+                txt_BARCODE.Focus();
 
                 // 등록 직후 거래명세서 출력
                 PrintInvoice(invoiceKey);
@@ -506,17 +454,6 @@ namespace TML1010
             catch (Exception ex)
             {
                 ShowMessageBox("", "이동은 등록되었으나 거래명세서 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-            }
-        }
-
-        public override void EventPopClose(string panelName)
-        {
-            base.EventPopClose(panelName);
-
-            if (panelName == "PANEL_A1")
-            {
-                MODEL_G1.Clear();
-                txt_BARCODE.Focus();
             }
         }
     }

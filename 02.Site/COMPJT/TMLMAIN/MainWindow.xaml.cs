@@ -428,6 +428,35 @@ namespace TMLMAIN
             // this.Topmost = false;
         }
 
+        // 2026-12-02 [□] 창 모드 ↔ 최대화
+        private void ICON_MAX_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) return;
+            e.Handled = true;   // 제목줄 끌기(TITLE_BAR_MouseLeftButtonDown)로 넘어가지 않게
+
+            ToggleMaximize();
+        }
+
+        // 2026-12-02 제목줄: 더블클릭 = 창 모드 ↔ 최대화, 창 모드에서 끌면 창 옮기기
+        private void TITLE_BAR_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                ToggleMaximize();
+                return;
+            }
+
+            if (this.WindowState == WindowState.Normal)
+            {
+                try { this.DragMove(); } catch (InvalidOperationException) { }   // 마우스를 이미 뗐으면 무시
+            }
+        }
+
+        private void ToggleMaximize()
+        {
+            this.WindowState = this.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+
         private void ICON_CLOSE_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;

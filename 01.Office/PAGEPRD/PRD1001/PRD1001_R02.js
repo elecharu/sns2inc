@@ -164,6 +164,9 @@ ItsPage.Load = function () {
     var $grid = ItsGrid.Get('grid1');
     $grid.columns.moveElement($grid.getColumn('isRowCheck').index, $grid.getColumn('SUM_PLAN').index);
 
+    // 2026-12-02 작업장 ~ 1S수량 까지 고정 (좌우 스크롤해도 보임). 체크박스 칸을 옮긴 뒤라 1S수량 위치로 센다
+    $grid.frozenColumns = $grid.getColumn('ONESQTY').index + 1;
+
     ItsCombo.SetValue('sdiv1_cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
 };
 /**********************************************************************************************************************************************************/
@@ -297,8 +300,11 @@ ItsButton.EventSave = function () {
 }
 
 /**********************************************************************************************************************************************************/
+var ADDPLAN_ROW = -1;   // 2026-12-02 [추가] 를 누른 줄 (등록 때 선택된 줄이 아니라 이 줄의 품목·라인으로 저장)
+
 ItsGrid.Event('grid1').onButtonClick = function (rowindex, field) {
     if (field == 'OPENPOP_ADDPLAN') {
+        ADDPLAN_ROW = rowindex;
         ItsMonth.SetValue('month_ADDMONTH', ItsDateRange.GetValueFrom('dateR').substr(0, 7));
         ItsPop.Open('pop_ADDPLAN');
     }
@@ -381,52 +387,64 @@ ItsButton.Event('btn_INPUT_ONESQTY').onClick = function () {
 }
 
 // 계획정지 입력
+// 2026-12-02 체크한 줄의 남은 일자 전부 → 그리드에서 선택한 셀 범위에만 (사용자 지시)
+//   일자 칸(PLAN_n_DAY / PLAN_n_NIGHT)만, 숨긴 칸·읽기 전용 칸(지난 일자, 근무시간 없는 날)은 건너뜀
+//   저장은 체크한 줄만 하므로 계획정지를 넣은 줄은 체크하고 주간합계를 다시 계산
 ItsButton.Event('btn_INPUT_PLANSTOP').onClick = function () {
-    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-        if (ItsGrid.IsChecked('grid1', i)) {
-            for (var j = 0; j < 31; j++) {
-                // 2026-11-30 지난 일자(오늘 이전)는 건너뜀
-                if (IS_PAST_PLANDAY(j))
-                    continue;
+    var $grid = ItsGrid.Get('grid1');
+    var sel = $grid.selection;
 
-                // 주간
-                var field_PLAN_DAY = 'PLAN_' + (j + 1) + '_DAY';
+    if (ItsGrid.Length('grid1') == 0 || sel == null || sel.row < 0 || sel.col < 0) {
+        ItsMsg.Alert('계획정지를 넣을 일자 칸을 선택하세요.');
+        return;
+    }
 
-                if (ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', field_PLAN_DAY)].visible) {
-                    var field_WORKTIME_DAY = 'WORKTIME_' + (j + 1) + '_DAY';
-                    var WORKTIME_DAY = ItsGrid.GetValue('grid1', i, field_WORKTIME_DAY);
+    var row1 = Math.min(sel.row, sel.row2), row2 = Math.max(sel.row, sel.row2);
+    var col1 = Math.min(sel.col, sel.col2), col2 = Math.max(sel.col, sel.col2);
+    var planField = /^PLAN_\d+_(DAY|NIGHT)$/;
+    var CNT = 0;
 
-                    if (WORKTIME_DAY > 0) {
-                        ItsGrid.SetValue('grid1', i, field_PLAN_DAY, '계획정지');
-                    }
-                }
-                
-                // 야간
-                var field_PLAN_NIGHT = 'PLAN_' + (j + 1) + '_NIGHT';
+    for (var i = row1; i <= row2; i++) {
+        var rowCnt = 0;
 
-                if (ItsGrid.Get('grid1').columns[ItsGrid.$colIndex('grid1', field_PLAN_NIGHT)].visible) {
-                    var field_WORKTIME_NIGHT = 'WORKTIME_' + (j + 1) + '_NIGHT';
-                    var WORKTIME_NIGHT = ItsGrid.GetValue('grid1', i, field_WORKTIME_NIGHT);
+        for (var c = col1; c <= col2; c++) {
+            var col = $grid.columns[c];
+            if (!col || !planField.test(col.binding) || !col.visible || col.isReadOnly)
+                continue;
 
-                    if (WORKTIME_NIGHT > 0) {
-                        ItsGrid.SetValue('grid1', i, field_PLAN_NIGHT, '계획정지');
-                    }
-                }
-            }
+            ItsGrid.SetValue('grid1', i, col.binding, '계획정지');
+            rowCnt++;
+        }
 
+        if (rowCnt > 0) {
+            ItsGrid.CheckRow('grid1', i);
             SUM_WEEKPLAN(i); // 주간생산계획 합계 계산
+            CNT += rowCnt;
         }
     }
+
+    if (CNT == 0) {
+        ItsMsg.Alert('계획정지를 넣을 일자 칸을 선택하세요.\n(지난 일자·근무시간 없는 날은 넣을 수 없습니다.)');
+        return;
+    }
+
+    $grid.refresh();
 }
 
 // 생산계획 추가
 ItsButton.Event('btn_ADDPLAN').onClick = function () {
+    if (ADDPLAN_ROW < 0 || ADDPLAN_ROW >= ItsGrid.Length('grid1')) {
+        ItsMsg.Alert('추가할 줄의 [추가] 버튼을 다시 눌러주세요.');
+        return;
+    }
+    var row = ADDPLAN_ROW;
+
     ItsMsg.Confirm("추가생산계획을 [등록] 하시겠습니까?", function () {
         var maria = new ItsMaria('PRD1001_R02', 'ADDPLAN');
 
         maria.AddPanel('pdiv1');
-        maria.AddParam('ITEMID', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'ITEMID'));
-        maria.AddParam('EQMCD', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'EQMCD'));
+        maria.AddParam('ITEMID', ItsGrid.GetValue('grid1', row, 'ITEMID'));   // [추가] 를 누른 줄
+        maria.AddParam('EQMCD', ItsGrid.GetValue('grid1', row, 'EQMCD'));
 
         maria.CallProc();
 

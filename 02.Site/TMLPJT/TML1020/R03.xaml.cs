@@ -137,6 +137,19 @@ namespace TML1020
         {
             if (commandName != "DEL_MOVE") return false;
 
+            // 2026-12-02 ERP 에서 이미 생산투입·출하된 이동은 취소 불가 : ERP 프로시저 MES_SAUPJANG_CANCEL_CHECK 로 체크한 LOT 전부 확인한 뒤에 삭제
+            for (int i = 0; i < MODEL_G2.ModelCount; i++)
+            {
+                if (!MODEL_G2.IsChecked(i)) continue;
+
+                string erpMsg = ErpCancelCheck(MODEL_G2.GetText(i, "GROUPKEY"), MODEL_G2.GetText(i, "LOTKEY"));
+                if (erpMsg != "")
+                {
+                    ShowMessageBox("", erpMsg + "\n- 로트번호: " + MODEL_G2.GetText(i, "LOTKEY"));
+                    return true;
+                }
+            }
+
             ItsMaria.Set("TML1020_R03", "DEL_MOVE");
             for (int i = 0; i < MODEL_G2.ModelCount; i++)
             {
@@ -156,6 +169,64 @@ namespace TML1020
             ShowMessageBox("", "삭제되었습니다. (" + ItsData.GetText(ds.Tables[0], 0, "DELCNT") + "건)");
             SearchMove();
             return true;
+        }
+        // 2026-12-02 사업장 간 이동 LOT 1건 취소 가능 여부를 ERP 에 확인 (ERP MS-SQL 프로시저 MES_SAUPJANG_CANCEL_CHECK)
+        //   @FAC_CD = 보내는 공장 '07'(2공장), @MES_MOV_NO = MES 이동번호(ERP 로 송신한 MOVENO), @MES_MOV_SQ = 이동순번(송신한 MOVESEQ), @RESULT = 'TRUE'(취소 가능) / 'FALSE'(불가)
+        //   ERP 로 아직 송신하지 않은 이동(IF_YN 이 Y 아님)은 ERP 가 모르므로 확인 없이 취소 가능. ERP 접속 정보는 공통코드 ERPDB / STOCK (재고조회와 같음)
+        //   취소 가능이면 "", 아니면 사유 문구를 돌려줌 (ERP 접속·확인 실패도 안전하게 취소 불가 처리)
+        private string ErpCancelCheck(string groupKey, string lotKey)
+        {
+            ItsMaria.Set("TML1020_R03", "LIST_ERP_MOVENO");
+            ItsMaria.AddOne("GROUPKEY_LIST", groupKey);
+            ItsMaria.AddOne("LOTKEY_LIST", lotKey);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError) return ItsMaria.ErrMessage;
+            if (ds.Tables[0].Rows.Count == 0) return "";
+            if (ItsData.GetText(ds.Tables[0], 0, "IF_YN") != "Y") return "";
+
+            string moveNo = ItsData.GetText(ds.Tables[0], 0, "MOVENO");
+            int moveSeq;
+            if (!int.TryParse(ItsData.GetText(ds.Tables[0], 0, "MOVESEQ"), out moveSeq)) moveSeq = 0;
+
+            DataSet dsConn = ItsMaria.Query("SELECT REF01, REF02, REF03, REF04, REF05 FROM COMTYPE WHERE GPCD = 'ERPDB' AND TPCD = 'STOCK' AND USEYN = 'Y' LIMIT 1;");
+            if (dsConn == null || dsConn.Tables.Count == 0 || dsConn.Tables[0].Rows.Count == 0 || dsConn.Tables[0].Rows[0]["REF01"].ToString() == "")
+            {
+                return "ERP 접속 정보가 없어 취소 가능 여부를 확인할 수 없습니다. (공통코드 ERPDB / STOCK)";
+            }
+            DataRow c = dsConn.Tables[0].Rows[0];
+            string port = c["REF02"].ToString() == "" ? "1433" : c["REF02"].ToString();
+            string connStr = "Data Source=" + c["REF01"] + "," + port + ";Initial Catalog=" + c["REF03"] + ";User ID=" + c["REF04"] + ";Password=" + c["REF05"] + ";Connect Timeout=15;";
+
+            try
+            {
+                using (System.Data.SqlClient.SqlConnection conn = new System.Data.SqlClient.SqlConnection(connStr))
+                {
+                    conn.Open();
+                    using (System.Data.SqlClient.SqlCommand cmd = new System.Data.SqlClient.SqlCommand("MES_SAUPJANG_CANCEL_CHECK", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 30;
+                        cmd.Parameters.AddWithValue("@FAC_CD", "07");
+                        cmd.Parameters.AddWithValue("@MES_MOV_NO", moveNo);
+                        cmd.Parameters.AddWithValue("@MES_MOV_SQ", moveSeq);
+                        System.Data.SqlClient.SqlParameter result = new System.Data.SqlClient.SqlParameter("@RESULT", SqlDbType.VarChar, 5);
+                        result.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(result);
+                        cmd.ExecuteNonQuery();
+
+                        if (Convert.ToString(result.Value).Trim().ToUpper() != "TRUE")
+                        {
+                            return "ERP 에서 이미 사용(생산투입·출하)된 이동이라 취소할 수 없습니다.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return "ERP 취소 가능 여부 확인에 실패했습니다. 잠시 후 다시 시도하세요.\n" + ex.Message;
+            }
+
+            return "";
         }
         // ===== [재발행] 탭 : 이동 건 조회 / 재고이동표 재발행 (프로시저 TML1020_R03 LIST_MOVE_GROUP, PRINT_MOVE) 2026-11-27 =====
         private void SearchReprint()

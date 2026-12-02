@@ -10,7 +10,14 @@
         Icon="icon_tml.ico"
         mc:Ignorable="d" 
         WindowState="Maximized"
-        WindowStyle="None">
+        WindowStyle="None"
+        ResizeMode="CanResizeWithGrip"
+        Width="1200" Height="630" MinWidth="600" MinHeight="315"
+        WindowStartupLocation="CenterScreen"
+        Background="#141622">
+    <!-- 2026-12-02 창 크기 조절: 처음엔 최대화, [□] 버튼·제목줄 더블클릭으로 창 모드 ↔ 최대화,
+         창 모드에서는 제목줄을 끌어 옮기고 가장자리·오른쪽 아래 손잡이로 크기 조절.
+         화면은 600×315 로 그린 것을 비율 유지(Uniform)로 늘리고 줄임, 남는 가장자리는 창 배경색 -->
     <Window.Resources>
          <ResourceDictionary>
 
@@ -126,7 +133,7 @@
         
     </Window.Resources>
  
-    <Viewbox Stretch="Fill">
+    <Viewbox Stretch="Uniform">
         <Grid Width="600" Height="315">
             <DockPanel x:Name="DOCK_MAIN" Background="White" Margin="0">
 
@@ -135,7 +142,8 @@
 
                 <!-- 상단 타이틀 -->
                 <DockPanel x:Name="DOCK_TITLE" DockPanel.Dock="Top" Background="#141622">
-                    <DockPanel Width="600" DockPanel.Dock="Top" Height="21">
+                    <DockPanel Width="600" DockPanel.Dock="Top" Height="21" Background="Transparent"
+                               MouseLeftButtonDown="TITLE_BAR_MouseLeftButtonDown">
 
                         <Label x:Name="LABEL_TITLE_MAIN" Content=" S&amp;S 2공장 MES 현장 프로그램 " 
                                FontSize="7" Margin="5 0 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White"/>
@@ -147,7 +155,13 @@
                             <Line X1="3" Y1="3" X2="7" Y2="7" Stroke="White" StrokeThickness="1"></Line>
                             <Line X1="3" Y1="7" X2="7" Y2="3" Stroke="White" StrokeThickness="1"></Line>
                         </Canvas>
-                        <Canvas x:Name="ICON_MIN" DockPanel.Dock="Right" Width="11" Height="10" 
+                        <!-- 2026-12-02 창 모드 ↔ 최대화 -->
+                        <Canvas x:Name="ICON_MAX" DockPanel.Dock="Right" Width="11" Height="10"
+                                Style="{DynamicResource TopMenuIcon}"
+                                MouseDown="ICON_MAX_MouseDown">
+                            <Rectangle Canvas.Left="3" Canvas.Top="2.5" Width="5" Height="5" Stroke="White" StrokeThickness="0.8"></Rectangle>
+                        </Canvas>
+                        <Canvas x:Name="ICON_MIN" DockPanel.Dock="Right" Width="11" Height="10"
                                 Style="{DynamicResource TopMenuIcon}"
                                 MouseDown="ICON_MIN_MouseDown">
                             <Line X1="3" Y1="7" X2="9" Y2="7" Stroke="White" StrokeThickness="1"></Line>

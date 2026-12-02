@@ -421,7 +421,9 @@
             //
             // C_LINENM
             //
-            this.C_LINENM.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.C_LINENM.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] {
+            new DevExpress.XtraReports.UI.XRBinding("Text", null, "CUSTNM")});
+            this.C_LINENM.Font =new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.C_LINENM.Name = "C_LINENM";
             this.C_LINENM.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 0, 0, 100F);
             this.C_LINENM.StylePriority.UseFont = false;
@@ -626,7 +628,9 @@
             //
             // D_LINENM
             //
-            this.D_LINENM.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.D_LINENM.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] {
+            new DevExpress.XtraReports.UI.XRBinding("Text", null, "CUSTNM")});
+            this.D_LINENM.Font =new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.D_LINENM.Name = "D_LINENM";
             this.D_LINENM.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 0, 0, 100F);
             this.D_LINENM.StylePriority.UseFont = false;

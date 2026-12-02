@@ -1945,7 +1945,18 @@ namespace TML2010
                 }
 
                 PANEL_A4.Close();
-                EventCommand("LIST_INPUT");
+
+                // 2026-12-02 작업자 목록만 갱신 (LIST_INPUT 전체를 다시 그리면 입력 중인 투입로트 사용량이 지워짐)
+                ItsMaria.Set("TML2010_R01", "LIST_INPUT");
+                ItsMaria.AddModel(MODEL_S1);
+                DataSet dsEmp = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+                MODEL_G2.SetData(dsEmp.Tables[2]);   // 결과셋 2 = 라인 작업자
+                TXT_SCANLOT.SetFocus();
             }
             else if (commandName == "POP_MOVE")
             {   // 공정이동표 발행 팝업 (작업장·공정은 메인에서 선택한 값)

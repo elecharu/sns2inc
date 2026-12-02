@@ -26,11 +26,9 @@ namespace TML1010
     public partial class R07 : ITSLIB.ItsPageTml
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel();
-        ItsModelPanel MODEL_A1 = new ItsModelPanel();
         ItsModelPanel MODEL_A3 = new ItsModelPanel(); // 2026-11-09 정보입력 팝업
 
         ItsModelGrid MODEL_G1 = new ItsModelGrid();
-        ItsModelGrid MODEL_G2 = new ItsModelGrid();
         ItsModelGrid MODEL_G3 = new ItsModelGrid(); // 2026-11-09 BOX 단위 수량 x BOX 수량
         ItsModelGrid MODEL_G4 = new ItsModelGrid(); // 2026-11-10 납품등록 BOX 현황 ([등록] 전까지 화면에만)
         ItsModelPanel MODEL_S2 = new ItsModelPanel(); // 2026-11-19 [납품이력] 탭 조회조건
@@ -47,15 +45,10 @@ namespace TML1010
             MODEL_S1.DefaultValue("EDATE", DateTime.Now);
             MODEL_S1.InitData();
 
-            MODEL_A1.Binding(PANEL_A1);
-            MODEL_A1.InitData();
-
             MODEL_A3.Binding(PANEL_A3);
             MODEL_A3.InitData();
 
             MODEL_G1.Binding(GRID_G1);
-
-            MODEL_G2.Binding(GRID_G2);
 
             MODEL_G3.Binding(GRID_G3);
             MODEL_G3.EventValueChanged += MODEL_G3_EventValueChanged;
@@ -77,7 +70,7 @@ namespace TML1010
         // ===== [납품이력] 탭 : 납품일자 기간의 거래명세서 조회 / 납품 취소 / 재출력 (프로시저 TML1010_R07 LIST_INVOICE, DEL_MTRCUSTLOT) =====
         private void SearchInvoice()
         {
-            ItsMaria.Set("TML1010_R07", "LIST_INVOICE");
+            ItsMaria.Set("TML1010_R07", "LIST_INVOICE_LOT");   // 2026-12-02 LOT 단위
             ItsMaria.AddModel(MODEL_S2);
             ItsMaria.AddOne("INHOUSEYN", (ItsLocalInfo.TMLCUSTCD != "") ? "N" : "Y");
 
@@ -112,14 +105,23 @@ namespace TML1010
             }
             else if (commandName == "PRINT_HIST")
             {
-                int row = MODEL_G5.CurrentIndex;
-                if (row < 0 || MODEL_G5.GetText(row, "INVOICEKEY") == "")
+                // 체크한 LOT (없으면 현재 줄) 의 공정이동표만 재출력
+                Dictionary<string, List<string>> printLots = GetHistLots(true);
+                if (printLots.Count == 0)
                 {
-                    ShowMessageBox("", "재출력할 거래명세서를 선택하세요.");
-                    return true;
+                    int row = MODEL_G5.CurrentIndex;
+                    if (row < 0 || MODEL_G5.GetText(row, "LOTKEY") == "")
+                    {
+                        ShowMessageBox("", "재출력할 LOT 를 선택하세요.");
+                        return true;
+                    }
+                    printLots[MODEL_G5.GetText(row, "INVOICEKEY")] = new List<string> { MODEL_G5.GetText(row, "LOTKEY") };
                 }
 
-                PrintInvoice(MODEL_G5.GetText(row, "INVOICEKEY"));
+                foreach (KeyValuePair<string, List<string>> kv in printLots)
+                {
+                    PrintInvoice(kv.Key, kv.Value);
+                }
                 return true;
             }
             else if (commandName == "CANCEL_HIST")
@@ -131,11 +133,11 @@ namespace TML1010
                 }
                 if (cnt == 0)
                 {
-                    ShowMessageBox("", "납품 취소할 거래명세서를 체크하세요.");
+                    ShowMessageBox("", "삭제할 납품 LOT 를 체크하세요.");
                     return true;
                 }
 
-                ShowMessageBox(commandName, "체크한 거래명세서 " + cnt + "건을 납품 취소하시겠습니까?\n(입고확인이 된 건은 입고도 같이 취소됩니다)");
+                ShowMessageBox(commandName, "체크한 LOT " + cnt + "건을 삭제(납품 취소)하시겠습니까?\n(자재입고확인이 된 납품은 입고취소 후 삭제할 수 있습니다)");
                 return true;
             }
 
@@ -147,37 +149,48 @@ namespace TML1010
         {
             if (commandName != "CANCEL_HIST") return false;
 
+            // 2026-12-02 체크한 LOT 만 삭제 (거래명세서마다 DEL_INVOICE_LOT 호출)
             int cnt = 0;
-            for (int i = 0; i < MODEL_G5.ModelCount; i++)
+            foreach (KeyValuePair<string, List<string>> kv in GetHistLots(true))
             {
-                if (!MODEL_G5.IsChecked(i)) continue;
-
-                ItsMaria.Set("TML1010_R07", "DEL_MTRCUSTLOT");
-                ItsMaria.AddOne("INVOICEKEY", MODEL_G5.GetText(i, "INVOICEKEY"));
+                ItsMaria.Set("TML1010_R07", "DEL_INVOICE_LOT");
+                ItsMaria.AddOne("INVOICEKEY", kv.Key);
+                foreach (string lot in kv.Value)
+                {
+                    ItsMaria.AddList("LOTKEY_LIST", lot);
+                }
                 ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
                     string err = ItsMaria.ErrMessage;
-                    if (cnt > 0) SearchInvoice();   // 앞에서 취소된 건은 목록에서 빠지게
-                    ShowMessageBox("", "[" + MODEL_G5.GetText(i, "INVOICEKEY") + "] " + err);
+                    if (cnt > 0) SearchInvoice();   // 앞에서 삭제된 건은 목록에서 빠지게
+                    ShowMessageBox("", "[" + kv.Key + "] " + err);
                     return true;
                 }
-                cnt++;
+                cnt += kv.Value.Count;
             }
 
-            ShowMessageBox("", "납품 취소되었습니다. (" + cnt + "건)");
+            ShowMessageBox("", "삭제되었습니다. (LOT " + cnt + "건)");
             SearchInvoice();
             return true;
         }
 
-        // 결과 팝업에서 고른 줄의 거래명세서 (등록 한 번에 발주별로 여러 장이 만들어질 수 있음)
-        private void SetSelectedInvoice()
+        // [납품이력] 체크한 LOT 를 거래명세서별로 묶음 (onlyChecked = false 이면 전체)
+        private Dictionary<string, List<string>> GetHistLots(bool onlyChecked)
         {
-            int row = MODEL_G2.CurrentIndex;
-            if (row >= 0 && MODEL_G2.Columns.Contains("INVOICEKEY") && MODEL_G2.GetText(row, "INVOICEKEY") != "")
+            Dictionary<string, List<string>> map = new Dictionary<string, List<string>>();
+            for (int i = 0; i < MODEL_G5.ModelCount; i++)
             {
-                MODEL_A1.SetValue("INVOICEKEY", MODEL_G2.GetText(row, "INVOICEKEY"));
+                if (onlyChecked && !MODEL_G5.IsChecked(i)) continue;
+
+                string key = MODEL_G5.GetText(i, "INVOICEKEY");
+                string lot = MODEL_G5.GetText(i, "LOTKEY");
+                if (key == "" || lot == "") continue;
+
+                if (!map.ContainsKey(key)) map[key] = new List<string>();
+                map[key].Add(lot);
             }
+            return map;
         }
 
         // BOX 현황에 이미 쌓아 둔 이 발주의 수량 합계
@@ -244,7 +257,6 @@ namespace TML1010
             MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
 
-            PANEL_A1.Close();
             PANEL_A3.Close();
         }
 
@@ -423,69 +435,6 @@ namespace TML1010
                 return;
             }
 
-            // 라벨재발행
-            else if (commandName == "LABEL_REPRINT")
-            {
-                ItsMaria.Set("TML1010_R07", "LABEL_REPRINT");
-                ItsMaria.AddOne("LOTKEY", MODEL_G2.GetText(MODEL_G2.CurrentIndex, "LOTKEY"));
-                ItsMaria.AddOne("INWARE", MODEL_G2.GetText(MODEL_G2.CurrentIndex, "INWARE"));
-                DataSet ds = ItsMaria.Call();
-
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                // 라벨출력 필요
-                //ItsBarcode barcode = new ItsBarcode(ItsData.GetText(ds.Tables[0], 0, "LABELCD"));
-
-                //barcode.SetDataTable(ds.Tables[1]);
-                //barcode.PrinterName = ItsPrinter.DefaultPrintName;
-                //barcode.Print(false);
-            }
-            // 납품 취소
-            else if (commandName == "MTRCUST_INVOICE_CANCEL")
-            {
-                SetSelectedInvoice();
-                ShowMessageBox(commandName, "거래명세서 [" + MODEL_A1.GetText("INVOICEKEY") + "] 를 납품 취소 하시겠습니까??");
-                return;
-            }
-            // 거래명세표 출력 (재출력: 거래명세서 + 공정이동표(재고))
-            else if (commandName == "MTRCUST_INVOICE_PRINT")
-            {
-                SetSelectedInvoice();
-                if (MODEL_A1.GetText("INVOICEKEY") == "")
-                {
-                    ShowMessageBox("", "출력할 거래명세서가 없습니다.");
-                    return;
-                }
-
-                PrintInvoice(MODEL_A1.GetText("INVOICEKEY"));
-            }
-            else if (commandName == "POP_MTRCUSTLOT")
-            {
-                ItsMaria.Set("TML1010_R07", "LIST_MTRCUSTLOT");
-                ItsMaria.AddOne("MTRODRKEY", MODEL_G1.GetText(MODEL_G1.CurrentIndex, "MTRODRKEY"));
-                ItsMaria.AddOne("MTRODRSEQ", MODEL_G1.GetText(MODEL_G1.CurrentIndex, "MTRODRSEQ"));
-
-                DataSet ds = ItsMaria.Call();
-
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                MODEL_A1.SetValue("MTRODRKEY", ds.Tables[0].Rows[0]["MTRODRKEY"]);
-                MODEL_A1.SetValue("MTRODRSEQ", ds.Tables[0].Rows[0]["MTRODRSEQ"]);
-                MODEL_A1.SetValue("OUTDATE", ds.Tables[0].Rows[0]["PRDDATE"]);
-                MODEL_A1.SetValue("OUTCUSTCD", ds.Tables[0].Rows[0]["OUTCUSTCD"]);
-                MODEL_A1.SetValue("INCUSTCD", ds.Tables[0].Rows[0]["INCUSTCD"]);
-                MODEL_G2.SetData(ds.Tables[0]);
-
-                PANEL_A1.Show();
-            }
         }
 
         public override void EventMessageResult(string commandName)
@@ -494,27 +443,8 @@ namespace TML1010
 
             if (EventMessageHistory(commandName)) return;
 
-            // 납품 취소
-            if (commandName == "MTRCUST_INVOICE_CANCEL")
-            {
-                ItsMaria.Set("TML1010_R07", "DEL_MTRCUSTLOT");
-
-                ItsMaria.AddModel(MODEL_A1);
-
-                DataSet ds = ItsMaria.Call();
-
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                PANEL_A1.Close();
-
-                EventCommand("LIST_MTRODR");
-            }
             // BOX 현황 비우기
-            else if (commandName == "CLEAR_STAGE")
+            if (commandName == "CLEAR_STAGE")
             {
                 MODEL_G4.Clear();
             }
@@ -543,15 +473,6 @@ namespace TML1010
 
                 MODEL_G4.Clear();
 
-                // 결과 팝업 : 이번에 만든 거래명세서들의 LOT (재출력·납품 취소는 고른 줄의 거래명세서)
-                MODEL_A1.SetValue("INVOICEKEY", ds.Tables[0].Rows[0]["INVOICEKEY"]);
-                MODEL_A1.SetValue("OUTDATE", ds.Tables[0].Rows[0]["PRDDATE"]);
-                MODEL_A1.SetValue("OUTCUSTCD", ds.Tables[0].Rows[0]["OUTCUSTCD"]);
-                MODEL_A1.SetValue("INCUSTCD", ds.Tables[0].Rows[0]["INCUSTCD"]);
-                MODEL_G2.SetData(ds.Tables[0]);
-
-                PANEL_A1.Show();
-
                 // 등록 직후 거래명세서마다 거래명세서 + 공정이동표(재고) 자동 출력
                 List<string> invoiceKeys = new List<string>();
                 foreach (DataRow row in ds.Tables[0].Rows)
@@ -568,7 +489,8 @@ namespace TML1010
 
         // 2026-11-16 납품등록은 거래명세서 없이 공정이동표(LOT 1개당 1장)만 출력 (거래명세서는 외주이동 등 이동 메뉴에서 발행)
         // 확인창 없이 POP 에서 고른 프린터로 바로 인쇄. 양식은 COMPJT\TMLPRINT 의 MTR_2 (AAALIB\TMLPRINT.exe)
-        private void PrintInvoice(string invoiceKey)
+        // lots 가 있으면 그 LOT 의 공정이동표만 출력 (납품이력 재출력)
+        private void PrintInvoice(string invoiceKey, List<string> lots = null)
         {
             ItsMaria.Set("TML1010_R07", "PRINT_INVOICE");
             ItsMaria.AddOne("INVOICEKEY", invoiceKey);
@@ -581,22 +503,22 @@ namespace TML1010
 
             try
             {
-                TMLPRINT.MTR_2 rptMove = new TMLPRINT.MTR_2(ds.Tables[4]);
+                DataTable dtMove = ds.Tables[4];
+                if (lots != null)
+                {
+                    dtMove = dtMove.Clone();
+                    foreach (DataRow r in ds.Tables[4].Rows)
+                    {
+                        if (lots.Contains(r["LOTKEY"].ToString())) dtMove.ImportRow(r);
+                    }
+                }
+
+                TMLPRINT.MTR_2 rptMove = new TMLPRINT.MTR_2(dtMove);
                 rptMove.PrintDirect(ItsPrinter.BarcodePrintName);
             }
             catch (Exception ex)
             {
                 ShowMessageBox("", "공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-            }
-        }
-
-        public override void EventPopClose(string panelName)
-        {
-            base.EventPopClose(panelName);
-
-            if (panelName == "PANEL_A1")
-            {
-                EventCommand("LIST_MTRODR");
             }
         }
     }

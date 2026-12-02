@@ -30,6 +30,8 @@ namespace TML1020
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel();
         ItsModelGrid MODEL_G1 = new ItsModelGrid();
+        ItsModelPanel MODEL_S2 = new ItsModelPanel();   // [입고삭제] 탭 조회조건
+        ItsModelGrid MODEL_G2 = new ItsModelGrid();     // [입고삭제] 탭 입고확인 내역
 
         public R07()
         {
@@ -40,6 +42,12 @@ namespace TML1020
 
             MODEL_G1.Binding(GRID_G1);
             MODEL_G1.InitData();
+
+            MODEL_S2.Binding(PANEL_S2);
+            MODEL_S2.InitData();
+
+            MODEL_G2.Binding(GRID_G2);
+            MODEL_G2.InitData();
         }
 
         public override void EventPageLoaded()
@@ -48,7 +56,39 @@ namespace TML1020
 
             MODEL_S1.SetValue("MTRINDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S1.SetValue("BARCODE", "");
+
+            MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+            MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+
             txt_BARCODE.Focus();
+        }
+
+        // ===== [입고삭제] 탭 : 입고확인 내역 조회 / 삭제 (프로시저 TML1020_R07 LIST_IN, DEL_IN) =====
+        private void SearchIn()
+        {
+            ItsMaria.Set("TML1020_R07", "LIST_IN");
+            ItsMaria.AddModel(MODEL_S2);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+
+            MODEL_G2.SetData(ds.Tables[0]);
+        }
+
+        // 체크한 행의 거래명세서번호 (중복 제거)
+        private List<string> GetCheckedInvoiceKeys()
+        {
+            List<string> keys = new List<string>();
+            for (int i = 0; i < MODEL_G2.ModelCount; i++)
+            {
+                if (!MODEL_G2.IsChecked(i)) continue;
+                string key = MODEL_G2.GetText(i, "INVOICEKEY");
+                if (key != "" && !keys.Contains(key)) keys.Add(key);
+            }
+            return keys;
         }
 
         public override void EventCommand(string commandName)
@@ -72,6 +112,42 @@ namespace TML1020
                 }
 
                 ShowMessageBox(commandName, MODEL_S1.GetText("MTRINDATE") + " 일자로 거래명세서 " + invoiceKeys.Count + "건 (LOT " + MODEL_G1.Rows.Count + "개)을 입고확인(사내창고 입고 후 자재투입창고로 이동) 하시겠습니까?");
+            }
+            // 입고확인 내역 조회
+            else if (commandName == "SEARCH_IN")
+            {
+                if (MODEL_S2.GetText("SDATE") == "" || MODEL_S2.GetText("EDATE") == "")
+                {
+                    ShowMessageBox("", "입고일자를 선택하세요.");
+                    return;
+                }
+
+                SearchIn();
+            }
+            // 입고확인 삭제 (체크한 행의 거래명세서 단위 - 같은 거래명세서의 LOT 는 모두 삭제됨)
+            else if (commandName == "DEL_IN")
+            {
+                List<string> delKeys = GetCheckedInvoiceKeys();
+                if (delKeys.Count == 0)
+                {
+                    ShowMessageBox("", "삭제할 입고확인 내역을 체크하세요.");
+                    return;
+                }
+
+                int lotCnt = 0;
+                for (int i = 0; i < MODEL_G2.ModelCount; i++)
+                {
+                    if (!delKeys.Contains(MODEL_G2.GetText(i, "INVOICEKEY"))) continue;
+
+                    if (MODEL_G2.GetDecimal(i, "INLOTQTY") < MODEL_G2.GetDecimal(i, "INQTY"))
+                    {
+                        ShowMessageBox("", "자재투입창고 재고가 입고수량보다 적어 삭제할 수 없습니다. (이미 사용된 재고)\n- 로트번호: " + MODEL_G2.GetText(i, "LOTKEY"));
+                        return;
+                    }
+                    lotCnt++;
+                }
+
+                ShowMessageBox(commandName, "거래명세서 " + delKeys.Count + "건 (LOT " + lotCnt + "개)의 입고확인을 삭제하시겠습니까?\n(자재투입창고 재고를 사내창고로 되돌리고, 사내창고 입고를 취소합니다.\n 같은 거래명세서의 LOT 는 모두 함께 삭제됩니다)");
             }
             // 스캔 목록 비우기
             else if (commandName == "CLEAR_SCAN")
@@ -109,6 +185,24 @@ namespace TML1020
                 // 2026-11-16 유상사급 자재입고확인은 출력물 없음
                 ShowMessageBox("", "입고확인 되었습니다. (사내창고 입고 후 자재투입창고로 이동)");
                 txt_BARCODE.Focus();
+            }
+            else if (commandName == "DEL_IN")
+            {
+                ItsMaria.Set("TML1020_R07", "DEL_IN");
+                foreach (string invoiceKey in GetCheckedInvoiceKeys())
+                {
+                    ItsMaria.AddList("INVOICEKEY_LIST", invoiceKey);
+                }
+
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                SearchIn();
+                ShowMessageBox("", "입고확인이 삭제되었습니다.");
             }
         }
 

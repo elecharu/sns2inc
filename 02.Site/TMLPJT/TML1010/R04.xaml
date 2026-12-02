@@ -55,44 +55,6 @@
                 <its:Button Label="취 소" Width="100" Height="55" FontWeight="Bold" CommandName="CLEAR_SCAN" BackColor="Gray"/>
             </StackPanel>
         </UserControl>
-
-        <!-- 등록 직후 거래명세서 확인 팝업 (거래명세표 재출력, 이동 취소) -->
-        <UserControl Canvas.Left="140" Canvas.Top="40" Style="{DynamicResource TML_POP}" Width="700" Height="400" Visibility="Hidden">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="60" />
-                    <RowDefinition Height="250" />
-                    <RowDefinition Height="50" />
-                </Grid.RowDefinitions>
-
-                <its:WrapContent x:Name="PANEL_A1">
-                    <its:Text Label="거래명세번호" Value="{Binding INVOICEKEY}" ReadOnly="True" Visibility="Collapsed"/>
-                    <its:Text Label="출고일자" Value="{Binding OUTDATE}" ReadOnly="True"/>
-                    <TextBlock Text="▶▶▶" Width="280" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" FontSize="16"/>
-                    <its:Text Label="입고일자" Value="{Binding INDATE}" ReadOnly="True"/>
-                    <its:Text Label="출고처" Value="{Binding OUTCUSTCD}" ReadOnly="True"/>
-                    <UserControl Width="280"/>
-                    <its:Text Label="입고처" Value="{Binding INCUSTCD}" ReadOnly="True"/>
-                </its:WrapContent>
-
-                <its:WrapContent Grid.Row="1" >
-                    <its:Grid x:Name="GRID_G2" Height="250" Width="695">
-                        <its:Column FieldName="ITEMCD" Width="120" Header="품목코드" ALGIN="Center"/>
-                        <its:Column FieldName="ITEMNM" Width="200" Header="품명" ALGIN="Center"/>
-                        <its:Column FieldName="LOTKEY" Width="120" Header="로트번호" ALGIN="Center"/>
-                        <its:Column FieldName="LOTQTY" Width="120" Header="로트수량" ALGIN="Center" DecimalPoint="0"/>
-                        <its:Column FieldName="LOTTP"  Width="100" Header="로트구분" ALGIN="Center"/>
-                    </its:Grid>
-                </its:WrapContent>
-
-                <its:WrapContent Grid.Row="2" x:Name="PANEL_A2" >
-                    <UserControl Width="220"/>
-                    <its:Button Label="거래명세표 출력" CommandName="MTRCUST_INVOICE_PRINT" FontWeight="Bold" Height="50" Width="100" BackColor="GREEN"/>
-                    <UserControl Width="50"/>
-                    <its:Button Label="이동 취소" CommandName="MTRCUST_INVOICE_CANCEL" FontWeight="Bold" Height="50" Width="100" BackColor="RED"/>
-                </its:WrapContent>
-            </Grid>
-        </UserControl>
     </Canvas>
     </TabItem>
     <!-- [거래명세서 발행] 이동 거래명세서 조회 → 선택한 행 거래명세서 출력 -->

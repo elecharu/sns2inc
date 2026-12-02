@@ -597,8 +597,9 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                         , ADDPLAN.EQMCD
                         , SUM(ADDPLAN.ADDPLANQTY) AS ADDPLANQTY
                       FROM PRDPLAN_W_ADDPLAN AS ADDPLAN
-                      WHERE ADDPLAN.ADDMONTH = LEFT($SDATE, 7)                
-                    ) AS W_ADDPLAN  -- 추가 생산계획 
+                      WHERE ADDPLAN.ADDMONTH = LEFT($SDATE, 7)
+                      GROUP BY ADDPLAN.ITEMID, ADDPLAN.EQMCD   -- 2026-12-02 묶음이 없어 그 달 추가계획 전체 합이 한 줄에만 붙던 문제
+                    ) AS W_ADDPLAN  -- 추가 생산계획
             ON W_ADDPLAN.ITEMID = EQMSTD_LAST.ITEMID
            AND W_ADDPLAN.EQMCD = EQMSTD_LAST.EQMCD
        ) AS RESULT2

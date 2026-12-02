@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.TML1010_R07(
 -- Comment: 원자재·상품 납품 등록 (TML1010_R01 납품등록을 복사, 무상사급 구매(MM100910) 발주만. 재고는 등록 때 움직이지 않고 TML1020_R09 자재입고확인에서 입고)
 -- Create: 2026-11-16 (TML1010_R01 복사)
 -- Modify: 2026-11-18: ERP 인터페이스 - 납품등록 때 DLV(PO_BC MM100910) 송신 (IO_ERP_INTERFACE 'DLV_INV'), 납품 취소 때 D 송신. 입고확인은 TML1020_R09 에서 PUR 송신
+-- Modify: 2026-12-02 김영철 PRINT_INVOICE [4] 공정이동표에 CUSTNM(거래처) 추가 (작업장 칸 표시). [납품이력] 탭을 LOT 단위로 - LIST_INVOICE_LOT(LOT 목록), DEL_INVOICE_LOT(체크한 LOT 만 납품 취소, 자재입고확인 전 LOT 만, ERP 는 거래명세서 D 후 남은 LOT 를 다시 I 로 송신해 순번 유지)
 -- Modify: 2026-11-19: [납품이력] 탭용 조회 LIST_INVOICE 추가 (납품일자 기간, 납품 취소는 기존 DEL_MTRCUSTLOT 을 거래명세서마다 호출)
 -- *****************************************************************************
   IN $SDATE             VARCHAR(10),
@@ -57,6 +58,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$SEQ         INT;
   DECLARE _$BOXHEATNO   VARCHAR(100);
   DECLARE _$ODRBC       VARCHAR(20);
+  DECLARE _$LOTLIST     MEDIUMTEXT;
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -350,6 +352,109 @@ WHEN 'LIST_INVOICE' THEN -- [납품이력] 탭 : 납품일자 기간의 거래�
   ORDER BY H.RTIME DESC;
 
 -- ****************************************************************************
+WHEN 'LIST_INVOICE_LOT' THEN -- [납품이력] 탭 : 납품일자 기간의 납품 LOT 목록 (LOT 1개가 1행)
+
+  SELECT
+      H.INVOICEKEY
+    , H.INVOICEDATE
+    , GPCD('CUSTCD', H.CUSTCD_GIVER) AS CUSTNM
+    , MSTITEM.ITEMCD
+    , MSTITEM.ITEMNM
+    , MSTITEM.ITEMSPEC
+    , D.LOTKEY
+    , IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO
+    , D.LOTQTY
+    , IF(EXISTS (SELECT 1 FROM MTRIN WHERE MTRIN.INVOICEKEY = H.INVOICEKEY), '입고완료', '입고대기') AS INSTATUS
+    , GPCD('EMPCD', H.EMPCD) AS EMPNM
+    , H.RTIME
+  FROM MTRCUST_INVOICE_HEADER AS H
+  INNER JOIN MTRCUST_INVOICE_DETAIL AS D ON D.INVOICEKEY = H.INVOICEKEY
+  INNER JOIN MSTITEM ON MSTITEM.ITEMID = D.ITEMID
+  LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = D.LOTKEY
+  WHERE H.INVOICETP = '01'
+    AND H.INVOICEDATE BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
+    AND H.CUSTCD_GIVER LIKE CONCAT('%', IFNULL($CUSTCD, ''), '%')
+    AND EXISTS (SELECT 1
+                  FROM MTRCUSTLOT AS L2
+                 INNER JOIN MTRODR AS O2 ON O2.MTRODRKEY = L2.MTRODRKEY
+                 WHERE L2.LOTKEY = D.LOTKEY AND O2.ODRBC = 'MM100910')
+  ORDER BY H.RTIME DESC, H.INVOICEKEY, D.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'DEL_INVOICE_LOT' THEN  -- [납품이력] 탭 : 체크한 LOT 만 납품 취소 (한 거래명세서의 LOT 목록 $LOTKEY_LIST)
+
+  IF IFNULL($INVOICEKEY, '') = '' THEN
+    CALL COMERR('거래명세서 번호가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($LOTKEY_LIST, '') = '' THEN
+    CALL COMERR('취소할 LOT 를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1
+                   FROM MTRCUST_INVOICE_HEADER
+                   WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY
+                     AND MTRCUST_INVOICE_HEADER.INVOICETP = '01') THEN
+    CALL COMERR('존재하지 않는 거래명세서입니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 자재입고확인(TML1020_R09)이 된 거래명세서는 입고취소 후에 삭제 (입고는 거래명세서 단위)
+  IF EXISTS (SELECT 1 FROM MTRIN WHERE MTRIN.INVOICEKEY = $INVOICEKEY) THEN
+    CALL COMERR(CONCAT('자재입고확인이 된 납품입니다. 자재입고확인의 [입고취소] 후 삭제하세요.', '\n- 거래명세서: ', $INVOICEKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 1. 확인 (이 거래명세서의 LOT 인지)
+  SET _$LOTLIST = $LOTKEY_LIST;
+
+  WHILE LENGTH(IFNULL(_$LOTLIST, '')) > 0 DO
+    CALL COMSPLIT(_$LOTLIST, _$LOTKEY);
+
+    IF IFNULL(_$LOTKEY, '') <> '' THEN
+      IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL
+                      WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY
+                        AND MTRCUST_INVOICE_DETAIL.LOTKEY = _$LOTKEY) THEN
+        CALL COMERR(CONCAT('이 거래명세서의 LOT 가 아닙니다. (', _$LOTKEY, ')'));
+        LEAVE PROC;
+      END IF;
+    END IF;
+  END WHILE;
+
+  -- 2. ERP : 거래명세서 전체 D (삭제 전에 송신)
+  CALL IO_ERP_INTERFACE('DLV_INV', $INVOICEKEY, 'D');
+
+  IF IFNULL(@ERRMSG, '') <> '' THEN
+    LEAVE PROC;
+  END IF;
+
+  -- 3. 체크한 LOT 삭제
+  WHILE LENGTH(IFNULL($LOTKEY_LIST, '')) > 0 DO
+    CALL COMSPLIT($LOTKEY_LIST, _$LOTKEY);
+
+    IF IFNULL(_$LOTKEY, '') <> '' THEN
+      DELETE FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = _$LOTKEY;
+
+      DELETE FROM MTRCUST_INVOICE_DETAIL
+       WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY
+         AND MTRCUST_INVOICE_DETAIL.LOTKEY = _$LOTKEY;
+    END IF;
+  END WHILE;
+
+  -- 4. LOT 가 남아 있으면 남은 LOT 를 다시 송신 (순번은 남은 LOT 기준으로 다시 매겨짐), 없으면 거래명세서 삭제
+  IF EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY) THEN
+    CALL IO_ERP_INTERFACE('DLV_INV', $INVOICEKEY, 'I');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
+  ELSE
+    DELETE FROM MTRCUST_INVOICE_HEADER WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY;
+  END IF;
+
+-- ****************************************************************************
 WHEN 'DEL_MTRCUSTLOT' THEN  -- 출하 취소
 
   IF $INVOICEKEY = '' THEN
@@ -487,6 +592,7 @@ WHEN 'PRINT_INVOICE' THEN -- 거래명세서 + 공정이동표(재고) 출력 (T
     IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO,
     IFNULL(NULLIF(GPCD('EMPCD', MTRCUSTLOT.REMP), ''), GPCD('CUSTCD', MTRCUST_INVOICE_HEADER.CUSTCD_GIVER)) AS EMPNM, -- 발행자 (등록자가 없으면 외주처명)
     IFNULL(MTRCUSTLOT.PRDDATE, MTRCUST_INVOICE_HEADER.INVOICEDATE) AS PRINTDATE,
+    GPCD('CUSTCD', MTRCUST_INVOICE_HEADER.CUSTCD_GIVER) AS CUSTNM,   -- 공정이동표 작업장 칸에 거래처 출력
     MTRCUST_INVOICE_DETAIL.LOTKEY,
     IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
     FORMAT(MTRCUST_INVOICE_DETAIL.LOTQTY, 0) AS LOTQTY

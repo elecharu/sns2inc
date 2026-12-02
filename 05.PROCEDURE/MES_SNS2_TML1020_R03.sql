@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.TML1020_R03(
 --          이동할 LOT 바코드 스캔 → 그리드에 추가 (이동량 기본 = 현재고, 수정 가능) → 등록
 --          같은 LOT 번호로 창고별 재고 관리 (IO_MOVELOT_WARE), 입출고구분 02 창고이동
 -- Create: 2026-11-12
+-- Modify: 2026-12-02 김영철 [이동내역삭제] 취소 전 ERP 확인(MES_SAUPJANG_CANCEL_CHECK) 용 LIST_ERP_MOVENO 추가 (이동번호·순번 조회). 파라미터 변경 없음
 -- Modify: 2026-12-02 김영철 DEL_MOVE 를 체크한 LOT 행만 삭제 (IO_MOVELOT_WARE_DEL_LOT, 이동 건 전체 삭제 아님). $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 -- Modify: 2026-11-27: [재발행] 탭 - LIST_MOVE_GROUP(이동 건 목록), PRINT_MOVE(재고이동표 재발행 데이터) 추가. 파라미터 변경 없음
 -- Modify: 2026-11-16: 등록(ADD_MOVE) 후 재고이동표 출력용 결과셋 2개 추가 (TMLPRINT.MTR_5)
@@ -222,6 +223,20 @@ WHEN 'PRINT_MOVE' THEN -- 2026-11-27 재고이동표 재발행 데이터 (TMLPRI
   INNER JOIN MSTITEM ON MSTITEM.ITEMID = COMOUTLOT.ITEMID
   WHERE COMOUT.GROUPKEY = $GROUPKEY_LIST
   ORDER BY COMOUTLOT.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'LIST_ERP_MOVENO' THEN -- 삭제할 LOT 1건의 ERP 송신 이동번호·순번 (ERP MES_SAUPJANG_CANCEL_CHECK 호출용). $GROUPKEY_LIST·$LOTKEY_LIST 는 각 1건. 송신한 I 중 마지막 것
+
+  SELECT W.MOVENO, W.MOVESEQ, W.IF_YN
+    FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_WORK AS W
+   WHERE W.MOVENO = CONCAT('2MES', $GROUPKEY_LIST)
+     AND W.LOTKEY = $LOTKEY_LIST
+     AND W.IF_TYPE = 'I'
+     AND W.IF_KEY > IFNULL((SELECT MAX(D.IF_KEY)
+                              FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_WORK AS D
+                             WHERE D.MOVENO = W.MOVENO AND D.LOTKEY = W.LOTKEY AND D.IF_TYPE = 'D'), 0)
+   ORDER BY W.IF_KEY DESC
+   LIMIT 1;
 
 -- ****************************************************************************
 WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (체크한 LOT 행만 되돌림, 재고 원복) - $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍

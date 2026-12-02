@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R01(
 -- *****************************************************************************
 -- Comment: 납품 등록
 -- Create: 2026-09-08 김영철
+-- Modify: 2026-12-02 김영철 공정이동표(MTR_2) 데이터 ADD_MTRCUSTLOT·PRINT_INVOICE [4] 에 CUSTNM(거래처) 추가 - 출력물 작업장 칸에 거래처 표시
 -- Modify: 2026-12-02: 납품 삭제(DEL_DLV_LOT)를 납품로트번호 여러 건()을 한 번에 삭제하도록 변경 (하나라도 삭제할 수 없으면 전체 취소, 단건 $LOTKEY 호출도 그대로 가능)
 --                     ADD_MTRCUSTLOT BOX 수량은 1건당 40개까지만 (일자별 납품 LOT 번호가 3자리(999)라 한 번에 너무 많이 등록하면 하루 순번이 바닥남)
 -- Modify: 2026-11-23: 납품등록은 거래명세서(01) 를 만들지 않고 납품 LOT(MTRCUSTLOT) 만 등록. 거래명세서는 유상사급 자재이동(TML1010_R06)에서 만든다.
@@ -280,6 +281,7 @@ WHEN 'ADD_MTRCUSTLOT' THEN  -- 납품로트 등록 (2026-11-10 화면 오른쪽 
     IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO,
     IFNULL(NULLIF(GPCD('EMPCD', MTRCUSTLOT.REMP), ''), GPCD('CUSTCD', MTRODR.CUSTCD)) AS EMPNM,
     MTRCUSTLOT.PRDDATE AS PRINTDATE,
+    GPCD('CUSTCD', MTRODR.CUSTCD) AS CUSTNM,   -- 공정이동표 작업장 칸에 거래처 출력
     MTRCUSTLOT.LOTKEY,
     IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
     FORMAT(MTRCUSTLOT.LOTQTY, 0) AS LOTQTY
@@ -522,6 +524,7 @@ WHEN 'PRINT_INVOICE' THEN -- 거래명세서 + 공정이동표(재고) 출력 (T
     IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO,
     IFNULL(NULLIF(GPCD('EMPCD', MTRCUSTLOT.REMP), ''), GPCD('CUSTCD', MTRCUST_INVOICE_HEADER.CUSTCD_GIVER)) AS EMPNM, -- 발행자 (등록자가 없으면 외주처명)
     IFNULL(MTRCUSTLOT.PRDDATE, MTRCUST_INVOICE_HEADER.INVOICEDATE) AS PRINTDATE,
+    GPCD('CUSTCD', MTRCUST_INVOICE_HEADER.CUSTCD_GIVER) AS CUSTNM,   -- 공정이동표 작업장 칸에 거래처 출력
     MTRCUST_INVOICE_DETAIL.LOTKEY,
     IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
     FORMAT(MTRCUST_INVOICE_DETAIL.LOTQTY, 0) AS LOTQTY

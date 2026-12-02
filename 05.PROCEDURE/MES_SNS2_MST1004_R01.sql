@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.MST1004_R01(
 --         2026-11-24: 한성수 호출사원 작업장 기준 등록·조회로 변경
 --         2026-11-25: 한성수 이미 등록된 호출사원 안내를 한 번에 모아서 표시, 등록 팝업 사원 목록 사원코드 순 정렬
 --         2026-12-01: 한성수 작업장 구분 삭제 (호출사원 전체 공통, 사원 기준 등록·중복확인·수정·삭제)
+--         2026-12-02: 한성수 등록 팝업 사원 목록에서 이미 등록된 호출사원 제외
 -- *****************************************************************************
 
   IN $FACTORYCD       VARCHAR(10),       -- 공장
@@ -57,16 +58,19 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- ****************************************************************************
   WHEN 'LIST_EMP' THEN
 
+    -- 이미 등록된 호출사원 제외
     SELECT
-        EMPCD
-      , EMPNM
+        MSTEMP.EMPCD
+      , MSTEMP.EMPNM
       , MSTDEPT.DEPTNM AS DEPTCD
       FROM MSTEMP
       INNER JOIN MSTDEPT ON MSTEMP.DEPTCD = MSTDEPT.DEPTCD
-      WHERE EMPCD LIKE CONCAT('%', $EMPCD, '%')
-        AND EMPID <> ''
+      LEFT JOIN MSTEQM_CALLEMP ON MSTEMP.EMPCD = MSTEQM_CALLEMP.EMPCD
+      WHERE MSTEMP.EMPCD LIKE CONCAT('%', $EMPCD, '%')
+        AND MSTEMP.EMPID <> ''
         AND MSTEMP.DEPTCD = '44F30'
-      ORDER BY EMPCD;
+        AND MSTEQM_CALLEMP.EMPCD IS NULL
+      ORDER BY MSTEMP.EMPCD;
 
 -- ****************************************************************************
   WHEN 'INS_EQM_CALLEMP' THEN
