@@ -18,6 +18,23 @@
 
 ## 🕒 2026-12-03 (목) 작업 내역
 
+### 3. MST3001_R03 설비부품 정보조회 4개 요구사항(2026-12-02 작업) 규칙 재점검·보정
+- **수정 파일**: [05.Procedure/MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql), [05.Procedure/MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql), [MST3001_R03.aspx](01.Office/PAGEMST/MST3001/MST3001_R03.aspx), [MST3001_R03.js](01.Office/PAGEMST/MST3001/MST3001_R03.js)
+- **요청**: 12-02 작업(공장 콤보 숨김, 등급 옆 평가된 리비전, 소모자재·준공구·설비자재 조회, 최신단가·총금액)을 대화 기록 기준으로 재확인, 테이블 변경 없이 `.agents` 규칙대로 검증·보정
+- **작업 내용**
+  - 1. 조회
+    - 1) 설비부품 조회 : MSTITEM, MSTITEM_FACTORY (FACTORYCD = '07'), MSTITEM_EQMPARTS, MSTLOCA_EQMPARTS
+    - 2) 조회조건 : 공장(숨김, 기본 07), 품목유형(전체 '*'·설비자재 DM100700·소모자재 DM100750·준공구 DM100760, 기본 전체), 품목, 종료 여부
+    - 3) 그리드 : 중요도등급 → 평가된 리비전(MSTEQM_GRADEREV 리비전번호) → 안전재고 → 현재고 → 최신단가 → 총금액(최신단가 × 현재고)
+    - 4) 평가된 리비전 : INOUT_EQMPARTS 최근 출고(INOROUT = 'OUT') 설비 → EQMGRADEEVAL 최신 승인 평가(APRVTIME <> '') 리비전
+    - 5) 최신단가 : MTRODRD, MTRODR (ODRFACTORY = 공장, 취소·반려 MM110250·MM110251·MM110900·취소일자·0원 제외, 발주일자→발주번호→순번 최신)
+    - 6) 품목유형 변경시 품목 찾기 REF02 연동 (전체는 DM1007)
+    - 7) 프로시저 : MST3001_R03 / SEL_ITEM (`$ITEMCG` 파라미터 추가, 9건)
+  - 보정: 커밋된 프로시저 파일 `IN $ENDYN VARCHAR(1` → `VARCHAR(1),` (선언 줄 잘림, DB 정의는 정상), JS 주석 날짜 제거(신규 1줄 날짜 없는 기능 주석, 기존 주석 원문 복원)
+  - 테이블 구조 변경 없음 (DDL 없음, `SYSTEM_PARAMETERS` 호출 파라미터 등록 행만 갱신)
+- **검증**: 파일 본문 275줄 = DB 정의, 파라미터 9건 = DB·SYSTEM_PARAMETERS. 실제 CALL(법인 60·공장 07) — 전체·빈값 937건(설비자재 355·소모자재 57·준공구 525), 유형별 355·57·525, 종료 N 2건, 키워드 1건, 없는 유형 0건, 모든 경우 품목 중복 0·품목코드 정렬·총금액 = 단가 × 현재고. 공장 06 단가 229건(378998 = 1,360,000), 리비전 조인 단독 실행 379637 → I2B-002N → Rev 7 (공장 등록 없음으로 07 조회 대상 외). node --check 통과, `.sql` 무BOM·`.js` 단일 BOM·CRLF 확인, SVN r1138 업데이트
+- **상태**: 완료 (프로시저 본문 변경 없음 → DB 재반영 불필요)
+
 ### 2. MST1005_R01·S01 프로시저 상단 수정 이력 주석 정리
 - **수정 파일**: [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql)
 - **요청**: `MST1005_R01` L5~9, `MST1005_S01` L5~7의 장문 `Modify` 이력을 기능 위주 1줄 요약으로 간결하게 정리

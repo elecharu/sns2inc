@@ -37,7 +37,7 @@ ItsPage.Load = function () {
     // 공장 기본값 (법인은 공장의 법인코드를 씀)
     ItsCombo.SetValue('cmb_FACTORYCD', '07');
 
-    // 2026-12-02 [설비부품정보] 품목유형 전체·설비자재(DM100700)·소모자재(DM100750)·준공구(DM100760) 선택, 기본 전체 (onChanged 로 품목검색 연동)
+    // 품목유형 선택 목록 (전체·설비자재·소모자재·준공구), 기본 전체
     ItsCombo.SetListByArr('sdiv1_combo_ITEMCG', ['전체', '설비자재', '소모자재', '준공구'], ['*', 'DM100700', 'DM100750', 'DM100760']);
     ItsCombo.SetValue('sdiv1_combo_ITEMCG', '*');
 
@@ -192,7 +192,7 @@ ItsButton.EventSave = function () {
     });
 };
 
-// 2026-10-13 [설비부품정보] 품목유형 변경 시 품목검색 조건 연동 (2026-12-02 전체는 3종 'DM1007' 로 검색)
+// 2026-10-13 [설비부품정보] 품목유형 변경 시 품목검색 조건 연동
 ItsCombo.Event('sdiv1_combo_ITEMCG').onChanged = function (value) {
     ItsFind.SetRef02('sdiv1_find_ITEMID', value === '*' ? 'DM1007' : value);
 };
