@@ -18,6 +18,15 @@
 
 ## 🕒 2026-12-03 (목) 작업 내역
 
+### 7. EQM1001_R03 주기관리 계획 등록 후 재조회가 등록한 점검자로 걸러지는 문제 차단
+- **수정 파일**: [EQM1001_R03.js](01.Office/PAGEEQM/EQM1001/EQM1001_R03.js)
+- **요청**: 점검자를 골라 계획을 등록하면 점검자 칸에 값이 남아, 바로 조회할 때 마지막으로 넣은 점검자로 필터링되는 것을 막기
+- **작업 내용**
+  - 1. 저장 후 점검자 비움 : 일괄 주기설정 등록·저장 버튼 저장 성공 후 재조회 전에 `find_EMP`를 비움 (`ItsFind.SetValue('find_EMP', '', false)`, 변경 이벤트 없음)
+  - 2. 점검자를 직접 골라 조회할 때의 필터(6번)는 그대로 유지, 삭제 버튼은 점검자와 무관해 변경 없음
+- **검증**: JS 구문 검사 통과, BOM 1개·CRLF 유지, 서버에서 내려받은 스크립트에 수정 반영 확인. 브라우저에서 점검자 선택 후 조회 시 EMPCD=202507049 전달, 같은 방식으로 비운 뒤 조회 시 EMPCD 빈 값·사원명 비움·254건 전체 조회 확인. 미확인: 실제 저장 버튼을 눌러 등록하는 흐름(실DB 저장이 되므로 실행하지 않음), SVN r1156 업데이트
+- **상태**: 완료 (프로시저 변경 없음)
+
 ### 6. EQM1001_R04 조회조건 여백 축소·점검자 find 전환, EQM1001_R03 주기관리 점검자 필터·녹색 변경
 - **수정 파일**: [EQM1001_R04.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx), [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql), [EQM1001_R03.js](01.Office/PAGEEQM/EQM1001/EQM1001_R03.js), [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [05.Procedure/MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql) (신규, 05.Procedure라 svn add 제외)
 - **요청**: R04 조회조건 여백 축소, R04 점검자를 텍스트 대신 사원 find로 변경(계획+실적 기준 유지), R03 주기관리 점검자 녹색을 R04와 같은 #2E7D32로, R03 주기관리 상단도 점검자 find 필터(계획+실적). R03 점검자 find는 배정용과 조회 필터 겸용(사용자 선택 A)
