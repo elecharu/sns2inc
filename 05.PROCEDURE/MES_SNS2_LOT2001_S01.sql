@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.LOT2001_S01(
 -- Modify: 2026-11-25 INFO 기본정보의 CTE·파생테이블을 지역변수·임시테이블로 변경 (Unknown column '$LOTKEY' 오류)
 --         2026-11-25 LIST 결과를 역추적·정추적 2개로 나눔, 작업장/거래처 칸을 작업장·라인·거래처로 나눔, 출하 줄에 '(출하번호)' (사용자 요청)
 --         2026-12-03 신정수 라벨번호: 실적 라벨번호(PRDRSTLOT)가 없는 ERP 재고이관 로트는 COMLOT.LABELKEY 로 찾고 기본정보에 표시. 파라미터 변경 없음
+--         2026-12-03 신정수 자재 줄 입고일자: 입고이력(MTRIN)이 없으면 그 로트의 가장 빠른 제조일자(COMLOT.PRDDATE, 이전: 생성시간 CRTTIME). LIST·INFO. 파라미터 변경 없음
 -- *****************************************************************************
   IN $KEYTP VARCHAR(10),        -- 추적번호 종류 (LOT 로트번호 / LABEL 라벨번호 / SALOUT 출하번호)
   IN $KEYVAL VARCHAR(100),      -- 추적번호
@@ -332,7 +333,7 @@ WHEN 'LIST' THEN  -- 로트 계보
         WHEN 'P' THEN PRDWORK.WORKDATE
         WHEN 'O' THEN LEFT(OSCRST.RSTTIME, 10)
         WHEN 'M' THEN IFNULL(LEFT(MTRIN.INDATE, 10)
-                           , (SELECT LEFT(MIN(COMLOT.CRTTIME), 10) FROM COMLOT WHERE COMLOT.LOTKEY = TMP_LOT2001_TRACE.LOTKEY))
+                           , IFNULL((SELECT LEFT(MIN(NULLIF(COMLOT.PRDDATE, '')), 10) FROM COMLOT WHERE COMLOT.LOTKEY = TMP_LOT2001_TRACE.LOTKEY), ''))   -- 2026-12-03 입고이력 없으면 가장 빠른 제조일자 (이전: 생성시간)
         WHEN 'S' THEN LEFT(SALOUT.SALOUTDATE, 10)
       ELSE '' END AS WORKDATE                              -- 생산일자 / 외주실적일 / 입고일 / 출하일
     , CASE TMP_LOT2001_TRACE.NODETP
@@ -446,7 +447,7 @@ WHEN 'INFO' THEN  -- 선택 줄 상세 (결과: 0 기본정보 / 1 입출고 이
     , CASE $NODETP
         WHEN 'P' THEN PRDWORK.WORKDATE
         WHEN 'O' THEN LEFT(OSCRST.RSTTIME, 10)
-        WHEN 'M' THEN IFNULL(LEFT(MTRIN.INDATE, 10), (SELECT LEFT(MIN(COMLOT.CRTTIME), 10) FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY))
+        WHEN 'M' THEN IFNULL(LEFT(MTRIN.INDATE, 10), IFNULL((SELECT LEFT(MIN(NULLIF(COMLOT.PRDDATE, '')), 10) FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY), ''))   -- 2026-12-03 입고이력 없으면 가장 빠른 제조일자
         WHEN 'S' THEN LEFT(SALOUT.SALOUTDATE, 10)
       ELSE '' END AS WORKDATE
     , CASE PRDINS.DNTP
