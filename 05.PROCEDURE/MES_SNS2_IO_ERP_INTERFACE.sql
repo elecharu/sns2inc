@@ -29,6 +29,7 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- Modify: 2026-12-01 김영철 외주 생산실적(OSCRST) 의 PRDINSKEY 를 빈값 대신 OSCRST.OSCINSKEY(외주실적 등록 때 자동 생성한 외주 작업지시 OSCINS)에 2MESO 를 붙여 송신, 외주 작업지시 송신(OSCINS) 추가
 -- Modify: 2026-12-01 신정수 출하LOT(SALOUTLOT) - @ERP_SALOUT_LOTKEY 가 있으면 그 LOT 한 줄만 송신 (TML5000_R01 출하 LOT 개별 삭제 IO_SALOUTLOT_DEL 의 D)
 -- Modify: 2026-12-01 김영철 ERP 협의 - 외주 작업지시·실적 키는 사내와 구분을 위해 앞에 2MESO (OSCINS 의 PRDINSKEY, OSCRST 의 PRDINSKEY·PRDRSTKEY, 실적LOT·소요자재의 PRDRSTKEY). 소요자재번호(PRDRSTUSEKEY) 는 자재출고번호라 사내와 같은 채번이므로 2MES 그대로
+-- Modify: 2026-12-03 김영철 창고이동 WORK_50 (외주불량 확정 TQM2001_S01 의 외주불량창고 → 폐기창고 이동) 송신 추가 - MOV_BC LE300200 / ENT_BC LE920500
 -- *****************************************************************************
   IN $INTERFACENAME VARCHAR(20),  -- INTERFACE 호출명
   IN $KEY           VARCHAR(100), -- KEY
@@ -849,9 +850,9 @@ WHEN $INTERFACENAME = 'ETC_OUT' THEN -- 기타출고 송신 (KEY = 출고번호 
 
 -- ****************************************************************************
 -- CALL PROC
--- TML1020_R02 : I (외주반출), TML1020_R03 : I (사업장 간 이동), TML1020_R04 : I (외주재작업반출), TML1020_R05 : I (외주재작업입고), TML1020_R06 : I (원자재 이동)
+-- TQM2001_S01 CONFIRM : I (WORK_50 외주불량창고 → 폐기창고 이동), TML1020_R02 : I (외주반출), TML1020_R03 : I (사업장 간 이동), TML1020_R04 : I (외주재작업반출), TML1020_R05 : I (외주재작업입고), TML1020_R06 : I (원자재 이동)
 --   KEY = IO_MOVELOT_WARE 가 만든 이동 GROUPKEY
-WHEN $INTERFACENAME IN ('WORK_20', 'WORK_40', 'WORK_22', 'WORK_23', 'WORK_10') THEN -- 창고이동 20 외주반출 / 40 사업장 간 이동 / 22 외주재작업반출 / 23 외주재작업입고 / 10 원자재 이동
+WHEN $INTERFACENAME IN ('WORK_20', 'WORK_40', 'WORK_22', 'WORK_23', 'WORK_10', 'WORK_50') THEN -- 창고이동 20 외주반출 / 40 사업장 간 이동 / 22 외주재작업반출 / 23 외주재작업입고 / 10 원자재 이동 / 50 폐기창고 이동(외주불량 확정)
 
   -- ERP 마감 확인 (이동일자)
   SET _$MAGAMDT = (SELECT MIN(COMOUT.OUTDATE) FROM COMOUT WHERE COMOUT.GROUPKEY = $KEY);
@@ -876,12 +877,13 @@ WHEN $INTERFACENAME IN ('WORK_20', 'WORK_40', 'WORK_22', 'WORK_23', 'WORK_10') T
     COMOUTLOT.OUTQTY,
     CASE $INTERFACENAME WHEN 'WORK_40' THEN ''                                  -- 사업장 간 이동 : 외주처 없음
                         WHEN 'WORK_10' THEN ''                                  -- 원자재 이동 : 외주처 없음
+                        WHEN 'WORK_50' THEN ''                                  -- 폐기창고 이동 : 외주처 없음
                         WHEN 'WORK_23' THEN LEFT(IFNULL(OUTW.CUSTCD, ''), 10)   -- 외주재작업입고 : 출고창고의 외주처
                         ELSE LEFT(IFNULL(INW.CUSTCD, ''), 10)                   -- 외주반출·외주재작업반출 : 입고창고의 외주처
     END,
     '', IFNULL(COMOUTLOT.REMP, ''),
-    CASE $INTERFACENAME WHEN 'WORK_20' THEN 'LE300110' WHEN 'WORK_40' THEN 'LE300600' WHEN 'WORK_22' THEN 'LE300300' WHEN 'WORK_23' THEN 'LE300320' WHEN 'WORK_10' THEN 'LE300110' END,   -- MOV_BC 출고구분
-    CASE $INTERFACENAME WHEN 'WORK_20' THEN 'LE920390' WHEN 'WORK_40' THEN 'LE920210' WHEN 'WORK_22' THEN 'LE920910' WHEN 'WORK_23' THEN 'LE920912' WHEN 'WORK_10' THEN 'LE920520' END,   -- ENT_BC 입고구분
+    CASE $INTERFACENAME WHEN 'WORK_20' THEN 'LE300110' WHEN 'WORK_40' THEN 'LE300600' WHEN 'WORK_22' THEN 'LE300300' WHEN 'WORK_23' THEN 'LE300320' WHEN 'WORK_10' THEN 'LE300110' WHEN 'WORK_50' THEN 'LE300200' END,   -- MOV_BC 출고구분
+    CASE $INTERFACENAME WHEN 'WORK_20' THEN 'LE920390' WHEN 'WORK_40' THEN 'LE920210' WHEN 'WORK_22' THEN 'LE920910' WHEN 'WORK_23' THEN 'LE920912' WHEN 'WORK_10' THEN 'LE920520' WHEN 'WORK_50' THEN 'LE920500' END,   -- ENT_BC 입고구분
     '',
     $IF_TYPE, 'N', GETTIME()
     FROM COMOUT

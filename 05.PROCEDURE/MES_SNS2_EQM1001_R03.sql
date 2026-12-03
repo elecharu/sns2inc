@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-17 					한성수	리비전 작성자·수정자 사원명 기록 및 표시
 -- 			2026-11-30 					한성수	설비그룹 계획서 소속 설비별 출력 반환
 -- 			2026-12-01 					한성수	주기관리 실적 점검자·배경색 표시 및 월별 출력 체크 설비 필터 적용
+-- 			2026-12-03 					한성수	주기관리 점검자(계획·실적 사원코드) 조회 조건 추가
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -18,6 +19,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
   IN $LINECD         VARCHAR(20),
   IN $EQMTP          VARCHAR(20),
   IN $EQMGROUP1      VARCHAR(20),
+  IN $EMPCD          VARCHAR(20),
   IN $CHKKNDCD_LIST  MEDIUMTEXT,
   IN $REMARK_LIST    MEDIUMTEXT,
   IN $SORTNO_LIST    MEDIUMTEXT,
@@ -791,6 +793,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     END IF;
 
     SET $FACTORYCD = '07';
+    SET $EMPCD = IFNULL($EMPCD, '');
 
     SELECT IFNULL(MSTEQM.FACTORYCD, '') AS FACTORYCD,
            IFNULL(MSTEQM.LINECD, '')    AS LINECD,
@@ -933,7 +936,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              CONCAT(',', GROUP_CONCAT(DISTINCT IF(IFNULL(ELT(CAST(SUBSTRING(RST_SRC.BASEDATE, 6, 2) AS UNSIGNED), RST_PLAN.MONTH_01, RST_PLAN.MONTH_02, RST_PLAN.MONTH_03, RST_PLAN.MONTH_04,
                                                                  RST_PLAN.MONTH_05, RST_PLAN.MONTH_06, RST_PLAN.MONTH_07, RST_PLAN.MONTH_08,
                                                                  RST_PLAN.MONTH_09, RST_PLAN.MONTH_10, RST_PLAN.MONTH_11, RST_PLAN.MONTH_12), '') <> '',
-                                                  CAST(SUBSTRING(RST_SRC.BASEDATE, 6, 2) AS UNSIGNED), NULL)), ',') AS LOCKMM
+                                                  CAST(SUBSTRING(RST_SRC.BASEDATE, 6, 2) AS UNSIGNED), NULL)), ',') AS LOCKMM,
+             MAX(RST_SRC.EMPCD = $EMPCD) AS RSTEMPYN
       FROM CHKRSTEQM RST_SRC
       LEFT JOIN MSTEMP RST_EMP
         ON RST_EMP.EMPCD = RST_SRC.EMPCD
@@ -979,6 +983,13 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
       AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
       AND (MSTEQM.FANO LIKE CONCAT('%', $FANO, '%') OR MSTEQM.EQMNM LIKE CONCAT('%', $FANO, '%'))
+      -- 점검자 사원코드 (1~12월 계획 점검자 또는 조회년도 실적 점검자, 비어 있으면 전체)
+      AND (   $EMPCD = ''
+           OR $EMPCD IN (CHKPLANEQM_YEARPLAN.MONTH_01, CHKPLANEQM_YEARPLAN.MONTH_02, CHKPLANEQM_YEARPLAN.MONTH_03, CHKPLANEQM_YEARPLAN.MONTH_04,
+                         CHKPLANEQM_YEARPLAN.MONTH_05, CHKPLANEQM_YEARPLAN.MONTH_06, CHKPLANEQM_YEARPLAN.MONTH_07, CHKPLANEQM_YEARPLAN.MONTH_08,
+                         CHKPLANEQM_YEARPLAN.MONTH_09, CHKPLANEQM_YEARPLAN.MONTH_10, CHKPLANEQM_YEARPLAN.MONTH_11, CHKPLANEQM_YEARPLAN.MONTH_12)
+           OR RST.RSTEMPYN = 1
+          )
     ORDER BY LINECD, EQMTP, EQMGROUP1, MSTEQM.FANO;
 
   -- *****************************************************************************

@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML1010_R03(
 -- Modify: 2026-12-01 김영철 실적삭제(DEL_RST) 시 외주실적 등록 때 자동 생성한 외주 작업지시(OSCINS·OSCWORK)를 ERP 에 D 송신하고 MES 에서도 삭제
 -- Modify: 2026-12-02 김영철 외주콤비실적등록(R09) 합침 - 생산품 CBYN 으로 일반/피스/콤비 구분(PRDTPNM), 콤비 상대품이 없으면 생산품 선택 불가,
 --                     실적삭제는 묶음키(OSCRST.RSTGROUPKEY)로 콤비 2건을 같이 삭제, 최근 실적에 RSTGROUPKEY 추가
+-- Modify: 2026-12-03 신정수 PRINT_MOVE 로트추적 줄 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD). 파라미터 변경 없음
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처 (로그인)
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -592,6 +593,8 @@ WHEN 'PRINT_MOVE' THEN -- 실적로트 공정이동표 (TMLPRINT.PRD_1, TML2010_
       TEMP_TRACE.SEQ AS NO
     , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
     , CASE
+        WHEN MSTITEM.ITEMCG IN ('DM100300', 'DM100200')   -- 2026-12-03 원자재·상품은 거래처명
+          THEN IFNULL(GPCD('CUSTCD', (SELECT C.CUSTCD FROM COMLOT AS C WHERE C.LOTKEY = TEMP_TRACE.LOTKEY AND IFNULL(C.CUSTCD, '') <> '' ORDER BY C.CRTTIME LIMIT 1)), '')
         WHEN TEMP_TRACE.RSTTP = 'P' THEN IFNULL(PLINE.LINENM, PRDRST.LINECD)
         WHEN TEMP_TRACE.RSTTP = 'O' THEN IFNULL(OLINE.LINENM, IFNULL(MSTCUST.CUSTNM, OSCRST.CUSTCD))
       ELSE '' END AS LINENM

@@ -1,4 +1,4 @@
-/// <reference path="../../Script/reference.js" />
+﻿/// <reference path="../../Script/reference.js" />
 
 // 페이지 로드
 ItsPage.Load = function () {
@@ -143,10 +143,10 @@ ItsPage.Load = function () {
             var val = (ItsGrid.GetValue('grid9', e.row, field) || '').toString().trim();
             var rst = (ItsGrid.GetValue('grid9', e.row, 'RST' + field.substring(1)) || '').toString().trim();
             if (val !== '') {
-                color = rst !== '' ? '#1DDB16' : 'red';
+                color = rst !== '' ? '#2E7D32' : 'red';
             } else if (rst !== '') {
                 e.cell.textContent = rst;
-                color = '#1DDB16';
+                color = '#2E7D32';
             }
         }
         e.cell.style.color = color;

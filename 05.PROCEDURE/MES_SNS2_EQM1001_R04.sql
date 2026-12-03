@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.EQM1001_R04(
 -- 			2026-11-16 					한성수	설비 분류 필터, 최신 REV 적용 및 승인 실적 수정·삭제 차단
 -- 			2026-11-25 					한성수	설비등급·점검주기 조회 및 주기 횟수 초과 등록 차단
 -- 			2026-12-01 					한성수	월별 현황 계획 대비 실적 배경색 및 타월 완료 처리 반영
+-- 			2026-12-03 					한성수	월별 현황 점검자(계획·실적 사원코드) 조회 조건 추가
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -209,6 +210,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   WHEN 'LIST_CYCLE_EQMCD' THEN -- 월별 정기점검 현황
     SET $FACTORYCD = '07';
+    SET $EMPCD = IFNULL($EMPCD, '');
 
     WITH LATEST_PLAN AS (
       SELECT PLAN_REV.PLANTP, PLAN_REV.PLANCD, 1 AS HASPLAN
@@ -302,10 +304,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              MAX(LINK_RST.R_MM = 5) + MAX(LINK_RST.R_MM = 6) + MAX(LINK_RST.R_MM = 7) + MAX(LINK_RST.R_MM = 8) +
              MAX(LINK_RST.R_MM = 9) + MAX(LINK_RST.R_MM = 10) + MAX(LINK_RST.R_MM = 11) + MAX(LINK_RST.R_MM = 12) AS RSTCNT,
              MAX(LINK_RST.R_PLANCNT) AS PLANCNT,
-             CONCAT(',', GROUP_CONCAT(IF(LINK_RST.R_PLANMM <> LINK_RST.R_MM, LINK_RST.R_PLANMM, NULL)), ',') AS DONEMM
+             CONCAT(',', GROUP_CONCAT(IF(LINK_RST.R_PLANMM <> LINK_RST.R_MM, LINK_RST.R_PLANMM, NULL)), ',') AS DONEMM,
+             MAX(LINK_RST.R_EMPCD = $EMPCD) AS RSTEMPYN
       FROM (
         SELECT R_SRC.EQMCD AS R_EQMCD,
                MONTH(R_SRC.BASEDATE) AS R_MM,
+               R_SRC.EMPCD AS R_EMPCD,
                COALESCE(R_EMP.EMPNM, R_SRC.EMPCD) AS R_EMPNM,
                (IFNULL(R_PLAN.MONTH_01, '') <> '') + (IFNULL(R_PLAN.MONTH_02, '') <> '') + (IFNULL(R_PLAN.MONTH_03, '') <> '') + (IFNULL(R_PLAN.MONTH_04, '') <> '') +
                (IFNULL(R_PLAN.MONTH_05, '') <> '') + (IFNULL(R_PLAN.MONTH_06, '') <> '') + (IFNULL(R_PLAN.MONTH_07, '') <> '') + (IFNULL(R_PLAN.MONTH_08, '') <> '') +
@@ -358,6 +362,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                      YEAR_PLAN.MONTH_07, YEAR_PLAN.MONTH_08, YEAR_PLAN.MONTH_09, YEAR_PLAN.MONTH_10, YEAR_PLAN.MONTH_11, YEAR_PLAN.MONTH_12) <> ''
           )
       AND (MSTEQM.FANO LIKE CONCAT('%', $EQMCD, '%') OR MSTEQM.EQMNM LIKE CONCAT('%', $EQMCD, '%'))
+      -- 점검자 사원코드 (1~12월 계획 점검자 또는 조회년도 실적 점검자, 비어 있으면 전체)
+      AND (   $EMPCD = ''
+           OR $EMPCD IN (YEAR_PLAN.MONTH_01, YEAR_PLAN.MONTH_02, YEAR_PLAN.MONTH_03, YEAR_PLAN.MONTH_04, YEAR_PLAN.MONTH_05, YEAR_PLAN.MONTH_06,
+                         YEAR_PLAN.MONTH_07, YEAR_PLAN.MONTH_08, YEAR_PLAN.MONTH_09, YEAR_PLAN.MONTH_10, YEAR_PLAN.MONTH_11, YEAR_PLAN.MONTH_12)
+           OR RST.RSTEMPYN = 1
+          )
     ORDER BY LINECD, EQMTP, EQMGROUP1, MSTEQM.FANO;
 
   -- *****************************************************************************

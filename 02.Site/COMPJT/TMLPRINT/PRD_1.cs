@@ -18,6 +18,7 @@ namespace TMLPRINT
     ///      Tables[1] 로트추적 (NO, ITEMCD, LINENM, PRCNM, LOTKEY) 현공정 생산로트 → 이전 공정 → 원소재 순
     /// isBad = true 면 불량로트: 수량은 불량수량, 제목 뒤에 "(불량 대분류)"
     /// 2026-12-02 불량은 불량유형(불량코드)별로 한 장씩 (PRINT_MOVE PRINTTP = BAD + BADCD), 맨 위 불량유형 줄 = BADTYPENM(불량명-중분류명)
+    /// 2026-12-03 Tables[0] 에 TITLENOTE 가 있으면 제목 뒤에 괄호로 (잔량발행: 공 정 이 동 표 (잔량))
     /// </summary>
     public partial class PRD_1 : ITSLIB.ItsReport
     {
@@ -38,6 +39,10 @@ namespace TMLPRINT
             DataTable head = ds.Tables[0];
 
             this.lbl_TITLE.Text = isBad ? "공 정 이 동 표 (" + ItsData.GetText(head, 0, "BADTPNM") + ")" : "공 정 이 동 표";
+
+            // 2026-12-03 제목 뒤 괄호 글자 (TML2010_R01 잔량발행 = '잔량'). 이 열을 안 주는 화면은 그대로
+            string titleNote = head.Columns.Contains("TITLENOTE") ? ItsData.GetText(head, 0, "TITLENOTE") : "";
+            if (!isBad && titleNote != "") this.lbl_TITLE.Text = "공 정 이 동 표 (" + titleNote + ")";
 
             this.C_ITEMCD.Text = ItsData.GetText(head, 0, "ITEMCD");
             this.C_ITEMNM.Text = ItsData.GetText(head, 0, "ITEMNM");

@@ -31,7 +31,9 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    불량-2공장 : → 폐기창고(04U001_N) 로 옮긴 뒤 폐기창고에서 자동 기타출고 (ETCTP LE200901 불량폐기, ERP 기타출고 송신)
 --                    불량-외주  : → 외주불량창고(04U030_N). 폐기는 부적합 판정조회(TQM2001_S01) 의 [확정] 에서 (폐기창고 이동 + 기타출고)
 --                    불량-1공장 : 이동하지 않고 판정이력만 (이전과 같음, 후처리 화면에서)
---                    이동한 판정은 후처리 완료(PROCYN Y)가 되어 수정·삭제할 수 없다 (TQMJUDGE.GROUPKEY·ETCOUTKEY 에 이동 이력 기록)-- *****************************************************************************
+--                    이동한 판정은 후처리 완료(PROCYN Y)가 되어 수정·삭제할 수 없다 (TQMJUDGE.GROUPKEY·ETCOUTKEY 에 이동 이력 기록)
+--         2026-12-03 신정수 PRINT_MOVE 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD). 작업장 칸·로트추적 줄. 파라미터 변경 없음
+--*****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
   IN $ITEMID VARCHAR(100),            -- 품목ID
@@ -603,7 +605,9 @@ WHEN 'PRINT_MOVE' THEN  -- 판정 공정이동표
     , IFNULL(MSTEMP.EMPNM, IFNULL(PRDRST.EMPCD, '')) AS EMPNM
     , IFNULL(LEFT(PRDRST.RSTTIME, 16), '') AS RSTTIME
     , TQMJUDGE.LOTKEY
-    , IFNULL(MSTLINE.LINENM, IFNULL(PRDRST.LINECD, '')) AS LINENM
+    , IF(MSTITEM.ITEMCG IN ('DM100300', 'DM100200')   -- 2026-12-03 원자재·상품은 거래처명
+       , IFNULL(GPCD('CUSTCD', (SELECT C.CUSTCD FROM COMLOT AS C WHERE C.LOTKEY = TQMJUDGE.LOTKEY AND IFNULL(C.CUSTCD, '') <> '' ORDER BY C.CRTTIME LIMIT 1)), '')
+       , IFNULL(MSTLINE.LINENM, IFNULL(PRDRST.LINECD, ''))) AS LINENM
     , IFNULL(MSTPRC.PRCNM, '') AS PRCNM
     , IFNULL(MSTLINE_EQM.EQMNM, '') AS EQMNM
     , IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM
@@ -724,6 +728,8 @@ WHEN 'PRINT_MOVE' THEN  -- 판정 공정이동표
     , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
     , CASE
         WHEN TEMP_TRACE.RSTTP = 'J' THEN '품질판정'
+        WHEN MSTITEM.ITEMCG IN ('DM100300', 'DM100200')   -- 2026-12-03 원자재·상품은 거래처명
+          THEN IFNULL(GPCD('CUSTCD', (SELECT C.CUSTCD FROM COMLOT AS C WHERE C.LOTKEY = TEMP_TRACE.LOTKEY AND IFNULL(C.CUSTCD, '') <> '' ORDER BY C.CRTTIME LIMIT 1)), '')
         WHEN TEMP_TRACE.RSTTP = 'P' THEN IFNULL(MSTLINE.LINENM, PRDRST.LINECD)
         WHEN TEMP_TRACE.RSTTP = 'O' THEN IFNULL(MSTCUST.CUSTNM, OSCRST.CUSTCD)
       ELSE '' END AS LINENM

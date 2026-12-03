@@ -23,6 +23,9 @@ var D3 = { 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0.076, 8: 0.136, 9: 0.184, 10: 0.223
            14: 0.328, 15: 0.347, 16: 0.363, 17: 0.378, 18: 0.391, 19: 0.403, 20: 0.415, 21: 0.425, 22: 0.434, 23: 0.443, 24: 0.451, 25: 0.459 };
 var D4 = { 2: 3.267, 3: 2.574, 4: 2.282, 5: 2.114, 6: 2.004, 7: 1.924, 8: 1.864, 9: 1.816, 10: 1.777, 11: 1.744, 12: 1.717, 13: 1.693,
            14: 1.672, 15: 1.653, 16: 1.637, 17: 1.622, 18: 1.608, 19: 1.597, 20: 1.585, 21: 1.575, 22: 1.566, 23: 1.557, 24: 1.548, 25: 1.541 };
+// 2026-12-03 d2 (군내 표준편차 σ = R̄ / d2, CP·CPK 계산용)
+var D2 = { 2: 1.128, 3: 1.693, 4: 2.059, 5: 2.326, 6: 2.534, 7: 2.704, 8: 2.847, 9: 2.970, 10: 3.078, 11: 3.173, 12: 3.258, 13: 3.336,
+           14: 3.407, 15: 3.472, 16: 3.532, 17: 3.588, 18: 3.640, 19: 3.689, 20: 3.735, 21: 3.778, 22: 3.819, 23: 3.858, 24: 3.895, 25: 3.931 };
 
 $(document).ready(function () {
     var m = /[?&]EQMCD=([^&]*)/.exec(location.search);
@@ -188,6 +191,29 @@ function CalcItem(it) {
     it.usl = Number(it.XBAR_USL) != 0 ? Number(it.XBAR_USL) : (it.STDMAX === '' || it.STDMAX == null ? null : Number(it.STDMAX));
     it.lsl = Number(it.XBAR_LSL) != 0 ? Number(it.XBAR_LSL) : (it.STDMIN === '' || it.STDMIN == null ? null : Number(it.STDMIN));
 
+    // 2026-12-03 공정능력 CP·CPK (이번 달 검사값)
+    //   σ = R̄ / d2 (군의 크기 2 이상). 군의 크기 1(검사 1회에 값 1개)이면 검사값 전체 표준편차
+    //   CP = (USL - LSL) / 6σ (규격 한쪽만이면 없음), CPK = min(USL - 평균, 평균 - LSL) / 3σ (있는 쪽만)
+    it.cp = it.cpk = null;
+    var allVals = [];
+    for (var i = 0; i < pts.length; i++) allVals = allVals.concat(pts[i].vals);
+    var sigma = null, mean = null;
+    if (allVals.length >= 2) {
+        mean = allVals.reduce(function (a, b) { return a + b; }, 0) / allVals.length;
+        if (canCalc && it.rcl > 0) {
+            sigma = it.rcl / D2[n];
+        } else {
+            var ss = allVals.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0);
+            sigma = Math.sqrt(ss / (allVals.length - 1));
+        }
+    }
+    if (sigma != null && sigma > 0) {
+        if (it.usl != null && it.lsl != null) it.cp = (it.usl - it.lsl) / (6 * sigma);
+        var cu = it.usl != null ? (it.usl - mean) / (3 * sigma) : null;
+        var cl = it.lsl != null ? (mean - it.lsl) / (3 * sigma) : null;
+        it.cpk = cu == null ? cl : (cl == null ? cu : Math.min(cu, cl));
+    }
+
     // 점마다 이탈 표시 (X 차트: 규격 이탈은 빨강, 관리한계 이탈은 주황 / R 차트: 관리한계 이탈 주황)
     it.vios = [];
     for (var i = 0; i < pts.length; i++) {
@@ -210,6 +236,12 @@ function CalcItem(it) {
             it.vios.push({ p: p, cls: 'ctl', text: 'R ' + Fmt(p.r) + ' > ' + (it.rusl != null && p.r > it.rusl ? 'USL ' + Fmt(it.rusl) : 'UCL ' + Fmt(it.rucl)) });
         }
     }
+}
+
+// 2026-12-03 CP·CPK 배지: 1.33 이상 초록, 1.00 이상 주황, 1.00 미만 빨강, 계산 못 하면 '-'
+function CapBadge(label, v) {
+    var cls = v == null ? 'cap-none' : (v >= 1.33 ? 'cap-ok' : (v >= 1 ? 'cap-warn' : 'cap-ng'));
+    return '<span class="cap ' + cls + '">' + label + ' <b>' + (v == null ? '-' : v.toFixed(2)) + '</b></span>';
 }
 
 // 라인 카드·검사항목 칸을 만들고 차트를 그린다
@@ -265,6 +297,7 @@ function RenderBody() {
                     + '<b>' + HtmlText(it.STDNM) + '</b>'   // 세부항목은 검사규격과 겹쳐 뺌 (2026-11-27 사용자 지적)
                     + (it.FEATURE ? '<span class="feat">특성항목 ' + HtmlText(it.FEATURE) + '</span>' : '')
                     + '<span class="spec">' + HtmlText(it.STDJUDGE) + '</span>'
+                    + CapBadge('CP', it.cp) + CapBadge('CPK', it.cpk)   // 2026-12-03 공정능력 (머리줄 오른쪽 끝)
                     + '</div>'
                     + '<div class="charts"></div>'
                     + '</div>';

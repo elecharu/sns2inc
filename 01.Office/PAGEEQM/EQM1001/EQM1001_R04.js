@@ -41,7 +41,7 @@ ItsPage.Load = function () {
         var val = ItsGrid.GetValue('grid1', e.row, field) || '';
         if (!val) return;
 
-        var color = val.indexOf('점검완료') >= 0 ? '#1DDB16' : 'red';
+        var color = val.indexOf('점검완료') >= 0 ? '#2E7D32' : 'red';
         var html = e.cell.innerHTML.replace(/\r?\n/g, '<br/>');
         e.cell.innerHTML = '<a href="javascript:void(0);" style="color:' + color + '; display:inline-block; line-height:1.25;" onclick="ItsGrid.Event(\'grid1\').onDoubleClick(' + e.row + ',\'' + field + '\'); return false;">' + html + '</a>';
     });

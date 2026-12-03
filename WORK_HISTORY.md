@@ -18,6 +18,47 @@
 
 ## 🕒 2026-12-03 (목) 작업 내역
 
+### 6. EQM1001_R04 조회조건 여백 축소·점검자 find 전환, EQM1001_R03 주기관리 점검자 필터·녹색 변경
+- **수정 파일**: [EQM1001_R04.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx), [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql), [EQM1001_R03.js](01.Office/PAGEEQM/EQM1001/EQM1001_R03.js), [05.Procedure/MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [05.Procedure/MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql) (신규, 05.Procedure라 svn add 제외)
+- **요청**: R04 조회조건 여백 축소, R04 점검자를 텍스트 대신 사원 find로 변경(계획+실적 기준 유지), R03 주기관리 점검자 녹색을 R04와 같은 #2E7D32로, R03 주기관리 상단도 점검자 find 필터(계획+실적). R03 점검자 find는 배정용과 조회 필터 겸용(사용자 선택 A)
+- **작업 내용**
+  - 1. R04 조회조건
+    - 1) 여백 : R03 주기관리와 같은 방식 (라벨 조회년도 60·작업장 50·공정 40·라인 40·설비 38·점검자 50, MarginLeft 10), 1280px 한 줄
+    - 2) 점검자 : `find_EMPCD`(GPCD EMPCD, Field EMPCD, InputWidth 80·NameWidth 90), 비어 있으면 전체
+  - 2. R04 프로시저 : EQM1001_R04 / LIST_CYCLE_EQMCD
+    - 1) 4번 작업의 `$EMPNM`(이름 부분일치) 제거, 기존 `$EMPCD`(등록·수정용)를 조회 조건으로 같이 사용 → 파라미터 20건
+    - 2) 1~12월 계획 점검자 사원코드 또는 조회년도 실적 점검자 사원코드(RST.RSTEMPYN) 일치
+  - 3. R03 정기점검 주기관리
+    - 1) 점검자 글씨 녹색 `#1DDB16` → `#2E7D32` (점검완료·미배정 월 실적 점검자 2곳, 적색 유지)
+    - 2) 프로시저 EQM1001_R03 / LIST_CYCLE_EQMCD : `$EMPCD VARCHAR(20)` 추가(9번, 32건), R04와 같은 계획+실적 사원코드 조건. 화면 `find_EMP`(Field EMPCD)가 조회 패널에 있어 JS·aspx 변경 없음, 저장 후 재조회도 선택한 점검자 기준
+    - 3) 헤더 : 이미 정돈된 간격이라 변경 없음
+  - 테이블 구조 변경 없음
+- **검증**: 실DB는 R04가 4번 버전(21건, `$EMPNM`)으로 반영된 상태 확인. R04 현재 DB CALL 83건 = 수정 SELECT(빈 값) 83건 값·정렬 동일(약 0.5초 동일), R03 현재 DB CALL 254건 = 수정 SELECT 254건 값·정렬 동일(약 0.6초 동일). 점검자별 결과를 원본 테이블로 따로 계산한 기대값과 비교 — 202507049 권용진 4건(I2A-002N 실적만), 202507145 안병철 8건(I2A-002N 화면 미표시 계획 포함), 202507146 이광우 5건, 9999 15건, 코드 앞부분 0건, 없는 코드 0건 R04·R03 모두 일치. 화면: R04 1280px 한 줄(끝 1198px)·find 사원명 표시, R03 조회 시 EMPCD 전송 확인·실적 점검자 색 rgb(46,125,50). `.sql` 무BOM·aspx/js BOM·CRLF(R03.js는 규칙대로 BOM 추가), SVN r1150 업데이트
+- **상태**: 완료 — 실DB 반영 필요: EQM1001_R04 프로시저 저장 → `MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql` 실행(20건), EQM1001_R03 프로시저 저장 → `MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql` 실행(32건)
+
+### 5. EQM1001_R04 점검완료 글씨 색 가독성 개선
+- **수정 파일**: [EQM1001_R04.js](01.Office/PAGEEQM/EQM1001/EQM1001_R04.js)
+- **요청**: 월 칸 녹색 글씨 가독성 불량 → 글씨만 녹색 계열로 변경 (후보 5종 견본 비교 후 사용자 선택 B)
+- **작업 내용**
+  - 1. 조회
+    - 1) 그리드 월 칸 : 점검완료(점검자) 글씨 색 #1DDB16 → #2E7D32 (흰 배경 대비 1.9:1 → 5.1:1), 점검필요 빨강·배경·굵기 변경 없음
+- **검증**: node --check 통과, 단일 BOM·CRLF 확인, 기존 색 잔여 참조 없음, SVN r1150 업데이트. 화면 확인은 로그인 필요로 미실시
+- **상태**: 완료
+
+### 4. EQM1001_R04 조회조건 헤더 정돈 + 점검자명 조회 조건 추가
+- **수정 파일**: [EQM1001_R04.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R04.aspx), [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql) (신규, 05.Procedure라 svn add 제외)
+- **요청**: 상단 조회조건 간격 정돈(같은 메뉴 화면 방식), 배치된 점검자 이름으로 조회하는 선택 조건 추가 (기준: 사용자 답변 C — 계획 점검자 + 실적 점검자 전부, 화면에 안 보이는 계획 점검자 이름 포함)
+- **작업 내용**
+  - 1. 조회조건
+    - 1) 헤더 : R01·S01·S04와 같은 기본 간격(라벨 90, 공정·라인 InputWidth 70, 설비 80/120) 유지, 들여쓰기·속성 순서 맞춤·줄 끝 공백 제거 (색·버튼·라벨 추가 없음)
+    - 2) 점검자 : `txt_EMPNM`(Field EMPNM, InputWidth 100) 설비 옆 추가, 비어 있으면 전체
+  - 2. 프로시저 : EQM1001_R04 / LIST_CYCLE_EQMCD
+    - 1) `$EMPNM VARCHAR(50)` 파라미터 추가 (MSTEMP.EMPNM 길이, 21건), 앞뒤 공백 제거
+    - 2) 1~12월 계획 점검자명(사원 없으면 저장값) + 조회년도 실적 점검자명(RST.RSTEMPNM) 부분 일치
+  - 테이블 구조 변경 없음
+- **검증**: 현재 DB 프로시저 CALL(2026·07) 83건과 수정 SELECT(빈 값) 83건 컬럼·값·정렬 동일, 속도 동일(약 0.4초). 점검자 조건 SELECT를 원본 테이블로 따로 계산한 기대값과 비교 — 권용진 4건(I2A-002N 실적만 포함), 광우 5건, 안병철 8건(I2A-002N 화면에 안 보이는 계획 포함), MES 15건, 관리 15건, 없는 이름 0건, 작은따옴표 0건 모두 일치. 화면 1400px 한 줄·1280px 점검자 둘째 줄(R01 작업자와 같은 줄바꿈), 프로시저 반영 전에도 조회 오류 없음(조건 무시 83건). `.sql` 무BOM·aspx BOM·CRLF, SVN r1148 업데이트
+- **상태**: 완료 — 실DB 반영 필요: EQM1001_R04 프로시저 저장 → `MES_SNS2_EQM1001_R04_SYSTEM_PARAMETERS.sql` 실행(21건 확인)
+
 ### 3. MST3001_R03 설비부품 정보조회 4개 요구사항(2026-12-02 작업) 규칙 재점검·보정
 - **수정 파일**: [05.Procedure/MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql), [05.Procedure/MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql), [MST3001_R03.aspx](01.Office/PAGEMST/MST3001/MST3001_R03.aspx), [MST3001_R03.js](01.Office/PAGEMST/MST3001/MST3001_R03.js)
 - **요청**: 12-02 작업(공장 콤보 숨김, 등급 옆 평가된 리비전, 소모자재·준공구·설비자재 조회, 최신단가·총금액)을 대화 기록 기준으로 재확인, 테이블 변경 없이 `.agents` 규칙대로 검증·보정

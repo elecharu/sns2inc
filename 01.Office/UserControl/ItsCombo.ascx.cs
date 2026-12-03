@@ -217,6 +217,16 @@ public partial class ItsCombo : System.Web.UI.UserControl
         }
     }
 
+    // 2026-12-03 여러 항목 선택 (목록에 체크박스, 값 = 고른 코드를 쉼표로 이은 것, '' = 전체). ItsCombo.js _MultiInit
+    public bool _MultiSelect = false;
+    public bool MultiSelect
+    {
+        set
+        {
+            _MultiSelect = value;
+        }
+    }
+
     public string _Tooltip = "";
     public string Tooltip
     {

@@ -19,6 +19,7 @@
                     data-ref05="<%= _REF05 %>" data-ref06="<%= _REF06 %>"
                     data-ref07="<%= _REF07 %>" data-ref08="<%= _REF08 %>"
                     data-ref09="<%= _REF09 %>" data-ref10="<%= _REF10 %>"
+                    <% if (_MultiSelect) { %> data-multi="Y" <% } %>
                     autocomplete="off"
                     <% if (_ReadOnly != "true") { %> tabindex="0" <% } %>
                     value="" readonly="readonly" />

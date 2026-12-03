@@ -48,4 +48,44 @@
             <Its:button runat="server" Label="등록" ID="btn_ADDPLAN" BackColor="CustomButton2" Width="130" Height="30" MarginLeft="112" MarginTop="12"/>
         </Its:div>
     </Its:pop>
+
+    <%-- 2026-12-03 [인쇄] → 인쇄 항목 선택: 왼쪽 체크(주간합계·일자 고정), 오른쪽 미리보기(그리드 자료). SAL3002_S03 과 같은 모양 --%>
+    <Its:pop runat="server" ID="pop_PRINT" Type="common" Title="인쇄 항목 선택" Width="1500" Height="640">
+        <Its:div runat="server" Type="SplitSingle" ID="pdiv_PRINT">
+            <div style="display:flex; height:100%; box-sizing:border-box;">
+                <div style="width:180px; padding:12px 10px; border-right:1px solid #ddd; box-sizing:border-box; overflow:auto;">
+                    <div style="font-weight:bold; margin-bottom:8px;">인쇄 항목</div>
+                    <div id="printColList" style="line-height:24px;">
+                        <label><input type="checkbox" class="chk-printcol" value="LINENM" /> 작업장</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ITEMID" /> 품목ID</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ITEMCD" /> 품목코드</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ITEMNM" /> 품명</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ITEMSPEC" /> 규격</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="PRCNM" /> 공정</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="EQMNM" /> 라인</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="CT" /> CT</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="EFFI" /> 효율</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="UPH" /> UPH</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ONESQTY" /> 1S수량</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="PLANQTY" /> 월생산계획수량</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="GOODQTY" /> 월생산수량</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ADDSALQTY" /> 추가수주량</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="ADDPLANQTY" /> 추가생산계획량</label><br />
+                        <label><input type="checkbox" class="chk-printcol" value="LEFTPLANQTY" /> 월계획잔량</label><br />
+                        <label><input type="checkbox" checked="checked" disabled="disabled" /> 주간합계·일자 (고정)</label>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <Its:button runat="server" Label="인쇄" ID="btn_PRINT_GO" BackColor="CustomButton2" Width="150" />
+                    </div>
+                    <div style="margin-top:6px;">
+                        <Its:button runat="server" Label="닫기" ID="btn_PRINT_CLOSE" BackColor="CustomButton3" Width="150" />
+                    </div>
+                </div>
+                <div style="flex:1; padding:10px 12px; overflow:auto; box-sizing:border-box;">
+                    <div id="printPreviewInfo" style="margin-bottom:6px; color:#555;"></div>
+                    <div id="printPreview"></div>
+                </div>
+            </div>
+        </Its:div>
+    </Its:pop>
 </asp:Content>

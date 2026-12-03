@@ -74,9 +74,11 @@ function erpLoad(factorycd) {
 /* 조회 */
 ItsButton.EventSearch = function () {
 
+    // 2026-12-03 창고 여러 개 선택: 값 = '창고,창고' ('' = 전체). 공통매출창고만 고르면 ERP 만, 공통매출창고가 들어 있으면 ERP 도
     var wareCd = ItsCombo.GetValue('sdiv1_find_WARECD') || '';
-    var onlyErp = (wareCd == ERP_WARE);
-    var withErp = (wareCd == '' || onlyErp);
+    var wareList = wareCd == '' ? [] : wareCd.split(',');
+    var onlyErp = (wareList.length == 1 && wareList[0] == ERP_WARE);
+    var withErp = (wareCd == '' || wareList.indexOf(ERP_WARE) > -1);
     var data = [];
 
     if (!onlyErp) {

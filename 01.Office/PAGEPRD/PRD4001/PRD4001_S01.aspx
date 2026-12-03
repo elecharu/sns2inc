@@ -11,7 +11,8 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <%-- 2026-11-30 창고: 2공장 사용 중인 창고 전체 (외주처 창고 포함, 공장 콤보와 상관없이) --%>
-        <Its:combo runat="server" Label="창고" Field="WARECD" ID="sdiv1_find_WARECD" GPCD="*WARECD_FAC2_ALL" InputWidth="120"/>
+        <%-- 2026-12-03 창고 여러 개 선택 (값 = '창고,창고', '' = 전체) --%>
+        <Its:combo runat="server" Label="창고" Field="WARECD" ID="sdiv1_find_WARECD" GPCD="*WARECD_FAC2_ALL" InputWidth="120" MultiSelect="true"/>
         <Its:text runat="server" Label="LOT번호(*)" Field="LOTKEY" ID="txt_LOTKEY"/>
         <%-- 2026-12-02 관리번호 → 키워드 (품목코드·품명·로트번호에 포함) --%>
         <Its:text runat="server" Label="키워드(*)" Field="KEYWORD" ID="sdiv1_text_KEYWORD"/>

@@ -626,3 +626,153 @@ SUM_WEEKPLAN = function (i) {
     ItsGrid.SetValue('grid1', i, 'SUM_PLAN', SUM);
 }
 /**********************************************************************************************************************************************************/
+/* 인쇄 (2026-12-03): [인쇄] → 인쇄 항목 선택 팝업 (왼쪽 체크, 오른쪽 미리보기) → 팝업 [인쇄] 로 리포트(PRD1001.exe R02) 출력
+   생산관리팀 주간 생산계획 엑셀 첫 시트 양식. 고른 항목 + 주간합계 + 조회기간 일자(주/야)만 칸으로 나옴
+   리포트는 저장된 계획으로 나옴 (프로시저 LIST_WEEKPLAN). 고른 항목은 이 PC 에 기억 (처음엔 엑셀 양식 항목) */
+var PRINT_COLS = [   // 리포트 칸 순서 (R02.Designer.cs 와 같음). dec = 소수 자리, num = 숫자
+    { key: 'LINENM', label: '작업장' },
+    { key: 'ITEMID', label: '품목ID' },
+    { key: 'ITEMCD', label: '품목코드' },
+    { key: 'ITEMNM', label: '품명' },
+    { key: 'ITEMSPEC', label: '규격' },
+    { key: 'PRCNM', label: '공정' },
+    { key: 'EQMNM', label: '라인' },
+    { key: 'CT', label: 'CT', num: true, dec: 1 },
+    { key: 'EFFI', label: '효율', num: true, dec: 1 },
+    { key: 'UPH', label: 'UPH', num: true, dec: 1 },
+    { key: 'ONESQTY', label: '1S수량', num: true },
+    { key: 'PLANQTY', label: '월생산계획수량', num: true },
+    { key: 'GOODQTY', label: '월생산수량', num: true },
+    { key: 'ADDSALQTY', label: '추가수주량', num: true },
+    { key: 'ADDPLANQTY', label: '추가생산계획량', num: true },
+    { key: 'LEFTPLANQTY', label: '월계획잔량', num: true }
+];
+var PRINT_COLS_DEFAULT = 'LINENM,ITEMCD,ITEMNM,PRCNM,EQMNM,CT,EFFI,UPH,ONESQTY,PLANQTY';   // 엑셀: 라인·품명·품번·공정·설비·CT·효율·UPH·1S수량·계획수량
+var PRINT_COLS_STORE = 'PRD1001_R02_PRINTCOLS';
+var PRINT_PREVIEW_MAX = 200;   // 미리보기는 앞쪽 이만큼만 (인쇄는 전부)
+
+ItsButton.EventPrint = function () {
+    if (ItsGrid.Length('grid1') == 0) {
+        ItsMsg.Alert('먼저 조회하세요.');
+        return;
+    }
+
+    var saved = PRINT_COLS_DEFAULT;
+    try { saved = localStorage.getItem(PRINT_COLS_STORE) || PRINT_COLS_DEFAULT; } catch (e) { }
+    var on = saved.split(',');
+    $('.chk-printcol').each(function () { this.checked = on.indexOf(this.value) > -1; });
+
+    DrawPrintPreview();
+    ItsPop.Open('pop_PRINT');
+};
+
+/* 체크를 바꿀 때마다 기억하고 미리보기 다시 그림 */
+$(document).on('change', '.chk-printcol', function () {
+    try { localStorage.setItem(PRINT_COLS_STORE, GetPrintCols() || 'NONE'); } catch (e) { }
+    DrawPrintPreview();
+});
+
+/* 고른 인쇄 항목 (쉼표 구분, 고정 항목 제외) */
+function GetPrintCols() {
+    var cols = [];
+    $('.chk-printcol').each(function () { if (this.checked) cols.push(this.value); });
+    return cols.join(',');
+}
+
+/* 인쇄할 일자 수 (조회시작일부터 종료일까지, 최대 31일. 리포트와 같은 기준) */
+function PrintDayCount() {
+    var SDATE = PLANDAY(0);
+    var EDATE = new Date(ItsDateRange.GetValueTo('dateR'));
+    var e = new Date(EDATE.getFullYear(), EDATE.getMonth(), EDATE.getDate());
+    var n = Math.round((e - SDATE) / 86400000) + 1;
+    return Math.max(1, Math.min(31, n));
+}
+
+/* 미리보기 표 그리기 (그리드 자료, 고른 항목 칸 + 주간합계 + 일자 주/야) */
+function DrawPrintPreview() {
+    var on = GetPrintCols().split(',');
+    var show = PRINT_COLS.filter(function (c) { return on.indexOf(c.key) > -1; });
+    var ndays = PrintDayCount();
+    var week = ['(일)', '(월)', '(화)', '(수)', '(목)', '(금)', '(토)'];
+    var esc = function (s) { return $('<div/>').text(s == undefined ? '' : s).html(); };
+    var fmt = function (v, dec, zeroBlank) {
+        var s = (v == undefined || v == null) ? '' : v.toString().trim();
+        var n = parseFloat(s.replace(/,/g, ''));
+        if (s == '' || isNaN(n) || !/^-?[\d,.]+$/.test(s)) return esc(s);   // 빈칸·'계획정지'
+        if (zeroBlank && n == 0) return '';
+        return n.toLocaleString(undefined, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+    };
+
+    var th = 'border:1px solid #999; background:#d9d9d9; padding:2px 4px; white-space:nowrap; font-weight:normal;';
+    var td = 'border:1px solid #bbb; padding:2px 4px; white-space:nowrap;';
+
+    // 머리글 1줄: 항목·주간합계(두 줄 합침) + 일자(주/야 합침), 2줄: 주/야
+    var h = '<table style="border-collapse:collapse; font-size:11px;"><tr>';
+    show.forEach(function (c) { h += '<th rowspan="2" style="' + th + '">' + c.label + '</th>'; });
+    h += '<th rowspan="2" style="' + th + '">주간합계</th>';
+    for (var j = 0; j < ndays; j++) {
+        var d = PLANDAY(j);
+        var color = d.getDay() == 0 ? 'color:#d00;' : d.getDay() == 6 ? 'color:#00d;' : '';
+        h += '<th colspan="2" style="' + th + color + '">' + d.format('MM/dd') + ' ' + week[d.getDay()] + '</th>';
+    }
+    h += '</tr><tr>';
+    for (var j = 0; j < ndays; j++) h += '<th style="' + th + '">주</th><th style="' + th + '">야</th>';
+    h += '</tr>';
+
+    var len = ItsGrid.Length('grid1');
+    for (var i = 0; i < Math.min(len, PRINT_PREVIEW_MAX); i++) {
+        var r = ItsGrid.GetRowData('grid1', i);
+        h += '<tr>';
+        show.forEach(function (c) {
+            h += c.num ? '<td style="' + td + 'text-align:right;">' + fmt(r[c.key], c.dec, false) + '</td>'
+                       : '<td style="' + td + '">' + esc(r[c.key]) + '</td>';
+        });
+        h += '<td style="' + td + 'text-align:right; font-weight:bold;">' + fmt(r.SUM_PLAN, 0, false) + '</td>';
+        for (var j = 1; j <= ndays; j++) {
+            h += '<td style="' + td + 'text-align:right;">' + fmt(r['PLAN_' + j + '_DAY'], 0, true) + '</td>'
+               + '<td style="' + td + 'text-align:right;">' + fmt(r['PLAN_' + j + '_NIGHT'], 0, true) + '</td>';
+        }
+        h += '</tr>';
+    }
+    h += '</table>';
+
+    $('#printPreview').html(h);
+    $('#printPreviewInfo').text('인쇄 미리보기: ' + len + '줄'
+        + (len > PRINT_PREVIEW_MAX ? ' (앞 ' + PRINT_PREVIEW_MAX + '줄만 표시, 인쇄는 전부)' : '')
+        + ' · A4 가로 · 인쇄는 저장된 계획으로 나옵니다 (고친 뒤 저장하지 않은 값은 안 나옴)');
+}
+
+/* 팝업 [인쇄]: 화면 조회조건 + 고른 항목으로 리포트 출력 (뷰어 팝업 없이 CallPop) */
+ItsButton.Event('btn_PRINT_GO').onClick = function () {
+    var go = function () {
+        var rpt = new ItsXtraRpt('PRD1001_R02');
+        rpt.AddParam('SDATE', ItsDateRange.GetValueFrom('dateR'));
+        rpt.AddParam('EDATE', ItsDateRange.GetValueTo('dateR'));
+        rpt.AddParam('BASEMONTH', ItsMonth.GetValue('month_BASEMONTH'));
+        rpt.AddParam('FACTORYCD', ItsCombo.GetValue('sdiv1_cmb_FACTORYCD'));
+        rpt.AddParam('ITEMID', ItsFind.GetValue('sdiv1_find_ITEMID'));
+        rpt.AddParam('PRINTCOLS', GetPrintCols() || 'NONE');   // 하나도 안 고르면 NONE (빈값이면 리포트가 전부로 봄)
+        rpt.CallPop();
+        if (rpt.isError) {
+            ItsMsg.Alert(rpt.errMessage);
+            return;
+        }
+        ItsPop.Close('pop_PRINT');
+    };
+
+    // 체크한 줄 = 고치고 아직 저장하지 않았을 수 있는 줄
+    var checked = false;
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i)) { checked = true; break; }
+    }
+    if (checked) {
+        ItsMsg.Confirm('체크한 줄이 있습니다.\n인쇄는 저장된 계획으로 나오므로, 고친 값은 [저장] 한 뒤 인쇄하세요.\n그래도 인쇄하시겠습니까?', go);
+        return;
+    }
+    go();
+};
+
+ItsButton.Event('btn_PRINT_CLOSE').onClick = function () {
+    ItsPop.Close('pop_PRINT');
+};
+/**********************************************************************************************************************************************************/

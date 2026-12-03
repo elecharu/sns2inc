@@ -670,7 +670,7 @@
             this.xrTableCell45.CanGrow = false;
             this.xrTableCell45.Weight = 151D;
             this.xrTableCell45.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "ITEMNM") });
-            this.xrTableCell46.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.xrTableCell46.Font = new System.Drawing.Font("맑은 고딕", 10F);
             this.xrTableCell46.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             this.xrTableCell46.Borders = DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Right | DevExpress.XtraPrinting.BorderSide.Bottom;
             this.xrTableCell46.BorderWidth = 0.96F;
@@ -678,7 +678,7 @@
             this.xrTableCell46.CanGrow = false;
             this.xrTableCell46.Weight = 225D;
             this.xrTableCell46.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "ITEMSPEC") });
-            this.xrTableCell47.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.xrTableCell47.Font = new System.Drawing.Font("맑은 고딕", 10F);
             this.xrTableCell47.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
             this.xrTableCell47.Borders = DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Right | DevExpress.XtraPrinting.BorderSide.Bottom;
             this.xrTableCell47.BorderWidth = 0.96F;
@@ -686,7 +686,7 @@
             this.xrTableCell47.CanGrow = false;
             this.xrTableCell47.Weight = 110D;
             this.xrTableCell47.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "OUTQTY") });
-            this.xrTableCell48.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.xrTableCell48.Font = new System.Drawing.Font("맑은 고딕", 10F);
             this.xrTableCell48.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell48.Borders = DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Right | DevExpress.XtraPrinting.BorderSide.Bottom;
             this.xrTableCell48.BorderWidth = 0.96F;
@@ -694,7 +694,7 @@
             this.xrTableCell48.CanGrow = false;
             this.xrTableCell48.Weight = 155D;
             this.xrTableCell48.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "BOX") });
-            this.xrTableCell49.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.xrTableCell49.Font = new System.Drawing.Font("맑은 고딕", 10F);
             this.xrTableCell49.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell49.Borders = DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Right | DevExpress.XtraPrinting.BorderSide.Bottom;
             this.xrTableCell49.BorderWidth = 0.96F;

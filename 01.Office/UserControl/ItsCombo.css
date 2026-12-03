@@ -120,3 +120,14 @@ div.ItsCombo_box > ul > li.select {
 div.ItsCombo_box > ul > li.over {
     background-color:#EDF2F8;
 }
+/* 2026-12-03 여러 항목 선택 콤보(MultiSelect) 체크박스. 줄을 눌러 바꾸므로 체크박스 자체는 클릭 안 받음 */
+div.ItsCombo_box > ul > li > input.ItsCombo_chk {
+    pointer-events:none;
+    width:12px;
+    height:12px;
+    margin:0px 5px 0px 1px;
+    vertical-align:middle;
+}
+div.ItsCombo_box > input[data-multi="Y"] ~ ul > li[data-value=""] {
+    font-weight:bold;
+}

@@ -38,6 +38,9 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-02 신정수 불량 공정이동표를 불량유형(불량코드)별로 한 장씩: LIST_MOVE_BAD 추가,
 --           PRINT_MOVE 에 $PRINTTP = 'BAD' + $BADCD → 그 유형 불량수량·대분류, BADTYPENM(불량명-중분류명) 열 추가. 파라미터 변경 없음
 --         2026-12-03 신정수 CHK_DONE: 출하검사공정(I2M1400_N)은 일상점검·자주검사 확인 안 함 (화면은 작업완료만 사용). 파라미터 변경 없음
+--         2026-12-03 신정수 PRINT_MOVE 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD)
+--           잔량발행(REMAIN) 작업장 칸, 로트추적 줄. 파라미터 변경 없음
+--         2026-12-03 신정수 PRINT_MOVE 잔량발행(REMAIN): TITLENOTE '잔량' 열 추가 → 공정이동표 제목 '공 정 이 동 표 (잔량)'. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -1813,7 +1816,9 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표 (2026-12-02 $PRINTTP = '
       , IFNULL(MSTEMP.EMPNM, IFNULL(PRDRST.EMPCD, '')) AS EMPNM
       , IFNULL(LEFT(PRDRST.RSTTIME, 16), '') AS RSTTIME
       , COMLOT.LOTKEY
-      , IFNULL(MSTLINE.LINENM, IFNULL(PRDRST.LINECD, '')) AS LINENM
+      , IF(MSTITEM.ITEMCG IN ('DM100300', 'DM100200')   -- 2026-12-03 원자재·상품은 거래처명
+         , IFNULL(GPCD('CUSTCD', (SELECT C.CUSTCD FROM COMLOT AS C WHERE C.LOTKEY = COMLOT.LOTKEY AND IFNULL(C.CUSTCD, '') <> '' ORDER BY C.CRTTIME LIMIT 1)), '')
+         , IFNULL(MSTLINE.LINENM, IFNULL(PRDRST.LINECD, ''))) AS LINENM
       , IFNULL(MSTPRC.PRCNM, '') AS PRCNM
       , IFNULL(MSTLINE_EQM.EQMNM, '') AS EQMNM
       , IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM
@@ -1821,6 +1826,7 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표 (2026-12-02 $PRINTTP = '
       , '0' AS BADQTY
       , '' AS BADTPNM
       , '' AS BADTYPENM
+      , '잔량' AS TITLENOTE   -- 2026-12-03 제목 뒤 괄호 글자: 공 정 이 동 표 (잔량)
       , IFNULL((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP() LIMIT 1), CALLEMP()) AS PRINTEMPNM
       , CALLTIME() AS PRINTTIME
     FROM COMLOT
@@ -1978,6 +1984,8 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트 공정이동표 (2026-12-02 $PRINTTP = '
       TEMP_TRACE.SEQ AS NO
     , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
     , CASE
+        WHEN MSTITEM.ITEMCG IN ('DM100300', 'DM100200')   -- 2026-12-03 원자재·상품은 거래처명
+          THEN IFNULL(GPCD('CUSTCD', (SELECT C.CUSTCD FROM COMLOT AS C WHERE C.LOTKEY = TEMP_TRACE.LOTKEY AND IFNULL(C.CUSTCD, '') <> '' ORDER BY C.CRTTIME LIMIT 1)), '')
         WHEN TEMP_TRACE.RSTTP = 'P' THEN IFNULL(MSTLINE.LINENM, PRDRST.LINECD)
         WHEN TEMP_TRACE.RSTTP = 'O' THEN IFNULL(MSTCUST.CUSTNM, OSCRST.CUSTCD)
       ELSE '' END AS LINENM

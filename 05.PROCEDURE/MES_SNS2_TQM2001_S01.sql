@@ -16,6 +16,7 @@ PROCEDURE MES_SNS2.TQM2001_S01(
 -- Modify: 2026-11-12 현재 재고위치(NOWWARE) 삭제, 후처리화면을 화면명(SYSPRG.PRGNM)으로 표시
 --         2026-12-02 김영철 LIST 에 상태(STATUSNM)·현재창고(NOWWARENM)·확정일자·확정자·행 색 추가, CONFIRM·CANCEL_CONFIRM 추가
 --                           (파라미터 $JUDGEKEY_LIST·$CONFIRMDATE·$EMPCD_CONFIRM 추가)
+--         2026-12-03 김영철 CONFIRM: 폐기창고 이동 후 ERP 창고이동(WORK_50, MOV_BC LE300200 / ENT_BC LE920500) 송신 추가 (기타출고보다 먼저). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),          -- 판정일자 시작
   IN $EDATE VARCHAR(10),          -- 판정일자 종료
@@ -189,6 +190,13 @@ WHEN 'CONFIRM' THEN  -- 외주불량 확정 : 외주불량창고(04U030_N) → �
     END IF;
 
     SET _$CONFGROUPKEY = @MOVEGROUPKEY;
+
+    -- ERP 인터페이스 (폐기창고 이동 : I). 기타출고보다 먼저 보냄
+    CALL IO_ERP_INTERFACE('WORK_50', _$CONFGROUPKEY, 'I');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
 
     CALL IO_ETC_OUT_WARE(_$ITEMID, $CONFIRMDATE, 'LE200901', $EMPCD_CONFIRM, '부적합 판정 불량폐기(외주불량 확정)'
                        , '04U001_N', CONCAT(_$LOTKEY, '»'), CONCAT(_$QTY, '»'));

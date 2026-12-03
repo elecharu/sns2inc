@@ -58,6 +58,12 @@ var ItsCombo = {
         $ul.css('display', 'none');
         ItsCombo.$ulEvt($input, $ul, false);
 
+        // 2026-12-03 여러 항목 선택 콤보(MultiSelect="true")는 따로 (_MultiInit)
+        if ($input.attr('data-multi') == 'Y') {
+            ItsCombo._MultiInit($input, $ul);
+            return;
+        }
+
         $input.parent('div.ItsCombo_box').unbind('mouseup');
         $input.parent('div.ItsCombo_box').on('mouseup', function (e) {
 
@@ -231,6 +237,152 @@ var ItsCombo = {
         });
     },
 
+    /* 2026-12-03 여러 항목 선택 콤보 (aspx 에 MultiSelect="true" → input data-multi="Y")
+       - 목록 줄마다 체크박스. 줄을 누르면 체크만 바뀌고 목록은 열린 채 (빈 곳을 누르면 닫힘)
+       - '전체'(값 '') 줄 = 모두 선택 / 모두 해제
+       - 값(data-value) = 고른 코드를 목록 순서대로 쉼표로 이은 것. 하나도 안 고르거나 전부 고르면 '' (= 전체)
+       - 칸 글자 = '첫 항목 외 n', 마우스를 올리면 고른 이름 전부. 체크가 바뀔 때마다 onChanged */
+    _MultiInit: function ($input, $ul) {
+        $ul.children('li').each(function () {
+            if ($(this).children('input.ItsCombo_chk').length == 0) {
+                $(this).prepend('<input type="checkbox" class="ItsCombo_chk" tabindex="-1" />');
+            }
+        });
+        ItsCombo._MultiShow($input);
+
+        $input.parent('div.ItsCombo_box').unbind('mouseup');
+        $input.parent('div.ItsCombo_box').on('mouseup', function (e) {
+            var $main = $(this).parent().parent();
+            if ($main.attr('readonly') == 'readonly') {
+                return;
+            }
+            e.stopPropagation();
+
+            var $ul = $(this).children('ul');
+            if ($ul.css('display') != 'none' && !$(e.target).is('li, li *')) {   // 열려 있을 때 칸을 다시 누르면 닫기
+                $ul.css('display', 'none');
+                return;
+            }
+            $ul.children('li').removeClass('over');
+            $input.focus();
+            $('.ItsControl_pop').not($ul).css('display', 'none');
+            $ul.css('top', $input[0].getBoundingClientRect().top);
+            $ul.css('display', '');
+        });
+
+        $ul.children('li').unbind('mouseover');
+        $ul.children('li').on('mouseover', function () {
+            $(this).parent().children('li').removeClass('over');
+            $(this).addClass('over');
+        });
+
+        $ul.children('li').unbind('mouseup');
+        $ul.children('li').on('mouseup', function (e) {
+            e.stopPropagation();
+            ItsCombo._MultiToggle($input, $(this));
+        });
+
+        $input.unbind('keydown');
+        $input.on('keydown', function (e) {
+            var $main = $(this).parent().parent().parent();
+            if ($main.hasClass('readonly') || $main.attr('readonly') == 'readonly') {
+                return;
+            }
+            var $ul = $(this).siblings('ul');
+
+            if (e.keyCode == EnumKeys.Esc || e.keyCode == EnumKeys.Tab || e.keyCode == EnumKeys.BackSpace) {
+                $ul.css('display', 'none');
+                return;
+            }
+            if (e.keyCode != EnumKeys.Top && e.keyCode != EnumKeys.Down
+                && e.keyCode != EnumKeys.Space && e.keyCode != EnumKeys.Enter) {
+                return;
+            }
+            e.preventDefault();
+
+            if ($ul.css('display') == 'none') {
+                $ul.css('top', $input[0].getBoundingClientRect().top);
+                $ul.css('display', '');
+                $ul.children('li').removeClass('over');
+                return;
+            }
+
+            var $over = $ul.children('li.over');
+            if ($over.length == 0) {
+                $over = $ul.children('li').first();
+            } else if (e.keyCode == EnumKeys.Top && $over.prev().length == 1) {
+                $over = $over.prev();
+            } else if (e.keyCode == EnumKeys.Down && $over.next().length == 1) {
+                $over = $over.next();
+            }
+            $ul.children('li').removeClass('over');
+            $over.addClass('over');
+
+            if (e.keyCode == EnumKeys.Space || e.keyCode == EnumKeys.Enter) {
+                ItsCombo._MultiToggle($input, $over);
+            }
+        });
+    },
+    // 줄 하나 체크 바꾸기 ('전체' 줄이면 모두 선택 / 모두 해제)
+    _MultiToggle: function ($input, $li) {
+        var $ul = $input.siblings('ul');
+        var $items = $ul.children('li').filter(function () { return $(this).attr('data-value') != ''; });
+        var on = ItsCombo._MultiList($input);
+        var value = $li.attr('data-value');
+
+        if (value == '') {
+            on = (on.length == $items.length) ? [] : $items.map(function () { return $(this).attr('data-value'); }).get();   // 다 골랐으면 해제, 아니면 모두 선택
+        } else {
+            var i = on.indexOf(value);
+            if (i > -1) on.splice(i, 1); else on.push(value);
+        }
+
+        // 목록 순서대로
+        var list = $items.map(function () { return $(this).attr('data-value'); }).get().filter(function (v) { return on.indexOf(v) > -1; });
+        var newValue = list.join(',');
+        var oldValue = $input.attr('data-value');
+        $input.attr('data-value', newValue);
+        ItsCombo._MultiShow($input);
+
+        var id = $input[0].id;
+        if (oldValue != newValue && id != undefined && id != null && id != '') {
+            ItsCombo.Event(id).onChanged(newValue, oldValue);
+        }
+    },
+    // 값 → 고른 코드 배열 ('' = 빈 배열)
+    _MultiList: function ($input) {
+        var v = $input.attr('data-value');
+        v = (v == undefined || v == null) ? '' : String(v);
+        return v == '' ? [] : v.split(',');
+    },
+    // 체크박스·칸 글자·툴팁을 값에 맞춤. 하나도 안 골랐거나 전부 골랐으면 칸 글자 '전체'('전체' 줄이 있을 때)
+    _MultiShow: function ($input) {
+        var $ul = $input.siblings('ul');
+        var on = ItsCombo._MultiList($input);
+        var names = [], cnt = 0;
+        $ul.children('li').each(function () {
+            var $li = $(this);
+            var v = $li.attr('data-value');
+            if (v == '') return;
+            cnt++;
+            var checked = on.indexOf(v) > -1;
+            $li.children('input.ItsCombo_chk').prop('checked', checked);
+            $li.toggleClass('select', checked);
+            if (checked) names.push($li.attr('data-label'));
+        });
+        var all = (names.length > 0 && names.length == cnt);
+        var $allLi = $ul.children('li[data-value=""]');
+        $allLi.children('input.ItsCombo_chk').prop('checked', all);
+        $allLi.toggleClass('select', all);
+
+        var label = (names.length == 0 || all) ? ($allLi.length > 0 ? '전체' : (all ? names.join(', ') : '')) :
+                    (names.length == 1) ? names[0] : names[0] + ' 외 ' + (names.length - 1);
+        $input.attr('data-label', label);
+        $input.val(label);
+        $input.css('color', '');
+        $input.attr('title', names.length > 1 ? names.join(', ') : '');
+    },
+
     Reset: function () {
         if ($('div.ItsCombo_box > input').length == 0) {
             return;
@@ -327,6 +479,13 @@ var ItsCombo = {
         var $input = $('input#' + id);
         var $oldValue = $input.attr('data-value');
         $input.attr('data-value', value);
+        if ($input.attr('data-multi') == 'Y') {   // 2026-12-03 여러 항목 선택 콤보: value = '코드,코드' ('' = 전체)
+            ItsCombo._MultiShow($input);
+            if (isChangeEvent != false) {
+                ItsCombo.Event(id).onChanged(value, $oldValue);
+            }
+            return;
+        }
         var $ul = $input.siblings('ul');
         var $curLi = $ul.children('li').filter('[data-value="' + value + '"]');
         if ($curLi == undefined || $curLi == null || $curLi.length == 0) {
@@ -564,6 +723,15 @@ var ItsCombo = {
     SetInitObj: function (obj) {
         var $input = obj;
         var defaultValue = obj.attr('data-default');
+        if ($input.attr('data-multi') == 'Y') {   // 2026-12-03 여러 항목 선택 콤보
+            var oldMulti = $input.attr('data-value');
+            $input.attr('data-value', defaultValue);
+            ItsCombo._MultiShow($input);
+            if ($input[0].id != undefined && $input[0].id != '' && oldMulti != defaultValue) {
+                ItsCombo.Event($input[0].id).onChanged(defaultValue, oldMulti);
+            }
+            return;
+        }
         $input.attr('data-value', defaultValue);
         var $ul = $input.siblings('ul');
         var $curLi = $ul.children('li').filter('[data-value="' + defaultValue + '"]');
