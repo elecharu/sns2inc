@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_TEST(
 -- Modify: 2026-11-19: 같은 품목은 COMOUT·COMIN 1건으로 묶고 LOT 상세만 LOT 마다 남김
 -- Modify: 2026-12-02 김영철 세션변수 @MTRIN_LOTLIST 가 있으면 그 LOT 의 시편수량만 이동 (LOT 단위 입고)
 -- Modify: 2026-12-03 신정수 시편창고 LOT 를 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
+-- Modify: 2026-12-03 신정수 새로 만드는 LOT 생성시간 CRTTIME = 등록 시각(CALLTIME, 이전: 이동일자 + 현재 시각). 파라미터 변경 없음
 -- *****************************************************************************
   IN $INVOICEKEY    VARCHAR(50),
   IN $FROMWARECD    VARCHAR(20),    -- 출발창고. 비우면 거래명세서 입고이력(MTRIN) 의 입고창고
@@ -154,7 +155,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
           , LABELKEY   -- 2026-12-03 라벨번호
           , RTIME, REMP, RPRG)
         SELECT
-            COMLOT.LOTKEY, _$TESTWARE, COMLOT.LABELCD, _$TESTQTY, COMLOT.HEATNO, COMLOT.ITEMID, COMLOT.PRCCD, _$MOVETIME, _$TESTQTY
+            COMLOT.LOTKEY, _$TESTWARE, COMLOT.LABELCD, _$TESTQTY, COMLOT.HEATNO, COMLOT.ITEMID, COMLOT.PRCCD, CALLTIME(), _$TESTQTY   -- 2026-12-03 생성시간 = 등록 시각
           , COMLOT.PRDDATE, COMLOT.CUSTCD, COMLOT.CUSTLOTKEY, '02', _$GROUPKEY
           , COMLOT.LABELKEY
           , CALLTIME(), CALLEMP(), CALLPRG()

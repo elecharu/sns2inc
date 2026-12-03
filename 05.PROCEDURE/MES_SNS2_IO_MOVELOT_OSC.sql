@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_OSC(
 -- Modify: 2026-11-12: 시편수량($TESTQTY_LIST) 추가 - 이동량에 포함, 이동 창고에 들어온 뒤 시편창고로 이동 (IO_MOVELOT_TEST)
 -- Modify: 2026-11-12: 거래명세서 상세 수량을 LOT 재고가 아닌 이동량으로 (부분 이동 지원)
 -- Modify: 2026-11-11: ERP 인터페이스(WORK_30, 창고이동 FLAG 30 외주간이동) 송신 추가
+-- Modify: 2026-12-03: 신정수 이동 창고 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME), 제조일자 PRDDATE = 원래 LOT 값 복사. 파라미터 변경 없음
 -- *****************************************************************************
   IN $CUSTCD            VARCHAR(100),
   IN $MOVEDATE          VARCHAR(100),
@@ -130,15 +131,16 @@ IF IFNULL(@ERRMSG, '') = '' THEN
         AND WARECD = _$WARECD;
 
     -- 입고 재고 생성
+    -- 2026-12-03 생성시간 = 등록 시각, 제조일자 = 원래 LOT 의 제조일자
     INSERT INTO COMLOT(
-      LOTKEY, WARECD, LOTQTY, 
-      ITEMID, CRTTIME, CRTQTY, CUSTCD,  
-      LOTTP, 
+      LOTKEY, WARECD, LOTQTY,
+      ITEMID, CRTTIME, CRTQTY, CUSTCD,
+      LOTTP, PRDDATE,
       RTIME, REMP, RPRG)
-      SELECT 
+      SELECT
         LOTKEY, _$MOVEWARECD, _$LOTQTY,
-        ITEMID, GETTIME(), _$LOTQTY, $CUSTCD,
-        LOTTP,
+        ITEMID, CALLTIME(), _$LOTQTY, $CUSTCD,
+        LOTTP, PRDDATE,
         CALLTIME(), CALLEMP(), CALLPRG()
         FROM COMLOT
         WHERE LOTKEY = _$LOTKEY

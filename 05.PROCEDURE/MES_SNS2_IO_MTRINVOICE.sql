@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE(
 -- Modify: 2026-11-19: 원자재·상품 구매(MM100910) 거래명세서 입고구분(INTP) 82 → 01 (구매입고)
 -- Modify: 2026-11-19: 유상사급 구매(MM100900) 거래명세서 입고구분(INTP) 82 → 011 (구매입고(유상사급)). 입고는 유상사급 자재입고확인(TML1020_R07)에서 호출
 -- Modify: 2026-12-02 김영철 LOT 단위 입고 : 세션변수 @MTRIN_LOTLIST('»' 구분 LOT 목록) 가 있으면 그 LOT 만 입고 (비우면 거래명세서 전체). 자재입고확인(TML1020_R09) 에서 사용
+-- Modify: 2026-12-03 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME), 제조일자 PRDDATE = 입고일자(구매일). 파라미터 변경 없음
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50),
   IN $MATERWARECD     VARCHAR(20),
@@ -294,10 +295,11 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     END IF;
     -- 재고 생성
     INSERT INTO COMLOT (
-        LOTKEY, WARECD, LOTQTY, ITEMID, CRTTIME, CRTQTY,
+        LOTKEY, WARECD, LOTQTY, ITEMID, CRTTIME, CRTQTY, PRDDATE,
         CUSTCD, MTRINKEY, LOTTP, RTIME, REMP, RPRG
     )
-    SELECT B.LOTKEY, _$WARECD, B.LOTQTY, B.ITEMID, _$INTIME, B.LOTQTY,
+    -- 2026-12-03 생성시간 = 등록 시각, 제조일자 = 입고일자(구매일)
+    SELECT B.LOTKEY, _$WARECD, B.LOTQTY, B.ITEMID, CALLTIME(), B.LOTQTY, _$INDATE,
            A.CUSTCD_GIVER, _$MTRINKEY, B.LOTTP, CALLTIME(), CALLEMP(), CALLPRG()
       FROM MTRCUST_INVOICE_HEADER AS A
      INNER JOIN MTRCUST_INVOICE_DETAIL AS B ON A.INVOICEKEY = B.INVOICEKEY

@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_ETC_IN(
 -- Modify: 2026-11-10: 입고창고($WARECD) 파라미터 추가 (지정 시 신규/기존 로트 모두 해당 창고로 입고)
 -- Modify: 2026-11-11: ERP 인터페이스(ETC_IN) 송신 추가
 -- Modify: 2026-11-30: 신정수 신규 로트(GETLOTKEY_PRD) 채번 실패(빈 로트번호)면 막음 (이미 있는 번호면 같은 창고 수량 가산 그대로)
+-- Modify: 2026-12-03: 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME). 파라미터 변경 없음
 -- *****************************************************************************
   IN $INDATE      VARCHAR(10),
   IN $INTP        VARCHAR(20),
@@ -232,7 +233,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
         REMARK, RTIME, REMP, RPRG
       ) VALUES (
         _$LOTKEY, _$WARECD, _$LABELCD, _$INQTY_N,
-        _$ITEMID, GETTIME(), _$INQTY_N, $INDATE,
+        _$ITEMID, CALLTIME(), _$INQTY_N, $INDATE,   -- 2026-12-03 생성시간 = 등록 시각
         $REMARK, CALLTIME(), CALLEMP(), CALLPRG()
       );
     END IF;
