@@ -1,0 +1,54 @@
+﻿<its:ItsPageTml x:Class="TML3000.S01"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:TML3000"
+      xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
+      Width="1176" Height="576">
+    <!-- 2026-12-03 로트별 재고조회 (웹 PRD4001_S02 기준): 창고·품목유형·키워드로 2공장 로트 재고 조회 → 고른 로트의 공정이동표·소라벨 출력 (출력은 생산실적등록 TML2010 R01 과 같은 방식) -->
+    <Canvas Background="Silver">
+
+        <!-- 조회조건 + 출력 설정 -->
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
+            <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="94">
+                <its:Combo Label="창고" LabelWidth="70" Width="330" GPCD="*WARECD_FAC2_ALL" Value="{Binding WARECD}"/>
+                <its:Combo Label="품목유형" LabelWidth="70" Width="260" GPCD="*DM100" Value="{Binding ITEMCG}"/>
+                <its:Text Label="키워드" LabelWidth="60" Width="330" Value="{Binding KEYWORD}" x:Name="TXT_KEYWORD" ShowKeyPad="True"/>
+                <its:Button Label="조 회" Width="120" Height="34" CommandName="SEARCH" FontWeight="Bold" BackColor="SteelBlue"/>
+                <its:Number Label="발행매수" LabelWidth="70" Width="200" Value="{Binding PRINTCNT}" DecimalPoint="0" ShowKeyPad="True"/>
+                <its:Combo Label="프린터" LabelWidth="70" Width="400" Value="{Binding PRINT}" x:Name="CMB_PRINT"/>
+                <its:Combo Label="라벨프린터" LabelWidth="80" Width="410" Value="{Binding LABELPRINT}" x:Name="CMB_LABELPRINT"/>
+            </its:WrapContent>
+        </UserControl>
+
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="94">
+            <its:Grid x:Name="GRID_G1" Width="1056" Height="482">
+                <its:Grid.Columns>
+                    <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
+                    <its:Column Width="110" Header="창고" FieldName="WARENM"/>
+                    <its:Column Width="80" Header="품목유형" FieldName="ITEMCG" ALGIN="Center" GPCD="DM100"/>
+                    <its:Column Width="110" Header="품번" FieldName="ITEMCD"/>
+                    <its:Column Width="160" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="110" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="140" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
+                    <its:Column Width="80" Header="현재고" FieldName="LOTQTY" DecimalPoint="0"/>
+                    <its:Column Width="45" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
+                    <its:Column Width="75" Header="구분" FieldName="RSTTPNM" ALGIN="Center"/>
+                    <its:Column Width="75" Header="라벨종류" FieldName="LABELTPNM" ALGIN="Center"/>
+                    <its:Column Width="60" Header="실적구분" FieldName="RSTTP" Visible="False"/>
+                    <its:Column Width="80" Header="창고코드" FieldName="WARECD" Visible="False"/>
+                </its:Grid.Columns>
+            </its:Grid>
+        </UserControl>
+
+        <!-- 오른쪽 버튼 영역 -->
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="94" Width="120" Height="482">
+            <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                <its:Button Label="공정이동표" Width="100" Height="55" FontWeight="Bold" CommandName="PRINT_MOVE" BackColor="Green"/>
+                <UserControl Height="10"/>
+                <its:Button Label="소라벨" Width="100" Height="55" FontWeight="Bold" CommandName="PRINT_LABEL" BackColor="DarkCyan"/>
+            </StackPanel>
+        </UserControl>
+    </Canvas>
+</its:ItsPageTml>

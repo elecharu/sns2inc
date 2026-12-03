@@ -183,6 +183,9 @@ namespace TML2010
             //작업장, 공정이 바뀌면 투입자재로트 조회
             if (fieldName == "LINECD" || fieldName == "PRCCD" || fieldName == "EQMCD")
             {
+                // 2026-12-03 출하검사공정은 실적등록 버튼을 숨김 (작업완료만 사용, 버튼 자리는 그대로)
+                BTN_REG_RST.Visibility = IsShipPrc() ? Visibility.Hidden : Visibility.Visible;
+
                 if (MODEL_S1.GetText("LINECD") != "" && MODEL_S1.GetText("PRCCD") != "" && MODEL_S1.GetText("EQMCD") != "")
                 {
                     EventCommand("LIST_INPUT");
@@ -1041,6 +1044,9 @@ namespace TML2010
         {
             base.EventPageLoaded();
 
+            // 2026-12-02 실적삭제 버튼은 로그인 ID 에 admin 이 들어간 계정에만 보임 (사용자 지시)
+            BTN_DELRST.Visibility = IsAdminUser() ? Visibility.Visible : Visibility.Collapsed;
+
             //팝업이 Collapsed 로 시작해서 템플릿을 먼저 만들어야 제목이 들어간다
             POPUP_A1.ApplyTemplate();
             POPUP_A2.ApplyTemplate();
@@ -1329,6 +1335,14 @@ namespace TML2010
 
                 // 2026-12-02 투입로트에 사용량을 입력해 두었으면 그 사용량으로 실적등록 후 작업완료 (사용자 요청)
                 _doneRstLot = "";
+
+                // 2026-12-03 출하검사공정은 실적등록 버튼이 없으므로 사용량이 꼭 있어야 함 (작업완료 = 실적등록 + 작업완료)
+                if (IsShipPrc() && !HasUseQty())
+                {
+                    ShowMessageBox("", "투입로트에 사용량을 입력하세요.\n(출하검사공정은 입력한 사용량으로 실적등록 후 작업완료합니다)");
+                    return;
+                }
+
                 if (HasUseQty())
                 {
                     ShowMessageBox("WORK_DONE_RST", "입력한 사용량으로 실적등록 후 작업완료하시겠습니까?");
@@ -2061,6 +2075,12 @@ namespace TML2010
                             continue;
                         }
 
+                        if (isBad)
+                        {   // 2026-12-02 불량은 불량유형별로 한 장씩
+                            if (!AddBadMoves(reports, lotKey, copies, ref printed)) return;
+                            continue;
+                        }
+
                         if (!AddMoveLot(reports, lotKey, "", isBad, copies))
                         {
                             return;
@@ -2090,8 +2110,100 @@ namespace TML2010
                 ShowMessageBox("", "공정이동표 " + printed + "건을 발행했습니다.");
             }
             else if (commandName == "PRINT_ALL")
-            {   // 전체발행: 기능 미정 (버튼만 둠)
-                ShowMessageBox("", "준비 중인 기능입니다.");
+            {   // 2026-12-02 전체발행: 체크한 실적로트(없으면 선택한 행)마다 양품·불량·잔량 공정이동표 + 소라벨 (사용자 요청)
+                //   공정이동표는 로트별로 양품 → 불량 → 잔량 순, 수량이 없으면 건너뜀. 잔량은 자재로트 현재고가 있을 때만
+                //   소라벨은 출하검사공정(SHIP_PRCCD)일 때만, 라벨프린터로 따로 인쇄
+                List<int> rows = MoveTargetRows();
+                if (rows.Count == 0)
+                {
+                    ShowMessageBox("", "발행할 실적로트를 선택하세요.");
+                    return;
+                }
+
+                int copies = (int)MODEL_A11.GetDecimal("PRINTCNT");
+                if (copies < 1)
+                {
+                    ShowMessageBox("", "발행매수(박스 당 수량)를 1 이상 입력하세요.");
+                    return;
+                }
+
+                // 1. 공정이동표 (로트별 양품 → 불량 → 잔량)
+                List<TMLPRINT.PRD_1> moves = new List<TMLPRINT.PRD_1>();
+                int goodCnt = 0, badCnt = 0, remainCnt = 0;
+                foreach (int row in rows)
+                {
+                    string lotKey = MODEL_G12.GetText(row, "LOTKEY");
+
+                    if (MODEL_G12.GetDecimal(row, "GOODQTY") > 0)
+                    {
+                        if (!AddMoveLot(moves, lotKey, "", false, copies)) return;
+                        goodCnt++;
+                    }
+
+                    if (MODEL_G12.GetDecimal(row, "BADQTY") > 0)
+                    {   // 2026-12-02 불량은 불량유형별로 한 장씩
+                        if (!AddBadMoves(moves, lotKey, copies, ref badCnt)) return;
+                    }
+
+                    ItsMaria.Set("TML2010_R01", "LIST_REMAIN");   // 실적로트가 사용한 자재로트 중 현재고가 남은 것
+                    ItsMaria.AddOne("LOTKEY", lotKey);
+                    DataSet dsRemain = ItsMaria.Call();
+                    if (ItsMaria.IsError)
+                    {
+                        ShowMessageBox("", ItsMaria.ErrMessage);
+                        return;
+                    }
+                    for (int i = 0; i < dsRemain.Tables[0].Rows.Count; i++)
+                    {
+                        if (!AddMoveLot(moves, ItsData.GetText(dsRemain.Tables[0], i, "LOTKEY"), "REMAIN", false, copies)) return;
+                        remainCnt++;
+                    }
+                }
+
+                // 2. 소라벨 (출하검사공정일 때만)
+                bool isShip = MODEL_S1.GetText("PRCCD") == SHIP_PRCCD;
+                List<ItsReport> labels = new List<ItsReport>();
+                if (isShip && !AddLabelReports(rows, copies, labels)) return;
+
+                if (moves.Count == 0 && labels.Count == 0)
+                {
+                    ShowMessageBox("", "발행할 양품·불량·잔량이 없습니다.");
+                    return;
+                }
+
+                string msg = "";
+                if (moves.Count > 0)
+                {
+                    string printer = MODEL_A11.GetText("PRINT") != "" ? MODEL_A11.GetText("PRINT") : ItsPrinter.BarcodePrintName;
+                    try
+                    {
+                        TMLPRINT.PRD_1.PrintDirect(moves, printer);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowMessageBox("", "공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+                        return;
+                    }
+                    msg = "공정이동표 양품 " + goodCnt + "건, 불량 " + badCnt + "건, 잔량 " + remainCnt + "건";
+                }
+
+                if (labels.Count > 0)
+                {
+                    string labelPrinter = MODEL_A11.GetText("LABELPRINT") != "" ? MODEL_A11.GetText("LABELPRINT") : ItsPrinter.BarcodePrintName;
+                    try
+                    {
+                        TMLPRINT.PRD_A4.PrintDirect(labels, labelPrinter);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowMessageBox("", (msg != "" ? msg + "을 발행했습니다.\n" : "")
+                                         + "소라벨 출력에 실패했습니다. 라벨프린터를 확인해주세요.\n" + ex.Message);
+                        return;
+                    }
+                    msg += (msg != "" ? ", " : "") + "소라벨 " + rows.Count + "건";
+                }
+
+                ShowMessageBox("", msg + "을 발행했습니다.");
             }
             else if (commandName == "PRINT_LABEL" || commandName == "PRINT_LABEL_ROW")
             {   // 소라벨(해외 수출) 출력. 라벨출력(그리드 버튼) = 그 행, 라벨발행 = 체크한 행(없으면 선택한 행)
@@ -2121,35 +2233,7 @@ namespace TML2010
 
                 string printer = MODEL_A11.GetText("LABELPRINT") != "" ? MODEL_A11.GetText("LABELPRINT") : ItsPrinter.BarcodePrintName;
                 List<ItsReport> reports = new List<ItsReport>(); // 모아서 한 번에 인쇄 (인쇄작업 1개)
-                foreach (int row in rows)
-                {
-                    ItsMaria.Set("TML2010_R01", "PRINT_LABEL");
-                    ItsMaria.AddOne("LOTKEY", MODEL_G12.GetText(row, "LOTKEY"));
-                    DataSet ds = ItsMaria.Call();
-                    if (ItsMaria.IsError)
-                    {
-                        ShowMessageBox("", ItsMaria.ErrMessage);
-                        return;
-                    }
-
-                    // 라벨번호가 이번에 매겨졌을 수 있으니 그리드에 표시 (값을 바꾸면 행이 체크되므로 체크 상태는 되돌림)
-                    bool isChecked = MODEL_G12.IsChecked(row);
-                    MODEL_G12.SetValue(row, "LABELKEY", ItsData.GetText(ds.Tables[0], 0, "LABELKEY"));
-                    MODEL_G12.SetChecked(row, isChecked);
-
-                    // 2026-12-01 A4 라벨지 4칸: 로트 하나 = 한 열(같은 라벨 위·아래 2장), 발행매수만큼 열을 반복 (PRD_A4)
-                    for (int i = 0; i < copies; i++)
-                    {
-                        if (ItsData.GetText(ds.Tables[0], 0, "LABELTP") == "MAGNA")
-                        {
-                            reports.Add(new TMLPRINT.PRD_2(ds.Tables[0]));
-                        }
-                        else
-                        {
-                            reports.Add(new TMLPRINT.PRD_3(ds.Tables[0]));
-                        }
-                    }
-                }
+                if (!AddLabelReports(rows, copies, reports)) return;   // 2026-12-02 전체발행과 같이 쓰려고 함수로 뺌
 
                 try
                 {
@@ -2169,6 +2253,13 @@ namespace TML2010
             }
             else if (commandName == "POP_DELRST")
             {   // 실적삭제 팝업 (작업장·공정·라인은 메인에서 선택한 값, 작업일 어제·오늘 실적)
+                if (!IsAdminUser())
+                {   // 2026-12-02 버튼을 숨겨도 다른 계정으로 로그인이 바뀐 경우 등을 위해 한 번 더 확인
+                    BTN_DELRST.Visibility = Visibility.Collapsed;
+                    ShowMessageBox("", "실적삭제는 관리자(admin) 계정만 할 수 있습니다.");
+                    return;
+                }
+
                 if (MODEL_S1.GetText("LINECD") == "" || MODEL_S1.GetText("PRCCD") == "" || MODEL_S1.GetText("EQMCD") == "")
                 {
                     ShowMessageBox("", "생산작업장, 생산공정, 생산라인을 선택하세요.");
@@ -2188,6 +2279,12 @@ namespace TML2010
 
                 ShowMessageBox(commandName, "실적로트 " + MODEL_G13.GetText(MODEL_G13.CurrentIndex, "LOTKEY") + " 의 생산실적을 삭제하시겠습니까?\n투입로트 재고가 되돌아가고, 실적로트(양품·불량) 재고는 지워집니다.");
             }
+        }
+
+        // 2026-12-02 로그인 ID 에 admin 이 들어간 계정인지 (대소문자 구분 안 함) - 실적삭제 버튼 표시·사용
+        private bool IsAdminUser()
+        {
+            return (ItsMemberShip.USERID ?? "").IndexOf("admin", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // 실적삭제 팝업 최근 실적 조회. 실패하면 메시지 후 false
@@ -2222,12 +2319,72 @@ namespace TML2010
             return rows;
         }
 
+        // 소라벨: 실적로트(rows)마다 PRINT_LABEL 데이터로 라벨을 발행매수만큼 reports 에 추가 (인쇄는 모은 뒤 PRD_A4 로 한 번에)
+        //   양식은 프로시저가 정함: LABELTP = MAGNA 면 PRD_2, 아니면 일반 PRD_3. 실패하면 메시지 후 false
+        //   2026-12-02 [라벨발행]·[전체발행] 이 같이 씀
+        private bool AddLabelReports(List<int> rows, int copies, List<ItsReport> reports)
+        {
+            foreach (int row in rows)
+            {
+                ItsMaria.Set("TML2010_R01", "PRINT_LABEL");
+                ItsMaria.AddOne("LOTKEY", MODEL_G12.GetText(row, "LOTKEY"));
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return false;
+                }
+
+                // 라벨번호가 이번에 매겨졌을 수 있으니 그리드에 표시 (값을 바꾸면 행이 체크되므로 체크 상태는 되돌림)
+                bool isChecked = MODEL_G12.IsChecked(row);
+                MODEL_G12.SetValue(row, "LABELKEY", ItsData.GetText(ds.Tables[0], 0, "LABELKEY"));
+                MODEL_G12.SetChecked(row, isChecked);
+
+                // 2026-12-01 A4 라벨지 4칸: 로트 하나 = 한 열(같은 라벨 위·아래 2장), 발행매수만큼 열을 반복 (PRD_A4)
+                for (int i = 0; i < copies; i++)
+                {
+                    if (ItsData.GetText(ds.Tables[0], 0, "LABELTP") == "MAGNA")
+                    {
+                        reports.Add(new TMLPRINT.PRD_2(ds.Tables[0]));
+                    }
+                    else
+                    {
+                        reports.Add(new TMLPRINT.PRD_3(ds.Tables[0]));
+                    }
+                }
+            }
+            return true;
+        }
+
+        // 2026-12-02 불량 공정이동표를 불량유형(불량코드)별로 한 장씩(발행매수만큼) reports 에 추가. 추가한 유형 수를 cnt 에 더함
+        //   불량유형 목록 = LIST_MOVE_BAD (불량명-중분류명, 유형별 불량수량). 실패하면 메시지 후 false
+        private bool AddBadMoves(List<TMLPRINT.PRD_1> reports, string lotKey, int copies, ref int cnt)
+        {
+            ItsMaria.Set("TML2010_R01", "LIST_MOVE_BAD");
+            ItsMaria.AddOne("LOTKEY", lotKey);
+            DataSet ds = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return false;
+            }
+
+            for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
+            {
+                if (!AddMoveLot(reports, lotKey, "BAD", true, copies, ItsData.GetText(ds.Tables[0], i, "BADCD"))) return false;
+                cnt++;
+            }
+            return true;
+        }
+
         // 공정이동표 한 로트를 발행매수만큼 reports 에 추가 (양식 TMLPRINT.PRD_1, 인쇄는 모은 뒤 한 번에). printTp = "REMAIN" 이면 자재로트 현재고. 실패하면 메시지 후 false
-        private bool AddMoveLot(List<TMLPRINT.PRD_1> reports, string lotKey, string printTp, bool isBad, int copies)
+        //   2026-12-02 badCd 가 있으면 그 불량유형(불량코드)의 불량 공정이동표 (printTp = "BAD")
+        private bool AddMoveLot(List<TMLPRINT.PRD_1> reports, string lotKey, string printTp, bool isBad, int copies, string badCd = "")
         {
             ItsMaria.Set("TML2010_R01", "PRINT_MOVE");
             ItsMaria.AddOne("LOTKEY", lotKey);
             ItsMaria.AddOne("PRINTTP", printTp);
+            ItsMaria.AddOne("BADCD", badCd);
             DataSet ds = ItsMaria.Call();
             if (ItsMaria.IsError)
             {
@@ -2363,6 +2520,12 @@ namespace TML2010
         // 2026-12-02 [작업완료] 때 이어서 등록한 실적로트 (없으면 "") - 마지막 안내에 씀
         private string _doneRstLot = "";
 
+        // 2026-12-03 지금 고른 생산공정이 출하검사공정인지 (실적등록 버튼 숨김, 작업완료 = 실적등록 + 작업완료)
+        private bool IsShipPrc()
+        {
+            return MODEL_S1.GetText("PRCCD") == SHIP_PRCCD;
+        }
+
         // 2026-12-02 투입로트 중 사용량을 입력한 줄이 있는지
         private bool HasUseQty()
         {
@@ -2425,7 +2588,11 @@ namespace TML2010
             string doneMsg = ItsData.GetText(ds.Tables[0], 0, "DONEMSG").Trim();
             string shift = MODEL_B1.GetText("WORKSDAY") + " " + (MODEL_B1.GetText("DNTP") == "PP161102N" ? "야간" : "주간");
             string rstMsg = string.IsNullOrEmpty(_doneRstLot) ? "" : "실적이 등록되었습니다. (실적로트: " + _doneRstLot + ")\n";
-            if (doneMsg == "")
+            if (IsShipPrc() && doneMsg == "")
+            {   // 2026-12-03 출하검사공정: [작업완료] 때 이미 한 번 물었으므로 두 번째 확인창 없이 바로 작업완료
+                EventMessageResult("WORK_DONE_GO");
+            }
+            else if (doneMsg == "")
             {
                 ShowMessageBox("WORK_DONE_GO", rstMsg + "작업을 완료하시겠습니까? (" + shift + ")\n작업완료 후에는 이 생산품으로 실적을 더 등록하려면 새로 시작해야 합니다.");
             }
@@ -2435,7 +2602,7 @@ namespace TML2010
             }
         }
 
-        // 공정이동표 출력 (A4, 확인창 없이 POP 에서 고른 프린터로 바로 인쇄). 양품로트 1장 + 불량이 있으면 불량로트 1장
+        // 공정이동표 출력 (A4, 확인창 없이 POP 에서 고른 프린터로 바로 인쇄). 양품로트 1장 + 불량이 있으면 불량유형별로 1장씩 (2026-12-02)
         // 양식은 COMPJT\TMLPRINT 의 PRD_1 (AAALIB\TMLPRINT.exe)
         private void PrintMove(string lotKey)
         {
@@ -2463,8 +2630,10 @@ namespace TML2010
                 }
                 if (ItsData.GetDecimal(ds.Tables[0], 0, "BADQTY") > 0)
                 {
-                    reports.Add(new TMLPRINT.PRD_1(ds, true));
+                    int badCnt = 0;
+                    if (!AddBadMoves(reports, lotKey, 1, ref badCnt)) return;   // 2026-12-02 불량유형별로 한 장씩
                 }
+                if (reports.Count == 0) return;
                 TMLPRINT.PRD_1.PrintDirect(reports, ItsPrinter.BarcodePrintName);
             }
             catch (Exception ex)

@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-12-01
+> **최종 갱신일**: 2026-12-03
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -13,6 +13,21 @@
 2. **주석 및 네이밍 표준**: 소스코드에는 `// YYYY-MM-DD 기능설명` 표준을 준수하며, 본 문서에는 원인 분석, 설계 의도, 수정 파일 링크를 명시합니다.
 3. **컴파일 및 빌드 검증**: 소스 수정 후에는 반드시 컴파일 빌드 무결성(MSBuild 등)을 확인하고 그 결과를 기재합니다.
 4. **대화 기록 및 불러오기 연계**: 모든 사용자 요청 및 작업 결과는 본 문서에 실시간 동기화되어, 새 세션이나 나중에 작업 재개 시 "불러오기"를 통해 이전 맥락을 100% 이어받습니다.
+
+---
+
+## 🕒 2026-12-03 (목) 작업 내역
+
+### 1. MST1005_R01 설비등급 평가 기본점수 설정·산출 근거 수리이력·평가 기준 리비전 표시
+
+- **요청**: (1) 4·5번 평가항목(고장 발생시 대체 설비 유무 2점, 작업환경 및 안전 영향 5점) 하드코딩 기본값을 사용자가 설정 (2) 산출값 항목 더블클릭 시 근거 이력 (3) 평가이력에 평가기준 리비전 표시
+- **결정(사용자 선택)**: 기본점수는 평가항목 마스터 컬럼(B안), 모든 설비 공통·계산구분 없는 항목만, 평가이력이 있는 리비전도 기본점수만 변경 허용 / 산출 근거는 평가 팝업 안 이력 팝업(EQM1001_S03 점프는 작업구분·수리종료 조건이 달라 건수가 다름)
+- **작업 내용**
+  - 테이블 `MSTEQM_GRADEREV_D.DEFSCORE DECIMAL(5,0) NULL` 추가 + 기존 하드코딩 값 이관 UPDATE ([06.Table/MES_SNS2_MSTEQM_GRADEREV_D_ADD_DEFSCORE.sql](06.Table/MES_SNS2_MSTEQM_GRADEREV_D_ADD_DEFSCORE.sql), svn add)
+  - MST1005_S01: 평가항목 그리드 '기본점수' 컬럼, `$DEFSCORE_LIST` 파라미터(27건, [SYSTEM_PARAMETERS](05.Procedure/MES_SNS2_MST1005_S01_SYSTEM_PARAMETERS.sql)), LIST_D 조회·RENEW_REV 복사, SAVE_D 기본점수 검증(계산구분 없는 항목, 점수별 평가기준에 있는 점수), 평가이력 리비전은 기본점수 외 값이 같을 때만 저장, SAVE_D2 점수 변경·DEL_D2 삭제 시 기본점수 따라감, 계산구분 입력 시 화면에서 기본점수 비움
+  - MST1005_R01: LIST_EVAL_D 신규 평가 기본점수 = `MSTEQM_GRADEREV_D.DEFSCORE`, LIST_EVAL 에 `MSTEQM_GRADEREV.REVNUM`(그리드 '기준 리비전'), LIST_EVAL_REP 신규(EQMREP EQM01, 평가일자 1년 전 다음날 ~ 평가일자 수리시작 = 산출값과 같은 조건), 평가 팝업 grid3 고장건수·수리시간 항목 더블클릭 → pop3 수리이력(수리시간 합계)
+- **검증**: 실DB SELECT — 이관 대상 6개 리비전×2항목(2·5점), 수동 항목 점수 수정 전후 16개 경우(리비전별 신규 8 + 기존 평가 8) 동일, LIST_EVAL 리비전 외 8행 동일, 수리이력 목록 건수·합계가 설비별 FIXCOUNT·FIXTIME 과 일치(I2T-025N 8건 593분 = 49.42), 기본점수만 변경 판정(동일 SAME, 명칭·NO·계산구분·비고·구분·신규행 CHANGED), node --check 통과
+- **상태**: 대기 — DB 반영(테이블 SQL → S01·R01 프로시저 → S01 SYSTEM_PARAMETERS) 후 실제 CALL·화면 확인 필요
 
 ---
 
@@ -6493,6 +6508,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
+| **대기** | [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js), [01.Office/PAGEMST/MST1005/MST1005_S01.js](01.Office/PAGEMST/MST1005/MST1005_S01.js), [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql) | MST1005 기본점수(DEFSCORE)·산출 근거 수리이력 팝업·평가 기준 리비전 표시 | 실DB SELECT 수정 전후 동일 확인. DB 반영 후 CALL·화면 미확인 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql), EQM1001_S03·S05 화면 | S05 막대 클릭 → S03 수리 이력 엑셀 내보내기 실서버 반영 및 화면 확인 | S03 프로시저 저장 → SYSTEM_PARAMETERS(11건) → S05 프로시저 저장 → Office 배포. node 모의 24건·실DB SELECT 1,606건 일치, DB 컴파일·실제 화면 미확인 |
 | **진행중** | 05.PROCEDURE/MES_SNS2_EQM1001_R04.sql | MES_SNS2_EQM1001_R04.sql DB 반영 후 중복 계획 월 차단 테스트 필요 | UTF-8 무BOM+CRLF 및 git diff 검증 완료 (DB 컴파일 미확인) |
 | **진행중** | 01.Office/PAGEEQM/EQM1001/EQM1001_R04.js, 05.PROCEDURE/MES_SNS2_EQM1001_R04.sql | MES_SNS2_EQM1001_R04.sql DB 반영 후 조회·등록·수정(월 이동) 테스트 필요 | node --check 통과, js UTF-8 BOM+CRLF, sql 무BOM+CRLF 확인. DB 컴파일 미확인 |

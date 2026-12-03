@@ -15,7 +15,8 @@
             <its:WrapContent x:Name="PANEL_L1" Width="80" Height="576">
                 <its:Button Label="작업완료" Width="75" Height="60" SetFontSize="13" CommandName="WORK_DONE" BackColor="GREEN" FontWeight="Bold"/>
                 <!-- 2026-12-01 실적등록 분리: 작업조 안에서 여러 번 등록 (작업완료는 확인·마무리만) -->
-                <its:Button Label="실적등록" Width="75" Height="60" SetFontSize="13" CommandName="REG_RST" FontWeight="Bold"/>   <!-- 기본 파란색 -->
+                <!-- 2026-12-03 출하검사공정(I2M1400_N)에서는 숨김: 사용량 입력 후 작업완료 한 번으로 실적등록·작업완료 -->
+                <its:Button x:Name="BTN_REG_RST" Label="실적등록" Width="75" Height="60" SetFontSize="13" CommandName="REG_RST" FontWeight="Bold"/>   <!-- 기본 파란색 -->
                 <UserControl Width="75" Height="20"/>
                 <its:Button Label="불량등록" Width="75" Height="60" SetFontSize="13" CommandName="POP_BAD" BackColor="RED" FontWeight="Bold"/>
                 <its:Button Label="비가동&#x0a;등록" Width="75" Height="60" SetFontSize="13" CommandName="POP_NON" FontWeight="Bold"/>
@@ -23,7 +24,8 @@
                 <its:Button Label="설비&#x0a;일상점검" Width="75" Height="60" SetFontSize="13" CommandName="POP_CHK" FontWeight="Bold"/>
                 <its:Button Label="자주검사&#x0a;등록" Width="75" Height="60" SetFontSize="13" CommandName="POP_PRCTEST" FontWeight="Bold"/>
                 <its:Button Label="공정&#x0a;이동표" Width="75" Height="60" SetFontSize="13" CommandName="POP_MOVE" FontWeight="Bold"/>
-                <its:Button Label="실적삭제" Width="75" Height="60" SetFontSize="13" CommandName="POP_DELRST" BackColor="RED" FontWeight="Bold"/>
+                <!-- 2026-12-02 실적삭제는 로그인 ID 에 admin 이 들어간 계정에만 보임 (R01.xaml.cs IsAdminUser) -->
+                <its:Button Label="실적삭제" Width="75" Height="60" SetFontSize="13" CommandName="POP_DELRST" BackColor="RED" FontWeight="Bold" x:Name="BTN_DELRST"/>
             </its:WrapContent>
         </UserControl>
 
@@ -54,7 +56,7 @@
                     <its:Column Width="60" Header="구분" FieldName="ITEMCG" ALGIN="CENTER"/>
                     <its:Column Width="100" Header="LOT NO" FieldName="LOTKEY" ALGIN="CENTER"/>
                     <its:Column Width="45" Header="단위" FieldName="ITEMUNIT" ALGIN="CENTER"/>
-                    <its:Column Width="70" Header="사용량" FieldName="USEQTY" CellType="Number" ShowKeyPad="Y" ReadOnly="False"/>
+                    <its:Column Width="70" Header="사용량" FieldName="USEQTY" CellType="Number" ShowKeyPad="Y" ShowSpin="N" ReadOnly="False"/>   <!-- 2026-12-03 위아래 버튼 숨김 -->
                     <its:Column Width="75" Header="잔여재고량" FieldName="LOTQTY" DecimalPoint="0"/>
                     <its:Column Width="90" Header="HEAT NO" FieldName="HEATNO"/>
                     <its:Column Width="100" Header="열처리LOTNO" FieldName="HEATLOTKEY"/>
@@ -78,8 +80,9 @@
                 <its:Time Label="종료시간" LabelWidth="60" Width="160" Value="{Binding WORKETIME}"/>
                 <its:Number Label="비가동(분)" LabelWidth="60" Width="130" Value="{Binding NONMIN}" DecimalPoint="0" ReadOnly="True"/>
                 <!-- 2026-12-01 이 작업조(작업시작일 + 주야구분)에 실적등록한 총 양품·불량수량 -->
-                <its:Number Label="총양품수량" LabelWidth="70" Width="190" Value="{Binding SUMGOOD}" DecimalPoint="0" ReadOnly="True"/>
-                <its:Number Label="총불량수량" LabelWidth="70" Width="160" Value="{Binding SUMBAD}" DecimalPoint="0" ReadOnly="True"/>
+                <!-- 2026-12-03 라벨 폭 70 → 60 (위 줄과 칸 정렬) -->
+                <its:Number Label="총양품수량" LabelWidth="60" Width="190" Value="{Binding SUMGOOD}" DecimalPoint="0" ReadOnly="True"/>
+                <its:Number Label="총불량수량" LabelWidth="60" Width="160" Value="{Binding SUMBAD}" DecimalPoint="0" ReadOnly="True"/>
                 <its:Number Label="실가동(분)" LabelWidth="60" Width="130" Value="{Binding WORKMIN}" DecimalPoint="0" ReadOnly="True"/>
             </its:WrapContent>
         </UserControl>

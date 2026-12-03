@@ -173,6 +173,18 @@ namespace ITSLIB
             }
         }
 
+        // 2026-12-03 숫자+키패드 칸(NUMKEY_COLUMN)의 위아래(스핀) 버튼 표시. "N" 이면 숨김 (기본 "Y" = 지금처럼 보임)
+        private string _ShowSpin = "Y";
+        public string ShowSpin
+        {
+            get { return _ShowSpin; }
+            set { _ShowSpin = value; }
+        }
+        public bool AllowSpinButton
+        {
+            get { return _ShowSpin != "N"; }
+        }
+
         private string _NumberMask = "###,###,###,##0";
         public string NumberMask
         {

@@ -37,6 +37,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --           CHK_DONE·WORK_DONE: 작업조의 진행 중(ING) 작업지시를 완료. LIST_SHIFT: 작업조의 작업지시 전부로 집계
 --         2026-12-02 신정수 불량 공정이동표를 불량유형(불량코드)별로 한 장씩: LIST_MOVE_BAD 추가,
 --           PRINT_MOVE 에 $PRINTTP = 'BAD' + $BADCD → 그 유형 불량수량·대분류, BADTYPENM(불량명-중분류명) 열 추가. 파라미터 변경 없음
+--         2026-12-03 신정수 CHK_DONE: 출하검사공정(I2M1400_N)은 일상점검·자주검사 확인 안 함 (화면은 작업완료만 사용). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -843,7 +844,8 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
   --   이번 작업 = 작업시작일 + 주야구분. 점검주기 01 1회/Shift = 그 작업일·작업조, 03 1회/Day = 그 작업일, 02 1회/Week = 그 주(월~일)
   --   등록 이력의 작업일·작업조는 등록일시(CHKTIME)로 계산 (주간 시작~야간 시작 전 = 주간, 야간 시작 이후 = 야간, 자정~주간 시작 전 = 전날 야간)
   --   점검주기가 비었거나 그 밖의 값인 항목은 확인 안 함
-  IF IFNULL($WORKSDAY, '') <> '' AND IFNULL($EQMCD, '') <> '' THEN
+  --   2026-12-03 출하검사공정(I2M1400_N)은 일상점검·자주검사 확인 안 함 (전공정 라인을 같이 써서 전공정 설비 점검이 잡힘, 앞공정 실적이 올 때만 작업)
+  IF IFNULL($WORKSDAY, '') <> '' AND IFNULL($EQMCD, '') <> '' AND $PRCCD <> 'I2M1400_N' THEN
     SET _$DAYSTART   = IFNULL((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161100N' LIMIT 1), '06:00');
     SET _$NIGHTSTART = IFNULL((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N' LIMIT 1), '16:00');
     SET _$CHKWD      = $WORKSDAY;
