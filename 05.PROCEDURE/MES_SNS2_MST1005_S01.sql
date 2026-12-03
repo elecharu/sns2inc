@@ -3,7 +3,8 @@ PROCEDURE `MES_SNS2`.`MST1005_S01`(
 -- *****************************************************************************
 -- Comment: 설비등급기준 관리
 -- Create: 	2026-11-04  	생성 			한성수
--- Modify: 	2026-11-05 					한성수	영역별 저장·원래 키 변경·이전 리비전 조회 전용·구간 겹침 검증, 저장/삭제 검증 분기 분리·공통 확인·변수 정리
+-- Modify: 	2026-11-05 					한성수	영역별 저장·이전 리비전 잠금 및 구간 겹침 검증 추가
+-- 			2026-12-03 					한성수	평가항목 기본점수(DEFSCORE) 관리 및 리비전 갱신 연동
 -- *****************************************************************************
   IN $REVCD             VARCHAR(20),   -- 리비전 코드
   IN $OLDREVCD          VARCHAR(20),   -- 갱신 원본 리비전 코드
@@ -15,6 +16,7 @@ PROCEDURE `MES_SNS2`.`MST1005_S01`(
   IN $CALCTP_LIST       MEDIUMTEXT,
   IN $SORTNO_LIST       MEDIUMTEXT,
   IN $REMARK_LIST       MEDIUMTEXT,
+  IN $DEFSCORE_LIST     MEDIUMTEXT,    -- 기본점수 (계산구분 없는 항목)
   IN $D2_GMCD_LIST      MEDIUMTEXT,    -- 점수별 평가기준
   IN $D2_SCORE_LIST     MEDIUMTEXT,
   IN $D2_ORG_SCORE_LIST MEDIUMTEXT,    -- 조회 시점 점수 (점수 변경 시 기존 행 식별)
@@ -54,6 +56,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$MSG         VARCHAR(500);  -- 안내 문구 (행 이름·구간 겹침 안내)
   DECLARE _$ORGKEY      VARCHAR(20);
   DECLARE _$SAVEDGMCD   MEDIUMTEXT DEFAULT '';
+  DECLARE _$DEFSCORE    VARCHAR(20);
+  DECLARE _$EVALYN      VARCHAR(1);    -- 리비전 평가이력 존재 여부 (Y면 평가항목은 기본점수만 변경)
 
   -- 1. 리비전 선택 확인 (전체 리비전 조회 LIST_REV, 신규 복사 RENEW_REV 제외)
   IF $CALLTYPE NOT IN ('LIST_REV', 'RENEW_REV') AND $REVCD = '' THEN
@@ -78,8 +82,10 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
         LEAVE PROC;
       END IF;
 
-      -- 평가이력 존재 시 수정 차단
-      IF EXISTS (SELECT 1 FROM EQMGRADEEVAL WHERE REVCD = $REVCD LIMIT 1) THEN
+      -- 평가이력 존재 시 수정 차단 (평가항목 저장은 기본점수만 변경 허용 : SAVE_D 에서 행별 확인)
+      SET _$EVALYN = IF(EXISTS (SELECT 1 FROM EQMGRADEEVAL WHERE REVCD = $REVCD LIMIT 1), 'Y', 'N');
+
+      IF _$EVALYN = 'Y' AND $CALLTYPE <> 'SAVE_D' THEN
         CALL COMERR('해당 리비전으로 등록한 평가이력이 있어서 변경할 수 없습니다.<br>리비전 갱신 후 변경하세요.');
         LEAVE PROC;
       END IF;
@@ -119,7 +125,7 @@ CASE $CALLTYPE
 
   WHEN 'LIST_D' THEN -- 평가항목 조회
 
-    SELECT GMCD, GMNM, GMTP, CALCTP, SORTNO, REMARK
+    SELECT GMCD, GMNM, GMTP, CALCTP, SORTNO, DEFSCORE, REMARK
     FROM MSTEQM_GRADEREV_D
     WHERE REVCD = $REVCD
     ORDER BY SORTNO, GMCD;
@@ -178,9 +184,9 @@ CASE $CALLTYPE
     );
 
     INSERT INTO MSTEQM_GRADEREV_D (
-      REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, REMARK, RTIME, REMP, RPRG
+      REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, DEFSCORE, REMARK, RTIME, REMP, RPRG
     )
-    SELECT _$REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, REMARK, CALLTIME(), CALLEMP(), CALLPRG()
+    SELECT _$REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, DEFSCORE, REMARK, CALLTIME(), CALLEMP(), CALLPRG()
     FROM MSTEQM_GRADEREV_D
     WHERE REVCD = $OLDREVCD;
 
@@ -222,6 +228,9 @@ CASE $CALLTYPE
       CALL COMSPLIT($CALCTP_LIST, _$CALCTP);
       CALL COMSPLIT($SORTNO_LIST, _$SORTNO);
       CALL COMSPLIT($REMARK_LIST, _$REMARK);
+      CALL COMSPLIT($DEFSCORE_LIST, _$DEFSCORE);
+
+      SET _$DEFSCORE = TRIM(_$DEFSCORE);
 
       IF TRIM(_$GMNM) = '' THEN
         CALL COMERR('평가항목명을 입력하세요.');
@@ -243,13 +252,43 @@ CASE $CALLTYPE
         LEAVE PROC;
       END IF;
 
+      -- 기본점수 : 계산구분 없는 항목만, 그 항목의 점수별 평가기준에 있는 점수
+      IF _$DEFSCORE <> '' THEN
+        IF _$CALCTP <> '' THEN
+          CALL COMERR('계산구분이 있는 평가항목은 기본점수를 입력할 수 없습니다.');
+          LEAVE PROC;
+        END IF;
+
+        IF _$DEFSCORE NOT REGEXP '^-?[0-9]{1,5}$'
+           OR NOT EXISTS (SELECT 1 FROM MSTEQM_GRADEREV_D2 WHERE REVCD = $REVCD AND GMCD = _$GMCD AND SCORE = _$DEFSCORE LIMIT 1) THEN
+          CALL COMERR(CONCAT(_$GMNM, '의 기본점수는 점수별 평가기준에 있는 점수로 입력하세요.'));
+          LEAVE PROC;
+        END IF;
+      END IF;
+
+      -- 평가이력이 있는 리비전 : 기본점수 외 값(항목 추가 포함)이 바뀌면 저장 불가
+      IF _$EVALYN = 'Y'
+         AND NOT EXISTS (SELECT 1
+                         FROM MSTEQM_GRADEREV_D
+                         WHERE REVCD = $REVCD
+                           AND GMCD = _$GMCD
+                           AND BINARY GMNM = _$GMNM
+                           AND GMTP = _$GMTP
+                           AND CALCTP = _$CALCTP
+                           AND SORTNO = _$SORTNO
+                           AND BINARY REMARK = _$REMARK
+                         LIMIT 1) THEN
+        CALL COMERR('해당 리비전으로 등록한 평가이력이 있어서 기본점수만 변경할 수 있습니다.');
+        LEAVE PROC;
+      END IF;
+
       IF _$GMCD = '' THEN
         SET _$GMCD = (SELECT COALESCE(MAX(GMCD), 0) + 1 FROM MSTEQM_GRADEREV_D);
 
         INSERT INTO MSTEQM_GRADEREV_D (
-          REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, REMARK, RTIME, REMP, RPRG
+          REVCD, GMCD, GMNM, GMTP, CALCTP, SORTNO, DEFSCORE, REMARK, RTIME, REMP, RPRG
         ) VALUES (
-          $REVCD, _$GMCD, _$GMNM, _$GMTP, _$CALCTP, _$SORTNO, _$REMARK, CALLTIME(), CALLEMP(), CALLPRG()
+          $REVCD, _$GMCD, _$GMNM, _$GMTP, _$CALCTP, _$SORTNO, NULLIF(_$DEFSCORE, ''), _$REMARK, CALLTIME(), CALLEMP(), CALLPRG()
         );
       ELSE
         IF NOT EXISTS (SELECT 1 FROM MSTEQM_GRADEREV_D WHERE REVCD = $REVCD AND GMCD = _$GMCD LIMIT 1) THEN
@@ -258,14 +297,15 @@ CASE $CALLTYPE
         END IF;
 
         UPDATE MSTEQM_GRADEREV_D
-        SET GMNM   = _$GMNM,
-            GMTP   = _$GMTP,
-            CALCTP = _$CALCTP,
-            SORTNO = _$SORTNO,
-            REMARK = _$REMARK,
-            MTIME  = CALLTIME(),
-            MEMP   = CALLEMP(),
-            MPRG   = CALLPRG()
+        SET GMNM     = _$GMNM,
+            GMTP     = _$GMTP,
+            CALCTP   = _$CALCTP,
+            SORTNO   = _$SORTNO,
+            DEFSCORE = NULLIF(_$DEFSCORE, ''),
+            REMARK   = _$REMARK,
+            MTIME    = CALLTIME(),
+            MEMP     = CALLEMP(),
+            MPRG     = CALLPRG()
         WHERE REVCD = $REVCD
           AND GMCD = _$GMCD;
 
@@ -374,6 +414,16 @@ CASE $CALLTYPE
         WHERE REVCD = $REVCD
           AND GMCD = _$GMCD
           AND SCORE = _$ORGKEY;
+
+        -- 기본점수가 바뀐 점수였으면 새 점수로 따라감
+        UPDATE MSTEQM_GRADEREV_D
+        SET DEFSCORE = _$SCORE,
+            MTIME    = CALLTIME(),
+            MEMP     = CALLEMP(),
+            MPRG     = CALLPRG()
+        WHERE REVCD = $REVCD
+          AND GMCD = _$GMCD
+          AND DEFSCORE = _$ORGKEY;
       ELSE
         INSERT INTO MSTEQM_GRADEREV_D2 (
           REVCD, GMCD, SCORE, SCORENM, MINVAL, MAXVAL, REMARK, RTIME, REMP, RPRG
@@ -570,6 +620,16 @@ CASE $CALLTYPE
       CALL COMSPLIT($D2_SCORE_LIST, _$SCORE);
 
       DELETE FROM MSTEQM_GRADEREV_D2 WHERE REVCD = $REVCD AND GMCD = $GMCD AND SCORE = _$SCORE;
+
+      -- 삭제한 점수가 기본점수면 기본점수 비움
+      UPDATE MSTEQM_GRADEREV_D
+      SET DEFSCORE = NULL,
+          MTIME    = CALLTIME(),
+          MEMP     = CALLEMP(),
+          MPRG     = CALLPRG()
+      WHERE REVCD = $REVCD
+        AND GMCD = $GMCD
+        AND DEFSCORE = _$SCORE;
     END WHILE;
 
 -- *****************************************************************************

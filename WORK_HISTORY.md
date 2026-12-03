@@ -18,6 +18,12 @@
 
 ## 🕒 2026-12-03 (목) 작업 내역
 
+### 2. MST1005_R01·S01 프로시저 상단 수정 이력 주석 정리
+- **수정 파일**: [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql)
+- **요청**: `MST1005_R01` L5~9, `MST1005_S01` L5~7의 장문 `Modify` 이력을 기능 위주 1줄 요약으로 간결하게 정리
+- **작업 내용**: `MST1005_R01`(중복 `11-05`·대체된 `11-25` 제거, 5행 → 3행), `MST1005_S01`(3행 간결 축약 및 `Modify:` 정렬 통일), 프로시저 본문 변경 없음
+- **검증**: 2개 `.sql` UTF-8 무BOM + CRLF, `WORK_HISTORY.md` 단일 UTF-8 with BOM + CRLF 확인, SVN r1133 업데이트 확인
+
 ### 1. MST1005_R01 설비등급 평가 기본점수 설정·산출 근거 수리이력·평가 기준 리비전 표시
 
 - **요청**: (1) 4·5번 평가항목(고장 발생시 대체 설비 유무 2점, 작업환경 및 안전 영향 5점) 하드코딩 기본값을 사용자가 설정 (2) 산출값 항목 더블클릭 시 근거 이력 (3) 평가이력에 평가기준 리비전 표시
@@ -27,7 +33,11 @@
   - MST1005_S01: 평가항목 그리드 '기본점수' 컬럼, `$DEFSCORE_LIST` 파라미터(27건, [SYSTEM_PARAMETERS](05.Procedure/MES_SNS2_MST1005_S01_SYSTEM_PARAMETERS.sql)), LIST_D 조회·RENEW_REV 복사, SAVE_D 기본점수 검증(계산구분 없는 항목, 점수별 평가기준에 있는 점수), 평가이력 리비전은 기본점수 외 값이 같을 때만 저장, SAVE_D2 점수 변경·DEL_D2 삭제 시 기본점수 따라감, 계산구분 입력 시 화면에서 기본점수 비움
   - MST1005_R01: LIST_EVAL_D 신규 평가 기본점수 = `MSTEQM_GRADEREV_D.DEFSCORE`, LIST_EVAL 에 `MSTEQM_GRADEREV.REVNUM`(그리드 '기준 리비전'), LIST_EVAL_REP 신규(EQMREP EQM01, 평가일자 1년 전 다음날 ~ 평가일자 수리시작 = 산출값과 같은 조건), 평가 팝업 grid3 고장건수·수리시간 항목 더블클릭 → pop3 수리이력(수리시간 합계)
 - **검증**: 실DB SELECT — 이관 대상 6개 리비전×2항목(2·5점), 수동 항목 점수 수정 전후 16개 경우(리비전별 신규 8 + 기존 평가 8) 동일, LIST_EVAL 리비전 외 8행 동일, 수리이력 목록 건수·합계가 설비별 FIXCOUNT·FIXTIME 과 일치(I2T-025N 8건 593분 = 49.42), 기본점수만 변경 판정(동일 SAME, 명칭·NO·계산구분·비고·구분·신규행 CHANGED), node --check 통과
-- **상태**: 대기 — DB 반영(테이블 SQL → S01·R01 프로시저 → S01 SYSTEM_PARAMETERS) 후 실제 CALL·화면 확인 필요
+- **추가 요청(같은 날)**: MST1005_S01 평가항목 그리드에서 계산구분이 있는 행(ERP 데이터 산출값으로 점수 자동 판정)은 기본점수 칸 입력·붙여넣기 차단 (wijmo beginningEdit·pastingCell 취소, 다른 칸 편집은 기존대로), 해당 칸 회색(#EEEEEE, formatItem) 표시 — 계산구분 입력·삭제 시 즉시 회색·흰색 전환 화면 확인. MST1005_R01 평가 팝업 평가항목 그리드도 계산구분 항목 점수 칸 회색(점수 선택 차단은 기존 그대로: 점수 칸 읽기 전용, 평가기준 더블클릭 시 안내) — 화면에서 계산 4행 회색·수동 2행 흰색 확인. 수리이력 팝업 상단 ※ 안내 라벨 삭제(팝업은 그리드만, SplitSingle), S01 기본점수 오류 문구 3건 간결화(DB 재반영 필요: MES_SNS2_MST1005_S01.sql). 평가이력 그리드 기준 리비전 맨 앞 컬럼, LIST_EVAL 정렬 리비전 최신순 → 평가일자 최신순(DB 재반영 필요: MES_SNS2_MST1005_R01.sql) — 리비전 없는 평가이력 0건·정렬 역전 설비 0건, 평가이력 설비 2개 SELECT 결과 동일, 화면 컬럼 순서 확인
+- **반영 후 검증**: 실제 CALL — S01 LIST_D 기본점수 조회, SAVE_D 계산구분 행 기본점수 → 오류(데이터 변경 없음), 평가이력 리비전 명칭 변경 → 기본점수만 변경 안내 오류, R01 LIST_EVAL 리비전(5·7·8), LIST_EVAL_D 신규 평가 기본점수 3·3(사용자 입력값), LIST_EVAL_REP I2T-025N 8건 593분. 화면 — S01 계산구분 행 기본점수 편집·붙여넣기 차단·수동 행 입력 가능, R01 평가 팝업 고장건수 더블클릭 → 수리이력 팝업 8건 합계 593
+- **추가 요청(같은 날)**: MST1005_R01 평가이력 그리드 끝 삭제 버튼 컬럼(BTN_DEL) 삭제 → 상단 '승인' 옆 빨간 '삭제' 버튼(btn_DEL_EVAL, CustomButton3)으로 체크한 평가이력 일괄 삭제. 체크 없음 → '삭제할 평가이력을 체크하세요.', 승인된 평가이력 포함 → '승인된 평가이력은 삭제할 수 없습니다.'(전체 중단), 확인 후 건별 기존 DEL_EVAL 호출(오류 시 메시지·재조회), 완료 토스트·재조회. 프로시저 변경 없음
+  - 검증: 화면 — 체크 없음·승인 1건·미승인+승인 혼합 체크 시 안내만 하고 삭제 안 함(9행 유지), 테스트 평가(261203000003) 체크 → '1건을 삭제하시겠습니까?' → '1건 삭제 되었습니다.'·8행 재조회. 실DB SELECT 헤더·상세 0건, 승인 평가(261203000002) 헤더 1·상세 6 그대로. node --check 통과
+- **상태**: 완료
 
 ---
 
@@ -6508,7 +6518,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
-| **대기** | [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js), [01.Office/PAGEMST/MST1005/MST1005_S01.js](01.Office/PAGEMST/MST1005/MST1005_S01.js), [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql) | MST1005 기본점수(DEFSCORE)·산출 근거 수리이력 팝업·평가 기준 리비전 표시 | 실DB SELECT 수정 전후 동일 확인. DB 반영 후 CALL·화면 미확인 |
+| **완료** | [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js), [01.Office/PAGEMST/MST1005/MST1005_S01.js](01.Office/PAGEMST/MST1005/MST1005_S01.js), [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql) | MST1005 기본점수(DEFSCORE, 계산구분 행 입력 차단)·산출 근거 수리이력 팝업·평가 기준 리비전 표시 | 실DB SELECT 전후 동일, 반영 후 CALL·화면 확인 완료 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql), EQM1001_S03·S05 화면 | S05 막대 클릭 → S03 수리 이력 엑셀 내보내기 실서버 반영 및 화면 확인 | S03 프로시저 저장 → SYSTEM_PARAMETERS(11건) → S05 프로시저 저장 → Office 배포. node 모의 24건·실DB SELECT 1,606건 일치, DB 컴파일·실제 화면 미확인 |
 | **진행중** | 05.PROCEDURE/MES_SNS2_EQM1001_R04.sql | MES_SNS2_EQM1001_R04.sql DB 반영 후 중복 계획 월 차단 테스트 필요 | UTF-8 무BOM+CRLF 및 git diff 검증 완료 (DB 컴파일 미확인) |
 | **진행중** | 01.Office/PAGEEQM/EQM1001/EQM1001_R04.js, 05.PROCEDURE/MES_SNS2_EQM1001_R04.sql | MES_SNS2_EQM1001_R04.sql DB 반영 후 조회·등록·수정(월 이동) 테스트 필요 | node --check 통과, js UTF-8 BOM+CRLF, sql 무BOM+CRLF 확인. DB 컴파일 미확인 |

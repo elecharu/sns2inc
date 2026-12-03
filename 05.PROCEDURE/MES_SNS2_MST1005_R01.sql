@@ -3,9 +3,8 @@ PROCEDURE `MES_SNS2`.`MST1005_R01`(
 -- *****************************************************************************
 -- Comment: 설비등급 평가등록
 -- Create: 	2026-11-05  	생성 			한성수
--- Modify: 	2026-11-05 					한성수	설비 목록·평가이력 조회, 자동 점수·등급 판정, 평가 등록·승인, 점수기준 비고 추가, 평가표 출력
--- Modify: 	2026-11-06 					한성수	승인 대기 평가이력이 있으면 신규 평가 차단, 평가·승인일자 오늘 이후 및 최종 승인 평가일자 이전 평가 차단, 평가 승인 시 비고(REMARK) 갱신 반영
--- Modify: 	2026-11-25 					한성수	신규 평가 기본 점수(대체 설비 유무 2점, 작업환경 및 안전 영향 5점) 표시
+-- Modify: 	2026-11-06 					한성수	승인 대기·평가일자 검증 추가 및 승인 시 비고 갱신
+-- 			2026-12-03 					한성수	기본점수(DEFSCORE) 연동, 평가이력 리비전 표시 및 산출 근거 수리이력 조회 추가
 -- *****************************************************************************
   IN $SDATE             VARCHAR(10),   -- 조회 시작일자
   IN $EDATE             VARCHAR(10),   -- 조회 종료일자
@@ -144,18 +143,28 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_EVAL' THEN -- 선택 설비의 평가이력 조회 (평가일자 기준)
+  WHEN 'LIST_EVAL' THEN -- 선택 설비의 평가이력 조회 (평가일자 기준, 평가기준 리비전 최신순 → 평가일자 최신순)
 
-    SELECT EQMGRADEEVAL.EQMGRADEEVALKEY, EQMGRADEEVAL.EVALDATE, EQMGRADEEVAL.EQMGRADE, EQMGRADEEVAL.TOTSCORE,
-           EQMGRADEEVAL.EMPCD, EVAL_EMP.EMPNM, APRV_EMP.EMPNM AS APRVEMPNM, EQMGRADEEVAL.APRVTIME, EQMGRADEEVAL.REMARK
+    SELECT EQMGRADEEVAL.EQMGRADEEVALKEY,
+           EQMGRADEEVAL.EVALDATE,
+           MSTEQM_GRADEREV.REVNUM,
+           EQMGRADEEVAL.EQMGRADE,
+           EQMGRADEEVAL.TOTSCORE,
+           EQMGRADEEVAL.EMPCD,
+           EVAL_EMP.EMPNM,
+           APRV_EMP.EMPNM AS APRVEMPNM,
+           EQMGRADEEVAL.APRVTIME,
+           EQMGRADEEVAL.REMARK
     FROM EQMGRADEEVAL
+    LEFT JOIN MSTEQM_GRADEREV
+      ON MSTEQM_GRADEREV.REVCD = EQMGRADEEVAL.REVCD
     LEFT JOIN MSTEMP AS EVAL_EMP
       ON EVAL_EMP.EMPCD = EQMGRADEEVAL.EMPCD
     LEFT JOIN MSTEMP AS APRV_EMP
       ON APRV_EMP.EMPCD = EQMGRADEEVAL.APRVEMP
     WHERE EQMGRADEEVAL.FANO = $FANO
       AND EQMGRADEEVAL.EVALDATE BETWEEN $SDATE AND $EDATE
-    ORDER BY EQMGRADEEVAL.EVALDATE DESC, EQMGRADEEVAL.EQMGRADEEVALKEY DESC;
+    ORDER BY MSTEQM_GRADEREV.REVNUM DESC, EQMGRADEEVAL.EVALDATE DESC, EQMGRADEEVAL.EQMGRADEEVALKEY DESC;
 
 -- *****************************************************************************
 
@@ -182,17 +191,37 @@ CASE $CALLTYPE
       ON SCORE_D2.REVCD = MSTEQM_GRADEREV_D.REVCD
      AND SCORE_D2.GMCD = MSTEQM_GRADEREV_D.GMCD
      AND SCORE_D2.SCORE = IF(MSTEQM_GRADEREV_D.CALCTP = '' OR _$APRVTIME <> '',
-                             -- 신규 평가 기본 점수 : 고장 발생시 대체 설비 유무 2점, 작업환경 및 안전에 미치는 영향 5점
+                             -- 신규 평가 기본 점수 : 평가항목 기본점수 (설비등급기준 관리에서 입력)
                              COALESCE(EQMGRADEEVAL_D.SCORE,
-                                      CASE WHEN $EQMGRADEEVALKEY = '' THEN
-                                        CASE REPLACE(MSTEQM_GRADEREV_D.GMNM, ' ', '')
-                                          WHEN '고장발생시대체설비유무' THEN 2
-                                          WHEN '작업환경및안전에미치는영향' THEN 5
-                                        END
-                                      END),
+                                      IF($EQMGRADEEVALKEY = '', MSTEQM_GRADEREV_D.DEFSCORE, NULL)),
                              AUTO_D2.SCORE)
     WHERE MSTEQM_GRADEREV_D.REVCD = _$REVCD
     ORDER BY MSTEQM_GRADEREV_D.SORTNO, MSTEQM_GRADEREV_D.GMCD;
+
+-- *****************************************************************************
+
+  WHEN 'LIST_EVAL_REP' THEN -- 고장건수·수리시간 산출 근거 설비 수리이력 (산출값과 같은 조건 : 평가일자 1년 전 다음날 ~ 평가일자 수리 시작)
+
+    IF $EVALDATE NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
+      CALL COMERR('평가일자를 입력하세요.');
+      LEAVE PROC;
+    END IF;
+
+    SELECT IF(EQMCALLKEY = '', '직접 수리', '호출') AS REPGUBUN,
+           LEFT(REPSTIME, 16) AS REPSTIME,
+           LEFT(REPETIME, 16) AS REPETIME,
+           CASE WHEN REPETIME > REPSTIME THEN TIMESTAMPDIFF(MINUTE, REPSTIME, REPETIME) ELSE 0 END AS REPMIN,
+           WORKTP,
+           FAILTP,
+           FAILPART,
+           MALFUNCTION,
+           HANDLE
+    FROM EQMREP
+    WHERE EQMCD = $FANO
+      AND EQMREPTP = 'EQM01'
+      AND REPSTIME >= DATE_ADD(DATE_SUB($EVALDATE, INTERVAL 1 YEAR), INTERVAL 1 DAY)
+      AND REPSTIME <  DATE_ADD($EVALDATE, INTERVAL 1 DAY)
+    ORDER BY REPSTIME, EQMREPKEY;
 
 -- *****************************************************************************
 

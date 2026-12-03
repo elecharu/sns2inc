@@ -18,6 +18,8 @@ ItsPage.Load = function () {
         column.create('구분', 'GMTP', { width: 90, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'GMTP', readOnly: false }),
         column.create('평가항목', 'GMNM', { width: 200, readOnly: false }),
         column.create('계산구분', 'CALCTP', { width: 90, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CALCTP', readOnly: false }),
+        // 2026-12-03 계산구분 없는 항목의 신규 평가 기본점수 (모든 설비 공통)
+        column.create('기본점수', 'DEFSCORE', { width: 70, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
         column.create('비고', 'REMARK', { width: 150, readOnly: false }),
         column.split()
     ]);
@@ -27,6 +29,24 @@ ItsPage.Load = function () {
     var calcMap = ItsGrid.Get('grid2').columns[ItsGrid.$colIndex('grid2', 'CALCTP')].dataMap;
     calcMap.collectionView.sourceCollection.unshift({ Label: '\u00a0', Value: '' });
     calcMap.collectionView.refresh();
+
+    // 2026-12-03 기본점수는 계산구분이 없는 항목만 입력 (계산구분 항목은 ERP 데이터 산출값으로 점수 자동 판정)
+    // (ItsGrid.Event().onBeginningEdit 은 취소 인자를 안 넘겨주므로 wijmo 이벤트에 직접 붙인다, 붙여넣기도 같이 막음)
+    var grid2 = ItsGrid.Get('grid2');
+    var cancelDefScore = function (grid, e) {
+        if (grid.columns[e.col].binding == 'DEFSCORE' && (ItsGrid.GetValue('grid2', e.row, 'CALCTP') || '') != '') {
+            e.cancel = true;
+        }
+    };
+    grid2.beginningEdit.addHandler(cancelDefScore);
+    grid2.pastingCell.addHandler(cancelDefScore);
+
+    // 2026-12-03 계산구분이 있는 행의 기본점수 칸은 입력 불가 표시로 회색
+    grid2.formatItem.addHandler(function (s, e) {
+        if (e.panel != s.cells || s.columns[e.col].binding != 'DEFSCORE') return;
+
+        e.cell.style.backgroundColor = (ItsGrid.GetValue('grid2', e.row, 'CALCTP') || '') != '' ? '#EEEEEE' : '';
+    });
 
     // 점수별 평가기준 그리드 (선택 평가항목의 점수별 기준)
     ItsGrid.Create('grid3', { isCheckBoxGrid: true }, [
@@ -85,7 +105,12 @@ ItsGrid.Event('grid2').onSelect = function () {
 };
 
 // 2026-11-05 [평가항목 그리드] 선택 행의 계산구분을 바꾸면 점수별 평가기준 최소·최대값 컬럼 표시 변경
+// 2026-12-03 계산구분을 넣으면 기본점수 비움 (기본점수는 계산구분 없는 항목만)
 ItsGrid.Event('grid2').onChanged = function (rowIndex, field) {
+    if (field == 'CALCTP' && (ItsGrid.GetValue('grid2', rowIndex, 'CALCTP') || '') != '') {
+        ItsGrid.SetValue('grid2', rowIndex, 'DEFSCORE', null);
+    }
+
     if (field == 'CALCTP' && rowIndex == ItsGrid.GetCurrentIndex('grid2')) {
         SET_D2_RANGE_COLUMN();
     }
@@ -257,6 +282,9 @@ ItsButton.Event('btn_SAVE_D').onClick = function () {
             maria.AddList('CALCTP_LIST', ItsGrid.GetValue('grid2', arrRow[j], 'CALCTP'));
             maria.AddList('SORTNO_LIST', ItsGrid.GetValue('grid2', arrRow[j], 'SORTNO'));
             maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid2', arrRow[j], 'REMARK'));
+            // 2026-12-03 기본점수 (비우면 기본점수 없음)
+            var defScore = ItsGrid.GetValue('grid2', arrRow[j], 'DEFSCORE');
+            maria.AddList('DEFSCORE_LIST', defScore === null || defScore === undefined ? '' : defScore);
         }
 
         maria.CallProc();

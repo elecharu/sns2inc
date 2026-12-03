@@ -9,8 +9,8 @@ namespace TML3000
     /// <summary>
     /// // 2026-12-03 [로트별 재고조회] 웹 PRD4001_S02 와 같은 조회(창고·품목유형·키워드, 2공장 현재고 > 0) +
     /// 고른 로트(체크, 체크가 없으면 선택한 행)의 공정이동표·소라벨 출력. 출력은 생산실적등록(TML2010 R01)과 같은 방식
-    /// - 공정이동표: 실적로트(사내·외주) → TMLPRINT.PRD_1 (PRINT_MOVE), 실적로트가 아닌 재고(구매입고 자재 등) → TMLPRINT.MTR_2 (PRINT_MTR, 원자재 납품등록과 같은 양식)
-    /// - 소라벨: 사내 실적로트만 → TMLPRINT.PRD_2(MAGNA) / PRD_3(일반) 를 A4 라벨지 PRD_A4 로 (PRINT_LABEL)
+    /// - 공정이동표: 실적로트(사내·외주)와 불량창고(04S230_N·04S130_N) 재고 → TMLPRINT.PRD_1 (PRINT_MOVE, 불량창고면 불량 공정이동표), 그 밖의 재고(구매입고 자재 등) → TMLPRINT.MTR_2 (PRINT_MTR, 원자재 납품등록과 같은 양식)
+    /// - 소라벨: 품목의 라벨종류(MAGNA/일반)로 TMLPRINT.PRD_2 / PRD_3 를 A4 라벨지 PRD_A4 로 (PRINT_LABEL). 실적이 없는 로트는 없는 데이터(실적번호·라벨번호·작업일)만 비워서 출력
     /// 프로시저 TML3000_S01
     /// </summary>
     public partial class S01 : ITSLIB.ItsPageTml
@@ -92,11 +92,13 @@ namespace TML3000
                 foreach (int row in rows)
                 {
                     string lotKey = MODEL_G1.GetText(row, "LOTKEY");
-                    bool isMtr = MODEL_G1.GetText(row, "RSTTP") == "";
+                    string wareCd = MODEL_G1.GetText(row, "WARECD");
+                    bool isBad = wareCd == "04S230_N" || wareCd == "04S130_N";    // 불량창고(제품·반제품) 재고 = 불량 공정이동표 (생산실적등록 불량발행과 같음)
+                    bool isMtr = MODEL_G1.GetText(row, "RSTTP") == "" && !isBad;
 
                     ItsMaria.Set("TML3000_S01", isMtr ? "PRINT_MTR" : "PRINT_MOVE");
                     ItsMaria.AddOne("LOTKEY", lotKey);
-                    ItsMaria.AddOne("WARECD", MODEL_G1.GetText(row, "WARECD"));
+                    ItsMaria.AddOne("WARECD", wareCd);
                     DataSet ds = ItsMaria.Call();
                     if (ItsMaria.IsError)
                     {
@@ -119,7 +121,7 @@ namespace TML3000
                         }
                         else
                         {
-                            reports.Add(new TMLPRINT.PRD_1(ds, false));
+                            reports.Add(new TMLPRINT.PRD_1(ds, isBad));
                         }
                     }
                     printed++;
@@ -157,17 +159,11 @@ namespace TML3000
                 string printer = MODEL_S1.GetText("LABELPRINT") != "" ? MODEL_S1.GetText("LABELPRINT") : ItsPrinter.BarcodePrintName;
                 List<ItsReport> reports = new List<ItsReport>(); // 모아서 한 번에 인쇄 (인쇄작업 1개)
                 int printed = 0;
-                int skipped = 0;
                 foreach (int row in rows)
                 {
-                    if (MODEL_G1.GetText(row, "RSTTP") != "P")
-                    {
-                        skipped++;   // 사내 실적로트가 아니면 소라벨 대상 아님
-                        continue;
-                    }
-
                     ItsMaria.Set("TML3000_S01", "PRINT_LABEL");
                     ItsMaria.AddOne("LOTKEY", MODEL_G1.GetText(row, "LOTKEY"));
+                    ItsMaria.AddOne("WARECD", MODEL_G1.GetText(row, "WARECD"));
                     DataSet ds = ItsMaria.Call();
                     if (ItsMaria.IsError)
                     {
@@ -190,12 +186,6 @@ namespace TML3000
                     printed++;
                 }
 
-                if (printed == 0)
-                {
-                    ShowMessageBox("", "소라벨은 사내 생산실적 로트만 출력할 수 있습니다.\n(구분이 '사내생산'인 로트를 선택하세요.)");
-                    return;
-                }
-
                 try
                 {
                     TMLPRINT.PRD_A4.PrintDirect(reports, printer);
@@ -206,7 +196,7 @@ namespace TML3000
                     return;
                 }
 
-                ShowMessageBox("", "소라벨 " + printed + "건을 발행했습니다." + (skipped > 0 ? "\n(사내 실적로트가 아닌 " + skipped + "건은 제외)" : ""));
+                ShowMessageBox("", "소라벨 " + printed + "건을 발행했습니다.");
             }
         }
 

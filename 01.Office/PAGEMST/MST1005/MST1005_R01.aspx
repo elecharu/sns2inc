@@ -38,6 +38,8 @@
             <Its:label runat="server" Text="■ 평가이력" Bold="true" Margin="3px 0px 0px 10px" />
             <Its:button runat="server" Label="신규평가" ID="btn_NEW_EVAL" BackColor="CustomButton2" MarginTop="4" MarginLeft="50" />
             <Its:button runat="server" Label="승인" ID="btn_APRV" BackColor="CustomButton" MarginTop="4" MarginLeft="4" />
+            <%-- 2026-12-03 평가이력 그리드에서 체크한 평가이력 삭제 (그리드 삭제 버튼 컬럼 대신) --%>
+            <Its:button runat="server" Label="삭제" ID="btn_DEL_EVAL" BackColor="CustomButton3" MarginTop="4" MarginLeft="4" />
             <%-- 2026-11-24 평가이력 그리드에서 체크한 평가표 출력 --%>
             <Its:button runat="server" Label="선택 출력" ID="btn_PRINT_CHK" BackColor="CustomButton2" MarginTop="4" MarginRight="10" Float="right" />
         </Its:div>
@@ -87,6 +89,13 @@
                     <Its:grid runat="server" ID="grid5" />
                 </Its:div>
             </Its:div>
+        </Its:div>
+    </Its:pop>
+
+    <%-- 2026-12-03 평가항목(고장건수·수리시간) 더블클릭시 산출 근거 설비 수리이력 --%>
+    <Its:pop runat="server" ID="pop3" Type="common" Title="설비 수리이력" Width="1100" Height="500">
+        <Its:div runat="server" Type="SplitSingle">
+            <Its:grid runat="server" ID="grid6" Height="430" />
         </Its:div>
     </Its:pop>
 

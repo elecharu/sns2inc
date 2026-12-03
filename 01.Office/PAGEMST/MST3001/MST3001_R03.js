@@ -13,8 +13,11 @@ ItsPage.Load = function () {
         column.create("품명", "ITEMNM", { width: 120 }),
         column.create("규격", "ITEMSPEC", { width: 120 }),
         column.create("중요도등급", "GRADE", { width: 90, align: 'center', readOnly: false }),
+        column.create("평가된 리비전", "EVALREV", { width: 100, align: 'center', readOnly: true }),
         column.create("안전재고", "SAFEQTY", { width: 90, align: 'right', format: '#,##0', readOnly: false }),
         column.create("현재고", "LOTQTY", { width: 90, align: 'right', format: '#,##0', readOnly: true }),
+        column.create("최신단가", "LASTPRICE", { width: 100, align: 'right', format: '#,##0', readOnly: true }),
+        column.create("총금액", "TOTAMT", { width: 110, align: 'right', format: '#,##0', readOnly: true }),
         column.create("로케이션코드", "LOCACD", { width: 160, align: 'center', /* columnType: enumColumnTypes.find, */ readOnly: true }),
         column.create("로케이션명", "LOCANM", { width: 160, align: 'center' }),
         column.create("관리단위", "ITEMUNIT", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM150' }),
@@ -34,9 +37,9 @@ ItsPage.Load = function () {
     // 공장 기본값 (법인은 공장의 법인코드를 씀)
     ItsCombo.SetValue('cmb_FACTORYCD', '07');
 
-    // 2026-10-13 [설비부품정보] 품목유형 설비자재(DM100700) 고정값 설정 및 품목검색 연동
-    ItsCombo.SetValue('sdiv1_combo_ITEMCG', 'DM100700');
-    ItsFind.SetRef02('sdiv1_find_ITEMID', 'DM100700');
+    // 2026-12-02 [설비부품정보] 품목유형 전체·설비자재(DM100700)·소모자재(DM100750)·준공구(DM100760) 선택, 기본 전체 (onChanged 로 품목검색 연동)
+    ItsCombo.SetListByArr('sdiv1_combo_ITEMCG', ['전체', '설비자재', '소모자재', '준공구'], ['*', 'DM100700', 'DM100750', 'DM100760']);
+    ItsCombo.SetValue('sdiv1_combo_ITEMCG', '*');
 
     // 로케이션 지정 기능 주석처리 (Delete 키 일괄 비움)
     /*
@@ -189,9 +192,9 @@ ItsButton.EventSave = function () {
     });
 };
 
-// 2026-10-13 [설비부품정보] 품목유형 변경 시 품목검색 조건 연동
+// 2026-10-13 [설비부품정보] 품목유형 변경 시 품목검색 조건 연동 (2026-12-02 전체는 3종 'DM1007' 로 검색)
 ItsCombo.Event('sdiv1_combo_ITEMCG').onChanged = function (value) {
-    ItsFind.SetRef02('sdiv1_find_ITEMID', value);
+    ItsFind.SetRef02('sdiv1_find_ITEMID', value === '*' ? 'DM1007' : value);
 };
 
 /* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
