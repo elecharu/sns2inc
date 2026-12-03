@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQC1001_R02(
 -- *****************************************************************************
 -- Comment: 검사표준 관리 
@@ -7,6 +7,9 @@ PROCEDURE MES_SNS2.TQC1001_R02(
 -- Modify: 2026-11-25 김영철 검사항목별 이미지(여러 장) - LIST_DETAIL_IMAGE / ADD_DETAIL_IMAGE / DEL_DETAIL_IMAGE 추가 (MSTRPTREV_DETAIL_IMAGE), 리비전 갱신 시 이미지 복사, 항목·리비전 삭제 시 이미지 삭제, 항목 조회에 IMGCNT 추가
 -- Modify: 2026-11-26 김영철 UPDATE_MSTRPTREV_DETAIL 시료수는 1~10 정수만 저장 (출하검사 측정치 X1~X10)
 -- Modify: 2026-11-26 자주검사 L/R 유무(MSTRPTREV_DETAIL.LRYN) 조회·저장, 리비전 갱신 시 복사. $LRYN_LIST 파라미터 추가
+-- Modify: 2026-12-03 신정수 리비전 도면 이미지(1장, MSTRPTREV_HEADER.SKETCH_IMAGE = 파일키) - LIST_DRAW / SAVE_DRAW / DEL_DRAW 추가, LIST_RPTREV 에 도면파일명,
+--                       리비전 갱신 시 도면 복사, PRINT_REPORT 이미지는 SKETCH_IMAGE 우선(없으면 기존 MSTRPTREV_IMAGE)
+--                       (화면의 검사항목별 이미지 등록은 뺌. 기존 항목 이미지 데이터·복사·삭제 처리는 그대로). 파라미터 변경 없음
 -- *****************************************************************************
 
   IN $STDTP             VARCHAR(100), -- 검사구분
@@ -153,7 +156,8 @@ WHEN 'LIST_RPTREV' THEN -- 품목의 검사리비전 조회  (gird3)
     MSTRPTREV_HEADER.STDTP,
     MSTRPTREV_HEADER.REGDATE,    -- 개정일
     MSTRPTREV_HEADER.REVEMPNM,   -- 작성자
-    MSTRPTREV_HEADER.REVREASON   -- 개정사유
+    MSTRPTREV_HEADER.REVREASON,  -- 개정사유
+    IF(IFNULL(MSTRPTREV_HEADER.SKETCH_IMAGE, '') = '', '', FILENAME(MSTRPTREV_HEADER.SKETCH_IMAGE)) AS DRAWFILENAME   -- 도면 파일명 2026-12-03
   FROM MSTRPTREV_HEADER
   JOIN MSTRPTREV_ITEM ON MSTRPTREV_ITEM.REVCD = MSTRPTREV_HEADER.REVCD
   WHERE MSTRPTREV_HEADER.STDTP = $STDTP
@@ -300,6 +304,7 @@ WHEN 'RENEW_REV' THEN -- 리비전 갱신  (리비전 갱신 버튼)
     , REGDATE
     , REVEMPNM
     , REVREASON
+    , SKETCH_IMAGE
     , RTIME, REMP, RPRG)
   VALUES (
       _$REVCD
@@ -310,6 +315,7 @@ WHEN 'RENEW_REV' THEN -- 리비전 갱신  (리비전 갱신 버튼)
     , GETDATE()
     , IFNULL(NULLIF(GPCD('EMPCD', CALLEMP()), ''), CALLEMP())   -- 작성자 : 로그인 사용자 (화면에서 수정 가능)
     , ''                                                         -- 개정사유 : 화면에서 입력
+    , IFNULL((SELECT OLDREV.SKETCH_IMAGE FROM MSTRPTREV_HEADER AS OLDREV WHERE OLDREV.REVCD = $OLDREVCD), '')   -- 2026-12-03 도면 이미지 복사 (같은 파일)
     , CALLTIME(), CALLEMP(), CALLPRG()
   );
 
@@ -348,7 +354,7 @@ WHEN 'RENEW_REV' THEN -- 리비전 갱신  (리비전 갱신 버튼)
          FROM MSTRPTREV_DETAIL_IMAGE
         WHERE REVCD = $OLDREVCD;
 
-  -- 리비전코드 리턴 
+  -- 리비전코드 리턴
   SELECT _$REVCD AS REVCD;
 
 -- * ***************************************************************************
@@ -642,6 +648,57 @@ WHEN 'DEL_DETAIL_IMAGE' THEN -- 검사항목 이미지 삭제 (선택한 1장)
     AND PRCDETAIL = IFNULL($PRCDETAIL, '')
     AND NO = $IMGNO;
 
+-- * ***************************************************************************
+WHEN 'LIST_DRAW' THEN -- 2026-12-03 리비전 도면 이미지 조회 (도면 팝업, MSTRPTREV_HEADER.SKETCH_IMAGE)
+
+  SELECT
+      SKETCH_IMAGE AS FILEKEY
+    , FILENAME(SKETCH_IMAGE) AS FILENAME
+    , FILEURL(SKETCH_IMAGE) AS FILEURL
+  FROM MSTRPTREV_HEADER
+  WHERE REVCD = $REVCD
+    AND IFNULL(SKETCH_IMAGE, '') <> '';
+
+-- * ***************************************************************************
+WHEN 'SAVE_DRAW' THEN -- 2026-12-03 리비전 도면 이미지 등록 (파일 업로드 후, 있던 도면은 바꿈)
+
+  IF IFNULL($REVCD, '') = '' THEN
+    CALL COMERR('리비전을 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($FILEKEY, '') = '' THEN
+    CALL COMERR('업로드된 파일이 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM MSTRPTREV_HEADER WHERE REVCD = $REVCD) THEN
+    CALL COMERR('저장된 리비전이 아닙니다.');
+    LEAVE PROC;
+  END IF;
+
+  UPDATE MSTRPTREV_HEADER
+     SET SKETCH_IMAGE = $FILEKEY
+       , MTIME = CALLTIME()
+       , MEMP  = CALLEMP()
+       , MPRG  = CALLPRG()
+   WHERE REVCD = $REVCD;
+
+-- * ***************************************************************************
+WHEN 'DEL_DRAW' THEN -- 2026-12-03 리비전 도면 이미지 삭제
+
+  IF IFNULL($REVCD, '') = '' THEN
+    CALL COMERR('리비전을 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  UPDATE MSTRPTREV_HEADER
+     SET SKETCH_IMAGE = ''
+       , MTIME = CALLTIME()
+       , MEMP  = CALLEMP()
+       , MPRG  = CALLPRG()
+   WHERE REVCD = $REVCD;
+
 -- -- * ***************************************************************************
 WHEN 'LIST_MSTITEM_COPY' THEN -- 품목 조회 (복사(팝업) 버튼)
 
@@ -712,7 +769,7 @@ WHEN 'PRINT_REPORT' THEN
   MSTITEM.PRCCD,
   MSTRPTREV_HEADER.ORGDATE AS OTIME,
   MSTRPTREV_HEADER.REGDATE AS NTIME,
-  FILEURL(MSTRPTREV_IMAGE.IMAGEKEY) AS IMAGE -- 이미지 파일
+  FILEURL(IFNULL(NULLIF(MSTRPTREV_HEADER.SKETCH_IMAGE, ''), MSTRPTREV_IMAGE.IMAGEKEY)) AS IMAGE -- 이미지 파일 (2026-12-03 도면 SKETCH_IMAGE 우선)
   FROM MSTRPTREV_HEADER
   LEFT JOIN MSTRPTREV_ITEM ON MSTRPTREV_ITEM.REVCD = MSTRPTREV_HEADER.REVCD
   LEFT JOIN MSTRPTREV_IMAGE ON MSTRPTREV_IMAGE.REVCD = MSTRPTREV_HEADER.REVCD

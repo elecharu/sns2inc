@@ -19,7 +19,7 @@
 <%-- BODY --%>
 <asp:Content ContentPlaceHolderID="CPH_BODY" runat="Server">
     <Its:div runat="server" Type="SplitTop" TopHeightPc="40">
-        <Its:div runat="server" Type="SplitLeft" LeftWidthPc="70">
+        <Its:div runat="server" Type="SplitLeft" LeftWidthPc="50">
             <Its:div runat="server" Type="SplitLeft" LeftWidthPc="20">
                 <Its:grid runat="server" ID="grid1" />
             </Its:div>
@@ -89,27 +89,23 @@
         </Its:div>
     </Its:pop>
 
-    <%-- 검사항목 이미지 팝업 (항목당 여러 장) --%>
-    <Its:pop runat="server" ID="pop_IMG" Type="common" Title="검사항목 이미지" Width="900" Height="520">
-        <Its:div runat="server" Type="SplitTop" TopHeightPc="14" ID="Div3">
-            <Its:text runat="server" Label="검사항목" ID="txt_STDNM_IMG" ReadOnly="true" LabelWidth="70" InputWidth="200" />
-            <Its:fileManager runat="server" StyleType="simple" FileType="image" ID="file_DTLIMG" bindImageId="img_DTLIMG" />
-            <Its:button runat="server" Label="업로드(추가)" BackColor="CustomButton2" ID="btn_DTLIMG_ADD" MarginLeft="10" />
-            <Its:button runat="server" Label="선택 삭제" BackColor="CustomButton3" ID="btn_DTLIMG_DEL" MarginLeft="4" />
+    <%-- 2026-12-03 리비전 도면 이미지 팝업 (리비전당 1장). 검사항목별 이미지 팝업은 뺐음 --%>
+    <%--   한 줄: 검사구분·품목·리비전 + [도면 등록](파일 고르면 바로 등록, 있던 도면은 바뀜)·[도면 삭제]. 파일 선택 컨트롤은 숨김 --%>
+    <Its:pop runat="server" ID="pop_DRAW" Type="common" Title="도면 이미지" Width="900" Height="620">
+        <Its:div runat="server" Type="SplitTop" ID="Div3">
+            <Its:text runat="server" Label="검사구분" ID="txt_STDTP_DRAW" ReadOnly="true" LabelWidth="60" InputWidth="80"  MarginTop="4" MarginBottom="4"/>
+            <Its:text runat="server" Label="품목" ID="txt_ITEM_DRAW" ReadOnly="true" LabelWidth="40" InputWidth="320"  MarginTop="4" MarginBottom="4"/>
+            <Its:text runat="server" Label="리비전" ID="txt_REVNUM_DRAW" ReadOnly="true" LabelWidth="50" InputWidth="40"  MarginTop="4" MarginBottom="4"/>
+            <Its:button runat="server" Label="도면 삭제" BackColor="CustomButton3" ID="btn_DRAW_DEL" Float="right" MarginTop="4" MarginBottom="4" MarginRight="10" />
+            <Its:button runat="server" Label="도면 등록" BackColor="CustomButton2" ID="btn_DRAW_SAVE" Float="right" MarginTop="4" MarginBottom="4" MarginRight="4" />
+            <%-- StyleType simple 은 style 따옴표가 먼저 닫혀 Hidden 이 안 먹으므로 basic (어차피 숨김) --%>
+            <Its:fileManager runat="server" StyleType="basic" FileType="image" ID="file_DRAW" Hidden="true" />
         </Its:div>
 
         <Its:split runat="server" Type="Horizon" Resizeable="false" />
 
         <Its:div runat="server" Type="SplitDown">
-            <Its:div runat="server" Type="SplitLeft" LeftWidthPc="45">
-                <Its:grid runat="server" ID="grid_IMG" />
-            </Its:div>
-
-            <Its:split runat="server" Type="Vertical" Resizeable="false" />
-
-            <Its:div runat="server" Type="SplitRight">
-                <Its:img runat="server" ID="img_DTLIMG" Height="330" Width="420" />
-            </Its:div>
+            <Its:img runat="server" ID="img_DRAW" Height="500" Width="860" />
         </Its:div>
     </Its:pop>
 

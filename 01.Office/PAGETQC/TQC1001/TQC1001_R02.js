@@ -4,7 +4,7 @@
 ItsPage.Load = function () {
     // 검사구분 그리드
     ItsGrid.Create('grid1', { isCheckBoxGrid: false }, [
-        column.create("검사구분코드", "STDTP", { width: 110, align: 'center', hidden: false }),
+        column.create("검사구분코드", "STDTP", { width: 110, align: 'center', hidden: true }),
         column.create("검사구분", "STDTPNM", { width: 110, align: 'center' }),
         column.split()
     ]);
@@ -28,6 +28,8 @@ ItsPage.Load = function () {
         column.create("개정일", "REGDATE", { width: 95, align: 'center', columnType: enumColumnTypes.date, readOnly: false }),   // 갱신 시 오늘 날짜, 수정 가능
         column.create("작성자", "REVEMPNM", { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'EMPCD', readOnly: false }),                                      // 갱신 시 로그인 사용자, 수정 가능
         column.create("개정사유", "REVREASON", { width: 250, readOnly: false }),                                                   // 선택 입력
+        column.create('도면', 'POP_DRAW', { width: 60, columnType: enumColumnTypes.button, iconCls: 'fa-image' }),   // 2026-12-03 도면 이미지 팝업 (리비전당 1장)
+        column.create('도면파일', 'DRAWFILENAME', { width: 150 }),
         column.split()
     ]);
 
@@ -59,17 +61,7 @@ ItsPage.Load = function () {
         column.create('시료수', 'SAMPLESIZE', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 2, readOnly: false }),        
         column.create('정렬순서', 'SORTNO', { width: 70, readOnly: false, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('비고', 'REMARK', { width: 100, readOnly: false }),
-        column.create('이미지', 'POP_IMG', { width: 70, columnType: enumColumnTypes.button, iconCls: 'fa-image' }),     // 이미지 팝업
-        column.create('장수', 'IMGCNT', { width: 50, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0 }),
-        column.split()
-    ]);
-
-    // 검사항목 이미지 팝업 그리드 (항목당 여러 장)
-    ItsGrid.Create('grid_IMG', { isCheckBoxGrid: false }, [
-        column.create('순번', 'NO', { width: 50, align: 'center' }),
-        column.create('파일명', 'FILENAME', { width: 300 }),
-        column.create('FILEKEY', 'FILEKEY', { width: 100, hidden: true }),
-        column.create('FILEURL', 'FILEURL', { width: 100, hidden: true }),
+        // 2026-12-03 검사항목별 이미지(이미지·장수 열) 뺌 → 리비전 도면으로 (grid3 도면 열)
         column.split()
     ]);
 
@@ -867,35 +859,30 @@ ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
 };
 
 ///*********************************************************************************************************************************************************************************/
-// 검사항목 이미지 팝업 (항목당 여러 장 등록)
-var imgKey = {};   // 팝업이 열려 있는 검사항목 키 (REVCD, STDCD, STDPART, PRCDETAIL)
+// 2026-12-03 리비전 도면 이미지 팝업 (리비전당 1장, MSTRPTREV_IMAGE). 검사항목별 이미지 팝업은 뺐음
+var drawRev = { REVCD: '', ROWINDEX: -1 };   // 팝업이 열려 있는 리비전
 
-ItsGrid.Event('grid4').onButtonClick = function (rowIndex, field) {
-    if (field != 'POP_IMG') return;
+function _openDraw(rowIndex) {
+    drawRev = { REVCD: ItsGrid.GetValue('grid3', rowIndex, 'REVCD'), ROWINDEX: rowIndex };
+    if (!drawRev.REVCD) {
+        ItsMsg.Alert('리비전을 선택하세요.');
+        return;
+    }
 
-    imgKey = {
-        REVCD: ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'),
-        STDCD: ItsGrid.GetValue('grid4', rowIndex, 'STDCD'),
-        STDPART: ItsGrid.GetValue('grid4', rowIndex, 'STDPART') || '',
-        PRCDETAIL: ItsGrid.GetValue('grid4', rowIndex, 'PRCDETAIL') || ''
-    };
-    imgKey.ROWINDEX = rowIndex;
+    // 선택된 검사구분·품목·리비전 표시
+    var i1 = ItsGrid.GetCurrentIndex('grid1'), i2 = ItsGrid.GetCurrentIndex('grid2');
+    ItsText.SetValue('txt_STDTP_DRAW', ItsGrid.GetValue('grid1', i1, 'STDTPNM') || '');
+    ItsText.SetValue('txt_ITEM_DRAW', (ItsGrid.GetValue('grid2', i2, 'ITEMCD') || '') + ' / ' + (ItsGrid.GetValue('grid2', i2, 'ITEMNM') || ''));
+    ItsText.SetValue('txt_REVNUM_DRAW', ItsGrid.GetValue('grid3', rowIndex, 'REVNUM'));
+    ItsFileManager.Clear('file_DRAW');
+    if (!_loadDraw()) return;
+    ItsPop.Open('pop_DRAW');
+}
 
-    ItsText.SetValue('txt_STDNM_IMG', ItsGrid.GetValue('grid4', rowIndex, 'STDNM'));
-    ItsFileManager.Clear('file_DTLIMG');
-    ItsImage.Clear('img_DTLIMG');
-
-    if (!_loadDetailImage()) return;
-    ItsPop.Open('pop_IMG');
-};
-
-// 항목 이미지 조회 (저장된 항목이 아니면 프로시저가 에러를 주지 않고 빈 목록)
-function _loadDetailImage() {
-    var maria = new ItsMaria('TQC1001_R02', 'LIST_DETAIL_IMAGE');
-    maria.AddParam('REVCD', imgKey.REVCD);
-    maria.AddParam('STDCD', imgKey.STDCD);
-    maria.AddParam('STDPART', imgKey.STDPART);
-    maria.AddParam('PRCDETAIL', imgKey.PRCDETAIL);
+// 도면 조회 → 미리보기, 리비전 그리드 도면파일명 갱신
+function _loadDraw() {
+    var maria = new ItsMaria('TQC1001_R02', 'LIST_DRAW');
+    maria.AddParam('REVCD', drawRev.REVCD);
     maria.CallProc();
 
     if (maria.isError) {
@@ -903,31 +890,31 @@ function _loadDetailImage() {
         return false;
     }
 
-    ItsGrid.SetStore('grid_IMG', maria.store);
-    ItsImage.Clear('img_DTLIMG');
+    ItsImage.Clear('img_DRAW');
+    var fileName = '';
+    if (maria.store.Length() > 0) {
+        ItsImage.SetImage('img_DRAW', maria.store.data[0].FILEURL);
+        fileName = maria.store.data[0].FILENAME || '';
+    }
+    $('#img_DRAW').css('visibility', fileName == '' ? 'hidden' : 'visible');   // 도면 없으면 깨진 이미지 아이콘 숨김
+    ItsGrid.SetValue('grid3', drawRev.ROWINDEX, 'DRAWFILENAME', fileName);
     return true;
 }
 
-// 이미지 선택 시 미리보기
-ItsGrid.Event('grid_IMG').onSelect = function (rowIndex) {
-    ItsImage.SetImage('img_DTLIMG', ItsGrid.GetValue('grid_IMG', rowIndex, 'FILEURL'));
+// [도면 등록] : 파일 선택 창 → 고르면 바로 업로드·등록 (있던 도면은 바뀜). 파일 선택 컨트롤(file_DRAW)은 숨김
+ItsButton.Event('btn_DRAW_SAVE').onClick = function () {
+    ItsFileManager.Clear('file_DRAW');
+    document.getElementById('file_DRAWex_filename').click();
 };
 
-// [업로드(추가)] : 선택한 파일 업로드 → 등록
-ItsButton.Event('btn_DTLIMG_ADD').onClick = function () {
-    if (!ItsFileManager.IsFileChanged('file_DTLIMG')) {
-        ItsMsg.Alert('추가할 이미지 파일을 선택하세요.');
-        return;
-    }
-    ItsFileManager.Upload('file_DTLIMG');
+ItsFileManager.Event('file_DRAW').onFileChange = function (id) {
+    if (!ItsFileManager.IsFileChanged(id)) return;   // 취소
+    ItsFileManager.Upload(id);
 };
 
-ItsFileManager.Event('file_DTLIMG').onUpload = function (id, fileKey) {
-    var maria = new ItsMaria('TQC1001_R02', 'ADD_DETAIL_IMAGE');
-    maria.AddParam('REVCD', imgKey.REVCD);
-    maria.AddParam('STDCD', imgKey.STDCD);
-    maria.AddParam('STDPART', imgKey.STDPART);
-    maria.AddParam('PRCDETAIL', imgKey.PRCDETAIL);
+ItsFileManager.Event('file_DRAW').onUpload = function (id, fileKey) {
+    var maria = new ItsMaria('TQC1001_R02', 'SAVE_DRAW');
+    maria.AddParam('REVCD', drawRev.REVCD);
     maria.AddParam('FILEKEY', fileKey);
     maria.CallProc();
 
@@ -936,27 +923,21 @@ ItsFileManager.Event('file_DTLIMG').onUpload = function (id, fileKey) {
         return;
     }
 
-    ItsFileManager.Clear('file_DTLIMG');
-    _loadDetailImage();
-    _refreshImgCount();
-    ItsMsg.Toast('이미지가 추가되었습니다.');
+    ItsFileManager.Clear('file_DRAW');
+    _loadDraw();
+    ItsMsg.Toast('도면이 등록되었습니다.');
 };
 
-// [선택 삭제] : 선택한 1장 삭제
-ItsButton.Event('btn_DTLIMG_DEL').onClick = function () {
-    var idx = ItsGrid.GetCurrentIndex('grid_IMG');
-    if (idx < 0 || ItsGrid.Length('grid_IMG') == 0) {
-        ItsMsg.Alert('삭제할 이미지를 선택하세요.');
+// [도면 삭제]
+ItsButton.Event('btn_DRAW_DEL').onClick = function () {
+    if ((ItsGrid.GetValue('grid3', drawRev.ROWINDEX, 'DRAWFILENAME') || '') == '') {
+        ItsMsg.Alert('등록된 도면이 없습니다.');
         return;
     }
 
-    ItsMsg.Confirm('선택한 이미지를 삭제하시겠습니까?', function () {
-        var maria = new ItsMaria('TQC1001_R02', 'DEL_DETAIL_IMAGE');
-        maria.AddParam('REVCD', imgKey.REVCD);
-        maria.AddParam('STDCD', imgKey.STDCD);
-        maria.AddParam('STDPART', imgKey.STDPART);
-        maria.AddParam('PRCDETAIL', imgKey.PRCDETAIL);
-        maria.AddParam('IMGNO', ItsGrid.GetValue('grid_IMG', idx, 'NO'));
+    ItsMsg.Confirm('도면을 삭제하시겠습니까?', function () {
+        var maria = new ItsMaria('TQC1001_R02', 'DEL_DRAW');
+        maria.AddParam('REVCD', drawRev.REVCD);
         maria.CallProc();
 
         if (maria.isError) {
@@ -964,20 +945,20 @@ ItsButton.Event('btn_DTLIMG_DEL').onClick = function () {
             return;
         }
 
-        _loadDetailImage();
-        _refreshImgCount();
+        ItsFileManager.Clear('file_DRAW');
+        _loadDraw();
         ItsMsg.Toast('삭제되었습니다.');
     });
 };
 
-// 팝업에서 추가·삭제한 뒤 항목 그리드의 장수 갱신
-function _refreshImgCount() {
-    ItsGrid.SetValue('grid4', imgKey.ROWINDEX, 'IMGCNT', ItsGrid.Length('grid_IMG'));
-}
-
 ///*********************************************************************************************************************************************************************************/
 // 새롭게 추가된 사항 (기준서 프린트)
 ItsGrid.Event('grid3').onButtonClick = function (rowIndex, field) {
+    if (field == 'POP_DRAW') {   // 2026-12-03 도면 이미지
+        _openDraw(rowIndex);
+        return;
+    }
+
     if (field == 'PRINT') {
          //수입검사, 초중종검사를 따로 구분 할수 있도록
         var STDTP = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
@@ -1027,7 +1008,8 @@ var XLS_NUM = ['SAMPLESIZE', 'SORTNO'];
 function _xlsOptions(field) {
     var col = ItsGrid.Get('grid4').columns[ItsGrid.$colIndex('grid4', field)];
     var list = (col && col.dataMap && col.dataMap._originData) ? col.dataMap._originData : [];
-    return list.map(function (d) { return { code: d['Value'], name: d[Object.keys(d)[1]] }; });
+    // 2026-12-03 이름 = Label (콤보 데이터는 Label, Value 순서라 두 번째 칸은 코드였음 → 단위 'ø' 등이 공통코드에 없다고 막히던 결함)
+    return list.map(function (d) { return { code: d['Value'], name: d['Label'] !== undefined ? d['Label'] : d[Object.keys(d)[0]] }; });
 }
 
 // 엑셀 양식 내려받기
