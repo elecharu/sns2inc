@@ -11,11 +11,11 @@
 <%-- SEARCH PANEL --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
-        <Its:dateRange runat="server" Label="점검일자" ID="date_SEARCH" FieldFrom="SDATE" FieldTo="EDATE" />
-        <Its:combo runat="server" Label="작업장" ID="cmb_LINECD" Field="LINECD" REF01="07" GPCD="*LINECD" InputWidth="160" />
-        <Its:combo runat="server" Label="공정" ID="cmb_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="120" />
-        <Its:combo runat="server" Label="라인" ID="cmb_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="120" />
-        <Its:find runat="server" Label="설비" ID="find_EQMCD" Field="EQMCD" GPCD="EQMCD" InputWidth="80" NameWidth="120" />
+        <Its:dateRange runat="server" Label="점검일자" ID="date_SEARCH" FieldFrom="SDATE" FieldTo="EDATE" LabelWidth="60" />
+        <Its:combo runat="server" Label="작업장" ID="cmb_LINECD" Field="LINECD" REF01="07" GPCD="*LINECD" MarginLeft="10" LabelWidth="50" />
+        <Its:combo runat="server" Label="공정" ID="cmb_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="70" MarginLeft="10" LabelWidth="40" />
+        <Its:combo runat="server" Label="라인" ID="cmb_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="70" MarginLeft="10" LabelWidth="40" />
+        <Its:find runat="server" Label="설비" ID="find_EQMCD" Field="EQMCD" GPCD="EQMCD" MarginLeft="10" LabelWidth="38" InputWidth="80" NameWidth="120" />
     </Its:div>
 </asp:Content>
 
@@ -77,7 +77,9 @@
         <Its:split runat="server" Type="Horizon" />
 
         <Its:div runat="server" Type="SplitDown" ID="pdiv2">
-            <Its:label runat="server" Text="■ 점검항목 (설비 정기점검 계획 항목, OK/NG 항목은 OK·NG, 숫자 항목은 숫자 입력)" Bold="true" MarginLeft="10" />
+            <Its:label runat="server" Text="■ 점검항목 (설비 정기점검 계획 항목, OK/NG 항목은 OK·NG, 숫자 항목은 숫자 입력)" Bold="true" MarginLeft="10" ID="pdiv2_lbl_ITEM" />
+            <Its:combo runat="server" Label="점검항목" ID="pdiv2_cmb_CHKLOC" GPCD="*CHKLOC" MarginLeft="20" LabelWidth="60" InputWidth="110" />
+            <Its:label runat="server" Text="" Bold="true" MarginLeft="15" ID="pdiv2_lbl_SELCNT" />
             <Its:button runat="server" Label="전체 항목 OK" ID="pdiv2_btn_ALL_OK" Float="right" MarginRight="10" BackColor="CustomButton2" />
             <Its:newline runat="server" />
             <Its:grid runat="server" ID="grid4" />

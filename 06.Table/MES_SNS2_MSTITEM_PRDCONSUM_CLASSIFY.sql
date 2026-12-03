@@ -1,0 +1,6 @@
+-- 2026-11-27 생산팀 소모품 분류(사용위치) - 생산팀 소모품정보(MST3001_R04) 오른쪽 그리드
+--   외주처 소모품 분류(MSTITEM_OSCCONSUM_CLASSIFY, MST3001_R05)와 같은 구조로 따로 관리
+--   (공장, 품목ID, 작업장, 공정, 라인, 제품ID, 세부공정, 터렛)
+CREATE TABLE MES_SNS2.MSTITEM_PRDCONSUM_CLASSIFY LIKE MES_SNS2.MSTITEM_OSCCONSUM_CLASSIFY;
+
+ALTER TABLE MES_SNS2.MSTITEM_PRDCONSUM_CLASSIFY COMMENT = '생산팀 소모품 분류(사용위치)';

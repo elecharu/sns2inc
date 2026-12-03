@@ -41,8 +41,10 @@ namespace TMLPRINT
         private const int EXPORT_DPI = 600;   // 라벨 그림 해상도
 
         // 칸 위치 미세 조정 (mm, + 는 오른쪽·아래). 실제 라벨지와 어긋나면 이 값으로 맞춘다
+        //   세운 A4 기준 값이라 가로(LANDSCAPE) 출력에서는 OFFSET_Y + = 가로 용지 오른쪽, OFFSET_X + = 가로 용지 위
+        // 2026-12-03 출력해 보니 라벨이 칸보다 왼쪽으로 약 2mm 치우침(왼쪽 여백 약 0.8, 오른쪽 약 4.7) → OFFSET_Y 0 → 2
         public static float OFFSET_X = 0f;
-        public static float OFFSET_Y = 0f;
+        public static float OFFSET_Y = 2.0f;
 
         /// <summary>
         /// lots: 열 하나에 들어갈 라벨 양식 (로트 하나를 발행매수만큼 넣으면 그만큼 열을 쓴다). 문서 하나로 한 번에 인쇄

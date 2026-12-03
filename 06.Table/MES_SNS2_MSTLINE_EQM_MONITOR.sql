@@ -1,0 +1,3 @@
+-- 2026-11-27 신정수 : 생산 모니터링(PrdMonitor) 라인 표시여부 (MST1002_R05 에서 관리, 정렬은 LINECD 순)
+ALTER TABLE MES_SNS2.MSTLINE_EQM
+  ADD COLUMN MONITORYN CHAR(1) NOT NULL DEFAULT 'Y' COMMENT '생산 모니터링 표시여부';

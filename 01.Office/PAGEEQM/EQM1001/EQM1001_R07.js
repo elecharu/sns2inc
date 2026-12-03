@@ -1,5 +1,8 @@
 ﻿/// <reference path="../../Script/reference.js" />
 
+// 2026-12-03 점검 등록 팝업 점검항목 선택 모드 (정기점검 계획 없는 설비)
+var ITEM_SELECT = false;
+
 // 설비 목록·예방보전 이력·점검항목 그리드
 ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
@@ -8,7 +11,6 @@ ItsPage.Load = function () {
         column.create('라인', 'EQMGROUP1', { width: 90, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
         column.create('설비번호', 'EQMCD', { width: 110, align: 'center', readOnly: true }),
         column.create('설비명', 'EQMNM', { width: 170, readOnly: true }),
-        column.create('정기점검 계획', 'PLANYN', { width: 90, columnType: enumColumnTypes.check, readOnly: true }),
         //column.create('공장', 'FACTORYCD', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD', readOnly: true }),
     ]);
 
@@ -36,7 +38,9 @@ ItsPage.Load = function () {
         column.create('특이사항', 'REMARK', { width: 230, readOnly: true }),
     ]);
 
+    // 2026-12-03 계획 없는 설비 점검항목 선택 컬럼 추가 (선택 모드에서만 표시), 특이사항 남은 폭 사용
     ItsGrid.Create('grid4', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
+        column.create('선택', 'SELYN', { width: 45, columnType: enumColumnTypes.check, readOnly: false }),
         column.create('구분', 'PLANTPNM', { width: 70, align: 'center', readOnly: true }),
         column.create('적용 REV', 'REVNM', { width: 80, align: 'center', readOnly: true }),
         column.create('계획구분키', 'PLANTP', { hidden: true }),
@@ -46,13 +50,47 @@ ItsPage.Load = function () {
         column.create('점검방법', 'CHKMTH', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: true }),
         column.create('점검값구분', 'CHKVALTP', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP', readOnly: true }),
         column.create('점검값', 'CHKVALUE', { width: 80, align: 'center', readOnly: false }),
-        column.create('특이사항', 'REMARK', { width: 246, readOnly: false }),
+        column.create('특이사항', 'REMARK', { width: '*', readOnly: false }),
     ]);
 
     ItsGrid.Get('grid2').autoRowHeights = true;
+    SET_SELALL_HEADER();
     ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.GetYearMonthDay());
     ItsDateRange.SetInitValueTo('date_SEARCH', ItsHelper.GetYearMonthDay());
 };
+
+// 2026-12-03 선택 컬럼 머리글 전체선택 체크박스 (분류 필터로 보이는 항목 기준, 일부 선택은 중간 표시)
+function SET_SELALL_HEADER() {
+    var grid4 = ItsGrid.Get('grid4');
+    grid4.columns[ItsGrid.$colIndex('grid4', 'SELYN')].allowSorting = false;
+
+    grid4.formatItem.addHandler(function (s, e) {
+        if (e.panel !== s.columnHeaders || s.columns[e.col].binding !== 'SELYN') return;
+
+        var selCnt = 0;
+        for (var i = 0; i < s.rows.length; i++) {
+            if (s.rows[i].dataItem && s.rows[i].dataItem.SELYN === true) selCnt++;
+        }
+        e.cell.innerHTML = '<input type="checkbox" class="selall-check" style="cursor:pointer" />';
+        var cb = e.cell.firstChild;
+        cb.checked = s.rows.length > 0 && selCnt === s.rows.length;
+        cb.indeterminate = selCnt > 0 && selCnt < s.rows.length;
+    });
+
+    grid4.hostElement.addEventListener('click', function (e) {
+        if (!e.target.classList || !e.target.classList.contains('selall-check')) return;
+        grid4.finishEditing();
+        var isCheck = e.target.checked;
+        for (var i = 0; i < grid4.rows.length; i++) {
+            var row = grid4.rows[i].dataItem;
+            if (!row) continue;
+            row.SELYN = isCheck;
+            SET_SEL_COLOR(row);
+        }
+        grid4.refresh();
+        SET_SELCNT();
+    });
+}
 
 // 작업장 변경 시 공정·라인 콤보를 그 작업장 기준으로 변경
 ItsCombo.Event('cmb_LINECD').onChanged = function (value, oldValue) {
@@ -80,9 +118,11 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    // 2026-12-01 설비 목록 그리드 바인딩 누락 복구 (이력·항목 초기화 후 바인딩해 첫 행 설비 이력 표시), 정기점검 계획(Y/N) 체크 표시 변환
+    // 2026-12-01 설비 목록 그리드 바인딩 누락 복구 (이력·항목 초기화 후 바인딩해 첫 행 설비 이력 표시)
+    // 2026-12-03 정기점검 계획 컬럼 삭제
     CLEAR_PM();
-    ItsGrid.SetStore('grid1', maria.store.YnToBool('PLANYN'));
+    ItsGrid.SetStore('grid1', maria.store);
+    ItsGrid.Get('grid1').autoSizeColumns();
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
 
@@ -110,6 +150,7 @@ function SEARCH_PM(rowIndex) {
         return;
     }
     ItsGrid.SetStore('grid2', maria.store);
+    ItsGrid.Get('grid2').autoSizeColumns();
 
     var rstIdx = ItsGrid.Length('grid2') > 0 ? 0 : -1;
     if (rstIdx >= 0) {
@@ -140,6 +181,7 @@ function SEARCH_ITEM(rowIndex) {
     }
     SET_NG_COLOR(maria.store.data);
     ItsGrid.SetStore('grid3', maria.store);
+    ItsGrid.Get('grid3').autoSizeColumns();
 }
 
 // NG 점검값 행 배경색
@@ -167,6 +209,7 @@ function GET_EQMCD() {
 }
 
 // 점검 등록 팝업 (설비의 최신 정기점검 계획 항목, 오늘·로그인 사원 기본값)
+// 2026-12-03 계획 없는 설비는 설비점검항목 전체를 띄워 점검할 항목 선택 (계획 REV 빈 값)
 ItsButton.Event('btn_PM_ADD').onClick = function () {
     var maria = new ItsMaria('EQM1001_R07', 'LIST_PLAN_ITEM');
     maria.AddParam('EQMCD', GET_EQMCD());
@@ -177,15 +220,65 @@ ItsButton.Event('btn_PM_ADD').onClick = function () {
         return;
     }
 
+    var firstRow = maria.store.data[0] || {};
+    var isSelect = !firstRow['GRPREVCD'] && !firstRow['EQMREVCD'];
+
     ItsPage.InitData('pdiv1');
     ItsText.SetValue('pop1_txt_EQMCD', GET_EQMCD());
     ItsText.SetValue('pop1_txt_EQMNM', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'EQMNM'));
-    ItsText.SetValue('pop1_txt_GRPREVCD', maria.store.data[0]['GRPREVCD']);
-    ItsText.SetValue('pop1_txt_REVCD', maria.store.data[0]['EQMREVCD']);
+    ItsText.SetValue('pop1_txt_GRPREVCD', firstRow['GRPREVCD'] || '');
+    ItsText.SetValue('pop1_txt_REVCD', firstRow['EQMREVCD'] || '');
     ItsDate.SetValue('pop1_date_BASEDATE', ItsHelper.GetYearMonthDay());
     ItsFind.SetValue('pop1_find_EMPCD', ItsPage.EMPCD);
-    ItsGrid.SetStore('grid4', maria.store);
+    SET_ITEM_MODE(isSelect, maria.store);
     ItsPop.Open('pop1');
+    ItsGrid.Get('grid4').autoSizeColumns();
+};
+
+// 점검항목 그리드 모드 (계획 항목: 전부 입력 / 선택 모드: 체크한 항목만 입력·저장, 점검항목 분류 필터·선택 수 표시)
+function SET_ITEM_MODE(isSelect, store) {
+    var grid4 = ItsGrid.Get('grid4');
+    ITEM_SELECT = isSelect;
+
+    store.data.forEach(function (row) {
+        row.SELYN = false;
+        row.BACKGROUND = '';
+        row.FOREGROUND = isSelect ? '#8C8C8C' : '';
+    });
+    ItsGrid.SetStore('grid4', store);
+    grid4.columns[ItsGrid.$colIndex('grid4', 'SELYN')].visible = isSelect;
+    ItsCombo.SetValue('pdiv2_cmb_CHKLOC', '', false);
+
+    if (isSelect) {
+        ItsLabel.SetText('pdiv2_lbl_ITEM', '■ 점검항목 선택');
+        ItsCombo.Show('pdiv2_cmb_CHKLOC');
+        ItsLabel.Show('pdiv2_lbl_SELCNT');
+        SET_SELCNT();
+    } else {
+        ItsLabel.SetText('pdiv2_lbl_ITEM', '■ 점검항목 (설비 정기점검 계획 항목, OK/NG 항목은 OK·NG, 숫자 항목은 숫자 입력)');
+        ItsCombo.Hide('pdiv2_cmb_CHKLOC');
+        ItsLabel.Hide('pdiv2_lbl_SELCNT');
+    }
+}
+
+// 선택 모드 선택 수 표시
+function SET_SELCNT() {
+    var arrRow = ItsGrid.Get('grid4').itemsSource;
+    var selCnt = arrRow.filter(function (row) { return row.SELYN === true; }).length;
+    ItsLabel.SetText('pdiv2_lbl_SELCNT', '선택 ' + selCnt + ' / ' + arrRow.length);
+}
+
+// 선택 모드 행 표시 (선택 행 강조, 미선택 행 흐리게)
+function SET_SEL_COLOR(row) {
+    row.BACKGROUND = row.SELYN === true ? '#E8F1FB' : '';
+    row.FOREGROUND = row.SELYN === true ? '' : '#8C8C8C';
+}
+
+// 점검항목 분류 필터 (선택 모드)
+ItsCombo.Event('pdiv2_cmb_CHKLOC').onChanged = function (value, oldValue) {
+    var grid4 = ItsGrid.Get('grid4');
+    grid4.finishEditing();
+    grid4.collectionView.filter = value ? function (row) { return row.CHKLOC == value; } : null;
 };
 
 // 선택한 이력 수정 팝업
@@ -230,8 +323,9 @@ function OPEN_PM_EDIT(rowIndex) {
     ItsFind.SetValue('pop1_find_EMPCD', ItsGrid.GetValue('grid2', rowIndex, 'EMPCD'));
     ItsTextArea.SetValue('pop1_txtarea_PROBLEM', ItsGrid.GetValue('grid2', rowIndex, 'PROBLEM'));
     ItsTextArea.SetValue('pop1_txtarea_SOLUTION', ItsGrid.GetValue('grid2', rowIndex, 'SOLUTION'));
-    ItsGrid.SetStore('grid4', maria.store);
+    SET_ITEM_MODE(false, maria.store);
     ItsPop.Open('pop1');
+    ItsGrid.Get('grid4').autoSizeColumns();
 }
 
 // 선택한 이력 삭제
@@ -275,34 +369,43 @@ function CHECK_CHKVALUE(gridId, rowIndex) {
     }
 }
 
-// 점검값 입력 시 형식 보정
+// 점검값 입력 시 형식 보정, 선택 모드는 점검값 입력하면 자동 선택·선택 행 표시
 ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
     if (field === 'CHKVALUE') CHECK_CHKVALUE('grid4', rowIndex);
+    if (!ITEM_SELECT || (field !== 'CHKVALUE' && field !== 'SELYN')) return;
+
+    var row = ItsGrid.Get('grid4').rows[rowIndex].dataItem;
+    if (field === 'CHKVALUE' && row.CHKVALUE) row.SELYN = true;
+    SET_SEL_COLOR(row);
+    ItsGrid.Get('grid4').refresh();
+    SET_SELCNT();
 };
 
-// OK/NG 항목 중 비어 있는 점검값을 OK로 채움
+// OK/NG 항목 중 비어 있는 점검값을 OK로 채움 (선택 모드는 선택한 항목만)
 ItsButton.Event('pdiv2_btn_ALL_OK').onClick = function () {
-    ItsGrid.Get('grid4').finishEditing();
-    for (var i = 0; i < ItsGrid.Length('grid4'); i++) {
-        if (ItsGrid.GetValue('grid4', i, 'CHKVALTP') === '03' && !ItsGrid.GetValue('grid4', i, 'CHKVALUE')) {
-            ItsGrid.SetValue('grid4', i, 'CHKVALUE', 'OK');
-        }
-    }
+    var grid4 = ItsGrid.Get('grid4');
+    grid4.finishEditing();
+    grid4.itemsSource.forEach(function (row) {
+        if (ITEM_SELECT && row.SELYN !== true) return;
+        if (row.CHKVALTP === '03' && !row.CHKVALUE) row.CHKVALUE = 'OK';
+    });
+    grid4.refresh();
 };
 
-// 예방보전 저장 (실적키 없으면 등록, 있으면 수정)
+// 예방보전 저장 (실적키 없으면 등록, 있으면 수정, 선택 모드는 선택한 항목만, 분류 필터와 관계없이 전체 행 기준)
 ItsPop.Event('pop1').onAddBtnClick = function () {
     ItsGrid.Get('grid4').finishEditing();
     var rstKey = ItsText.GetValue('pop1_txt_CHKRSTKEY');
 
     var maria = new ItsMaria('EQM1001_R07', rstKey ? 'SAVE_CHKRST' : 'ADD_CHKRST');
     maria.AddPanel('pdiv1');
-    for (var i = 0; i < ItsGrid.Length('grid4'); i++) {
-        maria.AddList('PLANTP_LIST', ItsGrid.GetValue('grid4', i, 'PLANTP'));
-        maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid4', i, 'CHKKNDCD'));
-        maria.AddList('CHKVALUE_LIST', ItsGrid.GetValue('grid4', i, 'CHKVALUE'));
-        maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid4', i, 'REMARK'));
-    }
+    ItsGrid.Get('grid4').itemsSource.forEach(function (row) {
+        if (ITEM_SELECT && row.SELYN !== true) return;
+        maria.AddList('PLANTP_LIST', row.PLANTP);
+        maria.AddList('CHKKNDCD_LIST', row.CHKKNDCD);
+        maria.AddList('CHKVALUE_LIST', row.CHKVALUE);
+        maria.AddList('REMARK_LIST', row.REMARK);
+    });
     maria.CallProc();
     if (maria.isError) {
         maria.ShowErrMsg();

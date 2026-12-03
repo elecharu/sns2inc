@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_MOVELOT_WARE(
 -- *****************************************************************************
 -- Comment: LOT 창고이동 (같은 LOT 번호로 창고별 재고 관리) - TML1020_R02 외주반출 등 창고이동 공통
@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_WARE(
 -- Create: 2026-11-10
 -- Modify: 2026-11-11: 이동 GROUPKEY 를 @MOVEGROUPKEY 로 남김 (호출 화면의 ERP 인터페이스용)
 -- Modify: 2026-11-19: 같은 품목은 COMOUT·COMIN 1건으로 묶고 LOT 상세(COMOUTLOT·COMINLOT)만 LOT 마다 남김 (이전: LOT 마다 COMOUT·COMIN 1건씩)
+-- Modify: 2026-12-03 신정수: 입고창고 LOT 를 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
 -- *****************************************************************************
   IN $MOVEDATE      VARCHAR(10),    -- 이동일자 (수불일자)
   IN $OUTWARE       VARCHAR(20),    -- 출고창고
@@ -158,10 +159,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
         -- 실적·입고 키(MTRINKEY·PRDRSTKEY·OSCRSTKEY·SALOUTKEY)는 원래 LOT 에만 두고 복사하지 않음 (실적·입고 취소 판단이 꼬이지 않게)
         INSERT INTO COMLOT (
             LOTKEY, WARECD, LABELCD, LOTQTY, HEATNO, ITEMID, PRCCD, CRTTIME, CRTQTY, PRDDATE, CUSTCD, CUSTLOTKEY, LOTTP, GROUPKEY
+          , LABELKEY   -- 2026-12-03 라벨번호 (ERP 재고이관 로트)
           , RTIME, REMP, RPRG)
         SELECT
             COMLOT.LOTKEY, $INWARE, COMLOT.LABELCD, _$MOVEQTY, COMLOT.HEATNO, COMLOT.ITEMID, COMLOT.PRCCD, _$MOVETIME, _$MOVEQTY
           , COMLOT.PRDDATE, COMLOT.CUSTCD, COMLOT.CUSTLOTKEY, COMLOT.LOTTP, _$GROUPKEY
+          , COMLOT.LABELKEY
           , CALLTIME(), CALLEMP(), CALLPRG()
         FROM COMLOT
         WHERE COMLOT.LOTKEY = _$LOTKEY

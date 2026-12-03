@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.TML3000_S01(
 --         2026-12-03 김영철 PRINT_LABEL: 사내 실적로트가 아니어도 출력 (없는 데이터는 빈값). 파라미터 변경 없음
 --         2026-12-03 신정수 공정이동표 작업장 칸: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD)
 --                    PRINT_MTR CUSTNM(그 밖의 품목은 창고명 그대로), PRINT_MOVE 작업장·로트추적 줄. 파라미터 변경 없음
+--         2026-12-03 신정수 PRINT_LABEL 라벨번호: 실적 라벨번호(PRDRSTLOT)가 없으면 COMLOT.LABELKEY (ERP 재고이관 로트). 파라미터 변경 없음
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),     -- 창고
   IN $ITEMCG VARCHAR(100),     -- 품목유형 (DM100)
@@ -281,6 +282,7 @@ WHEN 'PRINT_LABEL' THEN  -- 소라벨(해외 수출) 출력 데이터: 로트 1�
   -- 양식: 이 품목의 매출처 단가(MSTITEM_SDV, 거래종료 제외)에 MAGNA(9054740899)가 있으면 MAGNA 라벨(TMLPRINT.PRD_2),
   --       아니고 품목 PARTNO·INITCD 가 둘 다 있으면 일반 라벨(TMLPRINT.PRD_3), 둘 다 아니면 오류
   -- 사내 실적로트가 아니면 없는 데이터(실적번호·라벨번호·작업일)는 빈값으로 출력 (생산일자는 로트 재고의 생산일자가 있으면 그 값)
+  -- 2026-12-03 라벨번호는 실적 라벨번호가 없으면 로트 재고의 라벨번호(COMLOT.LABELKEY, ERP 재고이관 때 받은 값)
   -- 사내 실적로트인 일반 라벨인데 라벨번호가 없으면(라벨번호 생기기 전 실적) 여기서 채번해 저장 (TML2010_R01 PRINT_LABEL 과 같음)
   -- 결과: LABELTP(MAGNA/NORMAL), PARTNO, ITEMNM, CUSTADDR, LOTKEY, LOTQTY, PRDRSTKEY, PRDDATE, LABELKEY
 
@@ -384,7 +386,11 @@ WHEN 'PRINT_LABEL' THEN  -- 소라벨(해외 수출) 출력 데이터: 로트 1�
                          AND COMLOT.ITEMID = MSTITEM.ITEMID
                        ORDER BY COMLOT.LOTQTY DESC
                        LIMIT 1), '')) AS PRDDATE
-    , IFNULL(PRDRSTLOT.LABELKEY, '') AS LABELKEY
+    , IFNULL(NULLIF(PRDRSTLOT.LABELKEY, '')   -- 2026-12-03 실적 라벨번호가 없으면 로트 재고의 라벨번호 (ERP 재고이관)
+           , IFNULL((SELECT COMLOT.LABELKEY FROM COMLOT
+                       WHERE COMLOT.LOTKEY = $LOTKEY
+                         AND COMLOT.LABELKEY <> ''
+                       LIMIT 1), '')) AS LABELKEY
   FROM MSTITEM
   LEFT JOIN PRDRSTLOT
     ON PRDRSTLOT.LOTKEY = $LOTKEY

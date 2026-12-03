@@ -14,6 +14,7 @@ PROCEDURE MES_SNS2.TML6001_R01(
 --          ) PRINT_MOVE: 공정이동표 (TMLPRINT.PRD_1, isBad = true 로 제목 "공 정 이 동 표 (출하반품)", 수량 = 반입수량)
 --          ERP 인터페이스는 보내지 않는다.
 -- Create: 2026-11-20
+-- Modify: 2026-12-03 신정수 ADD_RTN: 공정이동표 로트를 제품불량창고에 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
 -- *****************************************************************************
   IN $RTNDATE       VARCHAR(10),    -- 반입일자
   IN $CUSTCD        VARCHAR(100),   -- 반입 거래처
@@ -338,9 +339,11 @@ WHEN 'ADD_RTN' THEN -- 등록 : 제품불량창고 반입 (COMOUT 출하반품 O
          AND COMLOT.WARECD = _$RTNWARE;
     ELSEIF _$NEWYN = 'N' AND EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY) THEN
       INSERT INTO COMLOT (LOTKEY, WARECD, LABELCD, LOTQTY, HEATNO, ITEMID, PRCCD, CRTTIME, CRTQTY, PRDDATE, CUSTCD, CUSTLOTKEY, LOTTP, GROUPKEY
+                        , LABELKEY   -- 2026-12-03 라벨번호 (ERP 재고이관 로트)
                         , REMARK, RTIME, REMP, RPRG)
       SELECT
           COMLOT.LOTKEY, _$RTNWARE, COMLOT.LABELCD, _$RTNQTY, COMLOT.HEATNO, _$ITEMID, COMLOT.PRCCD, CALLTIME(), _$RTNQTY, COMLOT.PRDDATE, $CUSTCD, COMLOT.CUSTLOTKEY, COMLOT.LOTTP, _$GROUPKEY
+        , COMLOT.LABELKEY
         , _$REMARK, CALLTIME(), CALLEMP(), CALLPRG()
       FROM COMLOT
       WHERE COMLOT.LOTKEY = _$LOTKEY

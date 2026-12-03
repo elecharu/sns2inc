@@ -14,6 +14,7 @@ PROCEDURE MES_SNS2.LOT2001_S01(
 -- Create: 2026-11-25
 -- Modify: 2026-11-25 INFO 기본정보의 CTE·파생테이블을 지역변수·임시테이블로 변경 (Unknown column '$LOTKEY' 오류)
 --         2026-11-25 LIST 결과를 역추적·정추적 2개로 나눔, 작업장/거래처 칸을 작업장·라인·거래처로 나눔, 출하 줄에 '(출하번호)' (사용자 요청)
+--         2026-12-03 신정수 라벨번호: 실적 라벨번호(PRDRSTLOT)가 없는 ERP 재고이관 로트는 COMLOT.LABELKEY 로 찾고 기본정보에 표시. 파라미터 변경 없음
 -- *****************************************************************************
   IN $KEYTP VARCHAR(10),        -- 추적번호 종류 (LOT 로트번호 / LABEL 라벨번호 / SALOUT 출하번호)
   IN $KEYVAL VARCHAR(100),      -- 추적번호
@@ -66,7 +67,11 @@ WHEN 'LIST' THEN  -- 로트 계보
     INSERT INTO TMP_LOT2001_START (LOTKEY)
     SELECT DISTINCT PRDRSTLOT.LOTKEY
     FROM PRDRSTLOT
-    WHERE PRDRSTLOT.LABELKEY = $KEYVAL;
+    WHERE PRDRSTLOT.LABELKEY = $KEYVAL
+    UNION   -- 2026-12-03 실적이 없는 ERP 재고이관 로트는 로트 재고의 라벨번호로
+    SELECT COMLOT.LOTKEY
+    FROM COMLOT
+    WHERE COMLOT.LABELKEY = $KEYVAL;
   ELSEIF $KEYTP = 'SALOUT' THEN
     INSERT INTO TMP_LOT2001_START (LOTKEY)
     SELECT DISTINCT SALOUTLOT.LOTKEY
@@ -464,7 +469,8 @@ WHEN 'INFO' THEN  -- 선택 줄 상세 (결과: 0 기본정보 / 1 입출고 이
         WHEN 'S' THEN (SELECT SUM(SALOUTLOT.LOTQTY) FROM SALOUTLOT WHERE SALOUTLOT.SALOUTKEY = $RSTKEY AND SALOUTLOT.LOTKEY = $LOTKEY)
       ELSE NULL END AS GOODQTY
     , PRDRSTLOT.BADQTY
-    , IFNULL(PRDRSTLOT.LABELKEY, '') AS LABELKEY
+    , IFNULL(NULLIF(PRDRSTLOT.LABELKEY, '')   -- 2026-12-03 실적 라벨번호가 없으면 로트 재고의 라벨번호 (ERP 재고이관)
+           , IFNULL((SELECT COMLOT.LABELKEY FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY AND COMLOT.LABELKEY <> '' LIMIT 1), '')) AS LABELKEY
     , IFNULL((SELECT COMLOT.HEATNO FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY AND IFNULL(COMLOT.HEATNO, '') <> '' LIMIT 1), '') AS HEATNO
     , (SELECT SUM(COMLOT.LOTQTY) FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY) AS STOCKQTY
     , CASE SALOUT.OUTYN
@@ -543,7 +549,7 @@ WHEN 'INFO' THEN  -- 선택 줄 상세 (결과: 0 기본정보 / 1 입출고 이
     , (12, '작업자', IF($NODETP = 'P', _$EMPNM, ''))
     , (13, CASE $NODETP WHEN 'M' THEN '입고수량' WHEN 'S' THEN '출하수량' ELSE '양품수량' END, FORMAT(_$GOODQTY, 0))
     , (14, '불량수량', IF($NODETP = 'P', FORMAT(_$BADQTY, 0), ''))
-    , (15, '라벨번호', IF($NODETP = 'P', _$LABELKEY, ''))
+    , (15, '라벨번호', IF($NODETP <> 'S', _$LABELKEY, ''))   -- 2026-12-03 생산 외(ERP 재고이관 = 자재 줄)도 라벨번호가 있으면 표시
     , (16, 'HEAT NO', _$HEATNO)
     , (17, '현재고(전체 창고)', IF($NODETP <> 'S', FORMAT(_$STOCKQTY, 0), ''))
     , (18, '출하확정', IF($NODETP = 'S', _$OUTYNNM, ''))

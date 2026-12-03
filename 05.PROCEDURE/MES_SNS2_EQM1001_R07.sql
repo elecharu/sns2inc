@@ -1,10 +1,11 @@
 CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.EQM1001_R07(
 -- *****************************************************************************
--- Comment: 설비 예방보전 점검등록 (수시 점검, 항목은 설비의 최신 정기점검 계획 REV, 실적은 CHKRSTEQM CHKTP '03')
+-- Comment: 설비 예방보전 점검등록 (수시 점검, 항목은 설비의 최신 정기점검 계획 REV(계획 없으면 설비점검항목 중 선택), 실적은 CHKRSTEQM CHKTP '03')
 -- Create: 	2026-11-16  	생성 			한성수	설비 목록 조회 (TAL0001_R05와 같은 조건)
 -- Modify: 	2026-11-17 					한성수	예방보전 점검(CHKTP '03') 수시 등록·수정·삭제, 점검항목은 정기점검 계획(설비그룹·설비 최신 REV) 항목 사용, 등록·수정 처리 R04 방식으로 단순화, 같은 날 승인 전 이력 중복 등록 차단(점검 등록 클릭 시 포함)
 -- Modify: 	2026-11-24 					한성수	설비 목록 조회조건 설비($EQMCD) 추가, 정기점검 계획(설비·설비그룹 CHKTP '02' 항목) 유무 PLANYN 추가
+-- Modify: 	2026-12-03 					한성수	정기점검 계획 없는 설비도 수시 점검 등록 (점검항목은 설비점검항목 MSTCHKKND 사용 항목 중 선택, PLANTP 'E'), 설비 목록 PLANYN 제거
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),     -- 조회 시작일자 (점검일자)
   IN $EDATE          VARCHAR(10),     -- 조회 종료일자 (점검일자)
@@ -95,14 +96,7 @@ WHEN 'LIST_EQMCD' THEN -- 설비 목록 (2공장 사용 설비, 작업장·공�
          IFNULL(MSTEQM.LINECD, '')    AS LINECD,
          IFNULL(MSTEQM.EQMTP, '')     AS EQMTP,
          IFNULL(MSTEQM.EQMGROUP1, '') AS EQMGROUP1,
-         COALESCE(PM.LASTDAY, '')     AS LASTDAY,
-         IF(EXISTS (SELECT 1
-                    FROM MSTEQMREV_HEADER PLAN_REV
-                    INNER JOIN MSTEQMREV_DETAIL PLAN_ITEM ON PLAN_ITEM.REVCD = PLAN_REV.REVCD
-                    WHERE PLAN_REV.CHKTP = '02'
-                      AND ((PLAN_REV.PLANTP = 'E' AND PLAN_REV.PLANCD = MSTEQM.FANO)
-                        OR (PLAN_REV.PLANTP = 'G' AND PLAN_REV.PLANCD = MSTEQM.EQMGUBUN))
-                    LIMIT 1), 'Y', 'N') AS PLANYN
+         COALESCE(PM.LASTDAY, '')     AS LASTDAY
   FROM MSTEQM
   LEFT JOIN (
     SELECT EQMCD,
@@ -165,12 +159,20 @@ WHEN 'LIST_CHKRSTKND' THEN -- 예방보전 이력의 점검항목별 결과 (등
   ORDER BY (CHKRSTEQMKND.PLANTP = 'G') DESC, CHKRSTEQMKND.SORTNO, CHKRSTEQMKND.CHKKNDCD;
 
 -- *****************************************************************************
-WHEN 'LIST_PLAN_ITEM' THEN -- 등록할 점검항목: 설비그룹·설비의 최신 정기점검 REV 항목 (R04 LIST_PLAN_EQM02와 같은 기준)
+WHEN 'LIST_PLAN_ITEM' THEN -- 등록할 점검항목: 설비그룹·설비의 최신 정기점검 REV 항목 (R04 LIST_PLAN_EQM02와 같은 기준), 계획 없으면 설비점검항목 사용 항목 (화면에서 선택, 계획 REV는 빈 값)
   SET _$GRPREVCD = (SELECT REVCD FROM MSTEQMREV_HEADER WHERE PLANTP = 'G' AND PLANCD = _$EQMGRP AND CHKTP = '02' ORDER BY REVNUM DESC LIMIT 1);
   SET _$EQMREVCD = (SELECT REVCD FROM MSTEQMREV_HEADER WHERE PLANTP = 'E' AND PLANCD = $EQMCD AND CHKTP = '02' ORDER BY REVNUM DESC LIMIT 1);
 
   IF NOT EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE REVCD IN (_$GRPREVCD, _$EQMREVCD) LIMIT 1) THEN
-    CALL COMERR('이 설비에 등록된 정기점검 계획 항목이 없습니다.');
+    SELECT 'E' AS PLANTP, '설비' AS PLANTPNM,
+           '' AS REVNM,
+           '' AS GRPREVCD, '' AS EQMREVCD,
+           MSTCHKKND.CHKKNDCD, MSTCHKKND.CHKKNDNM, MSTCHKKND.CHKLOC, MSTCHKKND.CHKMTH, MSTCHKKND.CHKVALTP,
+           '' AS CHKVALUE, '' AS REMARK, MSTCHKKND.SORTNO
+    FROM MSTCHKKND
+    WHERE MSTCHKKND.CHKTP = '02'
+      AND MSTCHKKND.USEYN = 'Y'
+    ORDER BY MSTCHKKND.SORTNO, MSTCHKKND.CHKKNDCD;
     LEAVE PROC;
   END IF;
 
@@ -196,9 +198,25 @@ WHEN 'LIST_PLAN_ITEM' THEN -- 등록할 점검항목: 설비그룹·설비의 �
   ORDER BY PLANTP DESC, SORTNO, CHKKNDCD;
 
 -- *****************************************************************************
-WHEN 'ADD_CHKRST' THEN -- 예방보전 등록 (CHKTP '03', 점검항목 그리드 행마다 조회한 계획 REV 항목으로 저장)
+WHEN 'ADD_CHKRST' THEN -- 예방보전 등록 (CHKTP '03', 점검항목 그리드 행마다 조회한 계획 REV 항목으로 저장, 계획 없는 설비는 선택한 설비점검항목으로 저장)
   SET _$GRPREVCD = NULLIF($GRPREVCD, '');
   SET _$EQMREVCD = NULLIF($REVCD, '');
+
+  -- 계획 없이 연 등록 창: 그 사이 계획 항목이 생겼으면 다시 열기, 선택한 항목 1개 이상
+  IF _$GRPREVCD IS NULL AND _$EQMREVCD IS NULL THEN
+    IF EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL
+               WHERE REVCD IN ((SELECT REVCD FROM MSTEQMREV_HEADER WHERE PLANTP = 'G' AND PLANCD = _$EQMGRP AND CHKTP = '02' ORDER BY REVNUM DESC LIMIT 1),
+                               (SELECT REVCD FROM MSTEQMREV_HEADER WHERE PLANTP = 'E' AND PLANCD = $EQMCD AND CHKTP = '02' ORDER BY REVNUM DESC LIMIT 1))
+               LIMIT 1) THEN
+      CALL COMERR('이 설비에 정기점검 계획이 등록되었습니다. 점검 등록 창을 다시 열어주세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE($CHKKNDCD_LIST, '') = '' THEN
+      CALL COMERR('점검할 항목을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+  END IF;
 
   IF (_$GRPREVCD IS NOT NULL AND NOT EXISTS (SELECT 1 FROM MSTEQMREV_HEADER WHERE REVCD = _$GRPREVCD AND PLANTP = 'G' AND PLANCD = _$EQMGRP AND CHKTP = '02' LIMIT 1))
      OR (_$EQMREVCD IS NOT NULL AND NOT EXISTS (SELECT 1 FROM MSTEQMREV_HEADER WHERE REVCD = _$EQMREVCD AND PLANTP = 'E' AND PLANCD = $EQMCD AND CHKTP = '02' LIMIT 1)) THEN
@@ -221,29 +239,44 @@ WHEN 'ADD_CHKRST' THEN -- 예방보전 등록 (CHKTP '03', 점검항목 그리�
     CALL COMSPLIT($CHKVALUE_LIST, _$CHKVALUE);
     CALL COMSPLIT($REMARK_LIST, _$REMARK);
 
-    SET _$ITEMREVCD = CASE _$ITEMTP WHEN 'G' THEN _$GRPREVCD WHEN 'E' THEN _$EQMREVCD END;
-
-    IF _$ITEMREVCD IS NULL OR NOT EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD LIMIT 1) THEN
-      CALL COMERR('조회한 점검계획에 없는 점검항목입니다. 점검 등록 창을 다시 열어주세요.');
-      LEAVE PROC;
-    END IF;
-
     IF TRIM(COALESCE(_$CHKVALUE, '')) = '' THEN
       CALL COMERR(CONCAT('점검코드 ', _$CHKKNDCD, '의 점검값을 입력해주세요.'));
       LEAVE PROC;
     END IF;
 
-    INSERT INTO CHKRSTEQMKND (
-      CHKRSTKEY, PLANTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, CHKVALUE, REMARK, SORTNO, RTIME, REMP, RPRG
-    )
-    SELECT $CHKRSTKEY, _$ITEMTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, TRIM(_$CHKVALUE), COALESCE(_$REMARK, ''), SORTNO, CALLTIME(), CALLEMP(), CALLPRG()
-    FROM MSTEQMREV_DETAIL
-    WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD;
+    IF _$GRPREVCD IS NULL AND _$EQMREVCD IS NULL THEN -- 계획 없는 설비: 설비점검항목 사용 항목
+      IF _$ITEMTP <> 'E' OR NOT EXISTS (SELECT 1 FROM MSTCHKKND WHERE CHKKNDCD = _$CHKKNDCD AND CHKTP = '02' AND USEYN = 'Y' LIMIT 1) THEN
+        CALL COMERR('사용 중인 설비점검항목이 아닙니다. 점검 등록 창을 다시 열어주세요.');
+        LEAVE PROC;
+      END IF;
+
+      INSERT INTO CHKRSTEQMKND (
+        CHKRSTKEY, PLANTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, CHKVALUE, REMARK, SORTNO, RTIME, REMP, RPRG
+      )
+      SELECT $CHKRSTKEY, _$ITEMTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, TRIM(_$CHKVALUE), COALESCE(_$REMARK, ''), SORTNO, CALLTIME(), CALLEMP(), CALLPRG()
+      FROM MSTCHKKND
+      WHERE CHKKNDCD = _$CHKKNDCD;
+    ELSE
+      SET _$ITEMREVCD = CASE _$ITEMTP WHEN 'G' THEN _$GRPREVCD WHEN 'E' THEN _$EQMREVCD END;
+
+      IF _$ITEMREVCD IS NULL OR NOT EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD LIMIT 1) THEN
+        CALL COMERR('조회한 점검계획에 없는 점검항목입니다. 점검 등록 창을 다시 열어주세요.');
+        LEAVE PROC;
+      END IF;
+
+      INSERT INTO CHKRSTEQMKND (
+        CHKRSTKEY, PLANTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, CHKVALUE, REMARK, SORTNO, RTIME, REMP, RPRG
+      )
+      SELECT $CHKRSTKEY, _$ITEMTP, CHKKNDCD, CHKKNDNM, CHKLOC, CHKMTH, CHKVALTP, TRIM(_$CHKVALUE), COALESCE(_$REMARK, ''), SORTNO, CALLTIME(), CALLEMP(), CALLPRG()
+      FROM MSTEQMREV_DETAIL
+      WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD;
+    END IF;
 
     SET _$ROWCNT = _$ROWCNT + 1;
   END WHILE;
 
-  IF _$ROWCNT = 0 OR _$ROWCNT <> _$ITEMCNT THEN
+  -- 계획 항목 등록은 계획의 모든 항목 필수
+  IF (_$GRPREVCD IS NOT NULL OR _$EQMREVCD IS NOT NULL) AND (_$ROWCNT = 0 OR _$ROWCNT <> _$ITEMCNT) THEN
     CALL COMERR('점검계획의 모든 점검항목을 입력해주세요. 점검 등록 창을 다시 열어주세요.');
     LEAVE PROC;
   END IF;

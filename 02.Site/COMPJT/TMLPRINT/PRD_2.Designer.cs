@@ -206,16 +206,16 @@ namespace TMLPRINT
             this.L_PARTNO.Text = "PART NO: [P]";
             this.L_PARTNO.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             //
-            // L_PARTNO_V
+            // L_PARTNO_V (2026-12-03 높이 45.4 → 56: 11.5pt 한 줄(약 5.4mm)보다 낮아 글자가 안 찍히던 것)
             //
-            this.L_PARTNO_V.Font = new System.Drawing.Font("맑은 고딕", 11.5F);
-            this.L_PARTNO_V.LocationFloat = new DevExpress.Utils.PointFloat(255.9F, 209.9F);
+            this.L_PARTNO_V.Font = new System.Drawing.Font("맑은 고딕", 11.5F, System.Drawing.FontStyle.Bold);
+            this.L_PARTNO_V.LocationFloat = new DevExpress.Utils.PointFloat(255.9F, 205F);
             this.L_PARTNO_V.Name = "L_PARTNO_V";
             this.L_PARTNO_V.CanGrow = false;
             this.L_PARTNO_V.WordWrap = false;
             this.L_PARTNO_V.Dpi = 254F;
             this.L_PARTNO_V.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 254F);
-            this.L_PARTNO_V.SizeF = new System.Drawing.SizeF(276.6F, 45.4F);
+            this.L_PARTNO_V.SizeF = new System.Drawing.SizeF(276.6F, 56F);
             this.L_PARTNO_V.StylePriority.UseFont = false;
             this.L_PARTNO_V.StylePriority.UsePadding = false;
             this.L_PARTNO_V.StylePriority.UseTextAlignment = false;
@@ -252,16 +252,16 @@ namespace TMLPRINT
             this.L_QTY.Text = "Quantity: [Q]";
             this.L_QTY.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             //
-            // L_QTY_V
+            // L_QTY_V (2026-12-03 높이 45.4 → 55: 11.5pt 한 줄보다 낮아 글자가 안 찍히던 것)
             //
-            this.L_QTY_V.Font = new System.Drawing.Font("맑은 고딕", 11.5F);
-            this.L_QTY_V.LocationFloat = new DevExpress.Utils.PointFloat(280.9F, 337.5F);
+            this.L_QTY_V.Font = new System.Drawing.Font("맑은 고딕", 11.5F, System.Drawing.FontStyle.Bold);
+            this.L_QTY_V.LocationFloat = new DevExpress.Utils.PointFloat(267F, 336.5F);
             this.L_QTY_V.Name = "L_QTY_V";
             this.L_QTY_V.CanGrow = false;
             this.L_QTY_V.WordWrap = false;
             this.L_QTY_V.Dpi = 254F;
             this.L_QTY_V.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 254F);
-            this.L_QTY_V.SizeF = new System.Drawing.SizeF(166F, 45.4F);
+            this.L_QTY_V.SizeF = new System.Drawing.SizeF(180F, 55F);
             this.L_QTY_V.StylePriority.UseFont = false;
             this.L_QTY_V.StylePriority.UsePadding = false;
             this.L_QTY_V.StylePriority.UseTextAlignment = false;
