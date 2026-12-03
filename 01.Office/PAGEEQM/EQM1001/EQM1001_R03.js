@@ -1029,6 +1029,8 @@ ItsButton.Event('btn_SAVE_BATCH').onClick = function () {
 
     ItsMsg.Toast(saveCnt + '대 설비의 일괄 주기설정이 정상 등록되었습니다.');
     ItsGrid.Setkey('grid9', 'FANO', ItsGrid.GetValue('grid9', ItsGrid.GetCurrentIndex('grid9'), 'FANO'));
+    // 등록에 쓴 점검자는 비워서 재조회가 그 점검자로 걸러지지 않게 함
+    ItsFind.SetValue('find_EMP', '', false);
     ItsButton.EventSearch();
 };
 
@@ -1071,6 +1073,8 @@ ItsButton.Event('div_SAVE_CYCLE_EQM').onClick = function () {
 
         ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete());
         ItsGrid.Setkey('grid9', 'FANO', ItsGrid.GetValue('grid9', ItsGrid.GetCurrentIndex('grid9'), 'FANO'));
+        // 등록에 쓴 점검자는 비워서 재조회가 그 점검자로 걸러지지 않게 함
+        ItsFind.SetValue('find_EMP', '', false);
         ItsButton.EventSearch();
     }, function () {
         ItsMsg.Toast('저장이 취소되었습니다.');
