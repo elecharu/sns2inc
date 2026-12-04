@@ -86,19 +86,26 @@ namespace TML3000
 
                 string printer = MODEL_S1.GetText("PRINT") != "" ? MODEL_S1.GetText("PRINT") : ItsPrinter.BarcodePrintName;
                 List<TMLPRINT.PRD_1> reports = new List<TMLPRINT.PRD_1>(); // 모아서 한 번에 인쇄 (인쇄작업 1개)
-                DataTable dtMtr = null;                                    // 실적로트가 아닌 재고 (MTR_2)
+                DataTable dtMtr = null;                                    // 그 밖의 재고 (MTR_2)
+                DataTable dtDlv = null;                                    // 원자재·상품 납품 LOT (MTR_6)
+                DataTable dtDlvPaid = null;                                // 유상사급 납품 LOT (MTR_6)
                 int printed = 0;
 
                 foreach (int row in rows)
                 {
                     string lotKey = MODEL_G1.GetText(row, "LOTKEY");
                     string wareCd = MODEL_G1.GetText(row, "WARECD");
-                    bool isBad = wareCd == "04S230_N" || wareCd == "04S130_N";    // 불량창고(제품·반제품) 재고 = 불량 공정이동표 (생산실적등록 불량발행과 같음)
-                    bool isMtr = MODEL_G1.GetText(row, "RSTTP") == "" && !isBad;
+                    // 2026-12-04 공정이동표 종류 (프로시저 LIST_COMLOT 의 PRINTTP): BAD 불량(생산실적등록 불량발행과 같음), REMAIN 잔량(실적 투입이력이 있는 재고),
+                    //   DLV·DLVPAID 납품 LOT, RST 실적 로트, MTR 그 밖의 재고
+                    string printTp = MODEL_G1.GetText(row, "PRINTTP");
+                    bool isBad = printTp == "BAD";
+                    bool isMtr = printTp == "MTR";
+                    bool isDlv = printTp == "DLV" || printTp == "DLVPAID";
 
-                    ItsMaria.Set("TML3000_S01", isMtr ? "PRINT_MTR" : "PRINT_MOVE");
+                    ItsMaria.Set("TML3000_S01", isMtr ? "PRINT_MTR" : isDlv ? "PRINT_DLV" : "PRINT_MOVE");
                     ItsMaria.AddOne("LOTKEY", lotKey);
                     ItsMaria.AddOne("WARECD", wareCd);
+                    if (printTp == "REMAIN") ItsMaria.AddOne("KEYWORD", "REMAIN");
                     DataSet ds = ItsMaria.Call();
                     if (ItsMaria.IsError)
                     {
@@ -119,6 +126,19 @@ namespace TML3000
                             if (dtMtr == null) dtMtr = ds.Tables[0].Clone();
                             dtMtr.ImportRow(ds.Tables[0].Rows[0]);
                         }
+                        else if (isDlv)
+                        {
+                            if (printTp == "DLVPAID")
+                            {
+                                if (dtDlvPaid == null) dtDlvPaid = ds.Tables[0].Clone();
+                                dtDlvPaid.ImportRow(ds.Tables[0].Rows[0]);
+                            }
+                            else
+                            {
+                                if (dtDlv == null) dtDlv = ds.Tables[0].Clone();
+                                dtDlv.ImportRow(ds.Tables[0].Rows[0]);
+                            }
+                        }
                         else
                         {
                             reports.Add(new TMLPRINT.PRD_1(ds, isBad));
@@ -131,6 +151,8 @@ namespace TML3000
                 {
                     if (reports.Count > 0) TMLPRINT.PRD_1.PrintDirect(reports, printer);
                     if (dtMtr != null) new TMLPRINT.MTR_2(dtMtr).PrintDirect(printer);
+                    if (dtDlv != null) new TMLPRINT.MTR_6(dtDlv, false).PrintDirect(printer);
+                    if (dtDlvPaid != null) new TMLPRINT.MTR_6(dtDlvPaid, true).PrintDirect(printer);
                 }
                 catch (Exception ex)
                 {

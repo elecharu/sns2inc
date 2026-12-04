@@ -488,7 +488,7 @@ namespace TML1010
         }
 
         // 2026-11-16 납품등록은 거래명세서 없이 공정이동표(LOT 1개당 1장)만 출력 (거래명세서는 외주이동 등 이동 메뉴에서 발행)
-        // 확인창 없이 POP 에서 고른 프린터로 바로 인쇄. 양식은 COMPJT\TMLPRINT 의 MTR_2 (AAALIB\TMLPRINT.exe)
+        // 확인창 없이 POP 에서 고른 프린터로 바로 인쇄. 양식은 COMPJT\TMLPRINT 의 MTR_6 (AAALIB\TMLPRINT.exe)
         // lots 가 있으면 그 LOT 의 공정이동표만 출력 (납품이력 재출력)
         private void PrintInvoice(string invoiceKey, List<string> lots = null)
         {
@@ -513,7 +513,7 @@ namespace TML1010
                     }
                 }
 
-                TMLPRINT.MTR_2 rptMove = new TMLPRINT.MTR_2(dtMove);
+                TMLPRINT.MTR_6 rptMove = new TMLPRINT.MTR_6(dtMove, false);   // 2026-12-04 원자재·상품 납품 공정이동표 (제목 "공정이동표(납품)", 박스 내 수량 칸 있음)
                 rptMove.PrintDirect(ItsPrinter.BarcodePrintName);
             }
             catch (Exception ex)

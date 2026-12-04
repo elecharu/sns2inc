@@ -3,9 +3,9 @@ PROCEDURE `MES_SNS2`.`EQM1001_S05`(
 -- *****************************************************************************
 -- Comment: 설비고장율 현황
 -- Create: 	2026-11-25  	생성 			한성수
--- Modify: 	2026-11-25 					한성수	라인 연간 고장 목표대비 달성(호출 수리시간 / 매칭 생산라인 작업시간, 겹치는 작업시간 1회)
--- 			2026-11-26 					한성수	차트 축 기준용 월 가동시간(WORKHR) 반환, 평균을 가동시간 있는 달 기준으로 변경, 설비별 고장 현황(LIST_EQM_FAIL)·설비별 고장부위 현황(LIST_EQM_PART) 추가, 설비고장율 목표관리(MST1006_R01) 라인 목표 점유율·목표 비가동시간과 설비별 목표 점유율(없으면 라인 목표) 반환, 설비별 고장현황·고장부위 현황은 조회기간(시작일~종료일)으로 조회(목표는 시작일 년도, 제목은 년도 없이), 표시 시간(hr)은 소수점 아래 버림 정수, 탭1 월 값은 집계 마지막 월까지만, 조인·계산식 SELECT 컬럼 한 줄씩 정리, 설비별 고장부위 현황은 고장부위 이력 있는 설비만
--- 			2026-11-27 					한성수	설비별 고장 현황(LIST_EQM_FAIL) 설비번호(FANO) 반환 (막대 클릭 수리 이력 연동), 조건문·변수 선언 뒤에 필터 설명 주석, 탭1 월별 비가동·가동 넣기 UPDATE 3번 → 1번, 수리종료 중복 조건 제거, 파라미터·분기 주석을 화면 탭 기준으로 정리
+-- Modify: 	2026-11-26 					한성수	설비별 고장·고장부위 현황 추가, 목표관리(MST1006_R01) 연동 및 기간 조회 적용
+-- 			2026-11-27 					한성수	설비 막대 수리 이력 연동(FANO 반환) 및 쿼리 정리
+-- 			2026-12-04 					한성수	탭1·2 고장건수 반환 추가 및 탭2 설비별 집계 호출 수리 기준으로 통일
 -- *****************************************************************************
   IN $SYEAR             VARCHAR(4),    -- 조회년도 (탭1 연간 고장 목표대비 달성)
   IN $LINECD            VARCHAR(10),   -- 작업장
@@ -166,6 +166,7 @@ CASE $CALLTYPE
       GUBUN    VARCHAR(20)    NOT NULL,
       NONMIN   DECIMAL(20, 2) NULL,
       WORKMIN  DECIMAL(20, 2) NULL,
+      FAILCNT  INT            NULL,
       PRIMARY KEY (SORTNO)
     );
 
@@ -174,11 +175,12 @@ CASE $CALLTYPE
       (2, 1, '1월'), (3, 2, '2월'), (4, 3, '3월'), (5, 4, '4월'), (6, 5, '5월'), (7, 6, '6월'),
       (8, 7, '7월'), (9, 8, '8월'), (10, 9, '9월'), (11, 10, '10월'), (12, 11, '11월'), (13, 12, '12월');
 
-    -- 월별 비가동(분) = 선택 라인 설비의 호출 수리 중 수리종료된 건(수리시작 월 기준), 월별 가동(분) = 라인 월별 가동시간, 없으면 0
+    -- 월별 비가동(분)·고장건수 = 선택 라인 설비의 호출 수리 중 수리종료된 건(수리시작 월 기준), 월별 가동(분) = 라인 월별 가동시간, 없으면 0
     UPDATE TMP_MONTH
     LEFT JOIN (
       SELECT MONTH(EQMREP.REPSTIME) AS MM,
-             SUM(TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS NONMIN
+             SUM(TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS NONMIN,
+             COUNT(*) AS FAILCNT
       FROM EQMREP
       INNER JOIN TMP_EQM
         ON TMP_EQM.FANO = EQMREP.EQMCD  -- 선택 라인 설비의 수리만
@@ -193,7 +195,8 @@ CASE $CALLTYPE
     LEFT JOIN TMP_WORK
       ON TMP_WORK.MM = TMP_MONTH.MM  -- 같은 월
     SET TMP_MONTH.NONMIN = IFNULL(NON_SUM.NONMIN, 0),
-        TMP_MONTH.WORKMIN = IFNULL(TMP_WORK.WORKMIN, 0)
+        TMP_MONTH.WORKMIN = IFNULL(TMP_WORK.WORKMIN, 0),
+        TMP_MONTH.FAILCNT = IFNULL(NON_SUM.FAILCNT, 0)
     WHERE TMP_MONTH.SORTNO >= 2  -- 월 행만 (목표·평균 제외)
       AND TMP_MONTH.MM <= _$LASTMM;  -- 집계 마지막 월까지 (이후 달은 빈 값)
 
@@ -211,7 +214,8 @@ CASE $CALLTYPE
         WORKMIN = IF(_$MMCNT > 0, _$SUMWORK / _$MMCNT, NULL)
     WHERE SORTNO = 1;  -- 평균 행
 
-    SELECT GUBUN,
+    -- 월 이름 아래 고장건수 (집계 마지막 월까지, 목표·평균은 이름만)
+    SELECT IF(FAILCNT IS NULL, GUBUN, CONCAT(GUBUN, CHAR(10), '(', FAILCNT, '건)')) AS GUBUN,
            CAST(TRUNCATE(NONMIN / 60, 0) AS SIGNED) AS NONHR,
            CAST(IF(WORKMIN > 0, ROUND(NONMIN / WORKMIN * 100, 2), NULL) AS DOUBLE) AS NONRATE,
            CAST(ROUND(WORKMIN / 60, 1) AS DOUBLE) AS WORKHR,
@@ -227,7 +231,7 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_EQM_FAIL' THEN -- 탭2 설비별 고장 현황, 출력물 S0502 (설비 = 공무작업일지 작성 수리, 총 라인 = 호출 수리, 점유율 = 조회기간 라인 총가동시간 대비)
+  WHEN 'LIST_EQM_FAIL' THEN -- 탭2 설비별 고장 현황, 출력물 S0502 (설비·총 라인 = 호출 수리, 점유율 = 조회기간 라인 총가동시간 대비)
 
     SET _$SUMWORK = (SELECT SUM(WORKMIN) FROM TMP_WORK);
 
@@ -243,9 +247,9 @@ CASE $CALLTYPE
       AND EQMREP.REPSTIME >= _$FROMDATE  -- 수리시작일이 집계 시작일부터
       AND EQMREP.REPSTIME < _$NEXTDATE;  -- 수리시작일이 집계 종료일까지
 
-    -- 설비별 비가동(분): 공무작업일지를 작성한 수리(EQMREP.WORKTP 있음) 중 수리종료된 건, 총 라인 값은 행마다 같이 반환
+    -- 설비별 비가동(분)·고장건수: 호출 수리 중 수리종료된 건 (설비코드 옆 고장건수), 총 라인 값은 행마다 같이 반환
     SELECT MSTEQM.FANO,
-           CONCAT(MSTEQM.EQMNM, CHAR(10), MSTEQM.FANO) AS GUBUN,
+           CONCAT(MSTEQM.EQMNM, CHAR(10), MSTEQM.FANO, ' (', IFNULL(EQM_SUM.FAILCNT, 0), '건)') AS GUBUN,
            CAST(TRUNCATE(IFNULL(EQM_SUM.NONMIN, 0) / 60, 0) AS SIGNED) AS NONHR,
            CAST(IF(_$SUMWORK > 0, ROUND(IFNULL(EQM_SUM.NONMIN, 0) / _$SUMWORK * 100, 2), NULL) AS DOUBLE) AS NONRATE,
            CAST(TRUNCATE(_$SUMNON / 60, 0) AS SIGNED) AS LINENONHR,
@@ -257,18 +261,19 @@ CASE $CALLTYPE
     FROM MSTEQM
     LEFT JOIN (
       SELECT EQMREP.EQMCD,
-             SUM(TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS NONMIN
+             SUM(TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS NONMIN,
+             COUNT(*) AS FAILCNT
       FROM EQMREP
       INNER JOIN TMP_EQM
         ON TMP_EQM.FANO = EQMREP.EQMCD  -- 선택 라인 설비의 수리만
       WHERE EQMREP.EQMREPTP = 'EQM01'  -- 설비 수리
-        AND EQMREP.WORKTP <> ''  -- 공무작업일지를 작성한 수리
+        AND EQMREP.EQMCALLKEY <> ''  -- 호출로 시작된 수리
         AND EQMREP.REPETIME >= EQMREP.REPSTIME  -- 수리종료된 건 (수리종료가 비었거나 수리시작보다 앞이면 제외)
         AND EQMREP.REPSTIME >= _$FROMDATE  -- 수리시작일이 집계 시작일부터
         AND EQMREP.REPSTIME < _$NEXTDATE  -- 수리시작일이 집계 종료일까지
       GROUP BY EQMREP.EQMCD
     ) EQM_SUM
-      ON EQM_SUM.EQMCD = MSTEQM.FANO  -- 설비별 수리시간 (없으면 0)
+      ON EQM_SUM.EQMCD = MSTEQM.FANO  -- 설비별 수리시간·고장건수 (없으면 0)
     LEFT JOIN MSTEQM_FAILGOAL
       ON MSTEQM_FAILGOAL.SYEAR = _$GOALYEAR  -- 목표 년도 설비 목표
      AND MSTEQM_FAILGOAL.FANO = MSTEQM.FANO  -- 같은 설비 (없으면 라인 목표)

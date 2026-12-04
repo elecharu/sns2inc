@@ -3,8 +3,8 @@ PROCEDURE `MES_SNS2`.`EQM1001_S03`(
 -- *****************************************************************************
 -- Comment: 설비 비가동 조회
 -- Create: 	2026-11-26  	생성 			한성수
--- Modify: 	2026-11-26 					한성수	비가동일자·작업장·공정·라인·비가동 대분류 조건 2공장 라인 비가동 이력 조회(LIST_RSTNON)로 재작성, 작업장·공정·라인명·비가동 대분류·비가동명·고장여부·비고 표시, 없는 컬럼 참조·작업지시 정보 제거
--- 			2026-11-27 					한성수	설비고장율 현황(EQM1001_S05) 막대 수리 이력 조회(LIST_EQMREP) 추가, 공정(설비구분)·라인(설비대분류)·설비번호 파라미터 추가, 수리 이력은 작업장·공정·라인 없어도 조회(비우면 2공장 전체)
+-- Modify: 	2026-11-27 					한성수	설비 수리 이력 조회(LIST_EQMREP) 추가 및 EQM1001_S05 연동
+-- 			2026-12-04 					한성수	수리 이력(LIST_EQMREP) 설비 조회 호출 수리 기준으로 변경
 -- *****************************************************************************
   IN $SDATE             VARCHAR(10),   -- 비가동일자 시작 (수리 이력은 수리시작일 시작)
   IN $EDATE             VARCHAR(10),   -- 비가동일자 종료 (수리 이력은 수리시작일 종료)
@@ -65,7 +65,7 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_EQMREP' THEN -- 설비 수리 이력 (설비번호 없으면 호출 수리, 있으면 그 설비 공무작업일지 수리 - 설비고장율 현황 막대와 같은 기준)
+  WHEN 'LIST_EQMREP' THEN -- 설비 수리 이력 (호출 수리, 설비번호 있으면 그 설비만 - 설비고장율 현황 막대와 같은 기준)
 
     IF IFNULL($SDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR IFNULL($EDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
       CALL COMERR('조회기간을 선택하세요.');
@@ -98,9 +98,8 @@ CASE $CALLTYPE
       AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
       AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
       AND EQMREP.EQMREPTP = 'EQM01'
-      AND (   ($FANO = '' AND EQMREP.EQMCALLKEY <> '')
-           OR ($FANO <> '' AND EQMREP.EQMCD = $FANO AND EQMREP.WORKTP <> '')
-          )
+      AND ($FANO = '' OR EQMREP.EQMCD = $FANO)
+      AND EQMREP.EQMCALLKEY <> ''  -- 호출로 시작된 수리
       AND EQMREP.REPETIME <> ''
       AND EQMREP.REPETIME >= EQMREP.REPSTIME
       AND EQMREP.REPSTIME >= $SDATE

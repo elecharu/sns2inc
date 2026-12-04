@@ -144,6 +144,12 @@
     <Compile Include="MTR_5.Designer.cs">
       <DependentUpon>MTR_5.cs</DependentUpon>
     </Compile>
+    <Compile Include="MTR_6.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MTR_6.Designer.cs">
+      <DependentUpon>MTR_6.cs</DependentUpon>
+    </Compile>
     <Compile Include="RptKit.cs" />
     <Compile Include="SAL_1.cs">
       <SubType>Component</SubType>

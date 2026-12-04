@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R01(
 -- *****************************************************************************
 -- Comment: 납품 등록
 -- Create: 2026-09-08 김영철
+-- Modify: 2026-12-04 김영철 ADD_MTRCUSTLOT 결과를 납품 공정이동표 양식(MTR_6, 유상사급)으로 - WARENM(입고창고)·REGTIME(등록일)·PRINTEMPNM·PRINTTIME 추가
 -- Modify: 2026-12-02 김영철 공정이동표(MTR_2) 데이터 ADD_MTRCUSTLOT·PRINT_INVOICE [4] 에 CUSTNM(거래처) 추가 - 출력물 작업장 칸에 거래처 표시
 -- Modify: 2026-12-02: 납품 삭제(DEL_DLV_LOT)를 납품로트번호 여러 건()을 한 번에 삭제하도록 변경 (하나라도 삭제할 수 없으면 전체 취소, 단건 $LOTKEY 호출도 그대로 가능)
 --                     ADD_MTRCUSTLOT BOX 수량은 1건당 40개까지만 (일자별 납품 LOT 번호가 3자리(999)라 한 번에 너무 많이 등록하면 하루 순번이 바닥남)
@@ -281,10 +282,14 @@ WHEN 'ADD_MTRCUSTLOT' THEN  -- 납품로트 등록 (2026-11-10 화면 오른쪽 
     IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO,
     IFNULL(NULLIF(GPCD('EMPCD', MTRCUSTLOT.REMP), ''), GPCD('CUSTCD', MTRODR.CUSTCD)) AS EMPNM,
     MTRCUSTLOT.PRDDATE AS PRINTDATE,
-    GPCD('CUSTCD', MTRODR.CUSTCD) AS CUSTNM,   -- 공정이동표 작업장 칸에 거래처 출력
+    GPCD('CUSTCD', MTRODR.CUSTCD) AS CUSTNM,   -- 공정이동표 거래처 칸
+    GPCD('WARECD', '04S100_N') AS WARENM,   -- 2026-12-04 입고창고 (유상사급은 자재입고확인 때 사내창고 04S100_N 으로 입고)
+    CONCAT(DATE_FORMAT(MTRCUSTLOT.RTIME, '%Y-%m-%d '), IF(HOUR(MTRCUSTLOT.RTIME) < 12, '오전 ', '오후 '), DATE_FORMAT(MTRCUSTLOT.RTIME, '%l:%i:%s')) AS REGTIME,   -- 등록일
     MTRCUSTLOT.LOTKEY,
     IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
-    FORMAT(MTRCUSTLOT.LOTQTY, 0) AS LOTQTY
+    FORMAT(MTRCUSTLOT.LOTQTY, 0) AS LOTQTY,
+    IFNULL(NULLIF(GPCD('EMPCD', CALLEMP()), ''), GPCD('CUSTCD', MTRODR.CUSTCD)) AS PRINTEMPNM,   -- 맨 아래 출력자
+    CALLTIME() AS PRINTTIME
   FROM MTRCUSTLOT
   INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRCUSTLOT.ITEMID
   INNER JOIN MTRODR ON MTRODR.MTRODRKEY = MTRCUSTLOT.MTRODRKEY

@@ -71,7 +71,7 @@ ItsPage.onReceiveParam = function (param) {
     }, 10);
 };
 
-/* 설비 수리 이력 조회 (상단 일자·작업장·설비코드, 설비코드 비우면 호출 수리·넣으면 그 설비 공무작업일지 수리, 설비고장율 현황에서 넘어온 라인이면 그 공정·라인만) */
+/* 설비 수리 이력 조회 (상단 일자·작업장·설비코드, 호출 수리, 설비코드 넣으면 그 설비만, 설비고장율 현황에서 넘어온 라인이면 그 공정·라인만) */
 function SEARCH_EQMREP() {
     var maria = new ItsMaria('EQM1001_S03', 'LIST_EQMREP');
     var sameLine = repLine != undefined && repLine.LINECD == ItsCombo.GetValue('cmb_LINECD');

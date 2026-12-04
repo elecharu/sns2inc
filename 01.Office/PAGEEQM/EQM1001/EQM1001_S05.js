@@ -155,7 +155,7 @@ function CHART_CLICK(d) {
     ItsPage.Jump('EQM1001_S03', param);
 }
 
-// 탭2 막대 클릭 → 설비 비가동 조회(EQM1001_S03)에서 조회기간 수리 이력 조회 (총 라인 = 라인 호출 수리, 설비 = 그 설비 공무작업일지 수리)
+// 탭2 막대 클릭 → 설비 비가동 조회(EQM1001_S03)에서 조회기간 수리 이력 조회 (총 라인 = 라인 호출 수리, 설비 = 그 설비 호출 수리)
 function EQM_FAIL_CLICK(d) {
     var row = failRows[d.index - 1];
     if (d.index > 0 && row == undefined) {

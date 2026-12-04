@@ -29,13 +29,15 @@
                     <its:Column Width="110" Header="창고" FieldName="WARENM"/>
                     <its:Column Width="80" Header="품목유형" FieldName="ITEMCG" ALGIN="Center" GPCD="DM100"/>
                     <its:Column Width="110" Header="품번" FieldName="ITEMCD"/>
-                    <its:Column Width="160" Header="품명" FieldName="ITEMNM"/>
-                    <its:Column Width="110" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="120" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="90" Header="규격" FieldName="ITEMSPEC"/>
                     <its:Column Width="140" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
                     <its:Column Width="80" Header="현재고" FieldName="LOTQTY" DecimalPoint="0"/>
                     <its:Column Width="45" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
                     <its:Column Width="75" Header="구분" FieldName="RSTTPNM" ALGIN="Center"/>
                     <its:Column Width="75" Header="라벨종류" FieldName="LABELTPNM" ALGIN="Center"/>
+                    <its:Column Width="80" Header="이동표종류" FieldName="PRINTTPNM" ALGIN="Center"/>
+                    <its:Column Width="60" Header="이동표구분" FieldName="PRINTTP" Visible="False"/>
                     <its:Column Width="60" Header="실적구분" FieldName="RSTTP" Visible="False"/>
                     <its:Column Width="80" Header="창고코드" FieldName="WARECD" Visible="False"/>
                 </its:Grid.Columns>

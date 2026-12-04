@@ -390,6 +390,13 @@ namespace TML1010
                 {
                     if (MODEL_G3.GetText(i, "RSTGROUPKEY") == pgrp) PrintMove(MODEL_G3.GetText(i, "LOTKEY"));
                 }
+                // 2026-12-04 사내 생산실적등록처럼 투입로트 잔량 공정이동표도 같이 출력
+                List<string> rstLots = new List<string>();
+                for (int i = 0; i < MODEL_G3.Rows.Count; i++)
+                {
+                    if (MODEL_G3.GetText(i, "RSTGROUPKEY") == pgrp) rstLots.Add(MODEL_G3.GetText(i, "LOTKEY"));
+                }
+                PrintRemain(rstLots);
             }
         }
 
@@ -448,12 +455,16 @@ namespace TML1010
                 // 2026-12-01 외주실적등록 직후 양품 공정이동표 출력 (외주입고에서 이쪽으로 이동. 이후 재출력은 최근 실적에서 선택)
                 // 콤비는 결과가 2행 (선택한 생산품 + 상대품) → 모두 출력
                 string lotKey = "";
+                List<string> rstLots = new List<string>();
                 for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
                 {
                     string lk = ItsData.GetText(ds.Tables[0], i, "LOTKEY");
                     lotKey += (lotKey == "" ? "" : ", ") + lk;
+                    rstLots.Add(lk);
                     PrintMove(lk);
                 }
+                // 2026-12-04 사내 생산실적등록처럼 투입로트 중 현재고가 남은 것은 잔량 공정이동표도 같이 출력
+                PrintRemain(rstLots);
                 ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + lotKey);
             }
             else if (commandName == "DEL_RST")
@@ -495,6 +506,55 @@ namespace TML1010
             catch (Exception ex)
             {
                 ShowMessageBox("", "공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+            }
+        }
+
+        // 2026-12-04 잔량 공정이동표: 실적로트가 사용한 투입로트 중 현재고가 남은 것마다 1장 (TML2010_R01 잔량발행과 같은 양식 PRD_1, 제목 "(잔량)")
+        // 콤비는 실적로트가 여러 개라 같은 투입로트가 겹치므로 한 번만 출력
+        private void PrintRemain(List<string> rstLots)
+        {
+            List<string> remainLots = new List<string>();
+            foreach (string rstLot in rstLots)
+            {
+                ItsMaria.Set("TML1010_R03", "LIST_REMAIN");
+                ItsMaria.AddOne("LOTKEY", rstLot);
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
+                {
+                    string lk = ItsData.GetText(ds.Tables[0], i, "LOTKEY");
+                    if (lk != "" && !remainLots.Contains(lk)) remainLots.Add(lk);
+                }
+            }
+
+            foreach (string lk in remainLots)
+            {
+                ItsMaria.Set("TML1010_R03", "PRINT_MOVE");
+                ItsMaria.AddOne("LOTKEY", lk);
+                ItsMaria.AddOne("KEYWORD", "REMAIN");
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+                if (ds.Tables[0].Rows.Count == 0) continue;
+
+                try
+                {
+                    TMLPRINT.PRD_1 rpt = new TMLPRINT.PRD_1(ds, false);
+                    rpt.PrintDirect(ItsPrinter.BarcodePrintName);
+                }
+                catch (Exception ex)
+                {
+                    ShowMessageBox("", "잔량 공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+                    return;
+                }
             }
         }
 

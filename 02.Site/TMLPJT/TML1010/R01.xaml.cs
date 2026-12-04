@@ -432,12 +432,13 @@ namespace TML1010
             }
         }
 
-        // 공정이동표(LOT 1개당 1장, A4 세로) 출력. 확인창 없이 POP 에서 고른 프린터로 바로 인쇄. 양식은 COMPJT\TMLPRINT 의 MTR_2 (AAALIB\TMLPRINT.exe)
+        // 공정이동표(LOT 1개당 1장, A4 세로) 출력. 확인창 없이 POP 에서 고른 프린터로 바로 인쇄. 양식은 COMPJT\TMLPRINT 의 MTR_6 (AAALIB\TMLPRINT.exe)
+        // 2026-12-04 유상사급 납품 공정이동표 (제목 "공정이동표(납품)" + "유상사급", 박스 내 수량 칸 없음)
         private void PrintMoveSheet(DataTable dt)
         {
             try
             {
-                TMLPRINT.MTR_2 rptMove = new TMLPRINT.MTR_2(dt);
+                TMLPRINT.MTR_6 rptMove = new TMLPRINT.MTR_6(dt, true);
                 rptMove.PrintDirect(ItsPrinter.BarcodePrintName);
             }
             catch (Exception ex)
