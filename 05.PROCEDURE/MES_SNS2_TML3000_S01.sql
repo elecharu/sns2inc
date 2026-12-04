@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.TML3000_S01(
 -- Comment: 로트별 재고조회 (현장 POP) - 공정이동표·소라벨 출력
 -- Create: 2026-12-03 김영철
 --   웹 로트별 재고조회(PRD4001_S02 LIST_COMLOT)와 같은 조회 + 고른 로트의 공정이동표(PRD_1 / 자재 MTR_2)·소라벨(PRD_2·PRD_3) 출력
+-- Modify: 2026-12-04 김영철 PRINT_LABEL 일반 라벨 SHIP TO 주소를 영문주소(MSTCUST.CUSTADDR2_EN, 없으면 CUSTADDR2)로. 파라미터 변경 없음
 -- Modify: 2026-12-04 김영철 PRINT_REMAIN 추가 - 잔량 공정이동표 새 양식(PRD_4: 창고·발행자·발행일, 입고/출고/재고, 최근 20건 상세정보). 파라미터 변경 없음
 -- Modify: 2026-12-03 김영철 신규 (LIST_COMLOT, PRINT_MOVE, PRINT_MTR, PRINT_LABEL)
 --         2026-12-03 김영철 LIST_COMLOT 에 소라벨 종류(LABELTPNM) 추가
@@ -551,7 +552,7 @@ WHEN 'PRINT_LABEL' THEN  -- 소라벨(해외 수출) 출력 데이터: 로트 1�
       _$LABELTP AS LABELTP
     , IFNULL(MSTITEM.PARTNO, '') AS PARTNO
     , MSTITEM.ITEMNM
-    , IFNULL((SELECT MSTCUST.CUSTADDR2  -- 매출처 단가(MSTITEM_SDV) 거래처 주소, 거래종료 제외·기본업체 우선·최근 적용
+    , IFNULL((SELECT IFNULL(NULLIF(MSTCUST.CUSTADDR2_EN, ''), MSTCUST.CUSTADDR2)  -- 매출처 단가(MSTITEM_SDV) 거래처 영문주소(addr2_en, 없으면 주소2), 거래종료 제외·기본업체 우선·최근 적용
                 FROM MSTITEM_SDV
                 INNER JOIN MSTCUST
                   ON MSTCUST.CUSTCD = MSTITEM_SDV.CUSTCD

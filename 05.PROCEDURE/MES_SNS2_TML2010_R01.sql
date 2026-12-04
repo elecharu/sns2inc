@@ -41,6 +41,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-03 신정수 PRINT_MOVE 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD)
 --           잔량발행(REMAIN) 작업장 칸, 로트추적 줄. 파라미터 변경 없음
 --         2026-12-03 신정수 PRINT_MOVE 잔량발행(REMAIN): TITLENOTE '잔량' 열 추가 → 공정이동표 제목 '공 정 이 동 표 (잔량)'. 파라미터 변경 없음
+--         2026-12-04 김영철 PRINT_LABEL 일반 라벨 SHIP TO 주소를 영문주소(MSTCUST.CUSTADDR2_EN, 없으면 CUSTADDR2)로. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -1724,7 +1725,7 @@ WHEN 'PRINT_LABEL' THEN  -- 소라벨(해외 수출) 출력 데이터: 실적로
       _$LABELTP AS LABELTP
     , IFNULL(MSTITEM.PARTNO, '') AS PARTNO
     , MSTITEM.ITEMNM
-    , IFNULL((SELECT MSTCUST.CUSTADDR2  -- 매출처 단가(MSTITEM_SDV) 거래처 주소, 거래종료 제외·기본업체 우선·최근 적용
+    , IFNULL((SELECT IFNULL(NULLIF(MSTCUST.CUSTADDR2_EN, ''), MSTCUST.CUSTADDR2)  -- 매출처 단가(MSTITEM_SDV) 거래처 영문주소(addr2_en, 없으면 주소2), 거래종료 제외·기본업체 우선·최근 적용
                 FROM MSTITEM_SDV
                 INNER JOIN MSTCUST
                   ON MSTCUST.CUSTCD = MSTITEM_SDV.CUSTCD
