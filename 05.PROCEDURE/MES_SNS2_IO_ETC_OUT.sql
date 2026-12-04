@@ -115,7 +115,6 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   -- 1_4. COMLOT 테이블 출고정보 UPDATE
       UPDATE COMLOT
         SET LOTQTY = LOTQTY - _$OUTQTY,
-            REMARK = $REMARK,
             MTIME = CALLTIME(),
             MEMP = CALLEMP(),
             MPRG = CALLPRG()
