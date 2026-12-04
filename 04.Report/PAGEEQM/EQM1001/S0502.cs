@@ -25,7 +25,7 @@ namespace XtraRpt
             DataTable dt = S0501.CALL_S05(param, "LIST_EQM_FAIL").Tables[0];
             if (dt.Rows.Count == 0)
             {
-                throw new InvalidOperationException("출력할 설비가 없습니다.");
+                throw new NoDataException("출력할 설비가 없습니다.");   // 2026-12-04 통합 출력(S0500)에서는 이 페이지만 뺌
             }
 
             DataRow first = dt.Rows[0];

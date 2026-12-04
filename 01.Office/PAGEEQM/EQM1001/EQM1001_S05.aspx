@@ -61,16 +61,6 @@
             </div>
         </Its:div>
 
-        <Its:div runat="server" Type="SplitSingle" TabTitle="전체 라인 고장현황">
-            <div class="chart-box line-box">
-                <div id="chart4_title" class="line-title"></div>
-                <div id="chart4_legend" class="chart-legend"></div>
-                <div id="chart4_scroll" class="chart-scroll">
-                    <div id="chart4" style="height: 100%;"></div>
-                </div>
-            </div>
-        </Its:div>
-
         <Its:div runat="server" Type="SplitSingle" TabTitle="설비별 고장현황">
             <div class="chart-box">
                 <div id="chart2_legend" class="chart-legend"></div>
@@ -80,6 +70,16 @@
 
         <Its:div runat="server" Type="SplitSingle" TabTitle="설비별 부품별 현황">
             <div id="div_PART" class="part-box"></div>
+        </Its:div>
+
+        <Its:div runat="server" Type="SplitSingle" TabTitle="전체 라인 고장현황">
+            <div class="chart-box line-box">
+                <div id="chart4_title" class="line-title"></div>
+                <div id="chart4_legend" class="chart-legend"></div>
+                <div id="chart4_scroll" class="chart-scroll">
+                    <div id="chart4" style="height: 100%;"></div>
+                </div>
+            </div>
         </Its:div>
     </Its:tab>
 </asp:Content>

@@ -108,7 +108,8 @@ namespace XtraRpt
 
         // 2026-11-27 [설비고장율 현황] 비가동시간 막대 + 점유율·목표 선 (탭1·탭2 공통)
         // 오른쪽 축은 화면처럼 가동시간 기준으로 왼쪽 축에 맞춤 (막대 1hr = 100 / 가동시간 %), 점유율 라벨은 목표 초과 빨강·이하 파랑
-        internal static void SET_CHART(XRChart chart, List<string> args, List<double?> hr, List<double?> rate, List<double> goals, List<Color> colors, double maxHr, double maxRate, double workHr)
+        // 2026-12-04 hideZeroRate = 0% 점유율 라벨 생략 (전체 라인 S0504, 화면 hideZeroRate 와 같음)
+        internal static void SET_CHART(XRChart chart, List<string> args, List<double?> hr, List<double?> rate, List<double> goals, List<Color> colors, double maxHr, double maxRate, double workHr, bool hideZeroRate = false)
         {
             Series bar = new Series(BAR_NAME, ViewType.Bar);
             Series line = new Series("비가동시간 점유율(고장시간/가동시간)", ViewType.Line);
@@ -132,7 +133,10 @@ namespace XtraRpt
                 if (rate[i] != null)
                 {
                     line.Points.Add(new SeriesPoint(args[i], rate[i].Value));
-                    (rate[i].Value > goals[i] ? over : under).Points.Add(new SeriesPoint(args[i], rate[i].Value));
+                    if (!(hideZeroRate && rate[i].Value == 0D))
+                    {
+                        (rate[i].Value > goals[i] ? over : under).Points.Add(new SeriesPoint(args[i], rate[i].Value));
+                    }
                 }
             }
 
@@ -294,7 +298,7 @@ namespace XtraRpt
         }
 
         // 축 범위 0 ~ max, 눈금 간격은 8칸 안팎의 보기 좋은 값 (1·2·2.5·5 x 10^n)
-        private static void SET_RANGE(AxisBase axis, double max)
+        internal static void SET_RANGE(AxisBase axis, double max)
         {
             double raw = max / 8D;
             double pow = Math.Pow(10D, Math.Floor(Math.Log10(raw)));

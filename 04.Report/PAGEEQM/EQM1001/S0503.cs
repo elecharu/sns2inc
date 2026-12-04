@@ -38,7 +38,7 @@ namespace XtraRpt
             DataTable eqm = ds.Tables.Count > 1 ? ds.Tables[1] : null;
             if (line.Rows.Count == 0 || eqm == null || eqm.Rows.Count == 0)
             {
-                throw new InvalidOperationException("조회기간에 고장부위 이력이 없습니다.");
+                throw new NoDataException("조회기간에 고장부위 이력이 없습니다.");   // 2026-12-04 통합 출력(S0500)에서는 이 페이지만 뺌
             }
 
             // 고장부위별 색상: 총 라인 순서대로, 고장부위 미입력은 회색

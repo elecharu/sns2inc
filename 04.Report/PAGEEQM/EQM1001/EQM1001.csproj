@@ -238,6 +238,12 @@
     <Compile Include="R0602.Designer.cs">
       <DependentUpon>R0602.cs</DependentUpon>
     </Compile>
+    <Compile Include="S0500.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="S0500.Designer.cs">
+      <DependentUpon>S0500.cs</DependentUpon>
+    </Compile>
     <Compile Include="S0501.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -255,6 +261,12 @@
     </Compile>
     <Compile Include="S0503.Designer.cs">
       <DependentUpon>S0503.cs</DependentUpon>
+    </Compile>
+    <Compile Include="S0504.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="S0504.Designer.cs">
+      <DependentUpon>S0504.cs</DependentUpon>
     </Compile>
     <Compile Include="S04A.cs">
       <SubType>Component</SubType>
@@ -298,6 +310,9 @@
     <EmbeddedResource Include="S04A.resx">
       <DependentUpon>S04A.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="S0500.resx">
+      <DependentUpon>S0500.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="S0501.resx">
       <DependentUpon>S0501.cs</DependentUpon>
     </EmbeddedResource>
@@ -306,6 +321,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="S0503.resx">
       <DependentUpon>S0503.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="S0504.resx">
+      <DependentUpon>S0504.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

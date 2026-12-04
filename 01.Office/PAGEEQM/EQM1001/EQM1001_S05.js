@@ -17,29 +17,30 @@ ItsPage.Load = function () {
     SHOW_PERIOD(0);
 };
 
-// 선택 탭 조회 (0 연간 고장 목표대비 달성, 1 전체 라인 고장현황, 2 설비별 고장현황, 3 설비별 부품별 현황)
+// 선택 탭 조회 (0 연간 고장 목표대비 달성, 1 설비별 고장현황, 2 설비별 부품별 현황, 3 전체 라인 고장현황)
 ItsButton.EventSearch = function () {
     var tab = ItsTab.GetIndex('tab1');
     if (tab == 0) {
         SEARCH_CHART();
     } else if (tab == 1) {
-        SEARCH_LINE_FAIL();
-    } else if (tab == 2) {
         SEARCH_EQM_FAIL();
-    } else if (tab == 3) {
+    } else if (tab == 2) {
         SEARCH_EQM_PART();
+    } else if (tab == 3) {
+        SEARCH_LINE_FAIL();
     }
 };
 
-// 툴바 [인쇄] → 지금 탭 그래프 출력 (연간 고장 목표대비 달성 S0501, 설비별 고장현황 S0502, 설비별 고장부위 현황 S0503, 조회조건 그대로, 전체 라인 고장현황은 출력물 없음)
+// 툴바 [인쇄] → 전체 라인 고장현황 탭은 그 탭만 출력 (S0504, 조회년월 1일~말일), 나머지 탭은 어느 탭에서든 세 탭 일괄 출력 (S0500 = 연간 S0501 → 설비별 S0502 → 부품별 S0503, 탭별 조회조건 그대로, 데이터 없는 페이지는 빠짐)
 ItsButton.EventPrint = function () {
     var tab = ItsTab.GetIndex('tab1');
-    if (tab == 1) {
-        return;
-    }
-
-    var rpt = new ItsXtraRpt('EQM1001_S050' + (tab == 0 ? 1 : tab));   // 탭 0 → S0501, 2 → S0502, 3 → S0503
+    var rpt = new ItsXtraRpt(tab == 3 ? 'EQM1001_S0504' : 'EQM1001_S0500');
     rpt.AddPanel('sdiv1');
+    if (tab == 3) {
+        var ym = ItsMonth.GetValue('mon_SMONTH');   // 전체 라인은 조회년월 1일~말일 (조회기간 대신)
+        rpt.AddParam('SDATE', ym ? ym + '-01' : '');
+        rpt.AddParam('EDATE', ym ? ItsHelper.AddDay(-1, ItsHelper.AddMonth(1, ym + '-01')) : '');
+    }
     rpt.CallPop();
     if (rpt.isError) {
         ItsMsg.Alert(rpt.errMessage);
@@ -65,35 +66,35 @@ ItsCombo.Event('cmb_EQMTP').onChanged = function () {
 // 탭 바꾸면 그 탭 바로 조회 (작업장·공정·라인을 다 골랐을 때만, 전체 라인 고장현황은 항상), 차트 크기를 칸에 맞춤, 탭별 조회조건 표시
 ItsTab.Event('tab1').onTabChanged = function (newPanel) {
     SHOW_PERIOD(newPanel);
-    if (newPanel == 1) {
+    if (newPanel == 3) {
         SEARCH_LINE_FAIL();
     } else if (ItsCombo.GetValue('cmb_LINECD') && ItsCombo.GetValue('cmb_EQMTP') && ItsCombo.GetValue('cmb_EQMGROUP1')) {
         if (newPanel == 0) {
             SEARCH_CHART();
-        } else if (newPanel == 2) {
+        } else if (newPanel == 1) {
             SEARCH_EQM_FAIL();
-        } else if (newPanel == 3) {
+        } else if (newPanel == 2) {
             SEARCH_EQM_PART();
         }
     }
-    if (newPanel == 0 || newPanel == 1 || newPanel == 2) {
+    if (newPanel == 0 || newPanel == 1 || newPanel == 3) {
         CHART_RESIZE();
     }
 };
 
-// 연간 고장 목표대비 달성 탭(0)은 조회년도, 전체 라인 고장현황 탭(1)은 조회년월만 (작업장·공정·라인 숨김), 설비별 고장현황·부품별 현황 탭(2·3)은 조회기간(달력)
+// 연간 고장 목표대비 달성 탭(0)은 조회년도, 설비별 고장현황·부품별 현황 탭(1·2)은 조회기간(달력), 전체 라인 고장현황 탭(3)은 조회년월만 (작업장·공정·라인 숨김)
 function SHOW_PERIOD(tab) {
     if (tab == 0) {
         ItsCombo.Show('cmb_SYEAR');
     } else {
         ItsCombo.Hide('cmb_SYEAR');
     }
-    if (tab == 2 || tab == 3) {
+    if (tab == 1 || tab == 2) {
         ItsDateRange.Show('dr_PERIOD');
     } else {
         ItsDateRange.Hide('dr_PERIOD');
     }
-    if (tab == 1) {
+    if (tab == 3) {
         ItsMonth.Show('mon_SMONTH');
         ItsCombo.Hide('cmb_LINECD');
         ItsCombo.Hide('cmb_EQMTP');
@@ -284,7 +285,7 @@ function SEARCH_LINE_FAIL() {
     chart4 = DRAW_CHART('chart4', '', categories, nonHr, nonRate, barColors, range, goalRates, LINE_FAIL_CLICK, { xHeight: 64, width: $('#chart4').width(), connectNull: false, hideZeroRate: true });   // 점유율 빈 라인은 잇지 않음, 0% 라벨 생략
 }
 
-// 전체 라인 고장현황 막대 클릭 → 그 라인·조회년월로 설비별 고장현황 탭(2) 조회
+// 전체 라인 고장현황 막대 클릭 → 그 라인·조회년월로 설비별 고장현황 탭(1) 조회
 function LINE_FAIL_CLICK(d) {
     var row = lineRows[d.index];
     if (row == undefined) {
@@ -296,7 +297,7 @@ function LINE_FAIL_CLICK(d) {
     ItsCombo.SetValue('cmb_EQMGROUP1', row['EQMGROUP1'], false);
     ItsDateRange.SetValueFrom('dr_PERIOD', lineParam.SDATE, false);
     ItsDateRange.SetValueTo('dr_PERIOD', lineParam.EDATE, false);
-    ItsTab.Select('tab1', 2);
+    ItsTab.Select('tab1', 1);
 }
 
 // 선택 라인의 고장부위별 수리시간 원 그래프 조회 (총 라인 + 설비별)

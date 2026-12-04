@@ -18,6 +18,13 @@
 
 ## 🕒 2026-12-04 (금) 작업 내역
 
+### 3. 출력물 'Unable to connect to any of the specified MySQL hosts.' 재발 해결 (ITS_CONFIG_MARIA.xml 형식 복구)
+- **수정 파일 (Git 추적 제외, 로컬만)**: [01.Office/Reports/ITS_CONFIG_MARIA.xml](01.Office/Reports/ITS_CONFIG_MARIA.xml), [04.Report/bin/ITS_CONFIG_MARIA.xml](04.Report/bin/ITS_CONFIG_MARIA.xml)
+- **요청**: 인쇄 시 `ERROR:Unable to connect to any of the specified MySQL hosts.` 오류 재발 → 이전 작업(`2026-11-27 ### 5`) 기준으로 레포트 DB 설정 파일 재수정
+- **원인**: 두 `ITS_CONFIG_MARIA.xml` 파일이 다시 한 줄 합침 형식(`--addr:... --port:... --user:... --password:...`)으로 되돌아가 `ItsLibRpt` 줄 단위 파싱 실패
+- **작업 내용**: 기존 2줄을 `# ` 주석 처리하고 아래에 1줄 1항목(`--addr`, `--port`, `--user`, `--password`, `--dbname`) 형식으로 복구 (기존 BOM·CRLF 유지)
+- **검증**: `01.Office/Reports`·`04.Report/bin` 두 폴더 각각 실제 `EQM1001.exe R0601` 실행 → `Exit=0`, 오류 출력 없음, PDF(294,848B) 정상 생성 확인 후 시험 PDF 삭제, SVN r1173 업데이트 확인
+
 ### 2. EQM1001_S05 프로시저 상단 이력·파라미터·변수 주석 간소화
 - **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql)
 - **요청**: `EQM1001_S05.sql` L4~37의 중복 날짜 및 장문 파라미터·변수 주석 간결하게 정리
