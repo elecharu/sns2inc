@@ -72,7 +72,7 @@
             <div id="div_PART" class="part-box"></div>
         </Its:div>
 
-        <Its:div runat="server" Type="SplitSingle" TabTitle="전체 라인 고장현황">
+        <Its:div runat="server" Type="SplitSingle" TabTitle="월별 라인 고장현황">
             <div class="chart-box line-box">
                 <div id="chart4_title" class="line-title"></div>
                 <div id="chart4_legend" class="chart-legend"></div>

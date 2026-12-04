@@ -108,7 +108,7 @@ namespace XtraRpt
 
         // 2026-11-27 [설비고장율 현황] 비가동시간 막대 + 점유율·목표 선 (탭1·탭2 공통)
         // 오른쪽 축은 화면처럼 가동시간 기준으로 왼쪽 축에 맞춤 (막대 1hr = 100 / 가동시간 %), 점유율 라벨은 목표 초과 빨강·이하 파랑
-        // 2026-12-04 hideZeroRate = 0% 점유율 라벨 생략 (전체 라인 S0504, 화면 hideZeroRate 와 같음)
+        // 2026-12-04 hideZeroRate = 0% 점유율 라벨 생략 (월별 라인 S0504, 화면 hideZeroRate 와 같음)
         internal static void SET_CHART(XRChart chart, List<string> args, List<double?> hr, List<double?> rate, List<double> goals, List<Color> colors, double maxHr, double maxRate, double workHr, bool hideZeroRate = false)
         {
             Series bar = new Series(BAR_NAME, ViewType.Bar);

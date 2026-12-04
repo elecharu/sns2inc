@@ -5,7 +5,7 @@ PROCEDURE `MES_SNS2`.`EQM1001_S05`(
 -- Create: 	2026-11-25  	생성 			한성수
 -- Modify: 	2026-11-26 					한성수	설비별 고장·부위 현황 추가, 목표관리 연동 및 기간 조회 적용
 -- 			2026-11-27 					한성수	설비 막대 수리 이력 연동 및 쿼리 정리
--- 			2026-12-04 					한성수	고장건수 반환, 호출 수리 기준 통일 및 전체 라인 고장현황 추가
+-- 			2026-12-04 					한성수	고장건수 반환, 호출 수리 기준 통일 및 월별 라인 고장현황 추가
 -- *****************************************************************************
   IN $SYEAR             VARCHAR(4),    -- 조회년도
   IN $LINECD            VARCHAR(10),   -- 작업장
@@ -360,7 +360,7 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_LINE_FAIL' THEN -- 탭4 전체 라인 고장현황, 출력물 S0504 (조회년월 1일~말일, 라인 = 작업장·공정·라인, 비가동·고장건수 = 호출 수리, 가동 = 매칭 생산라인 작업시작~작업종료)
+  WHEN 'LIST_LINE_FAIL' THEN -- 탭4 월별 라인 고장현황, 출력물 S0504 (조회년월 1일~말일, 라인 = 작업장·공정·라인, 비가동·고장건수 = 호출 수리, 가동 = 매칭 생산라인 작업시작~작업종료)
 
     IF IFNULL($SDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR IFNULL($EDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN  -- 조회년월 시작일·종료일이 날짜 형식이 아니면 오류
       CALL COMERR('조회년월을 선택하세요.');
@@ -385,7 +385,7 @@ CASE $CALLTYPE
            CAST(IF(LINE_WORK.WORKMIN > 0, ROUND(LINE.NONMIN / LINE_WORK.WORKMIN * 100, 2), 0) AS DOUBLE) AS NONRATE,  -- 가동시간 없으면 0% (전 라인 점유율 선 연결)
            CAST(ROUND(LINE_WORK.WORKMIN / 60, 1) AS DOUBLE) AS WORKHR,
            CAST(MSTEQM_FAILGOAL_LINE.GOALRATE AS DOUBLE) AS GOALRATE,
-           CONCAT(LEFT($SDATE, 4), '년 ', CAST(SUBSTRING($SDATE, 6, 2) AS UNSIGNED), '월 전체 라인 설비 고장율 현황') AS TITLE
+           CONCAT(LEFT($SDATE, 4), '년 ', CAST(SUBSTRING($SDATE, 6, 2) AS UNSIGNED), '월 월별 라인 설비 고장율 현황') AS TITLE
     FROM (
       -- 라인별 비가동(분)·고장건수: 라인 설비의 호출 수리 중 수리종료된 건 (수리시작일 기준, 없으면 0)
       SELECT MSTEQM.LINECD,

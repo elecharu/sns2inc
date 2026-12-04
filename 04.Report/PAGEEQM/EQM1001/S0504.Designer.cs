@@ -81,7 +81,7 @@
             this.lbl_TITLE.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.lbl_TITLE.SizeF = new System.Drawing.SizeF(1109F, 36F);
             this.lbl_TITLE.StylePriority.UseFont = false;
-            this.lbl_TITLE.Text = "■ 전체 라인 설비 고장율 현황";
+            this.lbl_TITLE.Text = "■ 월별 라인 설비 고장율 현황";
             this.lbl_TITLE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             //
             // chart_TOP

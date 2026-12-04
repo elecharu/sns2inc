@@ -9,7 +9,7 @@ using DevExpress.XtraReports.UI;
 namespace XtraRpt
 {
     /// <summary>
-    /// 2026-12-04 [설비고장율 현황] 웹 EQM1001_S05 전체 라인 고장현황 탭 그래프 출력 (A4 가로 1장)
+    /// 2026-12-04 [설비고장율 현황] 웹 EQM1001_S05 월별 라인 고장현황 탭 그래프 출력 (A4 가로 1장)
     /// 데이터 = EQM1001_S05 LIST_LINE_FAIL (화면과 같은 조회: 조회년월 1일~말일, 2공장 작업장·공정·라인별)
     /// 라인이 많으면 위·아래 두 그래프로 나누고 두 그래프의 시간·점유율 축을 같게 맞춤 (범례는 위 그래프만, 0% 점유율 라벨 생략은 화면과 같음)
     /// </summary>
@@ -24,7 +24,7 @@ namespace XtraRpt
             InitializeComponent();
         }
 
-        // 2026-12-04 [설비고장율 현황] 조회년월(SDATE~EDATE) 수신 → 전체 라인 그래프
+        // 2026-12-04 [설비고장율 현황] 조회년월(SDATE~EDATE) 수신 → 월별 라인 그래프
         public S0504(Dictionary<string, string> param) : this()
         {
             DataTable dt = S0501.CALL_S05(param, "LIST_LINE_FAIL").Tables[0];

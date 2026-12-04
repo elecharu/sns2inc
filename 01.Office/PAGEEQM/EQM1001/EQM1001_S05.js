@@ -1,10 +1,10 @@
 ﻿/// <reference path="../../Script/reference.js" />
 
 var chart1, chart2, chart4;
-var chartRows = [], failRows = [], lineRows = [];   // 연간·설비별 고장현황·전체 라인 차트 조회 결과 (막대 클릭 시 사용)
-var chartParam, failParam, lineParam;               // 연간·설비별 고장현황·전체 라인 조회 당시 조회조건 (막대 클릭 시 넘김)
+var chartRows = [], failRows = [], lineRows = [];   // 연간·설비별 고장현황·월별 라인 차트 조회 결과 (막대 클릭 시 사용)
+var chartParam, failParam, lineParam;               // 연간·설비별 고장현황·월별 라인 조회 당시 조회조건 (막대 클릭 시 넘김)
 var GOAL_RATE = 0.75;   // 설비고장율 목표관리(MST1006_R01)에 목표가 없을 때 기본 목표 점유율
-var LINE_BAR_WIDTH = 64;   // 전체 라인 고장현황 라인 막대 한 칸 최소 너비(px), 칸이 모자라면 가로 스크롤
+var LINE_BAR_WIDTH = 64;   // 월별 라인 고장현황 라인 막대 한 칸 최소 너비(px), 칸이 모자라면 가로 스크롤
 var PART_COLORS = ['#E6B8B7', '#E4DFEC', '#DAEEF3', '#FDE9D9', '#C5D9F1', '#F2DCDB', '#EBF1DE', '#FCD5B4', '#B7DEE8', '#CCC0DA', '#D8E4BC', '#FFE699'];   // 고장부위 원 그래프 색상
 
 /* 페이지 로드 시 수행 */
@@ -17,7 +17,7 @@ ItsPage.Load = function () {
     SHOW_PERIOD(0);
 };
 
-// 선택 탭 조회 (0 연간 고장 목표대비 달성, 1 설비별 고장현황, 2 설비별 부품별 현황, 3 전체 라인 고장현황)
+// 선택 탭 조회 (0 연간 고장 목표대비 달성, 1 설비별 고장현황, 2 설비별 부품별 현황, 3 월별 라인 고장현황)
 ItsButton.EventSearch = function () {
     var tab = ItsTab.GetIndex('tab1');
     if (tab == 0) {
@@ -31,13 +31,13 @@ ItsButton.EventSearch = function () {
     }
 };
 
-// 툴바 [인쇄] → 전체 라인 고장현황 탭은 그 탭만 출력 (S0504, 조회년월 1일~말일), 나머지 탭은 어느 탭에서든 세 탭 일괄 출력 (S0500 = 연간 S0501 → 설비별 S0502 → 부품별 S0503, 탭별 조회조건 그대로, 데이터 없는 페이지는 빠짐)
+// 툴바 [인쇄] → 월별 라인 고장현황 탭은 그 탭만 출력 (S0504, 조회년월 1일~말일), 나머지 탭은 어느 탭에서든 세 탭 일괄 출력 (S0500 = 연간 S0501 → 설비별 S0502 → 부품별 S0503, 탭별 조회조건 그대로, 데이터 없는 페이지는 빠짐)
 ItsButton.EventPrint = function () {
     var tab = ItsTab.GetIndex('tab1');
     var rpt = new ItsXtraRpt(tab == 3 ? 'EQM1001_S0504' : 'EQM1001_S0500');
     rpt.AddPanel('sdiv1');
     if (tab == 3) {
-        var ym = ItsMonth.GetValue('mon_SMONTH');   // 전체 라인은 조회년월 1일~말일 (조회기간 대신)
+        var ym = ItsMonth.GetValue('mon_SMONTH');   // 월별 라인은 조회년월 1일~말일 (조회기간 대신)
         rpt.AddParam('SDATE', ym ? ym + '-01' : '');
         rpt.AddParam('EDATE', ym ? ItsHelper.AddDay(-1, ItsHelper.AddMonth(1, ym + '-01')) : '');
     }
@@ -63,7 +63,7 @@ ItsCombo.Event('cmb_EQMTP').onChanged = function () {
     ItsCombo.SetValue('cmb_EQMGROUP1', '', false);
 };
 
-// 탭 바꾸면 그 탭 바로 조회 (작업장·공정·라인을 다 골랐을 때만, 전체 라인 고장현황은 항상), 차트 크기를 칸에 맞춤, 탭별 조회조건 표시
+// 탭 바꾸면 그 탭 바로 조회 (작업장·공정·라인을 다 골랐을 때만, 월별 라인 고장현황은 항상), 차트 크기를 칸에 맞춤, 탭별 조회조건 표시
 ItsTab.Event('tab1').onTabChanged = function (newPanel) {
     SHOW_PERIOD(newPanel);
     if (newPanel == 3) {
@@ -82,7 +82,7 @@ ItsTab.Event('tab1').onTabChanged = function (newPanel) {
     }
 };
 
-// 연간 고장 목표대비 달성 탭(0)은 조회년도, 설비별 고장현황·부품별 현황 탭(1·2)은 조회기간(달력), 전체 라인 고장현황 탭(3)은 조회년월만 (작업장·공정·라인 숨김)
+// 연간 고장 목표대비 달성 탭(0)은 조회년도, 설비별 고장현황·부품별 현황 탭(1·2)은 조회기간(달력), 월별 라인 고장현황 탭(3)은 조회년월만 (작업장·공정·라인 숨김)
 function SHOW_PERIOD(tab) {
     if (tab == 0) {
         ItsCombo.Show('cmb_SYEAR');
@@ -107,7 +107,7 @@ function SHOW_PERIOD(tab) {
     }
 }
 
-// 차트 높이를 칸에 맞춤 (본문·탭 높이가 정해진 뒤 실행), 전체 라인 고장현황은 너비도 라인 수에 맞춤
+// 차트 높이를 칸에 맞춤 (본문·탭 높이가 정해진 뒤 실행), 월별 라인 고장현황은 너비도 라인 수에 맞춤
 function CHART_RESIZE() {
     setTimeout(function () {
         if (chart1 != undefined) {
@@ -123,7 +123,7 @@ function CHART_RESIZE() {
     }, 10);
 }
 
-// 전체 라인 고장현황 차트 너비 = 칸 너비, 라인이 많아 한 칸이 최소 너비보다 좁아지면 라인 수 × 최소 너비 (가로 스크롤), 높이 = 가로 스크롤바를 뺀 칸 높이
+// 월별 라인 고장현황 차트 너비 = 칸 너비, 라인이 많아 한 칸이 최소 너비보다 좁아지면 라인 수 × 최소 너비 (가로 스크롤), 높이 = 가로 스크롤바를 뺀 칸 높이
 function LINE_CHART_SIZE() {
     var $scroll = $('#chart4_scroll');
     $('#chart4').width(Math.max($scroll.width(), lineRows.length * LINE_BAR_WIDTH));
@@ -245,7 +245,7 @@ function SEARCH_EQM_FAIL() {
     chart2 = DRAW_CHART('chart2', first['TITLE'] || '', categories, nonHr, nonRate, barColors, range, goalRates, EQM_FAIL_CLICK);
 }
 
-// 조회년월 전체 라인 비가동시간·점유율 차트 조회 (2공장 작업장·공정·라인별, 조회년월 1일~말일)
+// 조회년월 월별 라인 비가동시간·점유율 차트 조회 (2공장 작업장·공정·라인별, 조회년월 1일~말일)
 function SEARCH_LINE_FAIL() {
     var ym = ItsMonth.GetValue('mon_SMONTH');
     lineParam = {
@@ -285,7 +285,7 @@ function SEARCH_LINE_FAIL() {
     chart4 = DRAW_CHART('chart4', '', categories, nonHr, nonRate, barColors, range, goalRates, LINE_FAIL_CLICK, { xHeight: 64, width: $('#chart4').width(), connectNull: false, hideZeroRate: true });   // 점유율 빈 라인은 잇지 않음, 0% 라벨 생략
 }
 
-// 전체 라인 고장현황 막대 클릭 → 그 라인·조회년월로 설비별 고장현황 탭(1) 조회
+// 월별 라인 고장현황 막대 클릭 → 그 라인·조회년월로 설비별 고장현황 탭(1) 조회
 function LINE_FAIL_CLICK(d) {
     var row = lineRows[d.index];
     if (row == undefined) {
@@ -452,7 +452,7 @@ function CHART_RANGE(maxHr, maxRate, workHr, goalRate) {
     return { yMax: yMax, y2Max: yMax * ratePerHr, goalHr: goalRate / ratePerHr };
 }
 
-// 비가동시간 막대 + 점유율·목표 선 차트 (연간·설비별 고장현황·전체 라인 공통, goalRates = 막대별 목표 점유율, onClick = 막대 클릭 처리, opt = { xHeight: x축 라벨 높이, width: 차트 너비, connectNull: false 면 빈 점유율 잇지 않음, hideZeroRate: 0% 라벨 생략 } (없으면 자동), title 이 비면 제목 없음)
+// 비가동시간 막대 + 점유율·목표 선 차트 (연간·설비별 고장현황·월별 라인 공통, goalRates = 막대별 목표 점유율, onClick = 막대 클릭 처리, opt = { xHeight: x축 라벨 높이, width: 차트 너비, connectNull: false 면 빈 점유율 잇지 않음, hideZeroRate: 0% 라벨 생략 } (없으면 자동), title 이 비면 제목 없음)
 function DRAW_CHART(chartId, title, categories, nonHr, nonRate, barColors, range, goalRates, onClick, opt) {
     opt = opt || {};
     var goalRate = ['GOALRATE'].concat(goalRates);
