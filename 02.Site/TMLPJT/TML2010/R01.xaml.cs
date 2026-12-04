@@ -2042,6 +2042,7 @@ namespace TML2010
 
                 string printer = MODEL_A11.GetText("PRINT") != "" ? MODEL_A11.GetText("PRINT") : ItsPrinter.BarcodePrintName;
                 List<TMLPRINT.PRD_1> reports = new List<TMLPRINT.PRD_1>(); // 모아서 한 번에 인쇄 (인쇄작업 1개)
+                remainReports.Clear();
                 int printed = 0;
                 foreach (int row in rows)
                 {
@@ -2100,6 +2101,8 @@ namespace TML2010
                 try
                 {
                     TMLPRINT.PRD_1.PrintDirect(reports, printer);
+                    TMLPRINT.PRD_4.PrintDirect(remainReports, printer);
+                    remainReports.Clear();
                 }
                 catch (Exception ex)
                 {
@@ -2129,6 +2132,7 @@ namespace TML2010
 
                 // 1. 공정이동표 (로트별 양품 → 불량 → 잔량)
                 List<TMLPRINT.PRD_1> moves = new List<TMLPRINT.PRD_1>();
+                remainReports.Clear();
                 int goodCnt = 0, badCnt = 0, remainCnt = 0;
                 foreach (int row in rows)
                 {
@@ -2165,19 +2169,21 @@ namespace TML2010
                 List<ItsReport> labels = new List<ItsReport>();
                 if (isShip && !AddLabelReports(rows, copies, labels)) return;
 
-                if (moves.Count == 0 && labels.Count == 0)
+                if (moves.Count == 0 && remainReports.Count == 0 && labels.Count == 0)
                 {
                     ShowMessageBox("", "발행할 양품·불량·잔량이 없습니다.");
                     return;
                 }
 
                 string msg = "";
-                if (moves.Count > 0)
+                if (moves.Count > 0 || remainReports.Count > 0)
                 {
                     string printer = MODEL_A11.GetText("PRINT") != "" ? MODEL_A11.GetText("PRINT") : ItsPrinter.BarcodePrintName;
                     try
                     {
                         TMLPRINT.PRD_1.PrintDirect(moves, printer);
+                        TMLPRINT.PRD_4.PrintDirect(remainReports, printer);
+                        remainReports.Clear();
                     }
                     catch (Exception ex)
                     {
@@ -2379,8 +2385,33 @@ namespace TML2010
 
         // 공정이동표 한 로트를 발행매수만큼 reports 에 추가 (양식 TMLPRINT.PRD_1, 인쇄는 모은 뒤 한 번에). printTp = "REMAIN" 이면 자재로트 현재고. 실패하면 메시지 후 false
         //   2026-12-02 badCd 가 있으면 그 불량유형(불량코드)의 불량 공정이동표 (printTp = "BAD")
+        // 2026-12-04 잔량 공정이동표는 새 양식 PRD_4 (최근 20건 상세정보 포함) 라 PRD_1 목록과 따로 모았다가 같이 출력한다
+        private List<TMLPRINT.PRD_4> remainReports = new List<TMLPRINT.PRD_4>();
+
         private bool AddMoveLot(List<TMLPRINT.PRD_1> reports, string lotKey, string printTp, bool isBad, int copies, string badCd = "")
         {
+            if (printTp == "REMAIN")
+            {
+                ItsMaria.Set("TML3000_S01", "PRINT_REMAIN");
+                ItsMaria.AddOne("LOTKEY", lotKey);
+                DataSet dsRemain = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return false;
+                }
+                if (dsRemain.Tables[0].Rows.Count == 0)
+                {
+                    ShowMessageBox("", "공정이동표 정보가 없습니다.\n- 로트번호: " + lotKey);
+                    return false;
+                }
+                for (int i = 0; i < copies; i++)
+                {
+                    remainReports.Add(new TMLPRINT.PRD_4(dsRemain));
+                }
+                return true;
+            }
+
             ItsMaria.Set("TML2010_R01", "PRINT_MOVE");
             ItsMaria.AddOne("LOTKEY", lotKey);
             ItsMaria.AddOne("PRINTTP", printTp);

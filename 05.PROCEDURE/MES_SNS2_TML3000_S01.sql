@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.TML3000_S01(
 -- Comment: 로트별 재고조회 (현장 POP) - 공정이동표·소라벨 출력
 -- Create: 2026-12-03 김영철
 --   웹 로트별 재고조회(PRD4001_S02 LIST_COMLOT)와 같은 조회 + 고른 로트의 공정이동표(PRD_1 / 자재 MTR_2)·소라벨(PRD_2·PRD_3) 출력
+-- Modify: 2026-12-04 김영철 PRINT_REMAIN 추가 - 잔량 공정이동표 새 양식(PRD_4: 창고·발행자·발행일, 입고/출고/재고, 최근 20건 상세정보). 파라미터 변경 없음
 -- Modify: 2026-12-03 김영철 신규 (LIST_COMLOT, PRINT_MOVE, PRINT_MTR, PRINT_LABEL)
 --         2026-12-03 김영철 LIST_COMLOT 에 소라벨 종류(LABELTPNM) 추가
 --         2026-12-03 김영철 PRINT_MOVE: 불량창고(04S230_N·04S130_N) 재고는 불량 공정이동표 데이터 (BADQTY·BADTPNM)
@@ -23,6 +24,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$LVL INT;
   DECLARE _$LABELTP VARCHAR(10);   -- 소라벨 양식 (MAGNA / NORMAL)
   DECLARE _$LABELKEY VARCHAR(20);  -- 라벨번호 (PRDRSTLOT.LABELKEY)
+  DECLARE _$REMWARE VARCHAR(10);   -- 잔량 공정이동표 창고
 -- *****************************************************************************
 CASE $CALLTYPE
 -- *****************************************************************************
@@ -345,6 +347,124 @@ WHEN 'PRINT_MOVE' THEN  -- 실적로트(사내·외주) 공정이동표 (양식 
   DROP TABLE IF EXISTS TEMP_TRACE;
   DROP TABLE IF EXISTS TEMP_CUR;
   DROP TABLE IF EXISTS TEMP_NEXT;
+
+-- *****************************************************************************
+WHEN 'PRINT_REMAIN' THEN  -- 2026-12-04 잔량 공정이동표 (양식 TMLPRINT.PRD_4). 생산실적등록(TML2010_R01·TML1010_R03)·로트별 재고조회가 같이 쓴다. 결과 2개: [0] 머리·입고/출고/재고, [1] 최근 20건 상세정보 (그 창고의 수불, 최근 것이 위)
+
+  IF $LOTKEY = '' THEN
+    CALL COMERR('로트번호가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 창고를 안 주면 재고가 가장 많은 창고
+  SET _$REMWARE = IF(IFNULL($WARECD, '') <> '', $WARECD, IFNULL((SELECT C.WARECD FROM COMLOT AS C WHERE C.LOTKEY = $LOTKEY ORDER BY C.LOTQTY DESC LIMIT 1), ''));
+
+  IF NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = $LOTKEY AND COMLOT.WARECD = _$REMWARE) THEN
+    CALL COMERR(CONCAT('재고가 없는 로트번호입니다.', '\n- 로트번호: ', $LOTKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 0. 머리 : 품번·품명·규격·HEAT NO·창고·발행자·발행일, LOT 표(입고 합계·출고 합계·재고)
+  SELECT
+      MSTITEM.ITEMCD
+    , MSTITEM.ITEMNM
+    , MSTITEM.ITEMSPEC
+    , IFNULL(COMLOT.HEATNO, '') AS HEATNO
+    , '' AS HEATLOTKEY
+    , GPCD('WARECD', COMLOT.WARECD) AS WARENM
+    , IFNULL((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP() LIMIT 1), CALLEMP()) AS PRINTEMPNM
+    , CALLTIME() AS PRINTTIME
+    , COMLOT.LOTKEY
+    , IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM
+    , FORMAT(IFNULL((SELECT SUM(I.INQTY) FROM COMINLOT AS I WHERE I.LOTKEY = COMLOT.LOTKEY AND I.WARECD = COMLOT.WARECD), 0), 0) AS INQTY
+    , FORMAT(IFNULL((SELECT SUM(O.OUTQTY) FROM COMOUTLOT AS O WHERE O.LOTKEY = COMLOT.LOTKEY AND O.WARECD = COMLOT.WARECD), 0), 0) AS OUTQTY
+    , FORMAT(COMLOT.LOTQTY, 0) AS STOCKQTY
+  FROM COMLOT
+  INNER JOIN MSTITEM
+    ON MSTITEM.ITEMID = COMLOT.ITEMID
+  WHERE COMLOT.LOTKEY = $LOTKEY
+    AND COMLOT.WARECD = _$REMWARE
+  LIMIT 1
+  ;
+
+  -- 1. 최근 20건 상세정보 : 이 창고의 입고(COMINLOT)·출고(COMOUTLOT)를 시간순으로 재고를 누적해 최근 20건만 (위가 최근)
+  --    구분 입고/출고, 상세 = 수불구분 (자재사용은 생산투입(POP)), 관련 품목 = 생산투입이면 "생산 : 품명 ( 생산로트 )", 창고이동이면 "상대창고 / 수불구분"
+  SELECT
+      X.IOTPNM
+    , X.DETAILNM
+    , X.IODATE
+    , IF(X.IN_Q = 0, '', FORMAT(X.IN_Q, 0)) AS INQTY
+    , IF(X.OUT_Q = 0, '', FORMAT(X.OUT_Q, 0)) AS OUTQTY
+    , FORMAT(X.BAL, 0) AS BALQTY
+    , X.RELNM
+    , X.EMPNM
+  FROM (
+    SELECT
+        T.*
+      -- 재고 = 현재고에서 이 줄 이후의 변동을 거꾸로 뺀 값 (맨 위 줄이 현재고. 기초재고 등 이력이 없는 수량이 있어도 현재고와 맞음)
+      , IFNULL((SELECT C.LOTQTY FROM COMLOT AS C WHERE C.LOTKEY = $LOTKEY AND C.WARECD = _$REMWARE), 0) - SUM(T.IN_Q - T.OUT_Q) OVER () + SUM(T.IN_Q - T.OUT_Q) OVER (ORDER BY T.IOTIME, T.SORTNO, T.IOKEY) AS BAL
+      , IF(T.PRDRSTKEY <> '' OR T.OSCRSTKEY <> ''
+         , CONCAT(IF(T.PRDRSTKEY <> '', '생산 : ', '외주 : ')
+                , IFNULL((SELECT MSTITEM.ITEMNM
+                            FROM COMLOT AS CL
+                            INNER JOIN MSTITEM ON MSTITEM.ITEMID = CL.ITEMID
+                            WHERE CL.LOTKEY = IF(T.PRDRSTKEY <> ''
+                                               , (SELECT PL.LOTKEY FROM PRDRSTLOT AS PL WHERE PL.PRDRSTKEY = T.PRDRSTKEY LIMIT 1)
+                                               , (SELECT OL.LOTKEY FROM OSCRSTLOT AS OL WHERE OL.OSCRSTKEY = T.OSCRSTKEY LIMIT 1))
+                            LIMIT 1), '')
+                , ' ( '
+                , IFNULL(IF(T.PRDRSTKEY <> ''
+                          , (SELECT GROUP_CONCAT(PL.LOTKEY ORDER BY PL.LOTKEY SEPARATOR ', ') FROM PRDRSTLOT AS PL WHERE PL.PRDRSTKEY = T.PRDRSTKEY)
+                          , (SELECT GROUP_CONCAT(OL.LOTKEY ORDER BY OL.LOTKEY SEPARATOR ', ') FROM OSCRSTLOT AS OL WHERE OL.OSCRSTKEY = T.OSCRSTKEY)), '')
+                , ' )')
+         , IF(T.GROUPKEY <> ''
+            , CONCAT(IFNULL(IF(T.IOTPNM = '입고'
+                             , (SELECT GPCD('WARECD', CO.WARECD) FROM COMOUT AS CO WHERE CO.GROUPKEY = T.GROUPKEY LIMIT 1)
+                             , (SELECT GPCD('WARECD', CI.WARECD) FROM COMIN AS CI WHERE CI.GROUPKEY = T.GROUPKEY LIMIT 1)), ''), ' / ', T.DETAILNM)
+            , '')) AS RELNM
+    FROM (
+      SELECT
+          '입고' AS IOTPNM
+        , I.INKEY AS IOKEY
+        , I.RTIME AS IOTIME
+        , 0 AS SORTNO
+        , I.INDATE AS IODATE
+        , I.INQTY AS IN_Q
+        , 0 AS OUT_Q
+        , TRIM(REPLACE(GPCD('INTP', I.INTP), CHAR(9 USING utf8), '')) AS DETAILNM
+        , IFNULL(H.GROUPKEY, '') AS GROUPKEY
+        , '' AS PRDRSTKEY
+        , '' AS OSCRSTKEY
+        , IFNULL(NULLIF((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = I.REMP LIMIT 1), ''), I.REMP) AS EMPNM
+      FROM COMINLOT AS I
+      LEFT JOIN COMIN AS H
+        ON H.INKEY = I.INKEY
+      WHERE I.LOTKEY = $LOTKEY
+        AND I.WARECD = _$REMWARE
+      UNION ALL
+      SELECT
+          '출고'
+        , O.OUTKEY
+        , O.RTIME
+        , 1
+        , O.OUTDATE
+        , 0
+        , O.OUTQTY
+        , IF(O.OUTTP IN ('04', '80'), '생산투입(POP)', TRIM(REPLACE(GPCD('OUTTP', O.OUTTP), CHAR(9 USING utf8), '')))
+        , IFNULL(H.GROUPKEY, '')
+        , IFNULL(H.PRDRSTKEY, '')
+        , IFNULL(H.OSCRSTKEY, '')
+        , IFNULL(NULLIF((SELECT MSTEMP.EMPNM FROM MSTEMP WHERE MSTEMP.EMPCD = O.REMP LIMIT 1), ''), O.REMP)
+      FROM COMOUTLOT AS O
+      LEFT JOIN COMOUT AS H
+        ON H.OUTKEY = O.OUTKEY
+      WHERE O.LOTKEY = $LOTKEY
+        AND O.WARECD = _$REMWARE
+    ) AS T
+  ) AS X
+  ORDER BY X.IOTIME DESC, X.SORTNO DESC, X.IOKEY DESC
+  LIMIT 20
+  ;
 
 -- *****************************************************************************
 WHEN 'PRINT_LABEL' THEN  -- 소라벨(해외 수출) 출력 데이터: 로트 1건 (사내·외주 실적로트, 자재 등 모든 재고 로트)

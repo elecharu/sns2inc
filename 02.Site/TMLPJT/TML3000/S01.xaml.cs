@@ -89,6 +89,7 @@ namespace TML3000
                 DataTable dtMtr = null;                                    // 그 밖의 재고 (MTR_2)
                 DataTable dtDlv = null;                                    // 원자재·상품 납품 LOT (MTR_6)
                 DataTable dtDlvPaid = null;                                // 유상사급 납품 LOT (MTR_6)
+                List<TMLPRINT.PRD_4> remains = new List<TMLPRINT.PRD_4>();   // 잔량 (PRD_4, 최근 20건 상세정보 포함)
                 int printed = 0;
 
                 foreach (int row in rows)
@@ -101,11 +102,12 @@ namespace TML3000
                     bool isBad = printTp == "BAD";
                     bool isMtr = printTp == "MTR";
                     bool isDlv = printTp == "DLV" || printTp == "DLVPAID";
+                    bool isRemain = printTp == "REMAIN";
 
-                    ItsMaria.Set("TML3000_S01", isMtr ? "PRINT_MTR" : isDlv ? "PRINT_DLV" : "PRINT_MOVE");
+                    ItsMaria.Set("TML3000_S01", isMtr ? "PRINT_MTR" : isDlv ? "PRINT_DLV" : isRemain ? "PRINT_REMAIN" : "PRINT_MOVE");
                     ItsMaria.AddOne("LOTKEY", lotKey);
                     ItsMaria.AddOne("WARECD", wareCd);
-                    if (printTp == "REMAIN") ItsMaria.AddOne("KEYWORD", "REMAIN");
+
                     DataSet ds = ItsMaria.Call();
                     if (ItsMaria.IsError)
                     {
@@ -139,6 +141,10 @@ namespace TML3000
                                 dtDlv.ImportRow(ds.Tables[0].Rows[0]);
                             }
                         }
+                        else if (isRemain)
+                        {
+                            remains.Add(new TMLPRINT.PRD_4(ds));
+                        }
                         else
                         {
                             reports.Add(new TMLPRINT.PRD_1(ds, isBad));
@@ -150,6 +156,7 @@ namespace TML3000
                 try
                 {
                     if (reports.Count > 0) TMLPRINT.PRD_1.PrintDirect(reports, printer);
+                    if (remains.Count > 0) TMLPRINT.PRD_4.PrintDirect(remains, printer);
                     if (dtMtr != null) new TMLPRINT.MTR_2(dtMtr).PrintDirect(printer);
                     if (dtDlv != null) new TMLPRINT.MTR_6(dtDlv, false).PrintDirect(printer);
                     if (dtDlvPaid != null) new TMLPRINT.MTR_6(dtDlvPaid, true).PrintDirect(printer);

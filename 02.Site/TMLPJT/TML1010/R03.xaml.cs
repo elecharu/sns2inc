@@ -509,7 +509,7 @@ namespace TML1010
             }
         }
 
-        // 2026-12-04 잔량 공정이동표: 실적로트가 사용한 투입로트 중 현재고가 남은 것마다 1장 (TML2010_R01 잔량발행과 같은 양식 PRD_1, 제목 "(잔량)")
+        // 2026-12-04 잔량 공정이동표: 실적로트가 사용한 투입로트 중 현재고가 남은 것마다 1장 (TML2010_R01 잔량발행과 같은 양식 PRD_4, 제목 "(잔량)")
         // 콤비는 실적로트가 여러 개라 같은 투입로트가 겹치므로 한 번만 출력
         private void PrintRemain(List<string> rstLots)
         {
@@ -534,9 +534,9 @@ namespace TML1010
 
             foreach (string lk in remainLots)
             {
-                ItsMaria.Set("TML1010_R03", "PRINT_MOVE");
+                // 새 잔량 양식(PRD_4: 입고/출고/재고 + 최근 20건 상세정보)의 데이터는 TML3000_S01 PRINT_REMAIN (생산실적등록 TML2010_R01 잔량발행과 같음)
+                ItsMaria.Set("TML3000_S01", "PRINT_REMAIN");
                 ItsMaria.AddOne("LOTKEY", lk);
-                ItsMaria.AddOne("KEYWORD", "REMAIN");
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
@@ -547,7 +547,7 @@ namespace TML1010
 
                 try
                 {
-                    TMLPRINT.PRD_1 rpt = new TMLPRINT.PRD_1(ds, false);
+                    TMLPRINT.PRD_4 rpt = new TMLPRINT.PRD_4(ds);
                     rpt.PrintDirect(ItsPrinter.BarcodePrintName);
                 }
                 catch (Exception ex)

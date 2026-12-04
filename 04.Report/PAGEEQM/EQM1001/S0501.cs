@@ -73,6 +73,7 @@ namespace XtraRpt
             double workHr = cntWork > 0 ? sumWork / cntWork : 0D;
 
             // 목표 막대 = 라인 년 목표 비가동시간 (없으면 월 평균 가동시간의 목표 점유율 만큼, 가동시간도 없으면 막대 없음)
+            // 2026-12-04 목표 점유율은 막대가 없어도 항상 표시 (화면과 같이 점유율 선이 목표부터 이어짐)
             double? goalHr = goalHrInput;
             if (goalHr == null && workHr > 0)
             {
@@ -81,8 +82,8 @@ namespace XtraRpt
             if (goalHr != null)
             {
                 hr[0] = Math.Floor(goalHr.Value);
-                rate[0] = goalRate;
             }
+            rate[0] = goalRate;
 
             lbl_TITLE.Text = "■ " + TEXT(first, "TITLE");
             SET_CHART(chart_RATE, args, hr, rate, goals, colors, maxHr, maxRate, workHr);

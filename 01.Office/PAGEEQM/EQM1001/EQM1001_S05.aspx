@@ -17,7 +17,11 @@
         .chart-box .bb-bar { stroke: #7F7F7F !important; stroke-width: 1px; cursor: pointer; }
         #chart1 .bb-bar-0 { cursor: default; }
         .chart-box { position: relative; height: 100%; }
-        .chart-legend { position: absolute; top: 34px; right: 70px; z-index: 1; padding: 3px 6px; border: 1px solid #999; background: #fff; font-size: 13px; white-space: nowrap; }
+        .line-box { display: flex; flex-direction: column; }
+        .line-title { flex: none; height: 80px; padding-top: 6px; box-sizing: border-box; text-align: center; font-size: 16px; font-weight: bold; line-height: 20px; }
+        .chart-scroll { flex: 1 1 auto; min-height: 0; overflow-x: auto; overflow-y: hidden; }
+        #chart4 .bb-axis-x .tick text { font-size: 12px; }
+        .chart-legend { position: absolute; top: 42px; right: 70px; z-index: 1; padding: 3px 6px; border: 1px solid #999; background: #fff; font-size: 13px; white-space: nowrap; }
         .chart-legend > span { display: inline-flex; align-items: center; margin: 0 8px; cursor: default !important; }
         .chart-legend svg { margin-right: 6px; }
         .part-box { height: 100%; overflow-y: auto; padding: 6px 10px; box-sizing: border-box; }
@@ -39,6 +43,7 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <Its:combo runat="server" Label="조회년도" ID="cmb_SYEAR" Field="SYEAR" GPCD="YEAR" REF01="-4" REF02="0" />
+        <Its:month runat="server" Label="조회년월" ID="mon_SMONTH" Field="SMONTH" />
         <Its:dateRange runat="server" Label="조회기간" ID="dr_PERIOD" FieldFrom="SDATE" FieldTo="EDATE" />
         <Its:combo runat="server" Label="작업장" Field="LINECD" ID="cmb_LINECD" REF01="07" GPCD="@LINECD" />
         <Its:combo runat="server" Label="공정" Field="EQMTP" ID="cmb_EQMTP" GPCD="@EQMTP" />
@@ -53,6 +58,16 @@
             <div class="chart-box">
                 <div id="chart1_legend" class="chart-legend"></div>
                 <div id="chart1" style="height: 100%;"></div>
+            </div>
+        </Its:div>
+
+        <Its:div runat="server" Type="SplitSingle" TabTitle="전체 라인 고장현황">
+            <div class="chart-box line-box">
+                <div id="chart4_title" class="line-title"></div>
+                <div id="chart4_legend" class="chart-legend"></div>
+                <div id="chart4_scroll" class="chart-scroll">
+                    <div id="chart4" style="height: 100%;"></div>
+                </div>
             </div>
         </Its:div>
 

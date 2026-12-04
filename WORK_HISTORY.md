@@ -18,6 +18,12 @@
 
 ## 🕒 2026-12-04 (금) 작업 내역
 
+### 2. EQM1001_S05 프로시저 상단 이력·파라미터·변수 주석 간소화
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql)
+- **요청**: `EQM1001_S05.sql` L4~37의 중복 날짜 및 장문 파라미터·변수 주석 간결하게 정리
+- **작업 내용**: 중복된 `2026-12-04` 이력 2행을 1행으로 통합, 파라미터·`DECLARE` 변수·공통 블록 주석의 부가 괄호 설명 전면 축약 (프로시저 본문 변경 없음)
+- **검증**: `.sql` UTF-8 무BOM + CRLF, `WORK_HISTORY.md` 단일 UTF-8 with BOM + CRLF 확인
+
 ### 1. EQM1001_S05·S03 프로시저 상단 수정 이력 주석 간소화
 - **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql), [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql)
 - **요청**: `EQM1001_S05` L4~9, `EQM1001_S03` L4~8 상단 `Modify` 이력 주석 간결하게 축약 정리

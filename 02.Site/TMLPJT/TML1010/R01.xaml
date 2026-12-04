@@ -115,6 +115,7 @@
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="40" Width="120" Height="511">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="조 회" Width="100" Height="55" CommandName="SEARCH_DLV" FontWeight="Bold" BackColor="SteelBlue"/>
+                <its:Button Label="재출력" Width="100" Height="55" FontWeight="Bold" CommandName="PRINT_DLV" BackColor="Green"/>
                 <its:Button Label="납품 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_DLV" BackColor="IndianRed"/>
             </StackPanel>
         </UserControl>

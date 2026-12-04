@@ -207,6 +207,39 @@ namespace TML1010
 
                 MODEL_G5.SetData(ds.Tables[0]);
             }
+            // 2026-12-04 [납품내역삭제] 체크한 납품 LOT (없으면 선택한 줄) 공정이동표 재출력
+            else if (commandName == "PRINT_DLV")
+            {
+                List<string> prtLots = CheckedDlvLots();
+                if (prtLots.Count == 0 || prtLots[0] == "")
+                {
+                    ShowMessageBox("", "재출력할 납품 LOT 를 선택하세요.");
+                    return;
+                }
+
+                DataTable dtPrint = null;
+                foreach (string prtLot in prtLots)
+                {
+                    ItsMaria.Set("TML1010_R01", "PRINT_DLV");
+                    ItsMaria.AddOne("LOTKEY", prtLot);
+                    DataSet dsPrint = ItsMaria.Call();
+                    if (ItsMaria.IsError)
+                    {
+                        ShowMessageBox("", ItsMaria.ErrMessage);
+                        return;
+                    }
+                    if (dsPrint.Tables[0].Rows.Count == 0)
+                    {
+                        ShowMessageBox("", "공정이동표 정보가 없습니다.\n- 로트번호: " + prtLot);
+                        return;
+                    }
+
+                    if (dtPrint == null) dtPrint = dsPrint.Tables[0].Clone();
+                    dtPrint.ImportRow(dsPrint.Tables[0].Rows[0]);
+                }
+
+                PrintMoveSheet(dtPrint);
+            }
             // [납품내역삭제] 고른 줄의 납품 삭제 (확인 후 EventMessageResult 에서 처리)
             else if (commandName == "DEL_DLV")
             {

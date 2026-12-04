@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R01(
 -- *****************************************************************************
 -- Comment: 납품 등록
 -- Create: 2026-09-08 김영철
+-- Modify: 2026-12-04 김영철 PRINT_DLV 추가 - [납품내역삭제] 탭에서 납품 LOT(유상사급) 공정이동표 재출력 (ADD_MTRCUSTLOT 결과와 같은 컬럼, $LOTKEY 1건)
 -- Modify: 2026-12-04 김영철 ADD_MTRCUSTLOT 결과를 납품 공정이동표 양식(MTR_6, 유상사급)으로 - WARENM(입고창고)·REGTIME(등록일)·PRINTEMPNM·PRINTTIME 추가
 -- Modify: 2026-12-02 김영철 공정이동표(MTR_2) 데이터 ADD_MTRCUSTLOT·PRINT_INVOICE [4] 에 CUSTNM(거래처) 추가 - 출력물 작업장 칸에 거래처 표시
 -- Modify: 2026-12-02: 납품 삭제(DEL_DLV_LOT)를 납품로트번호 여러 건()을 한 번에 삭제하도록 변경 (하나라도 삭제할 수 없으면 전체 취소, 단건 $LOTKEY 호출도 그대로 가능)
@@ -449,6 +450,30 @@ WHEN 'DEL_DLV_LOT' THEN  -- 납품 삭제 ([납품내역삭제] 탭, 납품로�
 
     DELETE FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = _$DELLOT;
   END WHILE;
+-- ****************************************************************************
+WHEN 'PRINT_DLV' THEN  -- 납품 공정이동표 재출력 ([납품내역삭제] 탭, 납품로트번호 1건, 유상사급 납품만)
+
+  SELECT
+    MSTITEM.ITEMCD,
+    MSTITEM.ITEMNM,
+    MSTITEM.ITEMSPEC,
+    IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO,
+    IFNULL(NULLIF(GPCD('EMPCD', MTRCUSTLOT.REMP), ''), GPCD('CUSTCD', MTRODR.CUSTCD)) AS EMPNM,
+    MTRCUSTLOT.PRDDATE AS PRINTDATE,
+    GPCD('CUSTCD', MTRODR.CUSTCD) AS CUSTNM,
+    GPCD('WARECD', '04S100_N') AS WARENM,
+    CONCAT(DATE_FORMAT(MTRCUSTLOT.RTIME, '%Y-%m-%d '), IF(HOUR(MTRCUSTLOT.RTIME) < 12, '오전 ', '오후 '), DATE_FORMAT(MTRCUSTLOT.RTIME, '%l:%i:%s')) AS REGTIME,
+    MTRCUSTLOT.LOTKEY,
+    IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
+    FORMAT(MTRCUSTLOT.LOTQTY, 0) AS LOTQTY,
+    IFNULL(NULLIF(GPCD('EMPCD', CALLEMP()), ''), GPCD('CUSTCD', MTRODR.CUSTCD)) AS PRINTEMPNM,
+    CALLTIME() AS PRINTTIME
+  FROM MTRCUSTLOT
+  INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRCUSTLOT.ITEMID
+  INNER JOIN MTRODR ON MTRODR.MTRODRKEY = MTRCUSTLOT.MTRODRKEY
+                   AND MTRODR.ODRBC = 'MM100900'
+  WHERE MTRCUSTLOT.LOTKEY = $LOTKEY;
+
 -- ****************************************************************************
 WHEN 'PRINT_INVOICE' THEN -- 거래명세서 + 공정이동표(재고) 출력 (TMLPRINT.MTR_1 / MTR_2)
 

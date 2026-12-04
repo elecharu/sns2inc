@@ -3,16 +3,16 @@ PROCEDURE `MES_SNS2`.`EQM1001_S05`(
 -- *****************************************************************************
 -- Comment: 설비고장율 현황
 -- Create: 	2026-11-25  	생성 			한성수
--- Modify: 	2026-11-26 					한성수	설비별 고장·고장부위 현황 추가, 목표관리(MST1006_R01) 연동 및 기간 조회 적용
--- 			2026-11-27 					한성수	설비 막대 수리 이력 연동(FANO 반환) 및 쿼리 정리
--- 			2026-12-04 					한성수	탭1·2 고장건수 반환 추가 및 탭2 설비별 집계 호출 수리 기준으로 통일
+-- Modify: 	2026-11-26 					한성수	설비별 고장·부위 현황 추가, 목표관리 연동 및 기간 조회 적용
+-- 			2026-11-27 					한성수	설비 막대 수리 이력 연동 및 쿼리 정리
+-- 			2026-12-04 					한성수	고장건수 반환, 호출 수리 기준 통일 및 전체 라인 고장현황 추가
 -- *****************************************************************************
-  IN $SYEAR             VARCHAR(4),    -- 조회년도 (탭1 연간 고장 목표대비 달성)
+  IN $SYEAR             VARCHAR(4),    -- 조회년도
   IN $LINECD            VARCHAR(10),   -- 작업장
-  IN $EQMTP             VARCHAR(10),   -- 공정(설비구분)
-  IN $EQMGROUP1         VARCHAR(10),   -- 라인(설비대분류)
-  IN $SDATE             VARCHAR(10),   -- 조회기간 시작일 (탭2 설비별 고장현황·탭3 설비별 고장부위 현황)
-  IN $EDATE             VARCHAR(10),   -- 조회기간 종료일 (탭2 설비별 고장현황·탭3 설비별 고장부위 현황)
+  IN $EQMTP             VARCHAR(10),   -- 공정
+  IN $EQMGROUP1         VARCHAR(10),   -- 라인
+  IN $SDATE             VARCHAR(10),   -- 시작일
+  IN $EDATE             VARCHAR(10),   -- 종료일
 
 -- *****************************************************************************
   IN $CALLTYPE          VARCHAR(50),
@@ -20,20 +20,20 @@ PROCEDURE `MES_SNS2`.`EQM1001_S05`(
 )
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
-  DECLARE _$NOWYM       VARCHAR(7);     -- 현재 년월 (YYYY-MM)
-  DECLARE _$LASTMM      INT;            -- 집계 마지막 월 (지난 해 12월, 올해 이번 달)
-  DECLARE _$LINETITLE   VARCHAR(200);   -- 작업장 공정 라인 이름
-  DECLARE _$SUMNON      DECIMAL(20, 2); -- 비가동 합계(분) (탭1 평균, 탭2 총 라인, 탭3 고장부위 합계)
-  DECLARE _$SUMWORK     DECIMAL(20, 2); -- 가동 합계(분) (탭1 평균, 탭2 라인 총가동)
-  DECLARE _$MMCNT       INT;            -- 탭1 평균 대상 월 수 (가동시간 있는 달)
-  DECLARE _$GOALRATE    DECIMAL(5, 2);  -- 라인 목표 점유율 (목표 없으면 NULL)
-  DECLARE _$GOALHR      DECIMAL(10, 1); -- 라인 목표 비가동시간 (목표 없으면 NULL)
-  DECLARE _$FROMDATE    VARCHAR(10);    -- 집계 시작일 (탭1 조회년도 1월 1일, 탭2·3 조회기간 시작일)
-  DECLARE _$TODATE      VARCHAR(10);    -- 집계 종료일 (탭1 조회년도 12월 31일, 탭2·3 조회기간 종료일)
-  DECLARE _$NEXTDATE    VARCHAR(10);    -- 집계 종료일 다음 날
-  DECLARE _$GOALYEAR    VARCHAR(4);     -- 목표 년도 (집계 시작일 년도)
+  DECLARE _$NOWYM       VARCHAR(7);     -- 현재 년월
+  DECLARE _$LASTMM      INT;            -- 집계 마지막 월
+  DECLARE _$LINETITLE   VARCHAR(200);   -- 라인 제목
+  DECLARE _$SUMNON      DECIMAL(20, 2); -- 비가동 합계(분)
+  DECLARE _$SUMWORK     DECIMAL(20, 2); -- 가동 합계(분)
+  DECLARE _$MMCNT       INT;            -- 평균 대상 월 수
+  DECLARE _$GOALRATE    DECIMAL(5, 2);  -- 라인 목표 점유율
+  DECLARE _$GOALHR      DECIMAL(10, 1); -- 라인 목표 비가동시간
+  DECLARE _$FROMDATE    VARCHAR(10);    -- 집계 시작일
+  DECLARE _$TODATE      VARCHAR(10);    -- 집계 종료일
+  DECLARE _$NEXTDATE    VARCHAR(10);    -- 종료일 다음 날
+  DECLARE _$GOALYEAR    VARCHAR(4);     -- 목표 년도
 
-  -- 차트 공통: 집계 기간(탭1 조회년도, 탭2·3 조회기간)·라인 확인, 선택 라인 설비, 라인 가동시간(점유율 차트만)
+  -- 공통 검증 및 집계 범위 설정
   IF $CALLTYPE IN ('LIST_CHART', 'LIST_EQM_FAIL', 'LIST_EQM_PART') THEN
     IF $CALLTYPE = 'LIST_CHART' THEN
       IF IFNULL($SYEAR, '') NOT REGEXP '^[0-9]{4}$' THEN  -- 조회년도가 4자리 숫자가 아니면 오류
@@ -217,7 +217,7 @@ CASE $CALLTYPE
     -- 월 이름 아래 고장건수 (집계 마지막 월까지, 목표·평균은 이름만)
     SELECT IF(FAILCNT IS NULL, GUBUN, CONCAT(GUBUN, CHAR(10), '(', FAILCNT, '건)')) AS GUBUN,
            CAST(TRUNCATE(NONMIN / 60, 0) AS SIGNED) AS NONHR,
-           CAST(IF(WORKMIN > 0, ROUND(NONMIN / WORKMIN * 100, 2), NULL) AS DOUBLE) AS NONRATE,
+           CAST(IF(WORKMIN > 0, ROUND(NONMIN / WORKMIN * 100, 2), IF(SORTNO >= 2 AND NONMIN IS NULL, NULL, 0)) AS DOUBLE) AS NONRATE,  -- 가동시간 없으면 0% (집계 안 된 달만 빈 값)
            CAST(ROUND(WORKMIN / 60, 1) AS DOUBLE) AS WORKHR,
            CAST(_$GOALRATE AS DOUBLE) AS GOALRATE,
            CAST(TRUNCATE(_$GOALHR, 0) AS SIGNED) AS GOALHR,
@@ -231,7 +231,7 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_EQM_FAIL' THEN -- 탭2 설비별 고장 현황, 출력물 S0502 (설비·총 라인 = 호출 수리, 점유율 = 조회기간 라인 총가동시간 대비)
+  WHEN 'LIST_EQM_FAIL' THEN -- 탭3 설비별 고장 현황, 출력물 S0502 (설비·총 라인 = 호출 수리, 점유율 = 조회기간 라인 총가동시간 대비)
 
     SET _$SUMWORK = (SELECT SUM(WORKMIN) FROM TMP_WORK);
 
@@ -251,9 +251,9 @@ CASE $CALLTYPE
     SELECT MSTEQM.FANO,
            CONCAT(MSTEQM.EQMNM, CHAR(10), MSTEQM.FANO, ' (', IFNULL(EQM_SUM.FAILCNT, 0), '건)') AS GUBUN,
            CAST(TRUNCATE(IFNULL(EQM_SUM.NONMIN, 0) / 60, 0) AS SIGNED) AS NONHR,
-           CAST(IF(_$SUMWORK > 0, ROUND(IFNULL(EQM_SUM.NONMIN, 0) / _$SUMWORK * 100, 2), NULL) AS DOUBLE) AS NONRATE,
+           CAST(IF(_$SUMWORK > 0, ROUND(IFNULL(EQM_SUM.NONMIN, 0) / _$SUMWORK * 100, 2), 0) AS DOUBLE) AS NONRATE,  -- 가동시간 없으면 0%
            CAST(TRUNCATE(_$SUMNON / 60, 0) AS SIGNED) AS LINENONHR,
-           CAST(IF(_$SUMWORK > 0, ROUND(_$SUMNON / _$SUMWORK * 100, 2), NULL) AS DOUBLE) AS LINENONRATE,
+           CAST(IF(_$SUMWORK > 0, ROUND(_$SUMNON / _$SUMWORK * 100, 2), 0) AS DOUBLE) AS LINENONRATE,  -- 가동시간 없으면 0%
            CAST(ROUND(_$SUMWORK / 60, 1) AS DOUBLE) AS WORKHR,
            CAST(_$GOALRATE AS DOUBLE) AS LINEGOALRATE,
            CAST(IFNULL(MSTEQM_FAILGOAL.GOALRATE, _$GOALRATE) AS DOUBLE) AS GOALRATE,
@@ -289,7 +289,7 @@ CASE $CALLTYPE
 
 -- *****************************************************************************
 
-  WHEN 'LIST_EQM_PART' THEN -- 탭3 설비별 고장부위 현황, 출력물 S0503 (공무작업일지 작성 수리의 고장부위별 수리시간, 비중 = 라인 또는 설비 고장시간 대비)
+  WHEN 'LIST_EQM_PART' THEN -- 탭4 설비별 고장부위 현황, 출력물 S0503 (공무작업일지 작성 수리의 고장부위별 수리시간, 비중 = 라인 또는 설비 고장시간 대비)
 
     -- 설비·고장부위별 수리시간(분): 공무작업일지를 작성한 수리(EQMREP.WORKTP 있음) 중 수리종료된 건, 고장부위 없으면 ''
     DROP TEMPORARY TABLE IF EXISTS TMP_PART;
@@ -357,6 +357,111 @@ CASE $CALLTYPE
 
     DROP TEMPORARY TABLE IF EXISTS TMP_PART;
     DROP TEMPORARY TABLE IF EXISTS TMP_EQM;
+
+-- *****************************************************************************
+
+  WHEN 'LIST_LINE_FAIL' THEN -- 탭2 전체 라인 고장현황 (조회년월 1일~말일, 라인 = 작업장·공정·라인, 비가동·고장건수 = 호출 수리, 가동 = 매칭 생산라인 작업시작~작업종료)
+
+    IF IFNULL($SDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR IFNULL($EDATE, '') NOT REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN  -- 조회년월 시작일·종료일이 날짜 형식이 아니면 오류
+      CALL COMERR('조회년월을 선택하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF $SDATE > $EDATE THEN  -- 시작일이 종료일보다 늦으면 오류
+      CALL COMERR('조회년월 시작일이 종료일보다 늦습니다.');
+      LEAVE PROC;
+    END IF;
+
+    SET _$NEXTDATE = DATE_FORMAT(DATE_ADD($EDATE, INTERVAL 1 DAY), '%Y-%m-%d');
+
+    -- 2공장 사용 설비가 있는 라인별 비가동시간·고장건수·가동시간·목표 (작업장 없는 설비·외주처 작업장 제외)
+    SELECT LINE.LINECD,
+           LINE.EQMTP,
+           LINE.EQMGROUP1,
+           CONCAT(MSTLINE.LINENM, CHAR(10),
+                  GPCD('FM100', LINE.EQMTP), ' ', GPCD('FM113', LINE.EQMGROUP1), CHAR(10),
+                  '(', LINE.FAILCNT, '건)') AS GUBUN,
+           CAST(TRUNCATE(LINE.NONMIN / 60, 0) AS SIGNED) AS NONHR,
+           CAST(IF(LINE_WORK.WORKMIN > 0, ROUND(LINE.NONMIN / LINE_WORK.WORKMIN * 100, 2), 0) AS DOUBLE) AS NONRATE,  -- 가동시간 없으면 0% (전 라인 점유율 선 연결)
+           CAST(ROUND(LINE_WORK.WORKMIN / 60, 1) AS DOUBLE) AS WORKHR,
+           CAST(MSTEQM_FAILGOAL_LINE.GOALRATE AS DOUBLE) AS GOALRATE,
+           CONCAT(LEFT($SDATE, 4), '년 ', CAST(SUBSTRING($SDATE, 6, 2) AS UNSIGNED), '월 전체 라인 설비 고장율 현황') AS TITLE
+    FROM (
+      -- 라인별 비가동(분)·고장건수: 라인 설비의 호출 수리 중 수리종료된 건 (수리시작일 기준, 없으면 0)
+      SELECT MSTEQM.LINECD,
+             MSTEQM.EQMTP,
+             MSTEQM.EQMGROUP1,
+             IFNULL(SUM(TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)), 0) AS NONMIN,
+             COUNT(EQMREP.EQMREPKEY) AS FAILCNT
+      FROM MSTEQM
+      LEFT JOIN EQMREP
+        ON EQMREP.EQMCD = MSTEQM.FANO  -- 설비 수리
+       AND EQMREP.EQMREPTP = 'EQM01'  -- 설비 수리
+       AND EQMREP.EQMCALLKEY <> ''  -- 호출로 시작된 수리
+       AND EQMREP.REPETIME >= EQMREP.REPSTIME  -- 수리종료된 건 (수리종료가 비었거나 수리시작보다 앞이면 제외)
+       AND EQMREP.REPSTIME >= $SDATE  -- 수리시작일이 조회년월 1일부터
+       AND EQMREP.REPSTIME < _$NEXTDATE  -- 수리시작일이 조회년월 말일까지
+      WHERE MSTEQM.FACTORYCD = '07'  -- 2공장 설비
+        AND MSTEQM.USEYN = 'Y'  -- 사용 설비
+        AND MSTEQM.LINECD <> ''  -- 작업장 있는 설비
+      GROUP BY MSTEQM.LINECD, MSTEQM.EQMTP, MSTEQM.EQMGROUP1
+    ) LINE
+    LEFT JOIN (
+      -- 라인별 가동(분) = 라인 설비에 매칭된 생산라인들의 가동시간 합
+      SELECT PRD_LINE.LINECD,
+             PRD_LINE.EQMTP,
+             PRD_LINE.EQMGROUP1,
+             SUM(PRD_WORK.WORKMIN) AS WORKMIN
+      FROM (
+        -- 라인별 매칭 생산라인 (같은 생산라인은 한 번만)
+        SELECT DISTINCT MSTEQM.LINECD,
+               MSTEQM.EQMTP,
+               MSTEQM.EQMGROUP1,
+               MSTEQM_MATCH.EQMCD
+        FROM MSTEQM_MATCH
+        INNER JOIN MSTEQM
+          ON MSTEQM.FANO = MSTEQM_MATCH.FANO  -- 매칭 설비
+        WHERE MSTEQM.FACTORYCD = '07'  -- 2공장 설비
+          AND MSTEQM.USEYN = 'Y'  -- 사용 설비
+          AND MSTEQM.LINECD <> ''  -- 작업장 있는 설비
+      ) PRD_LINE
+      INNER JOIN (
+        -- 생산라인별 가동(분): 작업시작 순으로 앞 작업들의 가장 늦은 작업종료 이후 시간만 더함 (겹치는 작업시간은 한 번만)
+        SELECT WORK_ORD.EQMCD,
+               SUM(TIMESTAMPDIFF(MINUTE, GREATEST(WORK_ORD.WORKSTIME, IFNULL(WORK_ORD.PREVETIME, WORK_ORD.WORKSTIME)),
+                                         GREATEST(WORK_ORD.WORKETIME, IFNULL(WORK_ORD.PREVETIME, WORK_ORD.WORKETIME)))) AS WORKMIN
+        FROM (
+          SELECT PRDWORK.EQMCD,
+                 PRDWORK.WORKSTIME,
+                 PRDWORK.WORKETIME,
+                 MAX(PRDWORK.WORKETIME) OVER (PARTITION BY PRDWORK.EQMCD
+                                             ORDER BY PRDWORK.WORKSTIME, PRDWORK.WORKETIME, PRDWORK.PRDWORKKEY
+                                             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS PREVETIME
+          FROM PRDWORK
+          WHERE PRDWORK.WORKDATE BETWEEN $SDATE AND $EDATE  -- 작업일자가 조회년월 안
+            AND PRDWORK.WORKETIME > PRDWORK.WORKSTIME  -- 작업종료가 작업시작보다 뒤인 작업만 (미종료·잘못된 시간 제외)
+            AND PRDWORK.EQMCD IN (SELECT EQMCD FROM MSTEQM_MATCH)  -- 설비와 매칭된 생산라인만
+        ) WORK_ORD
+        GROUP BY WORK_ORD.EQMCD
+      ) PRD_WORK
+        ON PRD_WORK.EQMCD = PRD_LINE.EQMCD  -- 매칭 생산라인 가동시간
+      GROUP BY PRD_LINE.LINECD, PRD_LINE.EQMTP, PRD_LINE.EQMGROUP1
+    ) LINE_WORK
+      ON LINE_WORK.LINECD = LINE.LINECD  -- 같은 작업장
+     AND LINE_WORK.EQMTP = LINE.EQMTP  -- 같은 공정
+     AND LINE_WORK.EQMGROUP1 = LINE.EQMGROUP1  -- 같은 라인
+    LEFT JOIN MSTEQM_FAILGOAL_LINE
+      ON MSTEQM_FAILGOAL_LINE.SYEAR = LEFT($SDATE, 4)  -- 조회년도 라인 목표 (없으면 화면 기본 목표)
+     AND MSTEQM_FAILGOAL_LINE.LINECD = LINE.LINECD  -- 같은 작업장
+     AND MSTEQM_FAILGOAL_LINE.EQMTP = LINE.EQMTP  -- 같은 공정
+     AND MSTEQM_FAILGOAL_LINE.EQMGROUP1 = LINE.EQMGROUP1  -- 같은 라인
+    INNER JOIN MSTLINE
+      ON MSTLINE.LINECD = LINE.LINECD  -- 작업장 (작업장 콤보와 같은 2공장 사내 사용 작업장만)
+     AND MSTLINE.FACTORYCD = '07'  -- 2공장 작업장
+     AND MSTLINE.USEYN = 'Y'  -- 사용 작업장
+     AND MSTLINE.EDT = ''  -- 종료 안 된 작업장
+     AND MSTLINE.OSCCUSTCD = ''  -- 외주처 작업장 제외
+    ORDER BY LINE.LINECD, LINE.EQMTP, LINE.EQMGROUP1;
 
 -- *****************************************************************************
 END CASE;
