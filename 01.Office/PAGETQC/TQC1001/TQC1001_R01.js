@@ -62,7 +62,7 @@ ItsGrid.Event('grid1').onChanged = function (rowIndex, field) {
     const STDCHKTP = ItsGrid.GetValue('grid1', currentIndex, 'STDCHKTP');
     const STDRANGE = ItsGrid.GetValue('grid1', currentIndex, 'STDRANGE');
 
-    if (STDCHKTP === '01') {
+    if (STDCHKTP !== '02') {   // 2026-12-07 측정(02)이 아니면(육안·밀시트 등) OK/NG 판정이라 범위 없음
         ItsGrid.SetValue('grid1', currentIndex, 'STDRANGE', '');
     }
 }

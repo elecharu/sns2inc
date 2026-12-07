@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.PRD4001_S01(
 --         2026-12-02 신정수 키워드($KEYWORD) 조건: 관리번호(EONO) → 품목코드·품명·로트번호 포함 (LIST_COMLOT·INFO_COMLOT). 파라미터 변경 없음
 --         2026-12-03 신정수 LIST_COMLOT 창고 여러 개 선택 ($WARECD = '창고,창고', FIND_IN_SET). $WARECD VARCHAR(25) → VARCHAR(1000)
 --                    INFO_COMLOT 은 고른 줄의 창고 하나(그리드 값)라 그대로
+--         2026-12-07 신정수 LIST_COMLOT: 사용중(MSTWARE.USEYN = 'Y')이고 품목 공장과 같은 공장(MSTWARE.FACTORYCD) 창고 재고만. 파라미터 변경 없음
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -65,6 +66,10 @@ WHEN 'LIST_COMLOT' THEN
           GROUP BY WARECD, ITEMID
   ) AS LOT
           ON LOT.ITEMID = ITEM.ITEMID
+  INNER JOIN MSTWARE   -- 2026-12-07 사용중인 창고, 품목 공장과 같은 공장 창고만 (PRD4001_S02 와 같음)
+          ON MSTWARE.WARECD = LOT.WARECD
+         AND MSTWARE.USEYN = 'Y'
+         AND MSTWARE.FACTORYCD = SAFT.FACTORYCD
   WHERE ($FACTORYCD = '' OR SAFT.FACTORYCD LIKE CONCAT('%', $FACTORYCD, '%'))
     AND ($ITEMCG    = '' OR ITEM.ITEMCG    LIKE CONCAT('%', $ITEMCG, '%'))
     AND ($ITEMID    = '' OR ITEM.ITEMID    LIKE CONCAT('%', $ITEMID, '%'))

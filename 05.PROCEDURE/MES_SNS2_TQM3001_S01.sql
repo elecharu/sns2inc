@@ -6,19 +6,30 @@ PROCEDURE MES_SNS2.TQM3001_S01(
 --                  협력업체 + 품목(ITEMID) + 판정일자로 집계해 일자(1~31일)별 수량을 가로로 펼친다
 --          ) 협력업체 = 불량구분이 외주이고 판정 때 고른 외주처(TQMJUDGE.OSCCUSTCD)가 있으면 그 외주처,
 --            없으면 판정한 로트를 만든 외주실적(OSCRSTLOT → OSCRST.CUSTCD)의 거래처, 외주 로트가 아니면 불량구분 이름(1공장 등)
---          ) 목표(PPM)·주요 ISSUE 및 대책은 칸만 두고 빈 값 (2026-11-10 사용자 지시)
+--          ) 주요 ISSUE 및 대책은 월·협력업체·품목별로 자유 입력해 TQMBADISSUE 에 저장 (SAVE, 2026-12-07). 목표(PPM) 열은 삭제
 -- Create: 2026-11-10
 -- Modify: 2026-11-18 불량구분 외주는 판정 외주처(TQMJUDGE.OSCCUSTCD)명을 협력업체로 (사용자 지시)
 --         2026-12-01 신정수 불량구분 1공장(FAC1) 폐지 → 1공장은 외주(OSC) + 외주처 1공장 거래처 '20000000'.
 --                    1공장을 맨 앞에 두는 정렬을 FAC1 또는 외주처 '20000000' 으로 (1공장 거래처코드가 바뀌면 같이 고칠 것)
+--         2026-12-07 김영철 목표(PPM) 열(TARGETPPM) 삭제, 주요 ISSUE 및 대책 자유 입력·저장(SAVE, TQMBADISSUE 테이블 추가), LIST 에 CUSTCD 추가
+--                           (파라미터 $CUSTCD_LIST·$ITEMID_LIST·$ISSUE_LIST 3개 추가)
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),       -- 조회월 (YYYY-MM)
+  IN $CUSTCD_LIST MEDIUMTEXT,   -- 저장할 줄의 협력업체 목록 (SAVE)
+  IN $ITEMID_LIST MEDIUMTEXT,   -- 저장할 줄의 품목ID 목록 (SAVE)
+  IN $ISSUE_LIST MEDIUMTEXT,    -- 저장할 줄의 주요 ISSUE 및 대책 목록 (SAVE)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
   DECLARE _$MSDATE VARCHAR(10);   -- 조회월 1일
   DECLARE _$MEDATE VARCHAR(10);   -- 조회월 말일
+  DECLARE _$CUSTCD_LIST MEDIUMTEXT;
+  DECLARE _$ITEMID_LIST MEDIUMTEXT;
+  DECLARE _$ISSUE_LIST MEDIUMTEXT;
+  DECLARE _$CUSTCD VARCHAR(100);
+  DECLARE _$ITEMID VARCHAR(100);
+  DECLARE _$ISSUE VARCHAR(1000);
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -37,7 +48,7 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
     , CAST(JUDGE_BAD.ITEMID AS CHAR) AS ITEMID
     , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
     , IFNULL(MSTITEM.ITEMNM, '') AS ITEMNM
-    , NULL AS TARGETPPM  -- 목표(PPM): 칸만, 값 없음
+    , JUDGE_BAD.CUSTCD
     , NULLIF(SUM(IF(DAY(JUDGE_BAD.JUDGEDATE) = 1, JUDGE_BAD.JUDGEQTY, 0)), 0) AS D01
     , NULLIF(SUM(IF(DAY(JUDGE_BAD.JUDGEDATE) = 2, JUDGE_BAD.JUDGEQTY, 0)), 0) AS D02
     , NULLIF(SUM(IF(DAY(JUDGE_BAD.JUDGEDATE) = 3, JUDGE_BAD.JUDGEQTY, 0)), 0) AS D03
@@ -70,7 +81,7 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
     , NULLIF(SUM(IF(DAY(JUDGE_BAD.JUDGEDATE) = 30, JUDGE_BAD.JUDGEQTY, 0)), 0) AS D30
     , NULLIF(SUM(IF(DAY(JUDGE_BAD.JUDGEDATE) = 31, JUDGE_BAD.JUDGEQTY, 0)), 0) AS D31
     , SUM(JUDGE_BAD.JUDGEQTY) AS TOTQTY
-    , '' AS ISSUE        -- 주요 ISSUE 및 대책: 칸만, 빈 값
+    , IFNULL(MAX(TQMBADISSUE.ISSUE), '') AS ISSUE   -- 주요 ISSUE 및 대책 (자유 입력, SAVE)
   FROM (
          -- 조회월 불량 판정 (1공장·외주) + 협력업체
          SELECT
@@ -79,6 +90,11 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
            , TQMJUDGE.JUDGEQTY
            , TQMJUDGE.JUDGEBADTP
            , IF(TQMJUDGE.JUDGEBADTP = 'FAC1' OR TQMJUDGE.OSCCUSTCD = '20000000', 'Y', 'N') AS FAC1YN  -- 1공장 (맨 앞 정렬용)
+           , CASE   -- 협력업체 코드 (클레임 귀책처 TQMCLAIM.CUSTCD 와 같은 기준)
+               WHEN TQMJUDGE.JUDGEBADTP = 'OSC' AND TQMJUDGE.OSCCUSTCD <> '' THEN TQMJUDGE.OSCCUSTCD
+               WHEN IFNULL(LOT_OSC.CUSTCD, '') <> '' THEN LOT_OSC.CUSTCD
+               ELSE TQMJUDGE.JUDGEBADTP
+             END AS CUSTCD
            , CASE
                WHEN TQMJUDGE.JUDGEBADTP = 'OSC' AND TQMJUDGE.OSCCUSTCD <> ''
                  THEN IFNULL(OSCCUST.CUSTNM, TQMJUDGE.OSCCUSTCD)                 -- 판정 때 고른 외주처
@@ -108,9 +124,56 @@ WHEN 'LIST' THEN  -- 협력업체·품목별 일자 불량수량
        ) AS JUDGE_BAD
   LEFT JOIN MSTITEM
     ON MSTITEM.ITEMID = JUDGE_BAD.ITEMID
-  GROUP BY JUDGE_BAD.CUSTNM, JUDGE_BAD.ITEMID, MSTITEM.ITEMCD, MSTITEM.ITEMNM
+  LEFT JOIN TQMBADISSUE
+    ON TQMBADISSUE.ISSUEMONTH = LEFT($SMONTH, 7)
+   AND TQMBADISSUE.CUSTCD = JUDGE_BAD.CUSTCD
+   AND TQMBADISSUE.ITEMID = JUDGE_BAD.ITEMID
+  GROUP BY JUDGE_BAD.CUSTCD, JUDGE_BAD.CUSTNM, JUDGE_BAD.ITEMID, MSTITEM.ITEMCD, MSTITEM.ITEMNM
   ORDER BY MIN(IF(JUDGE_BAD.FAC1YN = 'Y', 0, 1)), JUDGE_BAD.CUSTNM, MSTITEM.ITEMCD
   ;
+
+-- ****************************************************************************
+WHEN 'SAVE' THEN  -- 주요 ISSUE 및 대책 저장 (조회월 × 협력업체 × 품목, 빈 글자면 지움)
+
+  IF $SMONTH = '' THEN
+    CALL COMERR('조회월을 입력하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($CUSTCD_LIST, '') = '' THEN
+    CALL COMERR('저장할 내용이 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  SET _$CUSTCD_LIST = $CUSTCD_LIST;
+  SET _$ITEMID_LIST = $ITEMID_LIST;
+  SET _$ISSUE_LIST = $ISSUE_LIST;
+
+  WHILE LENGTH(CONCAT(_$CUSTCD_LIST, _$ITEMID_LIST, _$ISSUE_LIST)) > 0 DO
+    CALL COMSPLIT(_$CUSTCD_LIST, _$CUSTCD);
+    CALL COMSPLIT(_$ITEMID_LIST, _$ITEMID);
+    CALL COMSPLIT(_$ISSUE_LIST, _$ISSUE);
+
+    IF IFNULL(_$CUSTCD, '') = '' OR IFNULL(_$ITEMID, '') = '' THEN
+      CALL COMERR('협력업체 또는 품목이 없는 줄이 있습니다. 다시 조회하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF TRIM(IFNULL(_$ISSUE, '')) = '' THEN
+      DELETE FROM TQMBADISSUE
+        WHERE TQMBADISSUE.ISSUEMONTH = LEFT($SMONTH, 7)
+          AND TQMBADISSUE.CUSTCD = _$CUSTCD
+          AND TQMBADISSUE.ITEMID = CAST(_$ITEMID AS UNSIGNED);
+    ELSE
+      INSERT INTO TQMBADISSUE (ISSUEMONTH, CUSTCD, ITEMID, ISSUE, RTIME, REMP, RPRG)
+      VALUES (LEFT($SMONTH, 7), _$CUSTCD, CAST(_$ITEMID AS UNSIGNED), _$ISSUE, CALLTIME(), CALLEMP(), CALLPRG())
+      ON DUPLICATE KEY UPDATE
+          ISSUE = _$ISSUE
+        , MTIME = CALLTIME()
+        , MEMP = CALLEMP()
+        , MPRG = CALLPRG();
+    END IF;
+  END WHILE;
 
 -- ****************************************************************************
 END CASE;

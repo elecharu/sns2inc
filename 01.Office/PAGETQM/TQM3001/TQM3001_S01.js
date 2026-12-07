@@ -3,7 +3,7 @@
 /* 페이지 로드 */
 ItsPage.Load = function () {
     // 협력업체 + 품목별 일자(1~31일) 불량수량. 맨 아래 합계는 그리드 소계
-    // 목표(PPM)·주요 ISSUE 및 대책은 칸만 두고 값 없음
+    // 주요 ISSUE 및 대책은 자유 입력 후 [저장] (2026-12-07, 목표(PPM) 열 삭제)
     var dayColumns = [];
     for (var day = 1; day <= 31; day++) {
         var field = 'D' + (day < 10 ? '0' : '') + day;
@@ -15,10 +15,10 @@ ItsPage.Load = function () {
         column.create('품목ID', 'ITEMID', { width: 70, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 120 }),
         column.create('품명', 'ITEMNM', { width: 200 }),
-        column.create('목표(PPM)', 'TARGETPPM', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.band('협력업체 불량 현황', {}, dayColumns),
         column.create('합계', 'TOTQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),
-        column.create('주요 ISSUE 및 대책', 'ISSUE', { width: 250 }),
+        column.create('주요 ISSUE 및 대책', 'ISSUE', { width: 250, readOnly: false }),   // 2026-12-07 자유 입력 (월·협력업체·품목별 저장)
+        column.create('협력업체코드', 'CUSTCD', { width: 80, hidden: true }),
         column.split()
     ]);
     // 밴드(제목줄 병합)와 협력업체 셀 병합을 같이 쓰려고 wijmo 병합을 직접 All 로 둔다 (PRD2001_S02 와 같은 이유).
@@ -73,4 +73,33 @@ ItsButton.EventSearch = function () {
     ItsGrid.SetStore('grid1', maria.store);
     ItsGrid.Get('grid1').autoSizeColumns();   // 조회한 내용에 맞춰 컬럼 너비 맞춤
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+};
+
+/* [저장] → 주요 ISSUE 및 대책 저장 (조회월 × 협력업체 × 품목, 비우면 지움) */
+ItsButton.Event('btn_SAVE').onClick = function () {
+    ItsGrid.FinishEditing('grid1');
+
+    if (ItsGrid.Length('grid1') == 0) {
+        ItsMsg.Alert('저장할 내용이 없습니다. 먼저 조회하십시오.');
+        return;
+    }
+
+    var maria = new ItsMaria('TQM3001_S01', 'SAVE');
+    maria.AddPanel('sdiv1');
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        var row = ItsGrid.GetRowData('grid1', i);
+        maria.AddList('CUSTCD_LIST', row.CUSTCD);
+        maria.AddList('ITEMID_LIST', row.ITEMID);
+        // 목록 구분 글자(┃ »)와 줄바꿈은 공백으로
+        maria.AddList('ISSUE_LIST', $.trim(String(row.ISSUE || '').replace(/[┃»\r\n]/g, ' ')));
+    }
+
+    ItsMsg.Confirm('저장하시겠습니까?', function () {
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+        ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete(ItsGrid.Length('grid1')));
+    });
 };

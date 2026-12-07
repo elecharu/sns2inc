@@ -94,7 +94,7 @@ ItsPage.Load = function () {
             return;
         }
         col.isRequired = false;   // 빈칸으로 되돌릴 수 있게
-        col.dataMap = ItsGrid.GetValue('grid2', e.row, 'STDCHKTP') == '01' ? OKNG_MAP : null;
+        col.dataMap = ItsGrid.GetValue('grid2', e.row, 'STDCHKTP') != '02' ? OKNG_MAP : null;   // 2026-12-07 측정(02)이 아니면 육안·밀시트 등 모두 OK/NG
     });
     grid2.cellEditEnded.addHandler(function (s, e) {
         var col = s.columns[e.col];
@@ -372,8 +372,8 @@ JUDGE_ROW = function (row, setJudge) {
         if (setJudge)
             ItsGrid.SetValue('grid2', row, 'JUDGE', hasNg ? 'N' : (hasValue ? 'Y' : ''));
     }
-    // 육안검사(01): 측정치 칸은 OK/NG, NG 가 하나라도 있으면 불합격, OK 만 있으면 합격, 값이 없으면 빈칸 (NG 칸은 빨간 글자)
-    else if (ItsGrid.GetValue('grid2', row, 'STDCHKTP') == '01') {
+    // 측정이 아닌 검사(육안 01, 밀시트 03 등): 측정치 칸은 OK/NG, NG 가 하나라도 있으면 불합격, OK 만 있으면 합격, 값이 없으면 빈칸 (NG 칸은 빨간 글자)
+    else {   // 2026-12-07 육안(01)만이 아니라 측정(02) 외 전부
         var hasOk = false, hasNgEye = false;
         for (var x = 0; x < X_FIELDS.length; x++) {
             var EYE = String(ItsGrid.GetValue('grid2', row, X_FIELDS[x]) == null ? '' : ItsGrid.GetValue('grid2', row, X_FIELDS[x])).trim().toUpperCase();

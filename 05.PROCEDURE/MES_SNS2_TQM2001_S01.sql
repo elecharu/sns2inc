@@ -17,6 +17,9 @@ PROCEDURE MES_SNS2.TQM2001_S01(
 --         2026-12-02 김영철 LIST 에 상태(STATUSNM)·현재창고(NOWWARENM)·확정일자·확정자·행 색 추가, CONFIRM·CANCEL_CONFIRM 추가
 --                           (파라미터 $JUDGEKEY_LIST·$CONFIRMDATE·$EMPCD_CONFIRM 추가)
 --         2026-12-03 김영철 CONFIRM: 폐기창고 이동 후 ERP 창고이동(WORK_50, MOV_BC LE300200 / ENT_BC LE920500) 송신 추가 (기타출고보다 먼저). 파라미터 변경 없음
+--         2026-12-07 김영철 CANCEL_JUDGE(판정삭제) 추가: 후처리 전 판정만, 이동 재고를 불량창고로 되돌리고 판정이력 삭제(미판정수량 복원),
+--                           확정된 판정·클레임 등록된 귀책처·월·ERP 마감 일자는 막고 폐기 기타출고는 ERP D. 파라미터 변경 없음
+--         2026-12-07 김영철 LIST 에 입고창고(INWARENM)·외주처코드(OSCCUSTCD)·거래처명(OSCCUSTNM) 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),          -- 판정일자 시작
   IN $EDATE VARCHAR(10),          -- 판정일자 종료
@@ -40,6 +43,14 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$GROUPKEY VARCHAR(100);
   DECLARE _$ETCOUTKEY VARCHAR(100);
   DECLARE _$CONFGROUPKEY VARCHAR(100);
+  DECLARE _$WARECD VARCHAR(100);
+  DECLARE _$JUDGEDATE VARCHAR(10);
+  DECLARE _$JUDGETP VARCHAR(100);
+  DECLARE _$JUDGEBADTP VARCHAR(100);
+  DECLARE _$PROCYN VARCHAR(1);
+  DECLARE _$CONFIRMDATE VARCHAR(10);
+  DECLARE _$CUSTCD VARCHAR(100);
+  DECLARE _$MOVEWARE VARCHAR(100);
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -81,6 +92,18 @@ WHEN 'LIST' THEN  -- 부적합 판정이력
                                   WHEN TQMJUDGE.JUDGETP = 'BAD' AND TQMJUDGE.JUDGEBADTP = 'FAC2' THEN '04U001_N'
                                   ELSE ''
                                 END), '') AS NOWWARENM
+    -- 2026-12-07 입고창고(판정 때 이동한 창고, 이동 없으면 빈칸)·외주처코드·거래처명(외주처명). 출고창고는 판정창고(WARENM)
+    , IFNULL((SELECT W.WARENM
+                FROM MSTWARE AS W
+               WHERE W.WARECD = CASE
+                                  WHEN TQMJUDGE.PROCYN = 'N' THEN ''
+                                  WHEN TQMJUDGE.JUDGETP = 'GOOD' THEN IF(TQMJUDGE.WARECD = '04S230_N', '04S200_N', '04S131_N')
+                                  WHEN TQMJUDGE.JUDGETP = 'BAD' AND TQMJUDGE.JUDGEBADTP = 'OSC' THEN '04U030_N'
+                                  WHEN TQMJUDGE.JUDGETP = 'BAD' AND TQMJUDGE.JUDGEBADTP = 'FAC2' THEN '04U001_N'
+                                  ELSE ''
+                                END), '') AS INWARENM
+    , IFNULL(TQMJUDGE.OSCCUSTCD, '') AS OSCCUSTCD
+    , IFNULL(MSTCUST.CUSTNM, '') AS OSCCUSTNM
     , TQMJUDGE.CONFIRMDATE
     , IFNULL(MSTEMP_CONF.EMPNM, '') AS EMPNM_CONFIRM
     , IF(TQMJUDGE.CONFIRMDATE <> '', 'Y', 'N') AS CONFIRMYN
@@ -106,6 +129,8 @@ WHEN 'LIST' THEN  -- 부적합 판정이력
     ON MSTEMP.EMPCD = TQMJUDGE.EMPCD
   LEFT JOIN MSTEMP AS MSTEMP_CONF
     ON MSTEMP_CONF.EMPCD = TQMJUDGE.EMPCD_CONFIRM
+  LEFT JOIN MSTCUST
+    ON MSTCUST.CUSTCD = TQMJUDGE.OSCCUSTCD
   WHERE TQMJUDGE.JUDGEDATE BETWEEN $SDATE AND $EDATE
     AND ($JUDGETP = '' OR TQMJUDGE.JUDGETP = $JUDGETP)
     AND ($PROCYN = '' OR TQMJUDGE.PROCYN = $PROCYN)
@@ -288,6 +313,119 @@ WHEN 'CANCEL_CONFIRM' THEN  -- 확정취소 : 기타출고(ERP D)·폐기창고 
         , MEMP = CALLEMP()
         , MPRG = CALLPRG()
       WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+  END WHILE;
+
+-- ****************************************************************************
+WHEN 'CANCEL_JUDGE' THEN  -- 판정삭제(판정 취소) : 후처리 전 판정만. 판정 때 옮긴 재고를 불량창고로 되돌리고 판정이력을 지운다 → 미판정수량 복원
+                          -- 불량조회(TQM3001_S01)·로트추적(LOT2001_S01)은 TQMJUDGE 를 바로 읽으므로 따로 처리할 것이 없다
+                          -- 클레임(TQM3001_R01)은 귀책처×발생월 클레임이 등록돼 있으면 막는다. ERP 기타출고(불량폐기)는 D 로 취소(마감 일자면 막힘)
+
+  IF IFNULL($JUDGEKEY_LIST, '') = '' THEN
+    CALL COMERR('삭제할 판정을 체크하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 1. 먼저 전부 확인 (쓰기 전에)
+  SET _$KEY_LIST = $JUDGEKEY_LIST;
+
+  WHILE LENGTH(_$KEY_LIST) > 0 DO
+    CALL COMSPLIT(_$KEY_LIST, _$JUDGEKEY);
+
+    IF NOT EXISTS (SELECT 1 FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY) THEN
+      CALL COMERR(CONCAT('판정이력이 없습니다. 다시 조회하세요.', '\n- 판정키: ', _$JUDGEKEY));
+      LEAVE PROC;
+    END IF;
+
+    SELECT TQMJUDGE.LOTKEY, TQMJUDGE.WARECD, TQMJUDGE.JUDGEDATE, TQMJUDGE.JUDGETP, TQMJUDGE.JUDGEBADTP
+         , TQMJUDGE.PROCYN, TQMJUDGE.GROUPKEY, TQMJUDGE.JUDGEQTY, TQMJUDGE.CONFIRMDATE
+         , IF(TQMJUDGE.JUDGEBADTP = 'OSC' AND IFNULL(TQMJUDGE.OSCCUSTCD, '') <> '', TQMJUDGE.OSCCUSTCD
+             , IFNULL((SELECT MAX(OSCRST.CUSTCD)
+                         FROM OSCRSTLOT
+                         INNER JOIN OSCRST ON OSCRST.OSCRSTKEY = OSCRSTLOT.OSCRSTKEY
+                        WHERE OSCRSTLOT.LOTKEY = TQMJUDGE.LOTKEY), TQMJUDGE.JUDGEBADTP))
+      INTO _$LOTKEY, _$WARECD, _$JUDGEDATE, _$JUDGETP, _$JUDGEBADTP, _$PROCYN, _$GROUPKEY, _$QTY, _$CONFIRMDATE, _$CUSTCD
+      FROM TQMJUDGE
+      WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+
+    -- 후처리 전 판정인가 : 판정 때 이동한 그대로(양품·불량-2공장·불량-외주) 이거나 아직 이동·후처리 안 한 판정
+    IF _$PROCYN = 'Y' AND (IFNULL(_$GROUPKEY, '') = ''
+                           OR NOT (_$JUDGETP = 'GOOD' OR (_$JUDGETP = 'BAD' AND _$JUDGEBADTP IN ('OSC', 'FAC2')))) THEN
+      CALL COMERR(CONCAT('다른 화면에서 후처리된 판정은 삭제할 수 없습니다.', '\n- 판정일자: ', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF IFNULL(_$CONFIRMDATE, '') <> '' THEN
+      CALL COMERR(CONCAT('확정된 판정입니다. 확정취소를 먼저 하세요.', '\n- 판정일자: ', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    -- 클레임이 등록된 귀책처·발생월이면 막는다 (클레임 수량이 어긋남)
+    IF _$JUDGETP = 'BAD' AND _$JUDGEBADTP IN ('FAC1', 'OSC')
+       AND EXISTS (SELECT 1 FROM TQMCLAIM WHERE TQMCLAIM.CLAIMMONTH = LEFT(_$JUDGEDATE, 7) AND TQMCLAIM.CUSTCD = _$CUSTCD) THEN
+      CALL COMERR(CONCAT('이미 클레임이 등록된 판정입니다. 협력사 클레임등록(TQM3001_R01)을 먼저 확인하세요.'
+                        , '\n- 판정일자: ', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    -- 이동한 재고가 그대로 있어야 되돌릴 수 있다 (폐기는 기타출고를 되돌린 뒤 복원되므로 제외)
+    IF _$PROCYN = 'Y' AND NOT (_$JUDGETP = 'BAD' AND _$JUDGEBADTP = 'FAC2') THEN
+      SET _$MOVEWARE = IF(_$JUDGETP = 'GOOD', IF(_$WARECD = '04S230_N', '04S200_N', '04S131_N'), '04U030_N');   -- 판정 때 이동한 창고
+      SET _$LOTQTY = IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$MOVEWARE), 0);
+
+      IF _$LOTQTY < _$QTY THEN
+        CALL COMERR(CONCAT('이동한 재고가 판정수량보다 적어 되돌릴 수 없습니다. 이미 사용·이동되었을 수 있습니다.'
+                          , '\n- 로트번호: ', _$LOTKEY
+                          , '\n- 이동창고 재고: ', FORMAT(_$LOTQTY, 0)
+                          , '\n- 판정수량: ', FORMAT(_$QTY, 0)));
+        LEAVE PROC;
+      END IF;
+    END IF;
+  END WHILE;
+
+  -- 2. 되돌림
+  SET _$KEY_LIST = $JUDGEKEY_LIST;
+
+  WHILE LENGTH(_$KEY_LIST) > 0 DO
+    CALL COMSPLIT(_$KEY_LIST, _$JUDGEKEY);
+
+    SELECT TQMJUDGE.PROCYN, TQMJUDGE.GROUPKEY, TQMJUDGE.ETCOUTKEY
+      INTO _$PROCYN, _$GROUPKEY, _$ETCOUTKEY
+      FROM TQMJUDGE
+      WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+
+    -- 2-1. 폐기 기타출고 취소 : ERP 에 I 를 보낸 건만 D, 출고이력 삭제, 폐기창고 재고 복원
+    IF IFNULL(_$ETCOUTKEY, '') <> '' THEN
+      IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE ETCNO = CONCAT('2MES', _$ETCOUTKEY) AND IF_TYPE = 'I') THEN
+        CALL IO_ERP_INTERFACE('ETC_OUT', _$ETCOUTKEY, 'D');
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+      END IF;
+
+      UPDATE COMLOT
+        INNER JOIN COMOUTLOT ON COMOUTLOT.LOTKEY = COMLOT.LOTKEY AND COMOUTLOT.WARECD = COMLOT.WARECD
+         SET COMLOT.LOTQTY = COMLOT.LOTQTY + COMOUTLOT.OUTQTY
+           , COMLOT.MTIME = CALLTIME()
+           , COMLOT.MEMP = CALLEMP()
+           , COMLOT.MPRG = CALLPRG()
+       WHERE COMOUTLOT.OUTKEY = _$ETCOUTKEY;
+
+      DELETE FROM COMOUTLOT WHERE COMOUTLOT.OUTKEY = _$ETCOUTKEY;
+      DELETE FROM COMOUT WHERE COMOUT.OUTKEY = _$ETCOUTKEY;
+    END IF;
+
+    -- 2-2. 판정 때 한 창고이동 되돌림 (이동창고 → 불량창고)
+    IF _$PROCYN = 'Y' AND IFNULL(_$GROUPKEY, '') <> '' THEN
+      CALL IO_MOVELOT_WARE_DEL(CONCAT(_$GROUPKEY, '»'));
+
+      IF IFNULL(@ERRMSG, '') <> '' THEN
+        LEAVE PROC;
+      END IF;
+    END IF;
+
+    -- 2-3. 판정이력 삭제 (불량창고 재고가 돌아오고 이력이 없어져 판정등록 화면의 미판정수량이 복원된다)
+    DELETE FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
   END WHILE;
 
 -- ****************************************************************************

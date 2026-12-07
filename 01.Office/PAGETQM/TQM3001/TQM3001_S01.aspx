@@ -12,6 +12,8 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <Its:month runat="server" Label="조회월" ID="mon_SMONTH" Field="SMONTH" />
+        <%-- 2026-12-07 주요 ISSUE 및 대책 자유 입력 후 저장 --%>
+        <Its:button runat="server" Label="저장" ID="btn_SAVE" MarginLeft="20" BackColor="CustomButton2" />
     </Its:div>
 </asp:Content>
 

@@ -234,6 +234,7 @@ ItsGrid.Event('grid3').onSelect = function (rowIndex) {
 //   글자                                   범위(STDRANGE)   기준값 / 오차(-) / 오차(+)     판정범위
 //   82 ±0.05  (82+-0.05)                   06 ~             82 / -0.05 / 0.05              81.95 ~ 82.05
 //   82 +0.086/+0.051 (위·아래 공차, 부호)  06 ~             82 / 0.051 / 0.086             82.051 ~ 82.086
+//   2 0/-0.1  (2 +0/-0.1, 한쪽 부호 생략)  06 ~             2 / -0.1 / 0                   1.9 ~ 2
 //   81.9~82.1                              06 ~             81.9 / 0 / 0.2                 81.9 ~ 82.1
 //   2.5 이하 / 2.5 최대 / ≤2.5 / MAX 2.5   01 최대          2.5                            2.5 이하
 //   2.5 이내                               04 이내          2.5                            2.5 이하
@@ -325,6 +326,23 @@ function JUDGE_PARSE(text) {
         r.STDRANGE = '06'; r.STDVAL = _fix(m[1], dec);
         r.STDMINUS = _fix(Math.min(a, b), dec); r.STDPLUS = _fix(Math.max(a, b), dec);
         return r;
+    }
+
+    // 2026-12-07 기준 위공차/아래공차 에서 한쪽 부호 생략 (예: 2 0/-0.1 → 2 +0/-0.1, 공백으로 기준값과 구분)
+    //   부호 있는 쪽의 반대 부호로 보고, 둘 다 부호가 없으면 해석 안 함
+    var ts = s.replace(/,/g, '').replace(/[＋]/g, '+').replace(/[－−–—]/g, '-').replace(/[Ø⌀Φφ∅]/g, 'ø');
+    m = ts.match(new RegExp('^[^\\d\\-]*' + N + '\\s+([+\\-]?\\d+(?:\\.\\d+)?)\\s*/\\s*([+\\-]?\\d+(?:\\.\\d+)?)'));
+    if (m) {
+        var sg1 = /^[+\-]/.test(m[2]), sg2 = /^[+\-]/.test(m[3]);
+        if (sg1 != sg2) {
+            var t1 = parseFloat(m[2]), t2 = parseFloat(m[3]);
+            if (!sg1) t1 = (t2 < 0 ? 1 : -1) * Math.abs(t1);   // 부호 없는 쪽
+            else t2 = (t1 < 0 ? 1 : -1) * Math.abs(t2);
+            dec = Math.max(_decimals(m[1]), _decimals(m[2].replace(/^[+\-]/, '')), _decimals(m[3].replace(/^[+\-]/, '')));
+            r.STDRANGE = '06'; r.STDVAL = _fix(m[1], dec);
+            r.STDMINUS = _fix(Math.min(t1, t2), dec); r.STDPLUS = _fix(Math.max(t1, t2), dec);
+            return r;
+        }
     }
 
     // 하한 ~ 상한
@@ -555,7 +573,7 @@ ItsButton.Event('btn_ADDSTD').onClick = function () {
 
             ItsGrid.SetValue('grid4', indx, 'SAMPLESIZE', 1);
 
-            if (newSTDCHKTP == '01') {
+            if (newSTDCHKTP != '02') {   // 2026-12-07 측정(02) 외(육안·밀시트 등)는 OK/NG 판정이라 기준값·공차 0
                 ItsGrid.SetValue('grid4', indx, 'STDVAL', 0);
                 ItsGrid.SetValue('grid4', indx, 'STDMINUS', 0);
                 ItsGrid.SetValue('grid4', indx, 'STDPLUS', 0);
