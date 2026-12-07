@@ -113,42 +113,6 @@ ItsPop.Event('pop1').onCancelBtnClick = function () {
     ItsPop.Close('pop1');
 };
 
-/* [판정삭제] → 체크한 판정 삭제 (2026-12-07). 후처리 전 판정만: 판정 때 옮긴 재고를 불량창고로 되돌리고 판정이력을 지워 미판정수량을 복원한다
-   확정된 판정·클레임 등록된 귀책처·월·ERP 마감 일자는 프로시저가 막는다. 불량조회·로트추적은 판정이력을 바로 읽으므로 따로 처리하지 않는다 */
-ItsButton.Event('btn_JUDGEDEL').onClick = function () {
-    var cnt = 0;
-    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-        if (!ItsGrid.IsChecked('grid1', i)) continue;
-
-        var row = ItsGrid.GetRowData('grid1', i);
-        if (row.CONFIRMYN == 'Y') {
-            ItsMsg.Alert('[' + row.JUDGEDATE + ' ' + row.LOTKEY + '] 확정된 판정입니다. 확정취소를 먼저 하세요.');
-            return;
-        }
-        cnt++;
-    }
-    if (cnt == 0) {
-        ItsMsg.Alert('삭제할 판정을 체크하십시오.');
-        return;
-    }
-
-    ItsMsg.Confirm(cnt + '건 판정을 삭제하시겠습니까?\n(옮긴 재고는 불량창고로 되돌아가고 미판정수량이 복원됩니다.)', function () {
-        var maria = new ItsMaria('TQM2001_S01', 'CANCEL_JUDGE');
-        for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-            if (ItsGrid.IsChecked('grid1', i)) {
-                maria.AddList('JUDGEKEY_LIST', ItsGrid.GetValue('grid1', i, 'JUDGEKEY'));
-            }
-        }
-        maria.CallProc();
-        if (maria.isError) {
-            maria.ShowErrMsg();
-            return;
-        }
-        ItsMsg.Toast('판정이 삭제 되었습니다.');
-        ItsButton.EventSearch();
-    });
-};
-
 /* [확정취소] → 체크한 확정 판정을 되돌림 (기타출고 ERP D 송신, 폐기창고 이동 취소. ERP 마감 일자면 불가) */
 ItsButton.Event('btn_CANCEL').onClick = function () {
     var cnt = 0;

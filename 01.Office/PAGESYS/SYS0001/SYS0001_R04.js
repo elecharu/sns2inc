@@ -10,6 +10,8 @@ ItsPage.Load = function () {
         column.create('거래처코드', 'CUSTCD', { width: 100, columnType: enumColumnTypes.find, gpcd: 'CUSTCD', readOnly: false }),
         column.create('거래처명', 'CUSTNM', { width: 100}),
         column.create('잠금여부', 'LOCKYN', { width: 100, columnType: enumColumnTypes.check, readOnly: false }),
+        // 2026-12-07 부적합판정 후처리 완료 건 삭제 권한자 (TQM2001_R01). 체크 후 저장
+        column.create('판정삭제권한', 'JUDGEDELYN', { width: 100, columnType: enumColumnTypes.check, readOnly: false }),
         column.create('비밀번호변경', 'CHANGEPW', { width: 110, columnType: enumColumnTypes.button, iconCls: 'fa-edit' }),
         //column.create('언어', 'LANGUAGE', { width: 120, columnType: enumColumnTypes.combo, gpcd: 'LANGUAGE', readOnly: false }),
         column.create('비고', 'REMARK', { width: 300, readOnly: false }),
@@ -30,6 +32,7 @@ ItsButton.EventSearch = function () {
         return;
     }
 
+    maria.store.YnToBool('JUDGEDELYN');
     ItsGrid.SetStore('grid1', maria.store.YnToBool('LOCKYN'));
 
     var cnt = maria.store.Length();        // 조회건수

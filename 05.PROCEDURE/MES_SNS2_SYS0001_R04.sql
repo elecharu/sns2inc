@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.SYS0001_R04(
 -- *****************************************************************************
 -- Comment: 사용자관리
 -- Create: 2025-03-27 이대규
+-- Modify: 2026-12-07 김영철 사용자별 부적합판정 후처리 삭제 권한(JUDGEDELYN) 조회·저장 추가 (TQM2001_R01 DELETE_JUDGE 가 확인, $JUDGEDELYN 파라미터 추가)
 -- *****************************************************************************
  IN $USERID VARCHAR(20), -- 로그인ID
  IN $PASSWORD VARCHAR(100), -- 비밀번호
@@ -13,6 +14,7 @@ PROCEDURE MES_SNS2.SYS0001_R04(
  IN $AUTCD VARCHAR(10), -- 권한코드
  IN $LANGUAGE VARCHAR(20),
  IN $REMARK VARCHAR(1000), -- 비고
+ IN $JUDGEDELYN VARCHAR(1), -- 부적합판정 후처리 삭제 권한
 -- *****************************************************************************
  IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -32,10 +34,11 @@ WHEN 'LIST_SYSUSER' THEN
     SYSUSER.EMPCD, 
     SYSUSER.CUSTCD,
     IFNULL(MSTCUST.CUSTNM, '') AS CUSTNM,
-    SYSUSER.LOCKYN, 
-    SYSUSER.AUTCD, 
+    SYSUSER.LOCKYN,
+    SYSUSER.AUTCD,
     SYSUSER.REMARK,
-    SYSUSER.LANGUAGE
+    SYSUSER.LANGUAGE,
+    SYSUSER.JUDGEDELYN
   FROM SYSUSER
   LEFT JOIN MSTEMP ON MSTEMP.EMPCD = SYSUSER.EMPCD
   LEFT JOIN MSTCUST
@@ -116,7 +119,8 @@ WHEN 'UP_SYSUSER' THEN
     SYSUSER.LOCKYN = $LOCKYN, 
     SYSUSER.CUSTCD = $CUSTCD,
 --     SYSUSER.AUTCD = $AUTCD, 
-    SYSUSER.LANGUAGE = $LANGUAGE, 
+    SYSUSER.LANGUAGE = $LANGUAGE,
+    SYSUSER.JUDGEDELYN = IF($JUDGEDELYN = 'Y', 'Y', 'N'),
     SYSUSER.REMARK = $REMARK
     WHERE SYSUSER.USERID = $USERID;
 

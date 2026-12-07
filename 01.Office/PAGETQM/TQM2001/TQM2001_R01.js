@@ -298,8 +298,50 @@ function PrintMove(JUDGEKEYS) {
 }
 
 /* 삭제: 체크된 판정 삭제 (아직 저장 안 한 줄은 다시 조회하면 사라진다) */
+/* 후처리 완료 판정(2026-12-07): 삭제 권한자(시스템관리 > 사용자ID관리 판정삭제권한)만, 삭제 사유 필수 → 사유 팝업
+   재고(창고이동)는 불량창고로 되돌리고 폐기 기타출고는 ERP D 로 취소, ERP 마감된 판정일자·확정된 판정·클레임 등록된 건은 프로시저가 막는다 */
 ItsButton.EventDelete = function () {
+    var DELCNT = 0, PROCCNT = 0;
+    for (var i = 0; i < ItsGrid.Length('grid2'); i++) {
+        if (ItsGrid.IsChecked('grid2', i) && ItsGrid.GetValue('grid2', i, 'JUDGEKEY') != '') {
+            DELCNT++;
+            if (ItsGrid.GetValue('grid2', i, 'PROCYN') == true) PROCCNT++;
+        }
+    }
+
+    if (DELCNT == 0) {
+        ItsMsg.Alert('삭제할 판정을 선택하세요.');
+        return;
+    }
+
+    // 후처리 완료 건이 하나라도 있으면 삭제 사유를 받는다
+    if (PROCCNT > 0) {
+        ItsPage.InitData('pdiv1');
+        $('#pop1').height(170);   // Type="add" 팝업은 열 때마다 45px 씩 커지는 라이브러리 버그가 있어 되돌림
+        ItsPop.Open('pop1');
+        return;
+    }
+
+    DeleteJudge('');
+};
+
+ItsPop.Event('pop1').onAddBtnClick = function () {
+    var REASON = ItsHelper.ToString(ItsText.GetValue('pop1_txt_DELREASON')).trim();
+    if (REASON == '') {
+        ItsMsg.Alert('삭제 사유를 입력하세요.');
+        return;
+    }
+    DeleteJudge(REASON);
+};
+
+ItsPop.Event('pop1').onCancelBtnClick = function () {
+    ItsPop.Close('pop1');
+};
+
+/* 체크한 판정 삭제 (REASON 은 후처리 완료 건이 있을 때만) */
+function DeleteJudge(REASON) {
     var maria = new ItsMaria('TQM2001_R01', 'DELETE_JUDGE');
+    maria.AddParam('DELREASON', REASON);
 
     var DELCNT = 0;
     for (var i = 0; i < ItsGrid.Length('grid2'); i++) {
@@ -309,18 +351,17 @@ ItsButton.EventDelete = function () {
         }
     }
 
-    if (DELCNT == 0) {
-        ItsMsg.Alert('삭제할 판정을 선택하세요.');
-        return;
-    }
+    var msg = REASON == '' ? '선택한 판정을 삭제하시겠습니까?'
+        : '후처리가 완료된 판정을 삭제하시겠습니까?\n(이동한 재고는 불량창고로 되돌아가고, 폐기 기타출고는 ERP에서 취소됩니다.)';
 
-    ItsMsg.Confirm('선택한 판정을 삭제하시겠습니까?', function () {
+    ItsMsg.Confirm(msg, function () {
         maria.CallProc();
         if (maria.isError) {
             maria.ShowErrMsg();
             return;
         }
+        if (REASON != '') ItsPop.Close('pop1');
         ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete(DELCNT));
         ItsButton.EventSearch();
     });
-};
+}

@@ -20,8 +20,6 @@
         <%-- 2026-12-02 외주불량 확정: 외주불량창고 → 폐기창고 이동 + 자동 기타출고(불량폐기). 확정취소는 ERP 마감 전만 --%>
         <Its:button runat="server" Label="확정" ID="btn_CONFIRM" MarginLeft="20" BackColor="CustomButton2" />
         <Its:button runat="server" Label="확정취소" ID="btn_CANCEL" MarginLeft="10" BackColor="CustomButton3" />
-        <%-- 2026-12-07 판정삭제: 후처리 전 판정만. 이동 재고를 불량창고로 되돌리고 미판정수량 복원 --%>
-        <Its:button runat="server" Label="판정삭제" ID="btn_JUDGEDEL" MarginLeft="10" BackColor="CustomButton3" />
         <Its:label runat="server" Text="확정대기" BackColorHex="#FFF2CC" Width="70" Align="center" MarginLeft="20"/>
         <Its:label runat="server" Text="폐기" BackColorHex="SkyBlue" Width="70" Align="center" MarginLeft="5"/>
         <Its:label runat="server" Text="양품이동" BackColorHex="#E2F0D9" Width="70" Align="center" MarginLeft="5"/>

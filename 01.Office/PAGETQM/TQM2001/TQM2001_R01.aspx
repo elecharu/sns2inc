@@ -39,3 +39,13 @@
         </Its:div>
     </Its:div>
 </asp:Content>
+
+<%-- POP --%>
+<asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
+    <%-- 2026-12-07 후처리 완료 판정 삭제: 삭제 권한자(사용자ID관리 판정삭제권한)만, 사유 필수. 재고·ERP 기타출고는 프로시저가 되돌린다 --%>
+    <Its:pop runat="server" Type="add" ID="pop1" Title="후처리 완료 판정 삭제" Width="480" Height="170" AddBtnName="삭제">
+        <Its:div runat="server" Type="SplitSingle" ID="pdiv1">
+            <Its:text runat="server" Label="삭제 사유" ID="pop1_txt_DELREASON" Field="DELREASON" InputWidth="340" />
+        </Its:div>
+    </Its:pop>
+</asp:Content>

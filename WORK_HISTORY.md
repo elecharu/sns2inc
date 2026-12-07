@@ -1,4 +1,4 @@
-# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
+﻿# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
@@ -18,6 +18,12 @@
 
 ## 🕒 2026-12-07 (월) 작업 내역
 
+### 2. EQM1001_R07 프로시저 상단 이력 주석 단순화
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R07.sql](05.Procedure/MES_SNS2_EQM1001_R07.sql)
+- **요청**: EQM1001_R07.sql L3~10 상단 Comment·Create·Modify 이력 주석 단순화
+- **작업 내용**: 장문 설명 및 폐기된 PLANYN 언급 제거, Modify: 정렬 통일 및 날짜별 핵심 기능 1행 축약 (프로시저 본문 변경 없음)
+- **검증**: .sql UTF-8 무BOM + CRLF, WORK_HISTORY.md 단일 UTF-8 with BOM + CRLF 확인, SVN r1180 업데이트 확인
+
 ### 1. MST1005_R01 월 평균 고장수리시간 산출값 올림 정수 처리
 - **수정 파일**: [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js)
 - **요청**: 설비등급 평가 팝업 산출값(I2C-002N 152.33)을 소수점 없이 올림 정수로 표시, 수리이력 팝업 합계 1,828분과 산출값이 다른 원인 분석
@@ -30,6 +36,91 @@
 - **요청**: 평가이력에 1년치 평가가 모두 보여 조회일자 기본값을 1주일로 변경
 - **작업 내용**: `date_SEARCH` 시작일 기본값 `AddDay(-365)` → `AddDay(-7)` (다른 화면 1주일 기본값과 동일)
 - **검증**: `.js` UTF-8 BOM + CRLF 확인. 미확인: 실제 화면 (로컬 브라우저 로그인 세션 만료)
+
+### 3. EQM1001_S06 설비 정기점검 현황조회 화면·프로시저 신규 작성
+- **수정 파일**: [01.Office/PAGEEQM/EQM1001/EQM1001_S06.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_S06.aspx), [EQM1001_S06.aspx.cs](01.Office/PAGEEQM/EQM1001/EQM1001_S06.aspx.cs), [EQM1001_S06.js](01.Office/PAGEEQM/EQM1001/EQM1001_S06.js), [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql), [05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql)
+- **요청**: EQM1001_R03 정기점검 주기관리 데이터 기준으로 계획·완료 대수를 조회하는 페이지. 구성안 4개(목업 이미지) 중 사용자가 C안(월별 추이 → 라인별 → 설비 목록 3단 드릴다운) 선택, 프로그램 코드는 메뉴에 이미 등록된 `EQM1001_S06 설비 정기점검 현황조회`(생산기술보전팀 > 설비 정기점검, 정렬 6) 사용
+- **작업 내용 (기능 명세)**
+  - 참조 테이블: `CHKPLANEQM_YEARPLAN`(YEAR, CHKTP '02', MONTH_01~12 점검자), `CHKRSTEQM`(CHKTP '02', BASEDATE·EMPCD), `MSTEQM`(USEYN 'Y', FACTORYCD '07', 작업장·공정·라인·등급), `MSTEMP`(사원명)
+  - 집계 기준: 계획 = 해당 월 점검자 배정 설비, 완료 = 계획 중 실적이 연결된 설비 (실적 월이 배정 월이면 그 월, 아니면 이전 가장 가까운 미실시 배정 월, 없으면 이후 가장 가까운 미실시 배정 월 — R03 `CALL_CYCLE_RPT`와 같은 기준), 미완료 = 계획 − 완료, 완료율 = 완료 ÷ 계획(반올림 %)
+  - 조회조건: 조회년도(필수, YEAR 콤보 -4~0년 기본 올해), 작업장·공정·라인(선택, '*' 전체, 작업장→공정→라인 연동), 설비(코드·명 포함 검색), 점검자(계획 점검자 또는 연결된 실적 점검자)
+  - 프로시저 `EQM1001_S06`: 공통으로 `TMP_S06_PLAN`(설비·계획 월 1행, 첫 연결 실적 점검일·점검자) 임시 테이블 생성 후 CALLTYPE별 조회 — `LIST_MONTH` 1~12월+합계(WITH ROLLUP, 합계 행 BACKGROUND 회색), `LIST_LINE` 선택 월(합계 선택 시 연간) 작업장·공정·라인별, `LIST_EQM` 선택 월·라인 설비(계획월·설비코드·설비명·등급·계획점검자·점검일·실적점검자·상태)
+  - 화면: 상단 검색 패널, 좌측 월별 그리드(grid_MONTH), 우측 상단 라인별(grid_LINE), 우측 하단 설비 목록(grid_EQM). 월 선택 → 라인별 조회, 라인 선택 → 설비 목록 조회, 라벨에 선택 월·라인 표시, 완료 녹색·미완료(1 이상) 적색 글자, 합계 행 굵게
+  - SVN: 화면 3개 파일 `svn add` 예약 (프로시저 2개는 05.Procedure 예외로 미추가)
+- **검증**: SVN r1179 업데이트 후 작성. 실DB MariaCall SELECT(프로시저 본문을 파생 테이블로 바꾼 같은 쿼리)로 2026년 계획 32건(원본 배정 월 합계 32건과 일치)·완료 3건 확인 — 타월 실적 3건(4월 계획→10월 실적, 6월 계획→8월·11월 실적)이 계획 월 완료로 연결, 1공장(02) 설비 A-002·A-003 실적은 R03과 같이 제외, 6월 라인별 합계(3/2)와 월별 값 일치, 점검자 9999 조건 17건/완료 2건, 월별 조회 83ms. 실제 화면에서 S06 호출만 같은 SELECT로 임시 대체해 조회 → 6월 선택 → T2 라인 선택 드릴다운·라벨·색 표시 확인 후 새로고침으로 원복. 파일 인코딩: aspx·cs·js UTF-8 BOM+CRLF, sql UTF-8 무BOM+CRLF. 미확인: 프로시저 DB 컴파일·SYSTEM_PARAMETERS 등록 후 실제 CALL
+
+### 4. EQM1001_S06 설비 목록 계획일 컬럼 추가
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql), [01.Office/PAGEEQM/EQM1001/EQM1001_S06.js](01.Office/PAGEEQM/EQM1001/EQM1001_S06.js)
+- **요청**: 설비 목록(우측 하단)에 점검일과 함께 계획을 등록한 날도 표시 (계획일과 점검일은 다를 수 있음)
+- **확인**: `CHKPLANEQM_YEARPLAN`은 설비·연도 1행에 월별 점검자만 저장, 날짜는 최초 등록일(RTIME)·최종 수정일(MTIME)뿐 (월별 등록일 없음) → 사용자 선택: 최초 등록일(RTIME)
+- **작업 내용**: 프로시저 `TMP_S06_PLAN`에 `PLANDATE`(= `LEFT(CHKPLANEQM_YEARPLAN.RTIME, 10)`) 추가, `LIST_EQM` 반환, 화면 grid_EQM `계획일` 컬럼을 `점검일` 앞에 추가
+- **검증**: SVN r1180 업데이트 후 수정. 실DB MariaCall SELECT로 2026년 32건 모두 계획일이 원본 RTIME 날짜와 일치(빈 값 0건), 화면에서 S06 호출만 같은 SELECT로 임시 대체해 6월 T2 라인 I2A-002N 계획일 2026-11-17·점검일 2026-08-03 표시 확인 후 새로고침으로 원복 (테스트 데이터는 실적을 먼저 넣고 계획을 나중에 등록해 계획일이 점검일보다 늦은 건 있음). `node --check` 통과, sql UTF-8 무BOM+CRLF·js UTF-8 BOM+CRLF. 미확인: 프로시저 DB 반영 후 실제 CALL
+
+### 5. EQM1001_S06 설비 목록 계획월 컬럼 제거·계획일을 계획 년월로 변경
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql), [01.Office/PAGEEQM/EQM1001/EQM1001_S06.js](01.Office/PAGEEQM/EQM1001/EQM1001_S06.js)
+- **요청**: 설비 목록 계획일에 보인 11월(I2A-002N)·12월(I2COM-01N)의 출처 문의, 계획월 컬럼을 없애고 그 내용을 계획일에 표시
+- **원인**: ### 4에서 계획일을 `CHKPLANEQM_YEARPLAN.RTIME`(설비·연도 계획 행 최초 등록일)으로 넣음 → I2A-002N 2026-11-17·I2COM-01N 2026-12-01 등록(실적 이후 등록된 테스트 데이터). 실제 계획월은 I2A-002N 6월(MONTH_06)·I2COM-01N 4월(MONTH_04). 계획은 월별 점검자만 저장해 계획 '일'이 없음 → 사용자 선택: 년월만(YYYY-MM)
+- **작업 내용**: 프로시저 `TMP_S06_PLAN.PLANDATE`(RTIME) 제거, `LIST_EQM` 계획월(`MMNM`) 반환 제거 및 `PLANDATE` = `CONCAT($SYEAR, '-', LPAD(MM, 2, '0'))`, 화면 grid_EQM `계획월` 컬럼 삭제 (계획일·점검일 순서 유지)
+- **검증**: SVN r1180 업데이트 후 수정. 실DB SELECT로 화면 드릴다운 확인 — I2A-002N 계획일 2026-06 / 점검일 2026-08-03 / 완료, I2COM-01N 계획일 2026-04 / 점검일 2026-10-16 / 완료, 설비 목록 컬럼 설비코드·설비명·등급·계획점검자·계획일·점검일·실적점검자·상태. `node --check` 통과, sql UTF-8 무BOM+CRLF·js UTF-8 BOM+CRLF. 미확인: 프로시저 DB 반영 후 실제 CALL
+
+### 6. EQM1001_S06 프로시저 임시 테이블 제거·쿼리 최적화
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql)
+- **요청**: 임시(가상) 테이블 없이 리소스를 최소화한 SQL로 프로시저 재작성
+- **작업 내용**: `TMP_S06_PLAN` 생성·INSERT·삭제 제거 → CALLTYPE별 단일 SELECT(파생 테이블)로 변경. 계획 월은 숫자 1~12 파생 테이블과 `ELT(월, MONTH_01~12)`로 펼침, 실적 연결(`RST_LINK`)은 실적 1건당 연결 계획 월을 한 번에 계산 — 배정 없는 달 실적만 설비별 실적 월 목록(`GROUP_CONCAT`)과 붙여 `FIND_IN_SET`으로 미실시 배정 월 후보를 거름(기존 실적 자기조인 제거), 계획 월별 첫 실적 점검일·점검자는 `MIN`·`SUBSTRING_INDEX(MIN(CONCAT(일자,'|',사원)))`. `LIST_MONTH`는 1~12월 기준 LEFT JOIN + WITH ROLLUP, `LIST_LINE`·`LIST_EQM`은 필요한 조건(`$MM`, 선택 라인)을 같은 SELECT WHERE에 바로 적용. 파라미터 변경 없음(SYSTEM_PARAMETERS 재실행 불필요)
+- **검증**: SVN r1180 업데이트 후 수정. 배포된 기존(임시 테이블) 프로시저 CALL 결과 180건(조회조건 6종 × LIST_MONTH·LIST_LINE 월 13종·LIST_EQM 라인별, 314행)을 기준으로 신규 SELECT를 같은 파라미터로 실DB MariaCall 실행 → 행 수·값·순서 차이 0건, 오류 0건. 실행 시간은 데이터량(2026년 계획 32건)이 적어 HTTP 왕복(약 40ms) 안 오차 수준(LIST_MONTH 46ms·LIST_LINE 69ms·LIST_EQM 68ms, 기존 공통 조회 40~42ms). sql UTF-8 무BOM+CRLF. 미확인: 프로시저 DB 컴파일 후 실제 CALL
+
+### 7. EQM1001_R07 점검일자 기본값 1주일로 변경
+- **수정 파일**: [01.Office/PAGEEQM/EQM1001/EQM1001_R07.js](01.Office/PAGEEQM/EQM1001/EQM1001_R07.js)
+- **요청**: 점검일자 기본 조회가 당일만이라 1주일로 변경
+- **작업 내용**: `date_SEARCH` 시작일 기본값 당일 → `AddDay(-7)` (종료일은 당일 유지)
+- **검증**: `.js` 인코딩·CRLF 확인. 미확인: 실제 화면 (로컬 브라우저 로그인 세션 만료)
+
+### 8. EQM1001_R07 선택 모드 '전체 항목 OK' 시 항목 자동 선택
+- **수정 파일**: [01.Office/PAGEEQM/EQM1001/EQM1001_R07.js](01.Office/PAGEEQM/EQM1001/EQM1001_R07.js)
+- **요청**: 계획 항목이 없는 설비(I2AOC-01N 등) 점검 등록 시 점검값을 입력하면 자동 선택되지만 '전체 항목 OK' 버튼은 선택되지 않아 저장되지 않는 문제
+- **원인**: `pdiv2_btn_ALL_OK`가 선택 모드에서 이미 선택한 항목만 OK로 채우고, 채운 항목을 선택(`SELYN`)하지 않음
+- **작업 내용**: 분류 필터로 보이는 OK/NG 항목 중 빈 점검값을 OK로 채우고, 선택 모드면 그 항목을 선택·선택 행 색·선택 수 갱신 (계획 항목 모드는 OK 채움만, 기존과 동일)
+- **검증**: `node --check` 통과, Node 모의 테스트(선택 모드 전체·분류 필터, 계획 항목 모드) 통과, `.js` UTF-8 BOM + CRLF 확인. 미확인: 실제 화면 (로컬 브라우저 로그인 세션 만료)
+
+### 9. EQM1001_S06 프로시저 JOIN 축소·단계별 단순 구조로 재작성
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql)
+- **요청**: ### 6 쿼리가 복잡해 무슨 기능인지 알기 어려움 → JOIN을 최대한 줄이고 간략·단순한 형태로
+- **작업 내용**: CALLTYPE별 쿼리를 같은 3단계 파생 테이블로 정리
+  - ① `EQM_YEAR` 설비별 연간 계획 1행: 조회조건 필터 + `MMSTAT`(1~12월 한 글자씩 0 계획 없음 / 1 계획·미실시 / 2 계획·실시, 예 `010200000100`) — 설비별 점검한 달 목록(`GROUP_CONCAT`)과 `FIND_IN_SET`으로 계산, `GROUP BY PLAN.EQMCD`로 설비당 한 번만 계산
+  - ② `PLAN_ROW` 설비·계획 월 1행(`MMSTAT` 글자가 0이 아닌 월) + 연결된 첫 점검 `CHKINFO`(점검일|점검자)
+  - ③ `RST` 설비·달별 첫 점검 연결: 계획 월 점검이면 그 월, 미실시 계획 월이면 다음 미실시 계획 월(`LOCATE('1', MMSTAT, 월+1)`) 전까지의 계획 없는 달 점검(첫 미실시 계획 월은 1월부터) — R03과 같은 기준을 실적별 미실시 월 후보 조인(`R_PLAN`·`R_NO`) 없이 문자열 위치로 처리
+  - JOIN 수: LIST_MONTH 7 → 5, LIST_LINE 6 → 4, LIST_EQM 8 → 6. 선택 라인 조건(`$SEL_*`)은 ①에서 바로 거름. 파라미터 변경 없음
+- **검증**: SVN r1180 업데이트 후 수정. 배포된 기존 프로시저 CALL 결과 180건(314행)과 신규 SELECT 실DB MariaCall 비교 → 차이 0건·오류 0건. 실데이터에 계획 외 달 점검이 3건뿐이라 SELECT 안 가상 데이터(설비 300·점검 695건, DB 변경 없음)로 ### 6 연결 로직과 대조 → 연결 407건(계획 외 달 연결 223건, 앞쪽 첫 미실시 월 연결 65건 포함) 완전 일치. 속도: 실데이터는 HTTP 왕복 약 30ms 포함 LIST_MONTH 44ms(### 6 36ms)·LIST_LINE 53ms(53ms)·LIST_EQM 50ms(52ms)로 오차 수준, 가상 데이터 계획 행 전체 116ms(### 6 124~134ms). 작성 중 `EQM_YEAR`가 바깥 쿼리에 합쳐져 `MMSTAT`를 행마다 다시 계산(175ms)하는 것을 확인해 `GROUP BY PLAN.EQMCD`로 고정. sql UTF-8 무BOM+CRLF. 미확인: 프로시저 DB 컴파일 후 실제 CALL
+
+### 10. EQM1001_S06 프로시저 미사용 컬럼·조건 정리 (최종 검증)
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql)
+- **요청**: 불필요한 조건문·컬럼 점검 후 사용하지 않는 부분 삭제, 마무리 검증
+- **점검**: 화면(aspx·js)은 컨트롤·그리드 컬럼·호출 모두 사용 중으로 변경 없음. 프로시저는 ①·② 파생 테이블이 세 조회 공통 컬럼을 모두 내보내고 있었음
+- **작업 내용**
+  - 조회별로 쓰는 컬럼만 남김: LIST_MONTH ①·② 설비명·등급·작업장·공정·라인 삭제, LIST_LINE ①·② 설비명·등급·설비코드·계획 월 출력 삭제, LIST_EQM ①·② 작업장·공정·라인 삭제(선택 라인은 MSTEQM 조건으로 거름)
+  - LIST_MONTH `($MM = '' OR PLAN_NO.PM = $MM)` 삭제 (월별 조회는 MM을 넘기지 않음)
+  - LIST_EQM 등급명 `CASE WHEN LENGTH(...) > 0 ... ELSE IFNULL(...) END` → `COALESCE(NULLIF(GPCD('FM110', 등급), ''), 등급, '')`(GPCD 빈 값·NULL 모두 '' 반환 확인), 실적점검자명 `IFNULL(COALESCE(...), '')` → `COALESCE(..., '')`
+  - 유지: `$KEYWORD`(COMCALLC 공통 파라미터), `MMSTAT` 2(계획·실시) 구분(미실시 1과 구분해야 연결 범위 계산 가능)
+- **검증**: SVN r1180 업데이트 후 수정. 파일에서 추출한 SELECT로 배포된 기존 프로시저 CALL 결과 180건(314행)과 실DB MariaCall 비교 → 차이 0건·오류 0건. 정리 전후 실행 시간(HTTP 왕복 약 29ms 포함) LIST_MONTH 49 → 37ms, LIST_LINE 54 → 52ms, LIST_EQM 55 → 53ms. sql UTF-8 무BOM+CRLF. 미확인: 프로시저 DB 컴파일 후 실제 CALL
+
+### 11. EQM1001_R07 프로세스 흐름 검증 및 불필요 코드 정리
+- **수정 파일**: [01.Office/PAGEEQM/EQM1001/EQM1001_R07.js](01.Office/PAGEEQM/EQM1001/EQM1001_R07.js), [05.Procedure/MES_SNS2_EQM1001_R07.sql](05.Procedure/MES_SNS2_EQM1001_R07.sql)
+- **요청**: 설비 조회 → 이력·항목 조회 → 점검 등록(계획·선택 모드) → 수정 → 삭제 흐름의 문제 여부를 검증하고 불필요한 내용·코드 정리
+- **검증 결과**: 등록·수정·삭제 검증(사용 설비, 승인 이력 차단, 같은 날 승인 전 중복, 계획 변경, 항목 수, 점검값 필수)과 오류 시 롤백(COMCALLC ROLLBACK) 정상. 데이터가 잘못 저장되는 흐름 없음
+- **작업 내용**
+  - 1. 이력 조회(`SEARCH_PM`): 이력 바인딩 시 공통 그리드가 첫 행 선택 이벤트로 점검항목을 조회하는데, 첫 행 `SelectRow`와 `SEARCH_ITEM`을 한 번 더 호출하던 중복 삭제. 이력이 없으면 점검항목만 비움
+  - 2. 설비 목록(`LIST_EQMCD`): 화면에 없는 공장(`FACTORYCD`, 항상 07)·최근 점검일(`LASTDAY`) 컬럼과 예방보전 전체 집계 파생 테이블 제거, JS 주석 처리된 공장 컬럼 삭제
+  - 3. 이력(`LIST_CHKRST`): 화면에 없는 항목 수·NG 수(`ITEMCNT`·`NGCNT`) 컬럼과 집계 파생 테이블 제거
+  - 4. 항목 결과(`LIST_CHKRSTKND`): 화면에 없는 `SORTNO` 반환 제거 (정렬은 유지)
+  - 5. 승인된 이력 수정 시 오류 문구 '삭제할 수 없습니다' → '수정·삭제할 수 없습니다'
+- **검증**: 실DB에서 새 SELECT와 배포된 프로시저 결과 비교 — 설비 목록 254건, 이력 5개 설비 8건, 항목 결과 8개 이력 27건 차이 0건. 설비 목록 7회 중앙값 49ms → 42ms. 화면에서 새 JS로 조회 시 이력·항목 표시, 이력 없는 설비 선택 시 항목 비움 확인. `node --check` 통과, 인코딩·CRLF 유지. 미확인: 프로시저 실DB 반영 후 CALL
+- **남은 확인**: 미래 점검일자 등록 허용, 오늘 승인 전 이력이 있으면 다른 날짜 등록 창도 못 엶, 조회기간 밖 날짜로 등록하면 이력에 안 보임 (처리 방식 사용자 확인 필요)
+
+### 12. EQM1001_R07 미래 점검일자 차단, 같은 날 예방보전 1건만 등록
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R07.sql](05.Procedure/MES_SNS2_EQM1001_R07.sql)
+- **요청**: 미래 날짜 등록 차단, 같은 설비·같은 날 예방보전 2건 등록 금지 (오늘 이력 있으면 등록 창 차단·조회기간 밖 등록은 현행 유지)
+- **작업 내용**: 등록(`ADD_CHKRST`)·수정(`SAVE_CHKRST`) 시 점검일자 > 오늘(`LEFT(CALLTIME(), 10)`)이면 차단. 같은 날 중복 검사에서 승인 전 조건(`APRVTIME = ''`) 제거 → 승인된 이력이 있어도 같은 날 등록·수정·등록 창 열기 차단, 문구 '같은 날 예방보전은 1건만 등록할 수 있습니다.'
+- **검증**: 실DB에서 조건식 실행 — 내일 차단·오늘·과거 허용, 같은 날 승인·미승인 이력 모두 중복 판정, 수정 시 자기 자신 제외, 다른 날짜 허용 확인. CHKTP '03' 등록 경로는 R07뿐 확인. 기존 데이터 I2A-001N 2026-11-17 승인 이력 3건 중복 존재(변경 없음). `.sql` 무BOM·CRLF 유지. 미확인: 프로시저 실DB 반영 후 CALL
 
 ## 🕒 2026-12-04 (금) 작업 내역
 
@@ -6644,6 +6735,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
+| **진행중** | [01.Office/PAGEEQM/EQM1001/EQM1001_S06.js](01.Office/PAGEEQM/EQM1001/EQM1001_S06.js), [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql), [05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql) | EQM1001_S06 설비 정기점검 현황조회 신규 (월별→라인별→설비 드릴다운, 설비 목록 계획일(계획 년월)·점검일) | 실DB SELECT·화면 드릴다운 확인. 미확인: 프로시저 저장 → SYSTEM_PARAMETERS(12건) 후 실제 CALL |
 | **진행중** | [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js) | MST1005_R01 월 평균 고장수리시간 산출값 올림 정수 처리 | 인코딩·CRLF 확인. 미확인: DB 반영 후 CALL·화면 |
 | **완료** | [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js), [01.Office/PAGEMST/MST1005/MST1005_S01.js](01.Office/PAGEMST/MST1005/MST1005_S01.js), [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql) | MST1005 기본점수(DEFSCORE, 계산구분 행 입력 차단)·산출 근거 수리이력 팝업·평가 기준 리비전 표시 | 실DB SELECT 전후 동일, 반영 후 CALL·화면 확인 완료 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql), EQM1001_S03·S05 화면 | S05 막대 클릭 → S03 수리 이력 엑셀 내보내기 실서버 반영 및 화면 확인 | S03 프로시저 저장 → SYSTEM_PARAMETERS(11건) → S05 프로시저 저장 → Office 배포. node 모의 24건·실DB SELECT 1,606건 일치, DB 컴파일·실제 화면 미확인 |
