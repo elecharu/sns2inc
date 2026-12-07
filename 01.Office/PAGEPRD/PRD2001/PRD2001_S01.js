@@ -131,9 +131,12 @@ ItsButton.Event('btn_PRINT_DAILY').onClick = function () {
         return;
     }
 
+    // 2026-12-07 바로 인쇄창(CallPop) → 팝업 안 뷰어에 리포트 표시
+    ItsPop.Open('pop_print');
+
     var rpt = new ItsXtraRpt('PRD2001_S01');
     rpt.AddParam('PRDWORKKEY', prdWorkKey);
-    rpt.CallPop();
+    rpt.Call('rpt1');
     if (rpt.isError) {
         ItsMsg.Alert(rpt.errMessage);
     }

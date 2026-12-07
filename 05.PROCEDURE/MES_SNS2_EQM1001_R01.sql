@@ -9,6 +9,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`EQM1001_R01`(
 -- 			2026-11-20 					한성수	공무작업일지 조회·삭제·출력 정비 및 비가동 자동연결
 -- 			2026-11-24 					한성수	부품 선택(LIST_PART) 출고이력 전환, 수리시간 반환 및 작업자 중복 확인
 -- 			2026-12-01 					한성수	부품 선택(LIST_PART) 기등록 출고 부품 제외
+-- 			2026-12-07 					한성수	수리이력 사진(EQMREP_IMG)을 사진·첨부파일로 확장, 공무작업일지 목록 수리시작일시 내림차순
 -- *****************************************************************************
   IN $SDATE            VARCHAR(10),     -- 조회 시작일자
   IN $EDATE            VARCHAR(10),     -- 조회 종료일자
@@ -20,7 +21,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`EQM1001_R01`(
   IN $EQMREPKEY        VARCHAR(20),     -- 설비수리키
   IN $MALFUNCTION      VARCHAR(1000),   -- 고장내용
   IN $HANDLE           VARCHAR(1000),   -- 조치내용
-  IN $FILEKEY          VARCHAR(100),    -- 사진 파일키
+  IN $FILEKEY          VARCHAR(100),    -- 사진·첨부 파일키
   IN $WORKTP           VARCHAR(20),     -- 작업구분 (FM300)
   IN $FAILTP           VARCHAR(20),     -- 고장유형 (FM307)
   IN $FAILPART         VARCHAR(20),     -- 고장부위 (FM303)
@@ -102,7 +103,7 @@ WHEN 'LIST_EQMREP' THEN  -- 공무작업일지 목록 (작성된 일지만)
     AND ($EMPCD = '' OR EXISTS (SELECT 1 FROM EQMREP_EMP WHERE EQMREP_EMP.EQMREPKEY = EQMREP.EQMREPKEY AND EQMREP_EMP.EMPCD = $EMPCD))
     AND EQMREP.EQMREPTP = 'EQM01'
     AND EQMREP.WORKTP <> ''  -- 공무작업일지를 작성한 수리 기록만 (새 작성은 [추가] → LIST_REP_WAIT)
-  ORDER BY EQMREP.REGTIME, EQMREP.EQMREPKEY;
+  ORDER BY EQMREP.REPSTIME DESC, EQMREP.EQMREPKEY DESC;  -- 최근 수리시작 순
 
 -- *****************************************************************************
 WHEN 'LIST_PART' THEN  -- 공무작업일지 부품 선택 목록 = 부품 출고이력 (수리시작일 ~ 수리종료일에 수리 설비로 출고된 설비부품 출고, INOUT_EQMPARTS OUT)
@@ -515,22 +516,29 @@ WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: 
   ORDER BY P.SEQ;
 
 -- *****************************************************************************
-WHEN 'LIST_EQMREP_IMG' THEN  -- 수리이력 사진 조회
+WHEN 'LIST_EQMREP_IMG' THEN  -- 수리이력 사진·첨부파일 조회
   SELECT
     EQMREP_IMG.FILEKEY,
-    FILEURL(EQMREP_IMG.FILEKEY) AS FILEURL
+    SUBSTRING_INDEX(FILENAME(EQMREP_IMG.FILEKEY), ' | ', 1) AS FILENAME,
+    FILEURL(EQMREP_IMG.FILEKEY) AS FILEURL,
+    LEFT(EQMREP_IMG.RTIME, 16) AS RTIME,
+    IFNULL(MSTEMP.EMPNM, EQMREP_IMG.REMP) AS EMPNM
   FROM EQMREP_IMG
+  LEFT JOIN SYSUSER
+    ON SYSUSER.USERID = EQMREP_IMG.REMP
+  LEFT JOIN MSTEMP
+    ON MSTEMP.EMPCD = SYSUSER.EMPCD
   WHERE EQMREP_IMG.EQMREPKEY = $EQMREPKEY
   ORDER BY EQMREP_IMG.RTIME, EQMREP_IMG.FILEKEY;
 
 -- *****************************************************************************
-WHEN 'ADD_EQMREP_IMG' THEN  -- 수리이력 사진 등록 (업로드한 파일키 연결)
+WHEN 'ADD_EQMREP_IMG' THEN  -- 수리이력 사진·첨부파일 등록 (업로드한 파일키 연결)
   IF NOT EXISTS (SELECT 1 FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY AND EQMREPTP = 'EQM01' LIMIT 1) THEN
     CALL COMERR('수리이력을 선택하세요.');
     LEAVE PROC;
   END IF;
   IF TRIM(IFNULL($FILEKEY, '')) = '' THEN
-    CALL COMERR('사진을 선택하세요.');
+    CALL COMERR('파일을 선택하세요.');
     LEAVE PROC;
   END IF;
 
@@ -543,9 +551,9 @@ WHEN 'ADD_EQMREP_IMG' THEN  -- 수리이력 사진 등록 (업로드한 파일�
   );
 
 -- *****************************************************************************
-WHEN 'DELETE_EQMREP_IMG' THEN  -- 수리이력 사진 삭제 (파일은 화면에서 삭제)
+WHEN 'DELETE_EQMREP_IMG' THEN  -- 수리이력 사진·첨부파일 삭제 (파일은 화면에서 삭제)
   IF NOT EXISTS (SELECT 1 FROM EQMREP_IMG WHERE EQMREPKEY = $EQMREPKEY AND FILEKEY = $FILEKEY LIMIT 1) THEN
-    CALL COMERR('사진을 다시 조회한 후 삭제하세요.');
+    CALL COMERR('파일을 다시 조회한 후 삭제하세요.');
     LEAVE PROC;
   END IF;
 

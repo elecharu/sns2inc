@@ -75,4 +75,11 @@
             </Its:div>
         </Its:div>
     </Its:div>
+
+    <%-- 생산일보 출력 팝업 (2026-12-07) --%>
+    <Its:pop runat="server" ID="pop_print" Title="생산일보 출력" Type="common" Width="1200" Height="750">
+        <Its:div runat="server" Type="SplitSingle">
+            <Its:rptViewer runat="server" ID="rpt1" />
+        </Its:div>
+    </Its:pop>
 </asp:Content>

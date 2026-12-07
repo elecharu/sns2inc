@@ -1,4 +1,4 @@
-/// <reference path="../../Script/reference.js" />
+﻿/// <reference path="../../Script/reference.js" />
 
 var wlKey = { wl: '', pop1: '' };
 var wlSnap = '';
@@ -7,22 +7,22 @@ var arrPartAll = [];
 var partChecked = {};
 var arrRepImg = [];
 var repImgUploadKey = '';
+var attSelIdx = -1;
 
 /* 페이지 로드 시 수행 */
 ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: true, isSubTotalGrid: true }, [
-        column.create('공장', 'FACTORYCD', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD', readOnly: true }),
-        column.create('작업장', 'LINECD', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', readOnly: true }),
-        column.create('공정', 'EQMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', readOnly: true }),
-        column.create('라인', 'EQMGROUP1', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
-        column.create('설비코드', 'EQMCD', { width: 110, readOnly: true }),
-        column.create('설비명', 'EQMNM', { width: 180, readOnly: true }),
-        column.create('수리시작일자', 'REPSDAY', { width: 100, align: 'center', readOnly: true, columnType: enumColumnTypes.date }),
-        column.create('시작시간', 'REPSTIME', { width: 70, align: 'center', readOnly: true, mask: '00:00' }),
-        column.create('수리종료일자', 'REPEDAY', { width: 100, align: 'center', readOnly: true, columnType: enumColumnTypes.date }),
-        column.create('종료시간', 'REPETIME', { width: 70, align: 'center', readOnly: true, mask: '00:00' }),
-        column.create('수리시간(분)', 'REPMIN', { width: 85, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: true, groupType: enumGrouping.sum }),
-        column.split()
+        column.create('공장', 'FACTORYCD', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD', readOnly: true, hidden: true }),
+        column.create('작업장', 'LINECD', { width: 50, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', readOnly: true }),
+        column.create('공정', 'EQMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', readOnly: true, hidden: true }),
+        column.create('라인', 'EQMGROUP1', { width: 40, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
+        column.create('설비코드', 'EQMCD', { width: 72, readOnly: true }),
+        column.create('설비명', 'EQMNM', { width: '*', readOnly: true }),
+        column.create('수리시작일자', 'REPSDAY', { width: 82, align: 'center', readOnly: true, columnType: enumColumnTypes.date }),
+        column.create('시작시간', 'REPSTIME', { width: 70, align: 'center', readOnly: true, mask: '00:00', hidden: true }),
+        column.create('수리종료일자', 'REPEDAY', { width: 100, align: 'center', readOnly: true, columnType: enumColumnTypes.date, hidden: true }),
+        column.create('종료시간', 'REPETIME', { width: 70, align: 'center', readOnly: true, mask: '00:00', hidden: true }),
+        column.create('수리시간(분)', 'REPMIN', { width: 78, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: true, groupType: enumGrouping.sum })
     ]);
 
     WORKLOG_CREATE_GRIDS('wl');
@@ -51,6 +51,18 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 사진·첨부파일 목록
+    ItsGrid.Create('grid_ATT', { allowSorting: false }, [
+        column.create('구분', 'FILETP', { width: 60, align: 'center', readOnly: true }),
+        column.create('파일명', 'FILENAME', { width: '*', readOnly: true }),
+        column.create('등록일시', 'RTIME', { width: 120, align: 'center', readOnly: true }),
+        column.create('등록자', 'EMPNM', { width: 75, align: 'center', readOnly: true }),
+        column.create('보기', 'OPEN_FILE', { width: 46, columnType: enumColumnTypes.button, iconCls: 'fa-search' }),
+        column.create('받기', 'DOWN_FILE', { width: 46, columnType: enumColumnTypes.button, iconCls: 'fa-download' }),
+        column.create('삭제', 'DELETE_FILE', { width: 46, columnType: enumColumnTypes.button, iconCls: 'fa-trash' })
+    ]);
+    ItsGrid.Get('grid_ATT').columns[ItsGrid.$colIndex('grid_ATT', 'FILETP')].isContentHtml = true;
+
     // 팝업 내 그리드 콤보·달력 표시 위치 보정
     var orgShowPopup = wijmo.showPopup;
     wijmo.showPopup = function (popup, ref) {
@@ -73,12 +85,9 @@ ItsPage.Load = function () {
     });
 
     $('#div_REPIMG_LIST').on('click', '.repimg-thumb', function () {
-        REPIMG_SELECT(parseInt($(this).attr('data-index'), 10));
-    });
-
-    $('#div_REPIMG_LIST').on('click', '.repimg-del', function (e) {
-        e.stopPropagation();
-        REPIMG_DELETE($(this).attr('data-filekey'));
+        var index = parseInt($(this).attr('data-index'), 10);
+        REPIMG_SELECT(index);
+        ItsGrid.SelectRow('grid_ATT', index);
     });
 
     ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
@@ -115,7 +124,6 @@ ItsButton.EventSearch = function () {
     }
 
     ItsGrid.SetStore('grid1', maria.store);
-    ItsGrid.Get('grid1').autoSizeColumns();
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
 
@@ -189,7 +197,7 @@ ItsButton.Event('sdiv1_btn_PRINT').onClick = function () {
     }
 };
 
-// 목록 행 선택 시 가운데 공무작업일지 및 수리 사진 조회 (저장 안 한 수정이 있으면 이동 확인)
+// 목록 행 선택 시 공무작업일지 및 사진·첨부파일 조회 (저장 안 한 수정이 있으면 이동 확인)
 ItsGrid.Event('grid1').onSelect = function () {
     var eqmRepKey = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'EQMREPKEY');
     if (eqmRepKey == wlKey.wl) {
@@ -232,6 +240,13 @@ ItsPop.Event('pop_REPSEL').onAddBtnClick = function () {
     ItsPop.Open('pop1');
 };
 
+// 수리 기록 선택 팝업 화면 높이 맞춤
+ItsPop.Event('pop_REPSEL').onPopOpened = function () {
+    POP_FIT('pop_REPSEL');
+    $('#grid_REPSEL').height(Math.max(100, $('#pop_REPSEL').height() - 85));
+    ItsGrid.Get('grid_REPSEL').refresh(true);
+};
+
 // 수리 기록 선택 팝업 닫기
 ItsPop.Event('pop_REPSEL').onCancelBtnClick = function () {
     ItsPop.Close('pop_REPSEL');
@@ -254,8 +269,14 @@ ItsPop.Event('pop1').onCancelBtnClick = function () {
     ItsPop.Close('pop1');
 };
 
+// 공무작업일지 등록 팝업 화면 높이 맞춤
+ItsPop.Event('pop1').onPopOpened = function () {
+    POP_FIT('pop1');
+};
+
 // 부품 선택 팝업 높이 맞춤
 ItsPop.Event('pop_PART').onPopOpened = function () {
+    POP_FIT('pop_PART');
     var height = $('#pop_PART').height() - $('#pp_div1').outerHeight(true) - 56;
     if (height > 100) {
         $('#grid_PART').height(height);
@@ -323,6 +344,19 @@ ItsPop.Event('pop_PART').onCancelBtnClick = function () {
     ItsPop.Close('pop_PART');
 };
 
+// 팝업을 화면 제목 아래(어두운 배경 영역) 가운데에 배치, 넘치면 높이를 줄이고 내용은 팝업 안에서 스크롤
+function POP_FIT(id) {
+    var $pop = $('#' + id);
+    var $dlg = $pop.parent();
+    var top = parseInt($('.ui-widget-overlay').css('top'), 10) || 147;
+    var maxH = window.innerHeight - top - 8;
+    var over = $dlg.outerHeight() - maxH;
+    if (over > 0) {
+        $pop.height(Math.max(200, $pop.height() - over));
+    }
+    $dlg.css({ marginTop: 0, top: $(window).scrollTop() + top + Math.max(0, Math.floor((maxH - $dlg.outerHeight()) / 2)) });
+}
+
 // 공무작업일지 작업자·사용 부품 그리드 생성
 function WORKLOG_CREATE_GRIDS(p) {
     ItsGrid.Create(p + '_grid_EMP', { isCheckBoxGrid: true }, [
@@ -331,11 +365,11 @@ function WORKLOG_CREATE_GRIDS(p) {
     ]);
 
     ItsGrid.Create(p + '_grid_PART', { isCheckBoxGrid: true }, [
-        column.create('부품명', 'PARTNM', { width: 260, readOnly: false }),
-        column.create('규격', 'PARTSPEC', { width: 200, readOnly: false }),
-        column.create('수량', 'PARTQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 2, readOnly: false }),
-        column.create('단위', 'PARTUNIT', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM150', readOnly: false }),
-        column.create('비고', 'REMARK', { width: 270, readOnly: false })
+        column.create('부품명', 'PARTNM', { width: 190, readOnly: false }),
+        column.create('규격', 'PARTSPEC', { width: 140, readOnly: false }),
+        column.create('수량', 'PARTQTY', { width: 60, columnType: enumColumnTypes.number, decimalPrecision: 2, readOnly: false }),
+        column.create('단위', 'PARTUNIT', { width: 50, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM150', readOnly: false }),
+        column.create('비고', 'REMARK', { width: '*', readOnly: false })
     ]);
 }
 
@@ -447,7 +481,7 @@ function WORKLOG_BIND_EVENTS(p) {
 WORKLOG_BIND_EVENTS('wl');
 WORKLOG_BIND_EVENTS('pop1');
 
-// 가운데 공무작업일지 및 수리 사진 로드
+// 공무작업일지 및 사진·첨부파일 로드
 function WORKLOG_PANEL_OPEN(eqmRepKey) {
     if (!WORKLOG_LOAD('wl', eqmRepKey)) {
         wlSnap = '';
@@ -663,9 +697,9 @@ function PART_FILTER() {
     ItsGrid.SetStore('grid_PART', new Store('grid_PART', arrRow));
 }
 
-// 수리 사진 목록 조회 및 썸네일 표시
+// 사진·첨부파일 목록 조회 (사진은 썸네일도 표시)
 function REPIMG_LIST(eqmRepKey, selectFileKey) {
-    arrRepImg = [];
+    var store = new Store();
     if (eqmRepKey) {
         var maria = new ItsMaria('EQM1001_R01', 'LIST_EQMREP_IMG');
         maria.AddParam('EQMREPKEY', eqmRepKey);
@@ -673,51 +707,149 @@ function REPIMG_LIST(eqmRepKey, selectFileKey) {
         if (maria.isError) {
             maria.ShowErrMsg();
         } else {
-            arrRepImg = maria.store.data;
+            store = maria.store;
         }
     }
+    arrRepImg = store.data;
 
-    var selIdx = 0;
+    var selIdx = arrRepImg.length > 0 ? 0 : -1;
     var html = '';
     for (var i = 0; i < arrRepImg.length; i++) {
-        var img = arrRepImg[i];
-        if (img.FILEKEY == selectFileKey) {
+        var file = arrRepImg[i];
+        var kind = ATT_KIND(file.FILENAME);
+        file.KIND = kind.cls;
+        file.EXT = kind.ext;
+        file.FILETP = '<span class="att-tp ' + kind.cls + '">' + kind.nm + '</span>';
+        if (file.FILEKEY == selectFileKey) {
             selIdx = i;
         }
-        html += '<div class="repimg-thumb" data-index="' + i + '"><img src="' + img.FILEURL + '" />'
-            + '<span class="repimg-del" data-filekey="' + img.FILEKEY + '" title="사진 삭제">✕</span></div>';
+        if (kind.cls == 'img') {
+            html += '<div class="repimg-thumb" data-index="' + i + '"><img src="' + file.FILEURL + '" /></div>';
+        }
     }
 
     $('#div_REPIMG_LIST').html(html);
-    $('#spn_REPIMG_EMPTY').text(eqmRepKey ? '등록된 사진이 없습니다. [사진 등록]으로 추가하세요.' : '수리이력을 선택하면 사진이 표시됩니다.');
-    ItsLabel.SetText('lbl_REPIMG', '■ 수리 사진 (' + arrRepImg.length + ')');
-    REPIMG_SELECT(arrRepImg.length > 0 ? selIdx : -1);
+    $('#spn_ATT_CNT').text('(' + arrRepImg.length + ')');
+    $(ItsTab.Get('tab_WL').tabs[1].header).text('사진·첨부파일 (' + arrRepImg.length + ')');
+    $('#spn_REPIMG_EMPTY').text(eqmRepKey ? '등록된 파일이 없습니다. [파일 등록]으로 추가하세요.' : '왼쪽 목록에서 공무작업일지를 선택하세요.');
+    ItsGrid.SetStore('grid_ATT', store, selIdx);
+    REPIMG_SELECT(selIdx);
 }
 
-// 선택한 수리 사진 미리보기 표시
+// 파일명 확장자로 구분(사진·엑셀·PDF 등) 판별
+function ATT_KIND(fileName) {
+    var dot = (fileName || '').lastIndexOf('.');
+    var ext = dot > -1 ? fileName.substring(dot + 1).toLowerCase() : '';
+    if (/^(jpg|jpeg|png|gif|bmp|webp)$/.test(ext)) {
+        return { cls: 'img', nm: '사진', ext: ext };
+    }
+    if (/^(xls|xlsx|xlsm|csv)$/.test(ext)) {
+        return { cls: 'xls', nm: '엑셀', ext: ext };
+    }
+    if (ext == 'pdf') {
+        return { cls: 'pdf', nm: 'PDF', ext: ext };
+    }
+    if (/^(doc|docx|hwp|hwpx|txt)$/.test(ext)) {
+        return { cls: 'doc', nm: '문서', ext: ext };
+    }
+    if (/^(ppt|pptx)$/.test(ext)) {
+        return { cls: 'ppt', nm: 'PPT', ext: ext };
+    }
+    return { cls: '', nm: '기타', ext: ext };
+}
+
+// 선택한 파일 미리보기 (사진은 이미지, 그 외는 파일 정보 + 다운로드)
 function REPIMG_SELECT(index) {
+    var $view = $('#spn_REPIMG_EMPTY').parent();
     $('#div_REPIMG_LIST .repimg-thumb').removeClass('on');
+    $view.removeClass('mode-img mode-doc');
+    attSelIdx = index;
     if (index < 0 || index >= arrRepImg.length) {
+        attSelIdx = -1;
         ItsImage.Clear('img_REPIMG');
+        $('#spn_ATT_NAME').text('');
         $('#spn_REPIMG_PAGE').hide();
-        $('#spn_REPIMG_EMPTY').parent().addClass('empty');
+        $view.addClass('empty');
         return;
     }
 
-    $('#spn_REPIMG_EMPTY').parent().removeClass('empty');
-    $('#div_REPIMG_LIST .repimg-thumb[data-index="' + index + '"]').addClass('on');
-    ItsImage.SetImage('img_REPIMG', arrRepImg[index].FILEURL, arrRepImg[index].FILEKEY);
-    $('#spn_REPIMG_PAGE').text((index + 1) + ' / ' + arrRepImg.length).show();
+    var file = arrRepImg[index];
+    $view.removeClass('empty');
+    $('#spn_ATT_NAME').text(file.FILENAME);
+    if (file.KIND == 'img') {
+        var arrImgIdx = [];
+        for (var i = 0; i < arrRepImg.length; i++) {
+            if (arrRepImg[i].KIND == 'img') {
+                arrImgIdx.push(i);
+            }
+        }
+        $view.addClass('mode-img');
+        $('#div_REPIMG_LIST .repimg-thumb[data-index="' + index + '"]').addClass('on');
+        ItsImage.SetImage('img_REPIMG', file.FILEURL, file.FILEKEY);
+        $('#spn_REPIMG_PAGE').text((arrImgIdx.indexOf(index) + 1) + ' / ' + arrImgIdx.length).show();
+        return;
+    }
+
+    $view.addClass('mode-doc');
+    ItsImage.Clear('img_REPIMG');
+    $('#spn_REPIMG_PAGE').hide();
+    $('#div_ATT_DOC_ICON').attr('class', 'att-doc-icon ' + file.KIND).text((file.EXT || 'FILE').toUpperCase());
+    $('#div_ATT_DOC_NAME').text(file.FILENAME);
+    $('#div_ATT_DOC_INFO').text(file.RTIME + ' · ' + file.EMPNM);
 }
 
-// 수리 사진 삭제
+// 첨부파일 원본 파일명으로 다운로드 (같은 서버 경로로 받고, 안 되면 파일 주소로 받기)
+function ATT_DOWN(index) {
+    var file = arrRepImg[index];
+    if (!file || !file.FILEURL) {
+        ItsMsg.Alert('등록된 파일이 없습니다.');
+        return;
+    }
+
+    var save = function (href) {
+        var link = document.createElement('a');
+        link.href = href;
+        link.download = file.FILENAME;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+    fetch(file.FILEURL.replace(/^https?:\/\/[^\/]+\/+/, '/')).then(function (res) {
+        if (!res.ok) {
+            throw res.status;
+        }
+        return res.blob();
+    }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        save(url);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    })['catch'](function () {
+        save(file.FILEURL);
+    });
+}
+
+// 사진은 크게 보기 팝업, 그 외 파일은 새 창으로 보기
+function ATT_OPEN(index) {
+    var file = arrRepImg[index];
+    if (!file) {
+        return;
+    }
+    if (file.KIND == 'img') {
+        ItsImage.SetImage('big_img_REPIMG', file.FILEURL, file.FILEKEY);
+        ItsPop.Open('pop_REPIMG');
+        return;
+    }
+    window.open(file.FILEURL);
+}
+
+// 첨부파일 삭제
 function REPIMG_DELETE(fileKey) {
     var eqmRepKey = wlKey.wl;
     if (!eqmRepKey || !fileKey) {
         return;
     }
 
-    ItsMsg.Confirm('사진을 삭제하시겠습니까?', function () {
+    ItsMsg.Confirm('파일을 삭제하시겠습니까?', function () {
         var maria = new ItsMaria('EQM1001_R01', 'DELETE_EQMREP_IMG');
         maria.AddParam('EQMREPKEY', eqmRepKey);
         maria.AddParam('FILEKEY', fileKey);
@@ -733,18 +865,42 @@ function REPIMG_DELETE(fileKey) {
     });
 }
 
-// 수리 사진 파일 선택창 열기
+// 첨부파일 목록 행 선택 시 미리보기
+ItsGrid.Event('grid_ATT').onSelect = function (rowIndex) {
+    if (rowIndex == undefined || rowIndex == attSelIdx) {
+        return;
+    }
+    REPIMG_SELECT(rowIndex);
+};
+
+// 첨부파일 목록 보기·받기·삭제 버튼
+ItsGrid.Event('grid_ATT').onButtonClick = function (rowIndex, field) {
+    if (field == 'OPEN_FILE') {
+        ATT_OPEN(rowIndex);
+    } else if (field == 'DOWN_FILE') {
+        ATT_DOWN(rowIndex);
+    } else if (field == 'DELETE_FILE') {
+        REPIMG_DELETE(ItsGrid.GetValue('grid_ATT', rowIndex, 'FILEKEY'));
+    }
+};
+
+// 미리보기 [다운로드] 버튼
+ItsButton.Event('btn_ATT_DOWN').onClick = function () {
+    ATT_DOWN(attSelIdx);
+};
+
+// 첨부파일 선택창 열기 (사진·엑셀 등 모든 파일)
 ItsButton.Event('btn_REPIMG_ADD').onClick = function () {
     repImgUploadKey = wlKey.wl;
     if (!repImgUploadKey) {
-        ItsMsg.Toast('수리이력을 선택해주세요.');
+        ItsMsg.Toast('왼쪽 목록에서 공무작업일지를 선택하세요.');
         return;
     }
     ItsFileManager.Clear('file_REPIMG');
     document.getElementById('file_REPIMGex_filename').click();
 };
 
-// 선택한 수리 사진 자동 업로드
+// 선택한 파일 자동 업로드
 ItsFileManager.Event('file_REPIMG').onFileChange = function (id) {
     if (document.getElementById(id + 'ex_filename').files.length < 1) {
         return;
@@ -752,7 +908,7 @@ ItsFileManager.Event('file_REPIMG').onFileChange = function (id) {
     ItsFileManager.Upload(id);
 };
 
-// 업로드 완료된 수리 사진 DB 연결
+// 업로드 완료된 파일 DB 연결
 ItsFileManager.Event('file_REPIMG').onUpload = function (id, fileKey) {
     ItsFileManager.Clear(id);
 
@@ -772,7 +928,12 @@ ItsFileManager.Event('file_REPIMG').onUpload = function (id, fileKey) {
     }
 };
 
-// 수리 사진 크게 보기 팝업 열기
+// 사진 크게 보기 팝업 화면 높이 맞춤
+ItsPop.Event('pop_REPIMG').onPopOpened = function () {
+    POP_FIT('pop_REPIMG');
+};
+
+// 미리보기 사진 클릭 시 크게 보기 팝업 열기
 ItsImage.Event('img_REPIMG').onClick = function (url, key) {
     if (!key) {
         return;
