@@ -5,11 +5,15 @@
 var chart1, chart2;
 var chartRows = [];   // 차트 조회 결과 (막대 순서 = 행 순서, 월 막대는 YM 있음)
 var topYear, topMonth, topIssueData, topIssueImg;   // 보고 있는 TOP ISSUE 년·월 / 조회 결과 (수정 팝업에서 씀)
+var clickTimer, clickData;   // 막대 클릭 대기 (더블클릭과 구분) / 마지막으로 클릭한 막대
 
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
     // 본문 높이는 Load 뒤 MasterBase 의 resize 에서 정해지므로, 그 뒤에 차트 높이를 칸에 맞춘다
     $(window).resize(CHART_RESIZE);
+
+    // 막대 더블클릭 → 설비 비가동 조회(EQM1001_S03) 산출 근거 조회
+    $('#chart1, #chart2').on('dblclick', BAR_DBLCLICK);
 
     // TOP ISSUE 표 클릭 → 바로 아래 상세(원인 및 예방) 펼치기/접기
     $('#div_TOPLIST').on('click', '.topissue-table', function () {
@@ -95,7 +99,7 @@ ItsButton.EventSearch = function () {
             colors: { NONHR: yearColor || '#b7bdf0', NONRATE: 'red', GOALRATE: 'blue' },
             color: BAR_COLOR('NONHR', barColors),
             labels: true,
-            onclick: TOPISSUE_OPEN
+            onclick: CHART_CLICK
         },
         axis: {
             x: { type: 'category', categories: categories },
@@ -119,7 +123,7 @@ ItsButton.EventSearch = function () {
             colors: { FAILCNT: yearColor || '#f6c79a', AVGREPMIN: 'red' },
             color: BAR_COLOR('FAILCNT', barColors),
             labels: true,
-            onclick: TOPISSUE_OPEN
+            onclick: CHART_CLICK
         },
         axis: {
             x: { type: 'category', categories: categories },
@@ -140,6 +144,39 @@ ItsButton.EventSearch = function () {
 ItsMonth.Event('mon_SMONTH').onChanged = function () {
     ItsButton.EventSearch();
 };
+
+/* 차트 클릭 → 더블클릭이 아니면 잠시 뒤 TOP ISSUE 열기 */
+function CHART_CLICK(d) {
+    clearTimeout(clickTimer);
+    clickData = d;
+    clickTimer = setTimeout(function () {
+        clickTimer = undefined;
+        TOPISSUE_OPEN(d);
+    }, 300);
+}
+
+/* 막대 더블클릭 → 설비 비가동 조회(EQM1001_S03)에서 막대 기간(월·연도 평균·기간 평균) 산출 근거 조회 (고장율 = 비가동 이력, 호출건수 = 수리 이력) */
+function BAR_DBLCLICK() {
+    var tab = this.id == 'chart1' ? 0 : 1;
+    var row = clickData ? chartRows[clickData.index] : undefined;
+    if (clickTimer == undefined || row == undefined || row[tab == 0 ? 'NONHR' : 'FAILCNT'] == null) {
+        return;
+    }
+    clearTimeout(clickTimer);
+    clickTimer = undefined;
+
+    var period = SEARCH_PERIOD();
+    var param = { R06YN: 'Y', TAB: tab, SDATE: period.SDATE, EDATE: period.EDATE };
+    if (row['YM'] != '') {
+        param.SDATE = row['YM'] + '-01';
+        param.EDATE = ItsHelper.AddDay(-1, ItsHelper.AddMonth(1, param.SDATE));
+    } else if (row['SORTNO'] < 5) {
+        var year = parseInt(period.SDATE.substr(0, 4), 10) - 5 + row['SORTNO'];
+        param.SDATE = year + '-01-01';
+        param.EDATE = year + '-12-31';
+    }
+    ItsPage.Jump('EQM1001_S03', param);
+}
 
 /* 월 막대 클릭 → 그 달(조회기간 안) 설비 고장 TOP ISSUE (비가동시간 상위 5개 설비) */
 function TOPISSUE_OPEN(d) {
@@ -228,8 +265,7 @@ function TOPISSUE_SEARCH() {
     $('#div_TOPLIST').html(html);
 }
 
-/* TOP ISSUE 상세 (이슈 정보 / 원인 및 예방 / 사진), 처음엔 접혀 있음
-   원인/예방 = 이 화면에서 등록한 값(EQMREP_ISSUE), 없으면 '-' */
+/* TOP ISSUE 상세 (이슈 정보 / 원인 및 예방(없으면 '-') / 사진), 처음엔 접혀 있음 */
 function TOPISSUE_DETAIL(r, i) {
     var cause = '', prevent = '', photo = '';
     (r.CAUSE == '' ? '-' : r.CAUSE).split('\n').forEach(function (t) { cause += '<div class="sub">' + t + '</div>'; });
