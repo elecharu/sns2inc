@@ -5,6 +5,7 @@ PROCEDURE `MES_SNS2`.`MST1005_R01`(
 -- Create: 	2026-11-05  	생성 			한성수
 -- Modify: 	2026-11-06 					한성수	승인 대기·평가일자 검증 추가 및 승인 시 비고 갱신
 -- 			2026-12-03 					한성수	기본점수(DEFSCORE) 연동, 평가이력 리비전 표시 및 산출 근거 수리이력 조회 추가
+-- 			2026-12-07 					한성수	월 평균 수리시간 산출값 올림 정수 처리
 -- *****************************************************************************
   IN $SDATE             VARCHAR(10),   -- 조회 시작일자
   IN $EDATE             VARCHAR(10),   -- 조회 종료일자
@@ -37,7 +38,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$APRVTIME    VARCHAR(19);
   DECLARE _$LASTDATE    VARCHAR(10);   -- 설비의 최종 승인 평가일자
   DECLARE _$FIXCOUNT    DOUBLE;        -- 고장건수 (최근 1년)
-  DECLARE _$FIXTIME     DOUBLE;        -- 월 평균 수리시간(분) (최근 1년 합계 ÷ 12)
+  DECLARE _$FIXTIME     DOUBLE;        -- 월 평균 수리시간(분) (최근 1년 합계 ÷ 12, 올림 정수)
   DECLARE _$USEMONTHS   DOUBLE;        -- 사용개월 (설치일자 ~ 평가일자)
   DECLARE _$GMCD        VARCHAR(20);
   DECLARE _$GMNM        VARCHAR(100);
@@ -112,7 +113,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    SELECT COUNT(*), ROUND(COALESCE(SUM(CASE WHEN REPETIME > REPSTIME THEN TIMESTAMPDIFF(MINUTE, REPSTIME, REPETIME) ELSE 0 END), 0) / 12, 2)
+    SELECT COUNT(*), CEIL(COALESCE(SUM(CASE WHEN REPETIME > REPSTIME THEN TIMESTAMPDIFF(MINUTE, REPSTIME, REPETIME) ELSE 0 END), 0) / 12)
       INTO _$FIXCOUNT, _$FIXTIME
     FROM EQMREP
     WHERE EQMCD = _$FANO

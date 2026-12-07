@@ -45,7 +45,7 @@ ItsPage.Load = function () {
         column.create('구분', 'GMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'GMTP' }),
         column.create('평가항목', 'GMNM', { width: 220 }),
         column.create('계산구분', 'CALCTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CALCTP' }),
-        column.create('산출값', 'CALCVAL', { width: 70, align: 'right', columnType: enumColumnTypes.number, decimalPrecision: 2 }),
+        column.create('산출값', 'CALCVAL', { width: 70, align: 'right', columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('점수', 'SCORE', { width: 50, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('평가기준', 'SCORENM', { width: 220 }),
         column.split()
@@ -93,7 +93,8 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
-    ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.AddDay(-365, ItsHelper.GetYearMonthDay()));
+    // 2026-12-07 조회일자 기본값 1주일
+    ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
 };
 
 // 2026-11-05 [조회] 조회조건(작업장·공정·라인)의 설비목록 조회

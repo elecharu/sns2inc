@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-12-04
+> **최종 갱신일**: 2026-12-07
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -15,6 +15,21 @@
 4. **대화 기록 및 불러오기 연계**: 모든 사용자 요청 및 작업 결과는 본 문서에 실시간 동기화되어, 새 세션이나 나중에 작업 재개 시 "불러오기"를 통해 이전 맥락을 100% 이어받습니다.
 
 ---
+
+## 🕒 2026-12-07 (월) 작업 내역
+
+### 1. MST1005_R01 월 평균 고장수리시간 산출값 올림 정수 처리
+- **수정 파일**: [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js)
+- **요청**: 설비등급 평가 팝업 산출값(I2C-002N 152.33)을 소수점 없이 올림 정수로 표시, 수리이력 팝업 합계 1,828분과 산출값이 다른 원인 분석
+- **원인 분석**: 산출값 `FIXTIME`은 최근 1년 수리시간 합계 ÷ 12 (월 평균), 팝업 합계는 1년 합계 → 1,828 ÷ 12 = 152.33으로 계산 오류 아님 (단위 차이). 수리시간 0~1분 호출 건은 테스트 데이터로 고장건수 집계 기준 변경 없음. 데이터 1년 미만(설치·MES 시작) 시 ÷12 과소 산출 가능성 검토 → 사용자 결정으로 "직전 1년 합계 ÷ 12" 유지(C안)
+- **작업 내용**: 프로시저 `_$FIXTIME` 계산을 `ROUND(합계 / 12, 2)` → `CEIL(합계 / 12)`로 변경 (조회 `LIST_EVAL_D`·저장 `SAVE_EVAL` 점수 판정도 같은 정수값 사용), 화면 grid3 산출값 컬럼 `decimalPrecision` 2 → 0
+- **검증**: `.sql` UTF-8 무BOM + CRLF, `.js` UTF-8 BOM + CRLF 확인, SVN 업데이트(사용자 수행) 후 수정. 미확인: DB 반영 후 실제 CALL·화면 (로컬 브라우저 로그인 세션 만료)
+
+### 2. MST1005_R01 조회일자 기본값 1주일로 변경
+- **수정 파일**: [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js)
+- **요청**: 평가이력에 1년치 평가가 모두 보여 조회일자 기본값을 1주일로 변경
+- **작업 내용**: `date_SEARCH` 시작일 기본값 `AddDay(-365)` → `AddDay(-7)` (다른 화면 1주일 기본값과 동일)
+- **검증**: `.js` UTF-8 BOM + CRLF 확인. 미확인: 실제 화면 (로컬 브라우저 로그인 세션 만료)
 
 ## 🕒 2026-12-04 (금) 작업 내역
 
@@ -6629,6 +6644,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
+| **진행중** | [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js) | MST1005_R01 월 평균 고장수리시간 산출값 올림 정수 처리 | 인코딩·CRLF 확인. 미확인: DB 반영 후 CALL·화면 |
 | **완료** | [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js), [01.Office/PAGEMST/MST1005/MST1005_S01.js](01.Office/PAGEMST/MST1005/MST1005_S01.js), [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [05.Procedure/MES_SNS2_MST1005_S01.sql](05.Procedure/MES_SNS2_MST1005_S01.sql) | MST1005 기본점수(DEFSCORE, 계산구분 행 입력 차단)·산출 근거 수리이력 팝업·평가 기준 리비전 표시 | 실DB SELECT 전후 동일, 반영 후 CALL·화면 확인 완료 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [05.Procedure/MES_SNS2_EQM1001_S05.sql](05.Procedure/MES_SNS2_EQM1001_S05.sql), EQM1001_S03·S05 화면 | S05 막대 클릭 → S03 수리 이력 엑셀 내보내기 실서버 반영 및 화면 확인 | S03 프로시저 저장 → SYSTEM_PARAMETERS(11건) → S05 프로시저 저장 → Office 배포. node 모의 24건·실DB SELECT 1,606건 일치, DB 컴파일·실제 화면 미확인 |
 | **진행중** | 05.PROCEDURE/MES_SNS2_EQM1001_R04.sql | MES_SNS2_EQM1001_R04.sql DB 반영 후 중복 계획 월 차단 테스트 필요 | UTF-8 무BOM+CRLF 및 git diff 검증 완료 (DB 컴파일 미확인) |
