@@ -1,0 +1,123 @@
+CREATE DEFINER = 'root'@'%'
+PROCEDURE MES_SNS2.PRD3001_S01(
+-- *****************************************************************************
+-- Comment: 생산실적로트 조회 (웹)
+--          ) LIST: 사내공정(MSTPRC.GUBUN_BC = 'PP412001') 생산실적로트(PRDRSTLOT)
+--                  $LOTYN = 'Y' 로트별 (실적로트 1건 = 1줄)
+--                  $LOTYN = 'N' 품목별 (공정 + 품목 1건 = 1줄, 로트 수·수량 합계)
+-- Create: 2026-12-07 신정수
+-- *****************************************************************************
+  IN $SDATE VARCHAR(10),        -- 생산일자 시작
+  IN $EDATE VARCHAR(10),        -- 생산일자 종료
+  IN $LINECD VARCHAR(100),      -- 작업장
+  IN $PRCCD VARCHAR(100),       -- 공정
+  IN $EQMCD VARCHAR(100),       -- 라인
+  IN $ITEMID VARCHAR(100),      -- 품목ID
+  IN $LOTYN VARCHAR(1),         -- 조회구분 (Y 로트별 / N 품목별)
+-- *****************************************************************************
+  IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
+PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
+-- *****************************************************************************
+CASE $CALLTYPE
+-- ****************************************************************************
+WHEN 'LIST' THEN  -- 생산실적로트 목록
+
+  IF $SDATE = '' OR $EDATE = '' THEN
+    CALL COMERR('생산일자를 입력하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 조회조건에 맞는 실적로트 (실적로트 1건 = 1줄)
+  --   현재고 = 같은 로트번호의 COMLOT 현재고 합계 (양품창고 + 불량창고)
+  DROP TEMPORARY TABLE IF EXISTS TEMP_RSTLOT;
+  CREATE TEMPORARY TABLE TEMP_RSTLOT
+  SELECT
+      PRDWORK.WORKDATE
+    , PRDINS.DNTP
+    , PRDRST.RSTTIME
+    , PRDINS.LINECD
+    , PRDINS.PRCCD
+    , PRDINS.EQMCD
+    , PRDRST.ITEMID
+    , PRDRSTLOT.LOTKEY
+    , PRDRSTLOT.LABELKEY
+    , PRDRSTLOT.LOTQTY AS GOODQTY
+    , PRDRSTLOT.BADQTY
+    , IFNULL(PRDRSTLOT.LOTQTY, 0) + IFNULL(PRDRSTLOT.BADQTY, 0) AS PRODQTY
+    , IFNULL((SELECT SUM(COMLOT.LOTQTY) FROM COMLOT WHERE COMLOT.LOTKEY = PRDRSTLOT.LOTKEY), 0) AS STOCKQTY
+    , PRDRST.PRDRSTKEY
+  FROM PRDRSTLOT
+  INNER JOIN PRDRST
+    ON PRDRST.PRDRSTKEY = PRDRSTLOT.PRDRSTKEY
+  INNER JOIN PRDWORK
+    ON PRDWORK.PRDWORKKEY = PRDRST.PRDWORKKEY
+  INNER JOIN PRDINS
+    ON PRDINS.PRDINSKEY = PRDWORK.PRDINSKEY
+  INNER JOIN MSTPRC
+    ON MSTPRC.PRCCD = PRDINS.PRCCD
+   AND MSTPRC.GUBUN_BC = 'PP412001' -- 사내공정
+  WHERE PRDWORK.WORKDATE BETWEEN $SDATE AND $EDATE
+    AND ($LINECD = '' OR PRDINS.LINECD = $LINECD)
+    AND ($PRCCD = '' OR PRDINS.PRCCD = $PRCCD)
+    AND ($EQMCD = '' OR PRDINS.EQMCD = $EQMCD)
+    AND ($ITEMID = '' OR PRDRST.ITEMID = $ITEMID);
+
+  IF $LOTYN = 'Y' THEN
+    -- 로트별
+    SELECT
+        TEMP_RSTLOT.WORKDATE
+      , CASE TEMP_RSTLOT.DNTP
+          WHEN 'DAY' THEN '주간'
+          WHEN 'NIGHT' THEN '야간'
+          ELSE IFNULL(TEMP_RSTLOT.DNTP, '')
+        END AS DNTPNM
+      , TEMP_RSTLOT.RSTTIME
+      , IFNULL(MSTLINE_EQM.EQMNM, TEMP_RSTLOT.EQMCD) AS EQMNM
+      , MSTPRC.PRCNM
+      , MSTITEM.ITEMCD
+      , MSTITEM.ITEMNM
+      , MSTITEM.ITEMSPEC
+      , TEMP_RSTLOT.LOTKEY
+      , IFNULL(TEMP_RSTLOT.LABELKEY, '') AS LABELKEY
+      , 1 AS LOTCNT
+      , TEMP_RSTLOT.GOODQTY
+      , TEMP_RSTLOT.BADQTY
+      , TEMP_RSTLOT.PRODQTY
+      , TEMP_RSTLOT.STOCKQTY
+      , TEMP_RSTLOT.PRDRSTKEY
+    FROM TEMP_RSTLOT
+    LEFT JOIN MSTLINE_EQM
+      ON MSTLINE_EQM.EQMCD = TEMP_RSTLOT.EQMCD
+    LEFT JOIN MSTPRC
+      ON MSTPRC.PRCCD = TEMP_RSTLOT.PRCCD
+    LEFT JOIN MSTITEM
+      ON MSTITEM.ITEMID = TEMP_RSTLOT.ITEMID
+    ORDER BY TEMP_RSTLOT.WORKDATE, TEMP_RSTLOT.RSTTIME, TEMP_RSTLOT.LOTKEY
+    ;
+  ELSE
+    -- 품목별 (같은 품목도 공정마다 따로 생산되므로 공정 + 품목으로 묶음)
+    SELECT
+        MSTPRC.PRCNM
+      , MSTITEM.ITEMCD
+      , MSTITEM.ITEMNM
+      , MSTITEM.ITEMSPEC
+      , COUNT(*) AS LOTCNT
+      , SUM(TEMP_RSTLOT.GOODQTY) AS GOODQTY
+      , SUM(TEMP_RSTLOT.BADQTY) AS BADQTY
+      , SUM(TEMP_RSTLOT.PRODQTY) AS PRODQTY
+      , SUM(TEMP_RSTLOT.STOCKQTY) AS STOCKQTY
+    FROM TEMP_RSTLOT
+    LEFT JOIN MSTPRC
+      ON MSTPRC.PRCCD = TEMP_RSTLOT.PRCCD
+    LEFT JOIN MSTITEM
+      ON MSTITEM.ITEMID = TEMP_RSTLOT.ITEMID
+    GROUP BY TEMP_RSTLOT.PRCCD, TEMP_RSTLOT.ITEMID, MSTPRC.PRCNM, MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC
+    ORDER BY MSTPRC.PRCNM, MSTITEM.ITEMCD
+    ;
+  END IF;
+
+  DROP TEMPORARY TABLE IF EXISTS TEMP_RSTLOT;
+
+END CASE;
+-- *****************************************************************************
+END

@@ -52,14 +52,14 @@
     cursor: pointer;
 }
 
-/* 선택 월 상태별 카드 배경색: 점검필요 주황, 점검완료 초록 */
+/* 선택 월 상태별 카드 배경색: 점검필요 빨강, 점검완료 초록 (2026-12-07 EQM1001_R04 와 같은 색) */
 .eqm-btn.need {
-    background: #fdebd0;
-    border-color: #f0b27a;
+    background: #FFE1E1;
+    border-color: #f1948a;
 }
 
 .eqm-btn.done {
-    background: #d5f5e3;
+    background: #E3F6E3;
     border-color: #7dcea0;
 }
 

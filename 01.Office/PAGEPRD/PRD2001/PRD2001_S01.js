@@ -2,7 +2,7 @@
 
 /* 페이지 로드 */
 ItsPage.Load = function () {
-    // 작업 목록 (사내공정 작업지시의 작업 1건 = 1줄)
+    // 작업지시 목록 (2026-12-07 사내공정 작업지시 1건 = 1줄, 실적등록마다 생긴 작업을 묶음)
     ItsGrid.Create('grid_PRDWORK', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
         column.create('생산일자', 'WORKDATE', { width: 90, align: 'center' }),
         column.create('주야구분', 'DNTPNM', { width: 70, align: 'center' }),
@@ -28,7 +28,9 @@ ItsPage.Load = function () {
 
     // 생산실적 (투입로트 1개 = 1줄, 가공완료 로트·수량은 같은 실적끼리 셀 병합)
     // 같은 실적의 값이 줄마다 반복되므로 소계 합계는 쓰지 않음
+    // 2026-12-07 작업지시의 실적 전체가 나오므로 실적시각 추가
     ItsGrid.Create('grid_PRDRST', { isCheckBoxGrid: false, isSubTotalGrid: false, allowMerging: 'Cells' }, [
+        column.create('실적시각', 'RSTTIME', { width: 130, align: 'center', allowMerging: true }),
         column.create('투입LotNo', 'USELOTKEY', { width: 140, align: 'center' }),
         column.create('가공완료 LotNo', 'LOTKEY', { width: 140, align: 'center', allowMerging: true }),
         column.create('양품수량', 'GOODQTY', { width: 80, columnType: enumColumnTypes.number, decimalPrecision: 0, allowMerging: true }),
@@ -36,6 +38,20 @@ ItsPage.Load = function () {
         column.create('합계', 'PRODQTY', { width: 80, columnType: enumColumnTypes.number, decimalPrecision: 0, allowMerging: true }),
         column.split()
     ]);
+
+    // 2026-12-07 셀 병합은 같은 실적(PRDRSTKEY) 안에서만 (수량이 같은 다른 실적끼리 합쳐지지 않게)
+    ItsGrid.Get('grid_PRDRST').mergeManager.getMergedRange = function (panel, r, c, clip) {
+        if (panel.cellType != 1 || !panel.columns[c].allowMerging) return null;   // 1 = 데이터 셀
+        var same = function (i) {
+            var a = panel.rows[i].dataItem, b = panel.rows[r].dataItem;
+            return a && b && a.PRDRSTKEY == b.PRDRSTKEY
+                && panel.getCellData(i, c, false) == panel.getCellData(r, c, false);
+        };
+        var rng = new wijmo.grid.CellRange(r, c);
+        while (rng.row > 0 && same(rng.row - 1)) rng.row--;
+        while (rng.row2 < panel.rows.length - 1 && same(rng.row2 + 1)) rng.row2++;
+        return (rng.row == rng.row2) ? null : rng;
+    };
 
     // 비가동이력
     ItsGrid.Create('grid_PRDRSTNON', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
@@ -107,7 +123,7 @@ ItsButton.EventSearch = function () {
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
 
-/* 작업 선택: 그 작업의 생산실적·비가동·불량 조회 */
+/* 작업지시 선택: 그 작업지시의 생산실적·비가동·불량 조회 (PRDWORKKEY = 작업지시의 첫 작업키, 프로시저가 작업지시 전체를 찾음) */
 ItsGrid.Event('grid_PRDWORK').onSelect = function (rowIndex) {
     var maria = new ItsMaria('PRD2001_S01', 'LIST_DETAIL');
     maria.AddParam('PRDWORKKEY', ItsGrid.GetValue('grid_PRDWORK', rowIndex, 'PRDWORKKEY'));

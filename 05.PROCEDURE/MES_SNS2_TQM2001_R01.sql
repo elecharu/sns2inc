@@ -12,6 +12,8 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                          ERP 마감 안 된 판정일자, 확정 안 된 판정, 클레임 등록 안 된 귀책처·월.
 --                          재고(창고이동)를 불량창고로 되돌리고 폐기 기타출고는 ERP D 로 취소, 삭제 이력은 TQMJUDGEDEL 에 보관
 --          ) PRINT_MOVE  : 판정 1건의 공정이동표 (리포트 TQM2001.exe R01, 양식은 TML2010_R01 공정이동표와 같음)
+--          ) SAVE_REWORK  : 2026-12-07 재작업 대상 지정 (재공불량창고 로트, 로트별 재작업수량). 판정이력은 만들지 않고 TQMREWORK 에 'R'
+--          ) CANCEL_REWORK: 2026-12-07 재작업 지정 취소 (현장 완료 전 'R' 만, 행 삭제)
 --          ) 판정이력만 만든다. 판정에 따른 후처리(이동·폐기·반출·양품전환)는 다른 화면에서 하고
 --            그 화면이 TQMJUDGE.PROCYN 을 'Y' 로 바꾼다.
 -- Create: 2026-11-09
@@ -38,6 +40,14 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    이동한 판정은 후처리 완료(PROCYN Y)가 되어 수정·삭제할 수 없다 (TQMJUDGE.GROUPKEY·ETCOUTKEY 에 이동 이력 기록)
 --         2026-12-03 신정수 PRINT_MOVE 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD). 작업장 칸·로트추적 줄. 파라미터 변경 없음
 --         2026-12-07 김영철 DELETE_JUDGE 에서 후처리 완료 판정 삭제 허용 (권한자·사유·ERP 마감·삭제 이력, $DELREASON 파라미터 추가, SYSTEM_PARAMETERS 갱신 필요)
+--         2026-12-07 신정수 재작업 흐름 변경 (테이블 TQMREWORK, 공통코드 REWORKSTT, TQMJUDGE.REWORKKEY)
+--                    품질팀 재작업 지정(SAVE_REWORK)·지정 취소(CANCEL_REWORK) → 현장 완료 표시(TML3001_R01) → 품질팀 판정
+--                    LIST_LOT: 재작업상태·재작업수량·지정일·완료일·작업자 컬럼, 재작업상태 조회조건($REWORKSTT)
+--                    SAVE_JUDGE: 재작업 대상(R) 로트는 새 판정 막음, 재작업 완료(D) 로트 판정은 REWORKKEY 기록,
+--                                재작업수량만큼 판정되거나 재고가 0 이면 재작업 종료(E)
+--                    DELETE_JUDGE: 재작업 후 판정을 지우면 종료(E) → 완료(D) 로 되돌림
+--                    LIST_JUDGE: 재작업 후 판정 여부(REWORKYN)
+--                    파라미터 5개 추가 ($REWORKSTT·$REWORKDATE·$REWORKDESC·$REWORKQTY_LIST·$REWORKKEY_LIST, SYSTEM_PARAMETERS 갱신 필요)
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
@@ -64,6 +74,11 @@ PROCEDURE MES_SNS2.TQM2001_R01(
   IN $EMPCD_LIST MEDIUMTEXT,          -- 판정자 목록
   IN $REMARK_LIST MEDIUMTEXT,         -- 비고 목록
   IN $DELREASON VARCHAR(1000),        -- 삭제 사유 (DELETE_JUDGE, 후처리 완료 판정을 지울 때 필수)
+  IN $REWORKSTT VARCHAR(10),          -- 재작업상태 조회조건 (공통코드 REWORKSTT: R 대상 / D 완료 / E 종료, LIST_LOT)
+  IN $REWORKDATE VARCHAR(10),         -- 재작업 지정일자 (SAVE_REWORK)
+  IN $REWORKDESC VARCHAR(1000),       -- 재작업 내용 (SAVE_REWORK)
+  IN $REWORKQTY_LIST MEDIUMTEXT,      -- 로트별 재작업수량 목록 ($LOTKEY_LIST·$WARECD_LIST 와 짝, SAVE_REWORK)
+  IN $REWORKKEY_LIST MEDIUMTEXT,      -- 재작업키 목록 (CANCEL_REWORK)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -107,6 +122,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$CUSTCD VARCHAR(100);       -- 귀책처 (클레임 확인)
   DECLARE _$MOVEWARE VARCHAR(100);     -- 판정 때 이동한 창고
   DECLARE _$DELYN VARCHAR(1);          -- 삭제 권한자 여부
+  DECLARE _$REWORKQTY_LIST MEDIUMTEXT; -- SAVE_REWORK
+  DECLARE _$REWORKQTY_TXT VARCHAR(100);
+  DECLARE _$REWORKQTY DECIMAL(20, 8);
+  DECLARE _$REWORKKEY_LIST MEDIUMTEXT;
+  DECLARE _$REWORKKEY VARCHAR(100);
+  DECLARE _$REWORKSTT VARCHAR(10);
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -118,6 +139,13 @@ WHEN 'LIST_LOT' THEN  -- 불량재고 목록 (grid1)
     , BAD_LOT.LOTQTY, BAD_LOT.JUDGEQTY, BAD_LOT.LOTQTY - BAD_LOT.JUDGEQTY AS REMAINQTY
     , BAD_LOT.JUDGESTT
     , BAD_LOT.ITEMID
+    , IFNULL(TQMREWORK.REWORKKEY, '') AS REWORKKEY        -- 2026-12-07 로트의 마지막 재작업
+    , IFNULL(TQMREWORK.REWORKSTT, '') AS REWORKSTT
+    , IFNULL(TQMREWORK.REWORKQTY, 0) AS REWORKQTY
+    , IFNULL(TQMREWORK.REWORKDATE, '') AS REWORKDATE
+    , IFNULL(TQMREWORK.DONEDATE, '') AS DONEDATE
+    , IFNULL(EMP_DONE.EMPNM, IFNULL(TQMREWORK.EMPCD_DONE, '')) AS EMPNM_DONE
+    , IFNULL(TQMREWORK.REWORKDESC, '') AS REWORKDESC
   FROM (
           SELECT
               COMLOT.WARECD
@@ -162,7 +190,17 @@ WHEN 'LIST_LOT' THEN  -- 불량재고 목록 (grid1)
             AND ($ITEMCG = '' OR MSTITEM.ITEMCG = $ITEMCG)
             AND ($ITEMID = '' OR COMLOT.ITEMID = $ITEMID)
        ) AS BAD_LOT
+  LEFT JOIN TQMREWORK
+    ON TQMREWORK.REWORKKEY = (SELECT R.REWORKKEY
+                                FROM TQMREWORK AS R
+                               WHERE R.LOTKEY = BAD_LOT.LOTKEY
+                                 AND R.WARECD = BAD_LOT.WARECD
+                               ORDER BY R.RTIME DESC, R.REWORKKEY DESC
+                               LIMIT 1)
+  LEFT JOIN MSTEMP AS EMP_DONE
+    ON EMP_DONE.EMPCD = TQMREWORK.EMPCD_DONE
   WHERE ($JUDGESTT = '' OR BAD_LOT.JUDGESTT = $JUDGESTT)
+    AND (IFNULL($REWORKSTT, '') = '' OR IFNULL(TQMREWORK.REWORKSTT, '') = $REWORKSTT)
   ORDER BY BAD_LOT.WARECD, BAD_LOT.LOTKEY;
 
 -- ****************************************************************************
@@ -194,6 +232,7 @@ WHEN 'LIST_JUDGE' THEN  -- 판정기간의 판정이력 (grid2, 로트 상관없
     , IFNULL(MSTEMP.EMPNM, '') AS EMPNM
     , TQMJUDGE.REMARK
     , TQMJUDGE.PROCYN
+    , IF(IFNULL(TQMJUDGE.REWORKKEY, '') <> '', 'Y', 'N') AS REWORKYN   -- 2026-12-07 재작업 후 판정
   FROM TQMJUDGE
   LEFT JOIN MSTWARE
     ON MSTWARE.WARECD = TQMJUDGE.WARECD
@@ -289,6 +328,19 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
                          WHERE TQMJUDGE.JUDGEKEY = IFNULL(_$JUDGEKEY, '')
                            AND TQMJUDGE.JUDGETP = 'REWORK') THEN
       CALL COMERR('재작업 판정은 더 이상 등록할 수 없습니다. 양품 또는 불량으로 판정하세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-07 재작업 대상으로 지정된 로트는 현장 재작업 완료 전에 새로 판정하지 않는다
+    IF IFNULL(_$JUDGEKEY, '') = ''
+       AND EXISTS (SELECT 1
+                     FROM TQMREWORK
+                    WHERE TQMREWORK.LOTKEY = _$LOTKEY
+                      AND TQMREWORK.WARECD = _$WARECD
+                      AND TQMREWORK.REWORKSTT = 'R') THEN
+      CALL COMERR(CONCAT('재작업 대상 로트는 판정할 수 없습니다.'
+                        , '\n현장에서 재작업 완료한 뒤 판정하거나, [지정 취소] 를 먼저 하세요.'
+                        , '\n- 로트번호: ', _$LOTKEY));
       LEAVE PROC;
     END IF;
 
@@ -456,6 +508,15 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
 
       SET _$JUDGEKEY = GETKEY('JUDGEKEY');  -- 공정이동표 출력에 쓰려고 먼저 채번
 
+      -- 2026-12-07 재작업 완료(D) 로트를 판정하면 그 재작업키를 남긴다 (재작업 후 판정)
+      SET _$REWORKKEY = IFNULL((SELECT TQMREWORK.REWORKKEY
+                                  FROM TQMREWORK
+                                 WHERE TQMREWORK.LOTKEY = _$LOTKEY
+                                   AND TQMREWORK.WARECD = _$WARECD
+                                   AND TQMREWORK.REWORKSTT = 'D'
+                                 ORDER BY TQMREWORK.RTIME DESC
+                                 LIMIT 1), '');
+
       INSERT INTO TQMJUDGE (
           JUDGEKEY
         , JUDGEDATE
@@ -469,6 +530,7 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
         , JUDGEQTY
         , EMPCD
         , PROCYN
+        , REWORKKEY
         , REMARK
         , RTIME, REMP, RPRG)
       VALUES (
@@ -484,6 +546,7 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
         , _$JUDGEQTY
         , _$EMPCD
         , 'N'
+        , _$REWORKKEY
         , IFNULL(_$REMARK, '')
         , CALLTIME(), CALLEMP(), CALLPRG()
       );
@@ -549,6 +612,17 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
     END IF;
     SET _$PRINTKEYS = CONCAT(_$PRINTKEYS, IF(_$PRINTKEYS = '', '', ','), _$JUDGEKEY);
   END WHILE;
+
+  -- 2026-12-07 재작업 종료: 재작업 후 판정수량 합이 재작업수량 이상이거나 불량재고가 0 이면 종료(E)
+  UPDATE TQMREWORK
+     SET TQMREWORK.REWORKSTT = 'E'
+       , TQMREWORK.MTIME = CALLTIME()
+       , TQMREWORK.MEMP = CALLEMP()
+       , TQMREWORK.MPRG = CALLPRG()
+   WHERE TQMREWORK.REWORKSTT = 'D'
+     AND FIND_IN_SET(TQMREWORK.LOTKEY, REPLACE($LOTKEY_LIST, '»', ',')) > 0
+     AND (   IFNULL((SELECT SUM(TQMJUDGE.JUDGEQTY) FROM TQMJUDGE WHERE TQMJUDGE.REWORKKEY = TQMREWORK.REWORKKEY), 0) >= TQMREWORK.REWORKQTY
+          OR IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = TQMREWORK.LOTKEY AND COMLOT.WARECD = TQMREWORK.WARECD), 0) <= 0);
 
   -- 저장한 판정키 (화면에서 공정이동표 출력에 씀)
   SELECT _$PRINTKEYS AS JUDGEKEYS;
@@ -647,8 +721,8 @@ WHEN 'DELETE_JUDGE' THEN  -- 판정 삭제
   WHILE LENGTH(_$JUDGEKEY_LIST) > 0 DO
     CALL COMSPLIT(_$JUDGEKEY_LIST, _$JUDGEKEY);
 
-    SELECT TQMJUDGE.PROCYN, TQMJUDGE.GROUPKEY, TQMJUDGE.ETCOUTKEY
-      INTO _$PROCYN, _$GROUPKEY, _$ETCOUTKEY
+    SELECT TQMJUDGE.PROCYN, TQMJUDGE.GROUPKEY, TQMJUDGE.ETCOUTKEY, IFNULL(TQMJUDGE.REWORKKEY, '')
+      INTO _$PROCYN, _$GROUPKEY, _$ETCOUTKEY, _$REWORKKEY
       FROM TQMJUDGE
       WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
 
@@ -699,6 +773,156 @@ WHEN 'DELETE_JUDGE' THEN  -- 판정 삭제
 
     -- 2-4. 판정이력 삭제 (불량창고 재고가 돌아오고 이력이 없어져 미판정수량이 복원된다)
     DELETE FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+
+    -- 2-5. 2026-12-07 재작업 후 판정이었으면 재작업 종료(E)를 완료(D)로 되돌린다 (다시 판정할 수 있게)
+    IF _$REWORKKEY <> '' THEN
+      UPDATE TQMREWORK
+         SET TQMREWORK.REWORKSTT = 'D'
+           , TQMREWORK.MTIME = CALLTIME()
+           , TQMREWORK.MEMP = CALLEMP()
+           , TQMREWORK.MPRG = CALLPRG()
+       WHERE TQMREWORK.REWORKKEY = _$REWORKKEY
+         AND TQMREWORK.REWORKSTT = 'E';
+    END IF;
+  END WHILE;
+
+-- ****************************************************************************
+WHEN 'SAVE_REWORK' THEN  -- 2026-12-07 재작업 대상 지정 (판정이력은 만들지 않는다)
+
+  IF IFNULL($LOTKEY_LIST, '') = '' THEN
+    CALL COMERR('재작업할 로트를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($REWORKDATE, '') = '' THEN
+    CALL COMERR('지정일자를 입력하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL($EMPCD, '') = '' THEN
+    CALL COMERR('지정자를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 1. 로트마다 확인 (쓰기 전에 전부)
+  SET _$LOTKEY_LIST = $LOTKEY_LIST;
+  SET _$WARECD_LIST = $WARECD_LIST;
+  SET _$REWORKQTY_LIST = $REWORKQTY_LIST;
+
+  WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
+    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
+    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
+    CALL COMSPLIT(_$REWORKQTY_LIST, _$REWORKQTY_TXT);
+    SET _$REWORKQTY = CAST(IF(IFNULL(_$REWORKQTY_TXT, '') = '', '0', _$REWORKQTY_TXT) AS DECIMAL(20, 8));
+
+    IF IFNULL(_$LOTKEY, '') = '' OR IFNULL(_$WARECD, '') = '' THEN
+      CALL COMERR('로트번호가 없는 줄이 있습니다. 다시 조회하세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 현장 화면(TML3001_R01)이 재공불량창고만 보므로 재공불량창고 로트만 지정한다
+    IF _$WARECD <> '04S130_N' THEN
+      CALL COMERR(CONCAT('재작업은 재공불량창고 로트만 지정할 수 있습니다.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF _$REWORKQTY <= 0 THEN
+      CALL COMERR(CONCAT('재작업수량을 입력하세요.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF EXISTS (SELECT 1
+                 FROM TQMREWORK
+                WHERE TQMREWORK.LOTKEY = _$LOTKEY
+                  AND TQMREWORK.WARECD = _$WARECD
+                  AND TQMREWORK.REWORKSTT IN ('R', 'D')) THEN
+      CALL COMERR(CONCAT('이미 재작업 중(대상·완료)인 로트입니다. 판정이 끝난 뒤 다시 지정하세요.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    -- 미판정수량 = 재고 - 후처리 안 된 판정수량
+    SET _$LOTQTY = IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD), 0);
+    SET _$SUMQTY = IFNULL((SELECT SUM(TQMJUDGE.JUDGEQTY)
+                             FROM TQMJUDGE
+                            WHERE TQMJUDGE.LOTKEY = _$LOTKEY
+                              AND TQMJUDGE.WARECD = _$WARECD
+                              AND TQMJUDGE.PROCYN = 'N'), 0);
+
+    IF _$REWORKQTY > _$LOTQTY - _$SUMQTY THEN
+      CALL COMERR(CONCAT('재작업수량이 미판정수량을 넘습니다.'
+                        , '\n- 로트번호: ', _$LOTKEY
+                        , '\n- 미판정수량: ', FORMAT(_$LOTQTY - _$SUMQTY, 0)
+                        , '\n- 재작업수량: ', FORMAT(_$REWORKQTY, 0)));
+      LEAVE PROC;
+    END IF;
+  END WHILE;
+
+  -- 2. 저장
+  SET _$LOTKEY_LIST = $LOTKEY_LIST;
+  SET _$WARECD_LIST = $WARECD_LIST;
+  SET _$REWORKQTY_LIST = $REWORKQTY_LIST;
+
+  WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
+    CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
+    CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
+    CALL COMSPLIT(_$REWORKQTY_LIST, _$REWORKQTY_TXT);
+
+    INSERT INTO TQMREWORK (
+        REWORKKEY, LOTKEY, WARECD, ITEMID, REWORKQTY
+      , REWORKDATE, EMPCD, REWORKDESC, REWORKSTT
+      , RTIME, REMP, RPRG)
+    SELECT
+        GETKEY('REWORKKEY'), COMLOT.LOTKEY, COMLOT.WARECD, COMLOT.ITEMID, CAST(_$REWORKQTY_TXT AS DECIMAL(20, 8))
+      , $REWORKDATE, $EMPCD, TRIM(IFNULL($REWORKDESC, '')), 'R'
+      , CALLTIME(), CALLEMP(), CALLPRG()
+    FROM COMLOT
+    WHERE COMLOT.LOTKEY = _$LOTKEY
+      AND COMLOT.WARECD = _$WARECD
+    LIMIT 1;
+  END WHILE;
+
+-- ****************************************************************************
+WHEN 'CANCEL_REWORK' THEN  -- 2026-12-07 재작업 지정 취소 (현장 완료 전만)
+
+  IF IFNULL($REWORKKEY_LIST, '') = '' THEN
+    CALL COMERR('지정 취소할 재작업 로트를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 1. 확인
+  SET _$REWORKKEY_LIST = $REWORKKEY_LIST;
+
+  WHILE LENGTH(_$REWORKKEY_LIST) > 0 DO
+    CALL COMSPLIT(_$REWORKKEY_LIST, _$REWORKKEY);
+
+    SET _$REWORKSTT = NULL;
+    SELECT TQMREWORK.REWORKSTT, TQMREWORK.LOTKEY
+      INTO _$REWORKSTT, _$LOTKEY
+      FROM TQMREWORK
+     WHERE TQMREWORK.REWORKKEY = _$REWORKKEY;
+
+    IF _$REWORKSTT IS NULL THEN
+      CALL COMERR('재작업 지정 이력이 없습니다. 다시 조회하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF _$REWORKSTT <> 'R' THEN
+      CALL COMERR(CONCAT('현장에서 재작업 완료한 로트는 지정 취소할 수 없습니다.'
+                        , '\n현장 불량 양품전환 화면의 [완료 취소] 를 먼저 하세요.'
+                        , '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+  END WHILE;
+
+  -- 2. 삭제
+  SET _$REWORKKEY_LIST = $REWORKKEY_LIST;
+
+  WHILE LENGTH(_$REWORKKEY_LIST) > 0 DO
+    CALL COMSPLIT(_$REWORKKEY_LIST, _$REWORKKEY);
+
+    DELETE FROM TQMREWORK
+     WHERE TQMREWORK.REWORKKEY = _$REWORKKEY
+       AND TQMREWORK.REWORKSTT = 'R';
   END WHILE;
 
 -- ****************************************************************************

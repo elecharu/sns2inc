@@ -26,6 +26,7 @@
         .chart-legend svg { margin-right: 6px; }
         .part-box { height: 100%; overflow-y: auto; padding: 6px 10px; box-sizing: border-box; }
         .part-title { margin: 4px 0 22px 0; text-align: center; font-size: 16px; font-weight: bold; }
+        .part-empty { padding-top: 120px; text-align: center; font-size: 16px; color: #888; }
         .part-list { display: flex; flex-wrap: wrap; gap: 10px; }
         .part-item { width: 380px; }
         .part-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; min-height: 22px; font-size: 12px; }

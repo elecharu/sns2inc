@@ -24,6 +24,8 @@
         <Its:combo runat="server" Label="공정" ID="cmb_EQMTP" GPCD="*EQMTP" MarginLeft="20" MarginTop="10" InputWidth="120" />
         <Its:combo runat="server" Label="라인" ID="cmb_EQMGROUP1" GPCD="*EQMGROUP1" MarginLeft="20" MarginTop="10" InputWidth="120" />
         <Its:find runat="server" Label="설비" ID="find_EQMCD" GPCD="EQMCD" MarginLeft="20" MarginTop="10" InputWidth="120" NameWidth="180" />
+        <%-- 2026-12-07 점검자 조회 조건 (EQM1001_R04 와 같음) --%>
+        <Its:find runat="server" Label="점검자" ID="find_EMPCD" GPCD="EMPCD" MarginLeft="20" MarginTop="10" InputWidth="100" NameWidth="100" />
         <div id="MONTH_LIST"></div>
         <div id="EQM_LIST"></div>
     </Its:div>

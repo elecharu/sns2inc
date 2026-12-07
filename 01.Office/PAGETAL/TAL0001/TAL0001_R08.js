@@ -1,4 +1,4 @@
-/// <reference path="../../Script/reference.js" />
+﻿/// <reference path="../../Script/reference.js" />
 
 // 월별 현황 조회 데이터 및 선택 상태
 var CYCLE_DATA = [];
@@ -52,9 +52,17 @@ function CREATE_ITEM_COLUMNS(isEdit) {
 }
 
 // 그리드 컬럼 너비 자동 맞춤
+// 2026-12-07 점검·수정 팝업(grid3·grid4) 특이사항 칸은 값이 없어도 남은 너비만큼 크게 고정 (최소 300px)
 function AUTO_SIZE_GRID(gridId) {
     var grid = ItsGrid.Get(gridId);
     grid.autoSizeColumns();
+
+    if (gridId == 'grid3' || gridId == 'grid4') {
+        var col = grid.getColumn('REMARK');
+        col.minWidth = 300;
+        col.width = '*';
+        col.allowResizing = false;
+    }
 }
 
 // 버튼 동작 가능 여부 확인
@@ -123,6 +131,7 @@ function SEARCH_CYCLE() {
     var maria = new ItsMaria('TAL0001_R08', 'LIST_CYCLE_EQMCD');
     maria.AddParam('SYEAR', ItsCombo.GetValue('cmb_SYEAR'));
     maria.AddParam('EQMCD', ItsFind.GetValue('find_EQMCD'));
+    maria.AddParam('EMPCD', ItsFind.GetValue('find_EMPCD'));
     maria.CallProc();
     if (maria.isError) {
         maria.ShowErrMsg();
@@ -190,6 +199,11 @@ ItsCombo.Event('cmb_SYEAR').onChanged = function (value, oldValue) {
 
 // 설비 선택 변경 이벤트
 ItsFind.Event('find_EQMCD').onChanged = function (value, oldValue) {
+    SEARCH_CYCLE();
+};
+
+// 2026-12-07 점검자 선택 변경 이벤트 (EQM1001_R04 와 같이 계획·실적 점검자로 조회)
+ItsFind.Event('find_EMPCD').onChanged = function (value, oldValue) {
     SEARCH_CYCLE();
 };
 
@@ -280,7 +294,7 @@ function LOAD_DETAIL() {
         ItsGrid.SetStore('grid1', {
             data: [{
                 YYYYMM: yyyymm, CHKTP: '02', STATUS: status, BASEDATE: rst.BASEDATE, EMPCD: rst.EMPCD, EMPNM: rst.EMPNM || rst.EMPCD,
-                CHKRSTKEY: rst.CHKRSTKEY, PROBLEM: rst.PROBLEM || '', SOLUTION: rst.SOLUTION || ''
+                CHKRSTKEY: rst.CHKRSTKEY, PROBLEM: rst.PROBLEM || '', SOLUTION: rst.SOLUTION || '', BACKGROUND: '#E3F6E3'
             }]
         });
         ItsGrid.SetStore('grid2', maria.storeExtend1);
@@ -294,7 +308,7 @@ function LOAD_DETAIL() {
         ItsGrid.SetStore('grid1', {
             data: [{
                 YYYYMM: yyyymm, CHKTP: '02', STATUS: status,
-                EMPCD: planEmp.EMPCD, EMPNM: planEmp.EMPNM || planEmp.EMPCD
+                EMPCD: planEmp.EMPCD, EMPNM: planEmp.EMPNM || planEmp.EMPCD, BACKGROUND: '#FFE1E1'
             }]
         });
         if (!maria.isError) {
@@ -321,12 +335,12 @@ ItsButton.Event('btn_REG').onClick = function () {
         return;
     }
 
-    var today = ItsHelper.GetYearMonthDay();
     var plan = maria.store.data[0];
 
+    // 2026-12-07 점검일자는 계획년월과 관계없이 오늘로 시작 (EQM1001_R04 와 같음, 다른 달 날짜로도 등록 가능)
     ItsPage.InitData('pdiv1');
     ItsFind.SetValue('pop1_find_EQMCD', SEL_EQMCD);
-    ItsDate.SetValue('pop1_date_BASEDATE', today.substr(0, 7) == yyyymm ? today : yyyymm + '-01');
+    ItsDate.SetValue('pop1_date_BASEDATE', ItsHelper.GetYearMonthDay());
     ItsText.SetValue('pop1_txt_YYYYMM', yyyymm);
     ItsText.SetValue('pop1_txt_REVCD', plan.EQMREVCD);
     ItsText.SetValue('pop1_txt_GRPREVCD', plan.GRPREVCD);

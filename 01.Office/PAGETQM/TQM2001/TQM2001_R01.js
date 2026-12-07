@@ -19,8 +19,27 @@ ItsPage.Load = function () {
         column.create('판정수량', 'JUDGEQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('미판정수량', 'REMAINQTY', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('판정상태', 'JUDGESTT', { width: 70, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGESTT' }),
+        // 2026-12-07 로트의 마지막 재작업 (재작업 지정 → 현장 완료 → 판정 후 종료)
+        column.create('재작업상태', 'REWORKSTT', { width: 85, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'REWORKSTT' }),
+        column.create('재작업수량', 'REWORKQTY', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.create('지정일', 'REWORKDATE', { width: 85, align: 'center' }),
+        column.create('재작업 내용', 'REWORKDESC', { width: 150 }),
+        column.create('완료일', 'DONEDATE', { width: 85, align: 'center' }),
+        column.create('작업자', 'EMPNM_DONE', { width: 80, align: 'center' }),
+        column.create('재작업키', 'REWORKKEY', { width: 80, hidden: true }),
         column.create('창고코드', 'WARECD', { width: 80, hidden: true }),
         column.create('품목ID', 'ITEMID', { width: 80, hidden: true }),
+        column.split()
+    ]);
+
+    // 2026-12-07 재작업 지정 팝업: 로트별 재작업수량 (기본 = 미판정수량)
+    ItsGrid.Create('grid3', {}, [
+        column.create('로트번호', 'LOTKEY', { width: 130, align: 'center' }),
+        column.create('품목코드', 'ITEMCD', { width: 100, align: 'center' }),
+        column.create('품명', 'ITEMNM', { width: 180 }),
+        column.create('미판정수량', 'REMAINQTY', { width: 85, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.create('재작업수량', 'REWORKQTY', { width: 85, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
+        column.create('창고코드', 'WARECD', { width: 80, hidden: true }),
         column.split()
     ]);
 
@@ -45,6 +64,7 @@ ItsPage.Load = function () {
         column.create('판정자코드', 'EMPCD', { width: 80, align: 'center', columnType: enumColumnTypes.find, gpcd: 'EMPCD', readOnly: false }),
         column.create('판정자명', 'EMPNM', { width: 80, align: 'center' }),
         column.create('비고', 'REMARK', { width: 150, readOnly: false }),
+        column.create('재작업 후', 'REWORKYN', { width: 70, columnType: enumColumnTypes.check }),   // 2026-12-07 재작업 완료 로트를 판정한 것
         column.create('후처리', 'PROCYN', { width: 55, columnType: enumColumnTypes.check }),
         column.split()
     ]);
@@ -94,8 +114,129 @@ function SearchJudge() {
         maria.ShowErrMsg();
         return;
     }
-    ItsGrid.SetStore('grid2', maria.store.YnToBool('PROCYN'));
+    ItsGrid.SetStore('grid2', maria.store.YnToBool('PROCYN').YnToBool('REWORKYN'));
 }
+
+/* 2026-12-07 [재작업 지정] → 위에서 체크한 불량재고(체크가 없으면 선택한 줄)로 지정 팝업
+   판정이력은 만들지 않고 재작업 대상으로 표시만 한다. 현장(불량 양품전환)이 재공불량창고만 보므로 재공불량창고 로트만 */
+ItsButton.Event('btn_REWORK').onClick = function () {
+    if (ItsGrid.Length('grid1') == 0) {
+        ItsMsg.Alert('불량재고를 먼저 조회하세요.');
+        return;
+    }
+
+    var LOTROWS = [];
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i)) LOTROWS.push(i);
+    }
+    if (LOTROWS.length == 0) LOTROWS.push(ItsGrid.GetCurrentIndex('grid1'));
+
+    var ROWS = [];
+    for (var i = 0; i < LOTROWS.length; i++) {
+        var LOT = ItsGrid.GetRowData('grid1', LOTROWS[i]);
+        if (LOT.WARECD != '04S130_N') {
+            ItsMsg.Alert('[' + LOT.LOTKEY + '] 재작업은 재공불량창고 로트만 지정할 수 있습니다.');
+            return;
+        }
+        if (LOT.REWORKSTT == 'R' || LOT.REWORKSTT == 'D') {
+            ItsMsg.Alert('[' + LOT.LOTKEY + '] 이미 재작업 중인 로트입니다.');
+            return;
+        }
+        if (LOT.REMAINQTY <= 0) {
+            ItsMsg.Alert('[' + LOT.LOTKEY + '] 미판정수량이 없습니다.');
+            return;
+        }
+        ROWS.push({ LOTKEY: LOT.LOTKEY, WARECD: LOT.WARECD, ITEMCD: LOT.ITEMCD, ITEMNM: LOT.ITEMNM, REMAINQTY: LOT.REMAINQTY, REWORKQTY: LOT.REMAINQTY });
+    }
+
+    var store = new Store();
+    store.data = ROWS;
+    ItsGrid.SetStore('grid3', store);
+
+    ItsDate.SetValue('pop2_date_REWORKDATE', ItsHelper.GetYearMonthDay());
+    ItsFind.SetValue('pop2_find_EMPCD', ItsPage.EMPCD);
+    ItsText.SetValue('pop2_txt_REWORKDESC', '');
+    ItsPop.Open('pop2');
+};
+
+/* 재작업 지정 팝업 [지정] */
+ItsButton.Event('btn_REWORK_SAVE').onClick = function () {
+    ItsGrid.FinishEditing('grid3');
+
+    if (ItsHelper.ToString(ItsDate.GetValue('pop2_date_REWORKDATE')) == '') {
+        ItsMsg.Alert('지정일자를 입력하세요.');
+        return;
+    }
+    if (ItsHelper.ToString(ItsFind.GetValue('pop2_find_EMPCD')) == '') {
+        ItsMsg.Alert('지정자를 선택하세요.');
+        return;
+    }
+
+    var maria = new ItsMaria('TQM2001_R01', 'SAVE_REWORK');
+    maria.AddParam('REWORKDATE', ItsDate.GetValue('pop2_date_REWORKDATE'));
+    maria.AddParam('EMPCD', ItsFind.GetValue('pop2_find_EMPCD'));
+    maria.AddParam('REWORKDESC', ItsHelper.ToString(ItsText.GetValue('pop2_txt_REWORKDESC')).trim());
+
+    var CNT = ItsGrid.Length('grid3');
+    for (var i = 0; i < CNT; i++) {
+        var ROW = ItsGrid.GetRowData('grid3', i);
+        if (!(ROW.REWORKQTY > 0)) {
+            ItsMsg.Alert('[' + ROW.LOTKEY + '] 재작업수량을 입력하세요.');
+            return;
+        }
+        if (ROW.REWORKQTY > ROW.REMAINQTY) {
+            ItsMsg.Alert('[' + ROW.LOTKEY + '] 재작업수량이 미판정수량을 넘습니다.');
+            return;
+        }
+        maria.AddList('LOTKEY_LIST', ROW.LOTKEY);
+        maria.AddList('WARECD_LIST', ROW.WARECD);
+        maria.AddList('REWORKQTY_LIST', ROW.REWORKQTY);
+    }
+
+    ItsMsg.Confirm(CNT + '건을 재작업 대상으로 지정하시겠습니까?', function () {
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+        ItsPop.Close('pop2');
+        ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete(CNT));
+        ItsButton.EventSearch();
+    });
+};
+
+/* 2026-12-07 [지정 취소] → 위에서 체크한 재작업 대상 로트 (현장 완료 전만) */
+ItsButton.Event('btn_REWORK_CANCEL').onClick = function () {
+    var maria = new ItsMaria('TQM2001_R01', 'CANCEL_REWORK');
+    var CNT = 0;
+
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (!ItsGrid.IsChecked('grid1', i)) continue;
+
+        var LOT = ItsGrid.GetRowData('grid1', i);
+        if (LOT.REWORKSTT != 'R') {
+            ItsMsg.Alert('[' + LOT.LOTKEY + '] 재작업 대상인 로트만 지정 취소할 수 있습니다.\n(현장에서 완료한 로트는 현장 화면에서 완료 취소를 먼저 하세요.)');
+            return;
+        }
+        maria.AddList('REWORKKEY_LIST', LOT.REWORKKEY);
+        CNT++;
+    }
+
+    if (CNT == 0) {
+        ItsMsg.Alert('지정 취소할 로트를 체크하세요.');
+        return;
+    }
+
+    ItsMsg.Confirm(CNT + '건의 재작업 지정을 취소하시겠습니까?', function () {
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+        ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete(CNT));
+        ItsButton.EventSearch();
+    });
+};
 
 /* 추가: 위에서 체크한 불량재고마다 판정 한 줄씩 추가 (체크가 없으면 선택한 불량재고 한 줄)
    판정일자는 오늘, 판정수량은 미판정수량으로 채움 */
@@ -114,6 +255,11 @@ ItsButton.EventAdd = function () {
     for (var i = 0; i < LOTROWS.length; i++) {
         if (ItsGrid.GetValue('grid1', LOTROWS[i], 'REMAINQTY') <= 0) {
             ItsMsg.Alert('[' + ItsGrid.GetValue('grid1', LOTROWS[i], 'LOTKEY') + '] 미판정수량이 없습니다. 기존 판정의 수량을 고치거나 삭제하세요.');
+            return;
+        }
+        // 2026-12-07 재작업 대상 로트는 현장 완료 전에 판정하지 않는다 (프로시저도 막음)
+        if (ItsGrid.GetValue('grid1', LOTROWS[i], 'REWORKSTT') == 'R') {
+            ItsMsg.Alert('[' + ItsGrid.GetValue('grid1', LOTROWS[i], 'LOTKEY') + '] 재작업 대상 로트입니다. 현장에서 재작업 완료한 뒤 판정하거나 [지정 취소] 를 먼저 하세요.');
             return;
         }
     }

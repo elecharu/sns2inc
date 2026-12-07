@@ -1,6 +1,7 @@
 ﻿/// <reference path="../../Script/reference.js" />
 
 var chart1, chart2, chart4;
+var partCharts = [];   // 설비별 부품별 현황 원 그래프 (다시 조회할 때 이전 그래프 정리)
 var chartRows = [], failRows = [], lineRows = [];   // 연간·설비별 고장현황·월별 라인 차트 조회 결과 (막대 클릭 시 사용)
 var chartParam, failParam, lineParam;               // 연간·설비별 고장현황·월별 라인 조회 당시 조회조건 (막대 클릭 시 넘김)
 var GOAL_RATE = 0.75;   // 설비고장율 목표관리(MST1006_R01)에 목표가 없을 때 기본 목표 점유율
@@ -328,16 +329,22 @@ function SEARCH_EQM_PART() {
         pies[pies.length - 1].rows.push(d);
     });
 
+    // 이전 원 그래프 정리 (남겨 두면 창 크기 변경 시 지워진 칸을 다시 그리다 오류)
+    partCharts.forEach(function (c) {
+        c.destroy();
+    });
+    partCharts = [];
+
     var html = '<div class="part-title">' + (eqmRows.length > 0 ? eqmRows[0]['TITLE'] : '') + '</div><div class="part-list">';
     pies.forEach(function (p, i) {
         html += '<div class="part-item"><div id="part_legend' + i + '" class="part-legend"></div>'
             + '<div id="part_chart' + i + '" class="part-chart"></div>'
             + '<div class="part-name">' + p.name + '</div></div>';
     });
-    $('#div_PART').html(html + '</div>');
+    $('#div_PART').html(pies.length > 0 ? html + '</div>' : '<div class="part-empty">[데이터 없음]</div>');   // 2026-12-07 조회 결과 없으면 [데이터 없음]
 
     pies.forEach(function (p, i) {
-        DRAW_PART_CHART('part_chart' + i, 'part_legend' + i, p.rows, partColor);
+        partCharts.push(DRAW_PART_CHART('part_chart' + i, 'part_legend' + i, p.rows, partColor));
     });
 }
 
@@ -352,7 +359,7 @@ function DRAW_PART_CHART(chartId, legendId, rows, partColor) {
         rates[id] = d['PARTRATE'];
     });
 
-    bb.generate({
+    return bb.generate({
         bindto: '#' + chartId,
         data: {
             columns: columns,
