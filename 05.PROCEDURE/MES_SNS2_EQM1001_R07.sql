@@ -1,11 +1,12 @@
 CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.EQM1001_R07(
 -- *****************************************************************************
--- Comment: 설비 예방보전 점검등록 (수시 점검, 항목은 설비의 최신 정기점검 계획 REV(계획 없으면 설비점검항목 중 선택), 실적은 CHKRSTEQM CHKTP '03')
--- Create: 	2026-11-16  	생성 			한성수	설비 목록 조회 (TAL0001_R05와 같은 조건)
--- Modify: 	2026-11-17 					한성수	예방보전 점검(CHKTP '03') 수시 등록·수정·삭제, 점검항목은 정기점검 계획(설비그룹·설비 최신 REV) 항목 사용, 등록·수정 처리 R04 방식으로 단순화, 같은 날 승인 전 이력 중복 등록 차단(점검 등록 클릭 시 포함)
--- Modify: 	2026-11-24 					한성수	설비 목록 조회조건 설비($EQMCD) 추가, 정기점검 계획(설비·설비그룹 CHKTP '02' 항목) 유무 PLANYN 추가
--- Modify: 	2026-12-03 					한성수	정기점검 계획 없는 설비도 수시 점검 등록 (점검항목은 설비점검항목 MSTCHKKND 사용 항목 중 선택, PLANTP 'E'), 설비 목록 PLANYN 제거
+-- Comment: 설비 예방보전 점검등록 (CHKTP '03')
+-- Create: 	2026-11-16  	생성 			한성수
+-- Modify: 	2026-11-17 					한성수	예방보전 수시 점검 등록·수정·삭제 및 정기점검 REV 항목 연동
+-- 			2026-11-24 					한성수	설비 목록 조회조건 설비($EQMCD) 추가
+-- 			2026-12-03 					한성수	계획 미등록 설비 수시 점검(점검항목 직접 선택) 추가
+-- 			2026-12-07 					한성수	미사용 조회 컬럼 정리, 미래 점검일자 및 동일 일자 중복 등록 차단
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),     -- 조회 시작일자 (점검일자)
   IN $EDATE          VARCHAR(10),     -- 조회 종료일자 (점검일자)
@@ -59,7 +60,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     END IF;
 
     IF EXISTS (SELECT 1 FROM CHKRSTEQM WHERE CHKRSTKEY = $CHKRSTKEY AND APRVTIME <> '' LIMIT 1) THEN
-      CALL COMERR('승인된 예방보전 이력은 삭제할 수 없습니다.\n설비점검 이력에서 승인취소 후 처리해주세요.');
+      CALL COMERR('승인된 예방보전 이력은 수정·삭제할 수 없습니다.\n설비점검 이력에서 승인취소 후 처리해주세요.');
       LEAVE PROC;
     END IF;
   END IF;
@@ -71,40 +72,36 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
+    IF $BASEDATE > LEFT(CALLTIME(), 10) THEN
+      CALL COMERR('점검일자는 오늘 이후로 입력할 수 없습니다.');
+      LEAVE PROC;
+    END IF;
+
     IF NOT EXISTS (SELECT 1 FROM MSTEMP WHERE EMPCD = $EMPCD LIMIT 1) THEN
       CALL COMERR('점검자를 선택해주세요.');
       LEAVE PROC;
     END IF;
   END IF;
 
-  -- 같은 설비·같은 점검일자에 승인 전 예방보전 이력은 1건만 (점검 등록 클릭 시 오늘 기준, 수정은 자기 자신 제외)
+  -- 같은 설비·같은 점검일자에 예방보전 이력은 1건만 (승인 이력 포함, 점검 등록 클릭 시 오늘 기준, 수정은 자기 자신 제외)
   IF $CALLTYPE IN ('LIST_PLAN_ITEM', 'ADD_CHKRST', 'SAVE_CHKRST') THEN
     IF EXISTS (SELECT 1 FROM CHKRSTEQM
                WHERE EQMCD = $EQMCD AND CHKTP = '03' AND BASEDATE = $BASEDATE
-                 AND COALESCE(APRVTIME, '') = '' AND CHKRSTKEY <> COALESCE($CHKRSTKEY, '') LIMIT 1) THEN
-      CALL COMERR(CONCAT($BASEDATE, '에 승인되지 않은 예방보전 이력이 있습니다. \n기존 이력을 삭제한 후 다시 등록해주세요.'));
+                 AND CHKRSTKEY <> COALESCE($CHKRSTKEY, '') LIMIT 1) THEN
+      CALL COMERR(CONCAT($BASEDATE, '에 등록된 예방보전 이력이 있습니다.\n같은 날 예방보전은 1건만 등록할 수 있습니다.'));
       LEAVE PROC;
     END IF;
   END IF;
 
 CASE $CALLTYPE
 -- *****************************************************************************
-WHEN 'LIST_EQMCD' THEN -- 설비 목록 (2공장 사용 설비, 작업장·공정·라인 조건, 최근 예방보전일)
+WHEN 'LIST_EQMCD' THEN -- 설비 목록 (2공장 사용 설비, 작업장·공정·라인·설비 조건)
   SELECT MSTEQM.FANO AS EQMCD,
          MSTEQM.EQMNM,
-         IFNULL(MSTEQM.FACTORYCD, '') AS FACTORYCD,
          IFNULL(MSTEQM.LINECD, '')    AS LINECD,
          IFNULL(MSTEQM.EQMTP, '')     AS EQMTP,
-         IFNULL(MSTEQM.EQMGROUP1, '') AS EQMGROUP1,
-         COALESCE(PM.LASTDAY, '')     AS LASTDAY
+         IFNULL(MSTEQM.EQMGROUP1, '') AS EQMGROUP1
   FROM MSTEQM
-  LEFT JOIN (
-    SELECT EQMCD,
-           MAX(BASEDATE) AS LASTDAY
-    FROM CHKRSTEQM
-    WHERE CHKTP = '03'
-    GROUP BY EQMCD
-  ) PM ON PM.EQMCD = MSTEQM.FANO
   WHERE MSTEQM.FACTORYCD = '07'
     AND MSTEQM.USEYN = 'Y'
     AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
@@ -114,29 +111,17 @@ WHEN 'LIST_EQMCD' THEN -- 설비 목록 (2공장 사용 설비, 작업장·공�
   ORDER BY LINECD, EQMTP, EQMGROUP1, MSTEQM.FANO;
 
 -- *****************************************************************************
-WHEN 'LIST_CHKRST' THEN -- 선택 설비의 예방보전 이력 (점검일자 기간, 최신순, 항목 수·NG 수·승인)
+WHEN 'LIST_CHKRST' THEN -- 선택 설비의 예방보전 이력 (점검일자 기간, 최신순, 승인)
   SELECT CHKRSTEQM.CHKRSTKEY,
          CHKRSTEQM.BASEDATE,
          CHKRSTEQM.EMPCD,
          COALESCE(CHK_EMP.EMPNM, CHKRSTEQM.EMPCD) AS EMPNM,
-         COALESCE(RST_ITEM.ITEMCNT, 0) AS ITEMCNT,
-         COALESCE(RST_ITEM.NGCNT, 0)   AS NGCNT,
          CHKRSTEQM.PROBLEM,
          CHKRSTEQM.SOLUTION,
          COALESCE(APRV_EMP.EMPNM, CHKRSTEQM.APRVEMP) AS APRVEMPNM,
          LEFT(CHKRSTEQM.APRVTIME, 16) AS APRVTIME,
          LEFT(CHKRSTEQM.RTIME, 16)    AS RTIME
   FROM CHKRSTEQM
-  LEFT JOIN (
-    SELECT CHKRSTEQMKND.CHKRSTKEY,
-           COUNT(*) AS ITEMCNT,
-           SUM(CHKRSTEQMKND.CHKVALUE = 'NG') AS NGCNT
-    FROM CHKRSTEQM PM_RST
-    INNER JOIN CHKRSTEQMKND ON CHKRSTEQMKND.CHKRSTKEY = PM_RST.CHKRSTKEY
-    WHERE PM_RST.EQMCD = $EQMCD
-      AND PM_RST.CHKTP = '03'
-    GROUP BY CHKRSTEQMKND.CHKRSTKEY
-  ) RST_ITEM ON RST_ITEM.CHKRSTKEY = CHKRSTEQM.CHKRSTKEY
   LEFT JOIN MSTEMP CHK_EMP  ON CHK_EMP.EMPCD = CHKRSTEQM.EMPCD
   LEFT JOIN MSTEMP APRV_EMP ON APRV_EMP.EMPCD = NULLIF(CHKRSTEQM.APRVEMP, '')
   WHERE CHKRSTEQM.EQMCD = $EQMCD
@@ -150,7 +135,7 @@ WHEN 'LIST_CHKRSTKND' THEN -- 예방보전 이력의 점검항목별 결과 (등
          CASE CHKRSTEQMKND.PLANTP WHEN 'G' THEN '설비그룹' ELSE '설비' END AS PLANTPNM,
          COALESCE(CONCAT('REV.', PLAN_REV.REVNUM), '') AS REVNM,
          CHKRSTEQMKND.CHKKNDCD, CHKRSTEQMKND.CHKKNDNM, CHKRSTEQMKND.CHKLOC, CHKRSTEQMKND.CHKMTH,
-         CHKRSTEQMKND.CHKVALTP, CHKRSTEQMKND.CHKVALUE, CHKRSTEQMKND.REMARK, CHKRSTEQMKND.SORTNO
+         CHKRSTEQMKND.CHKVALTP, CHKRSTEQMKND.CHKVALUE, CHKRSTEQMKND.REMARK
   FROM CHKRSTEQMKND
   INNER JOIN CHKRSTEQM ON CHKRSTEQM.CHKRSTKEY = CHKRSTEQMKND.CHKRSTKEY
   LEFT JOIN MSTEQMREV_HEADER PLAN_REV

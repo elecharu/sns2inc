@@ -11,7 +11,6 @@ ItsPage.Load = function () {
         column.create('라인', 'EQMGROUP1', { width: 90, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
         column.create('설비번호', 'EQMCD', { width: 110, align: 'center', readOnly: true }),
         column.create('설비명', 'EQMNM', { width: 170, readOnly: true }),
-        //column.create('공장', 'FACTORYCD', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD', readOnly: true }),
     ]);
 
     ItsGrid.Create('grid2', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
@@ -55,7 +54,7 @@ ItsPage.Load = function () {
 
     ItsGrid.Get('grid2').autoRowHeights = true;
     SET_SELALL_HEADER();
-    ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.GetYearMonthDay());
+    ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
     ItsDateRange.SetInitValueTo('date_SEARCH', ItsHelper.GetYearMonthDay());
 };
 
@@ -132,6 +131,7 @@ ItsGrid.Event('grid1').onSelect = function (rowIndex) {
 };
 
 // 설비 행의 예방보전 이력 조회 (첫 행의 점검항목 표시)
+// 2026-12-07 이력 바인딩 시 첫 행 선택 이벤트로 점검항목이 조회되므로 중복 선택·조회 삭제 (이력 없으면 점검항목만 비움)
 function SEARCH_PM(rowIndex) {
     var eqmCd = rowIndex >= 0 && rowIndex < ItsGrid.Length('grid1') ? ItsGrid.GetValue('grid1', rowIndex, 'EQMCD') : '';
     if (!eqmCd) {
@@ -149,14 +149,9 @@ function SEARCH_PM(rowIndex) {
         maria.ShowErrMsg();
         return;
     }
+    ItsGrid.Clear('grid3');
     ItsGrid.SetStore('grid2', maria.store);
     ItsGrid.Get('grid2').autoSizeColumns();
-
-    var rstIdx = ItsGrid.Length('grid2') > 0 ? 0 : -1;
-    if (rstIdx >= 0) {
-        ItsGrid.SelectRow('grid2', rstIdx);
-    }
-    SEARCH_ITEM(rstIdx);
 }
 
 // 이력 선택 시 점검항목 결과 조회
@@ -381,15 +376,21 @@ ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
     SET_SELCNT();
 };
 
-// OK/NG 항목 중 비어 있는 점검값을 OK로 채움 (선택 모드는 선택한 항목만)
+// OK/NG 항목 중 비어 있는 점검값을 OK로 채움
+// 2026-12-07 선택 모드는 점검값 입력과 같이 OK로 채운 항목 자동 선택 (분류 필터로 보이는 항목만)
 ItsButton.Event('pdiv2_btn_ALL_OK').onClick = function () {
     var grid4 = ItsGrid.Get('grid4');
     grid4.finishEditing();
-    grid4.itemsSource.forEach(function (row) {
-        if (ITEM_SELECT && row.SELYN !== true) return;
-        if (row.CHKVALTP === '03' && !row.CHKVALUE) row.CHKVALUE = 'OK';
+    grid4.collectionView.items.forEach(function (row) {
+        if (row.CHKVALTP !== '03' || row.CHKVALUE) return;
+        row.CHKVALUE = 'OK';
+        if (ITEM_SELECT) {
+            row.SELYN = true;
+            SET_SEL_COLOR(row);
+        }
     });
     grid4.refresh();
+    if (ITEM_SELECT) SET_SELCNT();
 };
 
 // 예방보전 저장 (실적키 없으면 등록, 있으면 수정, 선택 모드는 선택한 항목만, 분류 필터와 관계없이 전체 행 기준)
