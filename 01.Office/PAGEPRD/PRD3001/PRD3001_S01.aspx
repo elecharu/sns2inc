@@ -17,7 +17,7 @@
         <Its:combo runat="server" Label="라인" ID="cmb_EQMCD" Field="EQMCD" GPCD="*EQMCD_LINE" />
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
         <Its:find runat="server" Label="품목" ID="find_ITEMID" Field="ITEMID" GPCD="ITEMID" NameWidth="150" />
-        <Its:onoff runat="server" Label="조회구분" ID="onoff_LOTYN" Field="LOTYN" OnText="로트별" OffText="품목별" />
+        <Its:onoff runat="server" Label="조회구분" ID="onoff_LOTYN" Field="LOTYN" OnText="로트별" OffText="품목별" InputWidth="75" />
     </Its:div>
 </asp:Content>
 

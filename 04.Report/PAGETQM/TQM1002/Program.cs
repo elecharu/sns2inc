@@ -50,7 +50,8 @@ namespace XtraRpt
                     return;
                 }
 
-                object obj = Activator.CreateInstance(t, param);
+                // 2026-12-07 출하성적서(R01)는 출하계획의 거래처·고객에 맞는 양식으로 만든다 (ReportFactory)
+                object obj = prg == "R01" ? ReportFactory.Build(param) : Activator.CreateInstance(t, param);
 
                 string baseDir = AppDomain.CurrentDomain.BaseDirectory;
                 string tempDir = System.IO.Path.Combine(baseDir, "tempFiles");

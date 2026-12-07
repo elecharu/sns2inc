@@ -20,7 +20,7 @@ ItsPage.Load = function () {
         column.create('양품수량', 'GOODQTY', { width: 80, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),
         column.create('불량수량', 'BADQTY', { width: 80, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),
         column.create('비가동(분)', 'NONMIN', { width: 80, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),        
-        column.create('ISSUE사항', 'ISSUE', { width: 150 }),
+        column.create('ISSUE사항', 'ISSUE', { width: 400 }),   // 2026-12-07 비가동 / 불량 / 설비일상점검 비고
         //column.create('작업지시번호', 'PRDINSKEY', { width: 130, align: 'center' }),
         //column.create('작업키', 'PRDWORKKEY', { width: 130, align: 'center' }),
         column.split()
