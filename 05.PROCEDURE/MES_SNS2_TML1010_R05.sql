@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R05`(
 --          2026-11-17                한성수  설비부품 출고등록 전용 전환 (입고 기능 TML1010_R08 분리 및 미사용 파라미터 제거)
 --          2026-11-18                한성수  출고 이력 출고취소 추가 (이력 삭제 및 재고 복원), 출고 라인·설비 저장 및 라인별 설비 목록 추가, 출고 이력 라인·설비 표시, 설비부품 로케이션 지정·해제 추가, 재고 조회 중요도등급·로케이션 조건 추가, 출고 이력 설비부품코드 표시, 불필요 JOIN·NULL 처리·중복 조회 정리
 --          2026-11-25                한성수  출고 팝업 작업장 → 라인 → 설비 선택 (작업장별 라인 목록 추가, 설비 목록 작업장 조건)
+--          2026-12-08                한성수  재고 조회 규격 표시 (품명 검색 후보 구분)
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -60,7 +61,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   WHEN 'LIST_EQMPARTS' THEN -- INC 2공장 설비부품 재고 조회
 
     SELECT CAST(MSTITEM.ITEMID AS CHAR) AS ITEMID,
-           MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMUNIT,
+           MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, MSTITEM.ITEMUNIT,
            MSTITEM_EQMPARTS.GRADE, MSTITEM_EQMPARTS.LOCACD,
            IFNULL(MSTLOCA_EQMPARTS.LOCANM, MSTITEM_EQMPARTS.LOCACD) AS LOCANM,
            CAST(MSTITEM_EQMPARTS.SAFEQTY AS DOUBLE) AS SAFEQTY,

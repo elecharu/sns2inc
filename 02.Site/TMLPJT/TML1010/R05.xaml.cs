@@ -17,6 +17,7 @@ namespace TML1010
         ItsModelPanel MODEL_A4 = new ItsModelPanel();
         ItsModelGrid MODEL_G1 = new ItsModelGrid();
         ItsModelGrid MODEL_G2 = new ItsModelGrid();
+        ItsModelGrid MODEL_G3 = new ItsModelGrid();
 
         private bool filterLoading = false;
 
@@ -60,6 +61,7 @@ namespace TML1010
 
             MODEL_G1.Binding(GRID_G1);
             MODEL_G2.Binding(GRID_G2);
+            MODEL_G3.Binding(GRID_G3);
         }
 
         public override void EventPageLoaded()
@@ -68,6 +70,7 @@ namespace TML1010
 
             PANEL_A3.Close();
             PANEL_A1.Close();
+            PANEL_A5.Close();
 
             MODEL_A1.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_A1.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
@@ -196,7 +199,7 @@ namespace TML1010
             SetPopColor(POP_OUT);
         }
 
-        // 설비부품 바코드 스캔 (스캐너가 Enter 를 붙여 보냄, 라벨 바코드는 품목ID)
+        // 설비부품 바코드 스캔·품명 입력 (스캐너가 Enter 를 붙여 보냄, 라벨 바코드는 품목ID)
         private void Text_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter) return;
@@ -215,6 +218,21 @@ namespace TML1010
 
                 EventCommand("SEARCH_EQMPARTS");
                 rowIdx = FindEqmPartsRow(scanCd);
+            }
+
+            // 코드가 아니면 품명 일부로 찾기 (여러 건이면 선택 팝업)
+            if (rowIdx < 0)
+            {
+                DataTable dtFind = FindEqmPartsByName(scanCd);
+                if (dtFind.Rows.Count > 1)
+                {
+                    OpenFindPop(scanCd, dtFind);
+                    return;
+                }
+                if (dtFind.Rows.Count == 1)
+                {
+                    rowIdx = FindEqmPartsRow(dtFind.Rows[0]["ITEMID"].ToString());
+                }
             }
 
             if (rowIdx < 0)
@@ -242,6 +260,40 @@ namespace TML1010
                 }
             }
             return -1;
+        }
+
+        // 품명 일부가 들어간 재고 행 목록
+        private DataTable FindEqmPartsByName(string itemNm)
+        {
+            DataTable dt = MODEL_G1.Clone();
+            for (int i = 0; i < MODEL_G1.ModelCount; i++)
+            {
+                if (MODEL_G1.GetText(i, "ITEMNM").IndexOf(itemNm, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    dt.ImportRow(MODEL_G1.GetModel(i));
+                }
+            }
+            return dt;
+        }
+
+        // 품명 검색 설비부품 선택 팝업 오픈
+        private void OpenFindPop(string itemNm, DataTable dt)
+        {
+            MODEL_G3.SetData(dt);
+            PANEL_A5.Show();
+            SetPopColor(POP_FIND);
+            SetTMLPOPTitle(POP_FIND, "설비부품 선택 (품명: " + itemNm + ", " + dt.Rows.Count + "건)");
+        }
+
+        // 선택한 설비부품으로 출고등록 팝업 오픈
+        private void OpenOutPopById(string itemId)
+        {
+            int rowIdx = FindEqmPartsRow(itemId);
+            if (rowIdx < 0) return;
+
+            MODEL_S1.SetValue("SCANCD", MODEL_G1.GetText(rowIdx, "ITEMCD"));
+            MODEL_G1.SelectRow(rowIdx);
+            OpenOutPop(rowIdx);
         }
 
         // 팝업 타이틀바 색상 설정
@@ -302,6 +354,24 @@ namespace TML1010
                 }
 
                 OpenOutPop(MODEL_G1.CurrentIndex);
+            }
+            // 품명 검색 후보 선택 → 출고등록 팝업
+            else if (commandName == "SEL_FIND")
+            {
+                if (MODEL_G3.ModelCount <= 0 || MODEL_G3.CurrentIndex < 0)
+                {
+                    return;
+                }
+
+                string itemId = MODEL_G3.GetText(MODEL_G3.CurrentIndex, "ITEMID");
+                PANEL_A5.Close();
+                OpenOutPopById(itemId);
+            }
+            // 품명 검색 선택 팝업 닫기
+            else if (commandName == "CLOSE_POP_FIND")
+            {
+                PANEL_A5.Close();
+                txt_SCAN.Focus();
             }
             // 설비부품 출고등록 팝업 닫기
             else if (commandName == "CLOSE_POP_OUT")

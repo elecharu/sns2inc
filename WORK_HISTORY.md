@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-12-07
+> **최종 갱신일**: 2026-12-08
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -13,6 +13,19 @@
 2. **주석 및 네이밍 표준**: 소스코드에는 `// YYYY-MM-DD 기능설명` 표준을 준수하며, 본 문서에는 원인 분석, 설계 의도, 수정 파일 링크를 명시합니다.
 3. **컴파일 및 빌드 검증**: 소스 수정 후에는 반드시 컴파일 빌드 무결성(MSBuild 등)을 확인하고 그 결과를 기재합니다.
 4. **대화 기록 및 불러오기 연계**: 모든 사용자 요청 및 작업 결과는 본 문서에 실시간 동기화되어, 새 세션이나 나중에 작업 재개 시 "불러오기"를 통해 이전 맥락을 100% 이어받습니다.
+
+---
+
+## 🕒 2026-12-08 (화) 작업 내역
+
+### 1. TML1010_R05·TAL0001_R09 설비부품 품명 검색 (바코드·품명 칸, 후보 선택 팝업)
+- **요청**: 바코드 스캔 칸에서 품명으로도 부품을 찾기 (품명이 겹치는 부품 구분). R05(현장터미널)·TAL0001_R09(태블릿)만 적용, R08 입고등록은 제외(사용자 착각)
+- **배경**: 두 화면 모두 화면 로드 때 `LIST_EQMPARTS` 로 2공장(07) 재고 전체를 받고, 스캔값은 그리드에서 ITEMID·ITEMCD 일치 행을 찾음(서버 호출 없음). 실데이터: 설비부품 마스터 사용 3,916건 중 품명 겹침 478개 이름/1,817건, 품명+규격 동일 105건 → 후보에 코드·규격 필요. 현재 07 재고 등록 12건(겹침 0, 입고 시 자동 등록되어 증가)
+- **작업 내용**
+  - 프로시저 [MES_SNS2_TML1010_R05.sql](05.Procedure/MES_SNS2_TML1010_R05.sql)·[MES_SNS2_TAL0001_R09.sql](05.Procedure/MES_SNS2_TAL0001_R09.sql) `LIST_EQMPARTS` 결과에 `MSTITEM.ITEMSPEC` 추가 (파라미터 변경 없음 → SYSTEM_PARAMETERS 재등록 불필요)
+  - [R05.xaml](02.Site/TMLPJT/TML1010/R05.xaml)·[R05.xaml.cs](02.Site/TMLPJT/TML1010/R05.xaml.cs): 라벨 `바코드·품명`, Enter 시 ITEMID·ITEMCD 불일치면(조건 해제 재조회 후) 품명 부분일치(대소문자 무시) → 1건 바로 출고 팝업, 여러 건 `POP_FIND`(GRID_G3: 선택▶·설비부품코드·설비부품명·규격·등급·로케이션·현재고, 제목 `설비부품 선택 (품명: x, n건)`) → `SEL_FIND` 로 기존 출고등록 팝업, 없으면 기존 미등록 알림
+  - [TAL0001_R09.aspx](01.Office/PAGETAL/TAL0001/TAL0001_R09.aspx)·[TAL0001_R09.js](01.Office/PAGETAL/TAL0001/TAL0001_R09.js): 같은 흐름, `pop_FIND`/`grid_FIND`, `FIND_EQMPARTS_BY_NAME`, 선택 시 `OPEN_OUT_POP`
+- **검증**: 수정 SELECT 실DB 실행 12건(현 프로시저와 코드 순서 동일, 규격 포함), 로컬 웹 TAL0001_R09: 스프라켓 → 후보 2건 팝업 → 선택 시 출고 팝업(7-1000KW-20), 베벨기어 샤프트 → 1건 바로 출고 팝업, 코드 소문자 스캔 정상, heater → 후보 3건, 없는 품명 → 기존 알림. MSBuild 15.0 TML1010 Rebuild Debug 오류 0 → `02.Site/AAABIN/TML1010.exe`·`.pdb`, `TMLPJT/TML1010/TML1010.exe` 갱신(md5 일치). 인코딩: aspx·js BOM+CRLF, xaml·cs BOM 없음(원본 유지)+CRLF, sql 무BOM+CRLF. 미확인: 프로시저 실DB 저장 전이라 웹 후보 팝업 규격 칸은 비어 보임, R05 실제 단말 화면(TML 단독 실행 불가)
 
 ---
 
@@ -6867,6 +6880,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
+| **진행중** | [05.Procedure/MES_SNS2_TML1010_R05.sql](05.Procedure/MES_SNS2_TML1010_R05.sql), [05.Procedure/MES_SNS2_TAL0001_R09.sql](05.Procedure/MES_SNS2_TAL0001_R09.sql), [R05.xaml.cs](02.Site/TMLPJT/TML1010/R05.xaml.cs), [TAL0001_R09.js](01.Office/PAGETAL/TAL0001/TAL0001_R09.js) | R05·TAL0001_R09 바코드·품명 칸 품명 검색·후보 선택 팝업 | 웹 화면 흐름·빌드 확인. 남은 것: 두 프로시저 실DB 저장(규격 표시), Office·현장 단말 반영 확인 |
 | **대기** | [05.Procedure/MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [EQM1001_S03.js](01.Office/PAGEEQM/EQM1001/EQM1001_S03.js), [EQM1001_R06.js](01.Office/PAGEEQM/EQM1001/EQM1001_R06.js) | EQM1001_R06 막대 더블클릭 → S03 산출 근거 조회 (근무조 비가동 칸·R06YN), S03 기본 7일 | S03 프로시저 실DB 반영 후 R06 11월 막대 → S03 근무조 비가동 합계 1,407분·호출건수 28건, 기본 조회 11월 근무조 비가동 2,734분 확인 |
 | **진행중** | [01.Office/PAGEEQM/EQM1001/EQM1001_S06.js](01.Office/PAGEEQM/EQM1001/EQM1001_S06.js), [05.Procedure/MES_SNS2_EQM1001_S06.sql](05.Procedure/MES_SNS2_EQM1001_S06.sql), [05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_S06_SYSTEM_PARAMETERS.sql) | EQM1001_S06 설비 정기점검 현황조회 신규 (월별→라인별→설비 드릴다운, 설비 목록 계획일(계획 년월)·점검일) | 실DB SELECT·화면 드릴다운 확인. 미확인: 프로시저 저장 → SYSTEM_PARAMETERS(12건) 후 실제 CALL |
 | **진행중** | [05.Procedure/MES_SNS2_MST1005_R01.sql](05.Procedure/MES_SNS2_MST1005_R01.sql), [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js) | MST1005_R01 월 평균 고장수리시간 산출값 올림 정수 처리 | 인코딩·CRLF 확인. 미확인: DB 반영 후 CALL·화면 |

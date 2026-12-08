@@ -45,7 +45,7 @@
                         <ColumnDefinition Width="6" />
                     </Grid.ColumnDefinitions>
                     <its:Button Grid.Column="1" Width="150" Height="36" VerticalAlignment="Center" CommandName="SEARCH_EQMPARTS" Label="설비부품 재고조회" SetFontSize="13" />
-                    <its:Text Grid.Column="3" x:Name="txt_SCAN" Label="바코드 스캔" LabelWidth="66" Width="200" VerticalAlignment="Center" Value="{Binding SCANCD}" KeyDown="Text_KeyDown" LayoutTransform="{StaticResource HEADER_SCALE}" />
+                    <its:Text Grid.Column="3" x:Name="txt_SCAN" Label="바코드·품명" LabelWidth="66" Width="200" VerticalAlignment="Center" Value="{Binding SCANCD}" KeyDown="Text_KeyDown" LayoutTransform="{StaticResource HEADER_SCALE}" />
                     <its:Combo Grid.Column="5" x:Name="cmb_S_GRADE" Label="등급" LabelWidth="30" Width="110" VerticalAlignment="Center" Value="{Binding GRADE}" LayoutTransform="{StaticResource HEADER_SCALE}" />
                     <its:Combo Grid.Column="7" x:Name="cmb_S_LOCACD" Label="로케이션" LabelWidth="48" Width="150" VerticalAlignment="Center" Value="{Binding LOCACD}" LayoutTransform="{StaticResource HEADER_SCALE}" />
                     <its:Button Grid.Column="9" Width="150" Height="36" VerticalAlignment="Center" CommandName="POP_LOCA" Label="로케이션 지정·해제" BackColor="SteelBlue" SetFontSize="13" />
@@ -129,6 +129,34 @@
                         <its:Button DockPanel.Dock="Left" Width="180" Height="56" Label="닫 기" CommandName="CLOSE_POP_OUT" BackColor="Gray" SetFontSize="18" />
                         <its:Button Width="408" Height="56" HorizontalAlignment="Right" Label="출고 등록" CommandName="OUT_EQMPARTS" BackColor="Orange" SetFontSize="20" />
                     </DockPanel>
+                </Grid>
+            </its:WrapContent>
+        </UserControl>
+
+        <!-- 품명 검색 설비부품 선택 팝업 -->
+        <UserControl x:Name="POP_FIND" Canvas.Left="110" Canvas.Top="60"
+                     Style="{DynamicResource TML_POP}" Width="760" Height="460" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A5" Background="WhiteSmoke" Width="724" Margin="18">
+                <Grid Width="724">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="330" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="56" />
+                    </Grid.RowDefinitions>
+
+                    <its:Grid Grid.Row="0" x:Name="GRID_G3" Width="724" Height="330">
+                        <its:Grid.Columns>
+                            <its:Column Width="60" Header="선택" CellType="Button" ButtonText="▶" CommandName="SEL_FIND" />
+                            <its:Column Width="115" FieldName="ITEMCD" Header="설비부품코드" ALGIN="Center" />
+                            <its:Column Width="200" FieldName="ITEMNM" Header="설비부품명" />
+                            <its:Column Width="165" FieldName="ITEMSPEC" Header="규격" />
+                            <its:Column Width="50" FieldName="GRADE" Header="등급" ALGIN="Center" />
+                            <its:Column Width="75" FieldName="LOCANM" Header="로케이션" ALGIN="Center" />
+                            <its:Column Width="59" FieldName="LOTQTY" Header="현재고" ALGIN="Right" DecimalPoint="0" />
+                        </its:Grid.Columns>
+                    </its:Grid>
+
+                    <its:Button Grid.Row="2" Width="180" Height="56" HorizontalAlignment="Right" Label="닫 기" CommandName="CLOSE_POP_FIND" BackColor="Gray" SetFontSize="18" />
                 </Grid>
             </its:WrapContent>
         </UserControl>

@@ -18,7 +18,7 @@
 <%-- BODY --%>
 <asp:Content ContentPlaceHolderID="CPH_BODY" runat="Server">
     <Its:div runat="server" Type="SplitTop" ID="div1">
-        <Its:text runat="server" Label="바코드 스캔" ID="txt_SCAN" LabelWidth="115" InputWidth="240" MarginLeft="20" MarginTop="15" />
+        <Its:text runat="server" Label="바코드·품명" ID="txt_SCAN" LabelWidth="115" InputWidth="240" MarginLeft="20" MarginTop="15" />
         <Its:combo runat="server" Label="등급" ID="cmb_S_GRADE" Field="GRADE" GPCD="*SELECT DISTINCT MSTITEM_EQMPARTS.GRADE, MSTITEM_EQMPARTS.GRADE FROM MSTITEM INNER JOIN MSTITEM_EQMPARTS ON MSTITEM_EQMPARTS.ITEMID = MSTITEM.ITEMID AND MSTITEM_EQMPARTS.FACTORYCD = '07' WHERE MSTITEM.COMPANYCD = '60' AND MSTITEM.ITEMCG = 'DM100700' AND MSTITEM.ENDYN = 'N' AND MSTITEM_EQMPARTS.GRADE != '' ORDER BY 1" LabelWidth="50" InputWidth="110" MarginLeft="30" MarginTop="15" />
         <Its:combo runat="server" Label="로케이션" ID="cmb_S_LOCACD" Field="LOCACD" GPCD="*SELECT IFNULL(LOCANM, LOCACD), LOCACD FROM MSTLOCA_EQMPARTS ORDER BY LOCACD" LabelWidth="90" InputWidth="180" MarginLeft="30" MarginTop="15" />
         <Its:newline runat="server" />
@@ -55,6 +55,12 @@
             <Its:newline runat="server" />
             <Its:find runat="server" Label="출고자" ID="pop_find_EMPCD" Field="EMPCD" GPCD="EMPCD" LabelWidth="90" InputWidth="150" NameWidth="234" MarginTop="10" MarginBottom="10" />
             <Its:text runat="server" Label="품목ID" ID="pop_txt_ITEMID" Field="ITEMID" Hidden="true" />
+        </Its:div>
+    </Its:pop>
+
+    <Its:pop runat="server" ID="pop_FIND" Title="설비부품 선택" Width="1000" Height="450">
+        <Its:div runat="server" Type="SplitSingle">
+            <Its:grid runat="server" ID="grid_FIND" />
         </Its:div>
     </Its:pop>
 

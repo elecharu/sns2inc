@@ -28,6 +28,17 @@ ItsPage.Load = function () {
         column.create('출고취소', 'CANCEL', { width: 100, columnType: enumColumnTypes.button, iconCls: 'fa-times' }),
     ]);
 
+    // 품명 검색 설비부품 선택 그리드
+    ItsGrid.Create('grid_FIND', { isCheckBoxGrid: false, allowFilter: false, allowSorting: false, contextMenu: false }, [
+        column.create('선택', 'SEL', { width: 80, columnType: enumColumnTypes.button, iconCls: 'fa-check' }),
+        column.create('설비부품코드', 'ITEMCD', { width: 160, align: 'center' }),
+        column.create('설비부품명', 'ITEMNM', { width: 220 }),
+        column.create('규격', 'ITEMSPEC', { width: '*' }),
+        column.create('등급', 'GRADE', { width: 70, align: 'center' }),
+        column.create('로케이션', 'LOCANM', { width: 110, align: 'center' }),
+        column.create('현재고', 'LOTQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+    ]);
+
     SEARCH_EQMPARTS();
     ItsText.Focus('txt_SCAN');
 };
@@ -57,6 +68,17 @@ function FIND_EQMPARTS_ROW(scanCd) {
     return -1;
 }
 
+// 품명 일부가 들어간 재고 행 목록
+function FIND_EQMPARTS_BY_NAME(itemNm) {
+    var arr = [];
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (String(ItsGrid.GetValue('grid1', i, 'ITEMNM')).toUpperCase().indexOf(itemNm.toUpperCase()) >= 0) {
+            arr.push(ItsGrid.GetRowData('grid1', i));
+        }
+    }
+    return arr;
+}
+
 // 설비부품 재고조회 버튼
 ItsButton.Event('btn_SEARCH').onClick = function () {
     SEARCH_EQMPARTS();
@@ -71,7 +93,7 @@ ItsCombo.Event('cmb_S_LOCACD').onChanged = function (value, oldValue) {
     SEARCH_EQMPARTS();
 };
 
-// 설비부품 바코드 스캔 (스캐너가 Enter 를 붙여 보냄, 라벨 바코드는 품목ID)
+// 설비부품 바코드 스캔·품명 입력 (스캐너가 Enter 를 붙여 보냄, 라벨 바코드는 품목ID)
 ItsText.Event('txt_SCAN').onKeyEnter = function (value, oldValue) {
     var scanCd = $.trim(value);
     if (scanCd == '') {
@@ -87,6 +109,19 @@ ItsText.Event('txt_SCAN').onKeyEnter = function (value, oldValue) {
         rowIndex = FIND_EQMPARTS_ROW(scanCd);
     }
 
+    // 코드가 아니면 품명 일부로 찾기 (여러 건이면 선택 팝업)
+    if (rowIndex < 0) {
+        var arrFind = FIND_EQMPARTS_BY_NAME(scanCd);
+        if (arrFind.length > 1) {
+            ItsPop.Open('pop_FIND');
+            ItsGrid.SetStore('grid_FIND', { data: arrFind });
+            return;
+        }
+        if (arrFind.length == 1) {
+            rowIndex = FIND_EQMPARTS_ROW(String(arrFind[0].ITEMID));
+        }
+    }
+
     if (rowIndex < 0) {
         ItsText.SetValue('txt_SCAN', '', false);
         ItsMsg.Alert('등록되지 않은 설비부품입니다. (' + scanCd + ')', function () {
@@ -98,6 +133,23 @@ ItsText.Event('txt_SCAN').onKeyEnter = function (value, oldValue) {
     ItsText.SetValue('txt_SCAN', ItsGrid.GetValue('grid1', rowIndex, 'ITEMCD'), false);
     ItsGrid.SelectRow('grid1', rowIndex);
     OPEN_OUT_POP(rowIndex);
+};
+
+// 품명 검색 후보 선택 → 출고등록 팝업
+ItsGrid.Event('grid_FIND').onButtonClick = function (rowIndex, field) {
+    if (field != 'SEL') {
+        return;
+    }
+
+    var rowIdx = FIND_EQMPARTS_ROW(String(ItsGrid.GetValue('grid_FIND', rowIndex, 'ITEMID')));
+    ItsPop.Close('pop_FIND');
+    if (rowIdx < 0) {
+        return;
+    }
+
+    ItsText.SetValue('txt_SCAN', ItsGrid.GetValue('grid1', rowIdx, 'ITEMCD'), false);
+    ItsGrid.SelectRow('grid1', rowIdx);
+    OPEN_OUT_POP(rowIdx);
 };
 
 // 재고 그리드 출고·출고 이력·라벨출력 버튼
