@@ -1,0 +1,49 @@
+﻿<its:ItsPageTml x:Class="AUTOTEST.R01"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:AUTOTEST"
+      xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
+      Width="900" Height="560">
+    <Canvas Background="Silver">
+
+        <!--설정: 라인·결과파일 폴더-->
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
+            <its:WrapContent x:Name="PANEL_S1" Width="900" Height="90">
+                <!-- 작업장 → 공정 → 라인 순으로 거름 (공정 콤보 PRCCD_LINE 은 라인 기준정보가 있는 공정만 → GP-12·출하검사 공정은 안 나옴) -->
+                <its:Combo Label="작업장" LabelWidth="70" Width="295" GPCD="LINECD" Value="{Binding LINECD}" REF01="07"/>
+                <its:Combo Label="공정" LabelWidth="70" Width="295" GPCD="PRCCD_LINE" Value="{Binding PRCCD}"/>
+                <its:Combo Label="라인" LabelWidth="70" Width="295" GPCD="EQMCD_LINE" Value="{Binding EQMCD}"/>
+                <its:Text Label="결과파일 폴더" LabelWidth="90" Width="780" Value="{Binding FOLDER}" ReadOnly="True"/>
+                <its:Button Label="폴더선택" Width="100" Height="35" CommandName="SELECT_FOLDER"/>
+            </its:WrapContent>
+        </UserControl>
+
+        <!--실행 버튼·상태-->
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="90">
+            <its:WrapContent x:Name="PANEL_B1" Width="900" Height="60">
+                <its:Button Label="시작" Width="100" Height="45" SetFontSize="14" CommandName="START" BackColor="GREEN" FontWeight="Bold"/>
+                <its:Button Label="중지" Width="100" Height="45" SetFontSize="14" CommandName="STOP" BackColor="RED" FontWeight="Bold"/>
+                <its:Button Label="지금 옮기기" Width="110" Height="45" SetFontSize="14" CommandName="RUN_NOW" FontWeight="Bold"/>
+                <its:Text Label="상태" LabelWidth="40" Width="200" Value="{Binding STATUS}" ReadOnly="True"/>
+                <its:Text Label="마지막 확인" LabelWidth="75" Width="200" Value="{Binding LASTTIME}" ReadOnly="True"/>
+                <its:Text Label="저장 건수" LabelWidth="65" Width="160" Value="{Binding SAVETOTAL}" ReadOnly="True"/>
+            </its:WrapContent>
+        </UserControl>
+
+        <!--처리 기록 (최근 300건, 위가 최신)-->
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="150">
+            <its:Grid x:Name="GRID_G1" Width="900" Height="410">
+                <its:Grid.Columns>
+                    <its:Column Width="140" Header="시각" FieldName="LOGTIME" ALGIN="CENTER"/>
+                    <its:Column Width="210" Header="파일" FieldName="FILENM"/>
+                    <its:Column Width="70" Header="저장" FieldName="SAVECNT" ALGIN="RIGHT"/>
+                    <its:Column Width="70" Header="건너뜀" FieldName="SKIPCNT" ALGIN="RIGHT"/>
+                    <its:Column Width="390" Header="내용" FieldName="MSG"/>
+                </its:Grid.Columns>
+            </its:Grid>
+        </UserControl>
+
+    </Canvas>
+</its:ItsPageTml>
