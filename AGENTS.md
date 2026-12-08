@@ -15,6 +15,21 @@ This project is an SVN working copy. ALWAYS run SVN update before editing, and A
 
 자세한 기준은 `.agents/rules/svn_sync.md`를 따릅니다.
 
+## [최우선] 실DB information_schema·CONNECT 엔진 사용 절대 금지 (DB Server Crash Prevention)
+
+실서버 MariaDB 10.2에는 CONNECT 엔진(`ha_connect.dll`) ODBC 테이블이 있습니다. 메타데이터를 한 번 조회하는 것만으로 MariaDB 전체가 죽습니다. (2026-12-08 16:06 실제 중지)
+NEVER query `information_schema` or CONNECT engine tables on the production DB — not even in a subquery, not even with narrowed conditions. No exceptions.
+
+- 실서버에서 `information_schema`의 어떤 테이블도 조회하지 않습니다.
+  - SELECT 단독·서브쿼리·JOIN·프로시저 어디에서든 금지입니다. 조건으로 범위를 좁혀도, 한 테이블씩 조회해도 금지입니다.
+- 테이블 메타데이터를 여는 명령도 금지입니다.
+  - 예: `SHOW TABLE STATUS`·`SHOW INDEX`·`SHOW CREATE TABLE`·`DESCRIBE`·`ANALYZE TABLE`·스키마 덤프
+- CONNECT(ODBC) 테이블은 조회·조인·생성하지 않습니다. 처음 보는 연동 테이블은 조회하기 전에 사용자에게 묻습니다.
+- 구조와 인덱스는 SVN 파일(`06.Table`, `05.Procedure`)로 확인합니다. 실서버 값이 꼭 필요하면 직접 실행하지 말고 사용자에게 요청합니다.
+- 접속이 끊기면(`Fatal error`, `Unable to connect`) 즉시 멈춥니다. 재시도하지 말고, 실행한 쿼리 원문과 시각을 보고합니다.
+
+자세한 기준은 `.agents/rules/db_metadata_query.md`를 따릅니다.
+
 ## 커밋 메시지 생성 규칙 (Commit Message Generation)
 
 커밋 메시지를 생성할 때는 **반드시 한국어로 작성**합니다. 기본 예시가 영어여도 요약은 영어로 쓰지 않습니다.

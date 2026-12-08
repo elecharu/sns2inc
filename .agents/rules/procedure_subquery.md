@@ -25,6 +25,10 @@ trigger: always_on
 - **안전 (사용 허용)**:
   - `SELECT` 컬럼 목록 안에서 행별 계산/표시용 상관 서브쿼리 (`CASE WHEN EXISTS (...) THEN 'Y' ELSE 'N' END`) — 단순 행 단위 계산 경로이므로 안전
   - 프로시저 제어문 단독 스칼라 존재 확인 (`IF EXISTS (SELECT 1 FROM ... WHERE KEY = $KEY) THEN`) — 외부 SELECT 행과 상관되지 않는 단독 쿼리이므로 안전
+- **예외 없이 금지 (위 "안전" 항목에도 해당 없음)**:
+  - `information_schema`와 CONNECT 엔진(ODBC) 테이블은 SELECT 목록 서브쿼리를 포함해 어떤 형태로도 실서버에서 사용하지 않습니다.
+  - 2026-12-08 16:06 SELECT 목록의 `information_schema.TABLES` 서브쿼리 때문에 MariaDB 전체가 중지되었습니다.
+  - 자세한 기준은 [db_metadata_query.md](db_metadata_query.md)를 따릅니다.
 
 ---
 
