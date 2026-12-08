@@ -13,7 +13,7 @@ namespace XtraRpt
     /// 프로시저 PRD6001_R02 PRINT_CHKSHEET
     ///   Tables[0] 머리글 (FANO, EQMNM, LINENM, ITEMNM_LIST '|' 구분, FIRSTDATE, REVDATE, REVNUM)
     ///   Tables[1] 점검항목 (SEQ, CHKLOCNM, CHKKNDNM, CHKSTD, CHKCYCLENM)
-    ///   Tables[2] 위치사진 (SEQ = 항목 순번, FILEPATH = 웹 루트 기준 /UploadFiles/...)
+    ///   Tables[2] 위치사진 (FILEPATH = 웹 루트 기준 /UploadFiles/...). 2026-12-07 리비전당 1장 (0~1행)
     /// 양식은 R02.Designer.cs. 여기는 값 채우기만
     /// </summary>
     public partial class R02 : XtraReport
@@ -120,25 +120,15 @@ namespace XtraRpt
             }
         }
 
-        // 위치사진 8칸에 순서대로 (사진마다 그 항목 번호), 남는 칸은 빈 틀
+        // 2026-12-07 위치사진: 점검항목별 8칸 → 리비전당 1장을 '점검항목 위치' 칸 전체에 (없으면 빈 틀)
         private void BindPhotos(DataTable photos)
         {
-            XRPictureBox[] pics = { pic_Photo0, pic_Photo1, pic_Photo2, pic_Photo3, pic_Photo4, pic_Photo5, pic_Photo6, pic_Photo7 };
-            XRLabel[] labels = { lbl_Photo0, lbl_Photo1, lbl_Photo2, lbl_Photo3, lbl_Photo4, lbl_Photo5, lbl_Photo6, lbl_Photo7 };
-
-            int slot = 0;
             foreach (DataRow r in photos.Rows)
             {
-                if (slot >= pics.Length) break;
                 Image img = LoadImage(Value(r, "FILEPATH"));
                 if (img == null) continue;
-                pics[slot].Image = img;
-                labels[slot].Text = Circle(Value(r, "SEQ"));
-                slot++;
-            }
-            for (int i = slot; i < labels.Length; i++)
-            {
-                labels[i].Visible = false;
+                pic_Photo0.Image = img;
+                break;
             }
         }
 

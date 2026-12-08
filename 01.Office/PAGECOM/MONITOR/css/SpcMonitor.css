@@ -68,6 +68,32 @@ html, body {
 #btn_mode:hover { background: #ffe1a3; }
 #btn_mode:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+/* 2026-12-08 조회할 달 */
+.spc-month { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.spc-month button {
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+.spc-month button:hover { background: rgba(255, 255, 255, .12); }
+.spc-month button:focus-visible, #inp_month:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#inp_month {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    color-scheme: dark;   /* 달력 아이콘을 밝게 */
+}
+
 /* 페이지 넘김 (라인 카드가 한 화면에 다 안 들어갈 때) */
 .spc-page { display: flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .spc-page[hidden] { display: none; }

@@ -13,6 +13,8 @@ var pageLeft = PAGE_SEC;
 var pagePaused = false;
 var refreshTimer = null;
 var LINE_EQMCD = '';                  // 라인 창이면 그 라인
+var BASE_MONTH = '';                  // 2026-12-08 조회할 달 YYYY-MM (주소 ?MONTH= 또는 이번 달)
+var FOLLOW_NOW = true;                // 이번 달을 보고 있으면 자동 갱신 때 달이 바뀌면 새 달로 (모니터를 켜 두는 화면이라)
 var CHART_MODE = 'XR';                // XR = Xbar·R 차트, HIST = 히스토그램
 var spcData = null;                   // 마지막 조회 결과 (창 크기 바뀌면 차트만 다시 그림)
 
@@ -32,10 +34,22 @@ $(document).ready(function () {
     LINE_EQMCD = m ? decodeURIComponent(m[1]) : '';
     $('body').toggleClass('is-line', LINE_EQMCD != '');
 
+    // 2026-12-08 조회할 달: 주소에 MONTH=YYYY-MM 이 있으면 그 달(라인 창), 없으면 이번 달
+    var mm = /[?&]MONTH=(\d{4}-\d{2})/.exec(location.search);
+    SetMonth(mm ? mm[1] : ThisMonth(), false);
+    $('#inp_month').on('change', function () {
+        SetMonth(this.value || ThisMonth(), true);   // 달력에서 지우면 이번 달
+    });
+    $('#btn_month_prev').on('click', function () { SetMonth(AddMonth(BASE_MONTH, -1), true); });
+    $('#btn_month_next').on('click', function () { SetMonth(AddMonth(BASE_MONTH, 1), true); });
+    $('#btn_month_now').on('click', function () { SetMonth(ThisMonth(), true); });
+
     // 현재시간
     var clock = function () {
         var now = new Date();
         $('#spc_clock').text(('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2));
+        // 2026-12-08 이번 달을 보던 중 달이 바뀌면 (자정) 기다리지 않고 바로 새 달로 조회
+        if (BASE_MONTH != '' && FOLLOW_NOW && BASE_MONTH != ThisMonth()) SetMonth(ThisMonth(), true);
     };
     clock();
     setInterval(clock, 1000);
@@ -76,7 +90,7 @@ $(document).ready(function () {
     $('#spc_body').on('click', '.line-head', function () {
         if (LINE_EQMCD != '') return;   // 이미 라인 창
         var eqmcd = $(this).closest('.line-card').data('eqmcd');
-        window.open('SpcMonitor.aspx?EQMCD=' + encodeURIComponent(eqmcd), 'SpcLine_' + eqmcd,
+        window.open('SpcMonitor.aspx?EQMCD=' + encodeURIComponent(eqmcd) + '&MONTH=' + BASE_MONTH, 'SpcLine_' + eqmcd,   // 지금 보고 있는 달로
             'width=' + screen.availWidth + ',height=' + screen.availHeight + ',left=0,top=0');
     });
 
@@ -87,14 +101,43 @@ $(document).ready(function () {
     SpcSearch();
 });
 
+/* 2026-12-08 조회할 달 */
+function ThisMonth() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+function AddMonth(ym, n) {
+    var d = new Date(parseInt(ym.substring(0, 4), 10), parseInt(ym.substring(5, 7), 10) - 1 + n, 1);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+// 달을 바꾼다. search = true 면 바로 다시 조회 (첫 페이지부터). 새로고침(F5)해도 그 달이 남게 주소의 MONTH 도 바꾼다
+function SetMonth(ym, search) {
+    BASE_MONTH = ym;
+    FOLLOW_NOW = (ym == ThisMonth());   // 이번 달을 보고 있으면 달이 바뀔 때 따라간다
+    $('#inp_month').val(ym);
+    $('#btn_month_now').prop('disabled', ym == ThisMonth()).css('opacity', ym == ThisMonth() ? .45 : 1);
+    try {
+        var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p != '' && p.indexOf('MONTH=') != 0; });
+        q.push('MONTH=' + ym);
+        history.replaceState(null, '', location.pathname + '?' + q.join('&'));
+    } catch (e) { }
+    if (search) {
+        pageIndex = 0;
+        SpcSearch();
+    }
+}
+
 // 조회 (REFRESH_SEC 마다 다시 부른다)
 function SpcSearch() {
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(SpcSearch, REFRESH_SEC * 1000);
 
+    if (FOLLOW_NOW && BASE_MONTH != ThisMonth()) SetMonth(ThisMonth(), false);   // 이번 달 보던 중 달이 바뀜
+
     var maria = new ItsMaria('SPCMONITOR', 'LIST');
     maria.AddParam('EQMCD', LINE_EQMCD);
     maria.AddParam('FEATUREYN', LINE_EQMCD == '' ? 'Y' : 'N');
+    maria.AddParam('BASEMONTH', BASE_MONTH);
     maria.CallProc();
     if (maria.isError) {
         // 화면은 그대로 두고 다음 갱신 때 다시 시도
@@ -104,6 +147,11 @@ function SpcSearch() {
     $('#spc_status').text('');
 
     var info = maria.stores[0].data[0];
+    // 2026-12-08 고른 달과 프로시저가 조회한 달이 다르면 알린다 (DB 의 SPCMONITOR 가 옛 버전이거나 SYSTEM_PARAMETERS 미갱신)
+    var gotMonth = info && info.SDATE ? String(info.SDATE).substring(0, 7) : '';
+    if (gotMonth != '' && gotMonth != BASE_MONTH) {
+        $('#spc_status').text('고른 달(' + BASE_MONTH + ')이 아니라 ' + gotMonth + ' 자료입니다. 프로시저 SPCMONITOR DB 반영과 ITS_SRCVERSION.exe 실행을 확인하세요.');
+    }
     var lines = maria.stores[1].data;
     var products = maria.stores[2].data;   // 라인별 이번 달 자주검사 품목
     var items = maria.stores[3].data;
@@ -244,13 +292,21 @@ function CapBadge(label, v) {
     return '<span class="cap ' + cls + '">' + label + ' <b>' + (v == null ? '-' : v.toFixed(2)) + '</b></span>';
 }
 
+// 2026-12-08 조회한 달 이름: 이번 달이면 '이번 달', 아니면 '11월' (카드 안 '이번 달 ...' 글자에 쓴다)
+function MonthWord() {
+    var info = spcData ? spcData.info : null;
+    var ym = info && info.SDATE ? String(info.SDATE).substring(0, 7) : BASE_MONTH;
+    return ym == ThisMonth() ? '이번 달' : parseInt(ym.substring(5, 7), 10) + '월';
+}
+
 // 라인 카드·검사항목 칸을 만들고 차트를 그린다
 function RenderBody() {
     var info = spcData.info;
     var lines = spcData.lines;
-    var title = 'S&S 2공장 SPC 모니터링(자주검사) - ' + info.YEAR + '년 ' + info.MONTH + '월';
+    // 2026-12-08 월은 오른쪽 월 선택칸에만 보인다 (제목에서 뺌)
+    var title = 'S&S 2공장 SPC 모니터링(자주검사)';
     if (LINE_EQMCD != '' && lines.length > 0) {
-        title = lines[0].LINENM + ' ' + lines[0].EQMNM + ' SPC 관리항목 - ' + info.YEAR + '년 ' + info.MONTH + '월';
+        title = lines[0].LINENM + ' ' + lines[0].EQMNM + ' SPC 관리항목';
     }
     $('#spc_title').text(title);
     document.title = title;
@@ -271,13 +327,13 @@ function RenderBody() {
         html += '<section class="line-card" data-eqmcd="' + HtmlText(line.EQMCD) + '">'
             + '<header class="line-head" title="' + (LINE_EQMCD == '' ? '클릭하면 이 라인의 SPC 관리항목 전체를 새 창으로 봅니다' : '') + '">'
             + '<b>' + HtmlText(line.LINENM + ' ' + line.EQMNM) + '</b>'
-            + '<span class="line-item">' + (line.products.length == 0 ? '이번 달 자주검사 없음' : '이번 달 검사 품목 ' + line.products.length + '개') + '</span>'
+            + '<span class="line-item">' + (line.products.length == 0 ? MonthWord() + ' 자주검사 없음' : MonthWord() + ' 검사 품목 ' + line.products.length + '개') + '</span>'
             + (ngCnt > 0 ? '<span class="badge-ng">이탈 ' + ngCnt + '</span>' : (line.items.length > 0 ? '<span class="badge-ok">이탈 없음</span>' : ''))
             + (LINE_EQMCD == '' ? '<span class="line-open">전체 항목 ▸</span>' : '')
             + '</header><div class="line-items">';
 
         if (line.products.length == 0) {
-            html += '<div class="spc-empty">이번 달 이 라인의 자주검사 이력이 없습니다.</div>';
+            html += '<div class="spc-empty">' + MonthWord() + ' 이 라인의 자주검사 이력이 없습니다.</div>';
         }
         var no = 0;
         for (var p = 0; p < line.products.length; p++) {
@@ -377,7 +433,7 @@ function DrawCharts() {
             var $charts = $item.find('.charts');
 
             if (it.points.length == 0) {
-                $charts.html('<div class="spc-empty">이번 달 검사값이 없습니다.</div>');
+                $charts.html('<div class="spc-empty">' + MonthWord() + ' 검사값이 없습니다.</div>');
                 continue;
             }
 

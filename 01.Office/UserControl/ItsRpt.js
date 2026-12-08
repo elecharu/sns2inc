@@ -66,6 +66,28 @@ ItsXtraRpt.prototype.Call = function (viewerId) {
 ItsXtraRpt.prototype.CallPop = function () {
     this.$call('');
 };
+// 2026-12-08 신정수: 리포트를 전체 창(main)의 팝업에 띄운다. 메뉴탭·왼쪽 메뉴에 가리지 않고, 끌기·크기조절이 된다
+// 전체 창 밖에서 열린 화면(단독 실행 등)이면 화면 안 팝업(fallbackPopId)의 뷰어(fallbackViewerId)로 띄운다
+ItsXtraRpt.prototype.CallShell = function (title, fallbackPopId, fallbackViewerId, width, height) {
+    var $shell = null;
+    try {
+        if (window.parent !== window && typeof window.parent.OpenShellReport === 'function') {
+            $shell = window.parent;
+        }
+    } catch (e) { $shell = null; }
+
+    if ($shell == null) {
+        if (fallbackPopId != undefined && fallbackPopId != '') {
+            ItsPop.Open(fallbackPopId);
+        }
+        this.$call(fallbackViewerId);
+        return;
+    }
+    this.$call('__SHELL__');   // 없는 뷰어 id: 리포트 파일만 만들고 경로(this.path)를 받는다
+    if (!this.isError && this.path != undefined && this.path != '') {
+        $shell.OpenShellReport(this.path, title, width, height);
+    }
+};
 ItsXtraRpt.prototype.CallExcel = function (viewerId, fileType) {
     if (fileType == undefined || fileType == '') {
         this.$call(viewerId, 'xlsx');

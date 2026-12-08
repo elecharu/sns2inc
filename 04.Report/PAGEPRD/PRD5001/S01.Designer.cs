@@ -70,6 +70,18 @@
             this.C_H10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_H11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_H12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_H24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R01_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R01_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R01_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -89,6 +101,18 @@
             this.C_R01_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R01_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R01_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R01_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R02_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R02_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R02_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -108,6 +132,18 @@
             this.C_R02_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R02_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R02_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R02_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R03_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R03_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R03_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -127,6 +163,18 @@
             this.C_R03_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R03_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R03_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R03_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R04_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R04_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R04_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -146,6 +194,18 @@
             this.C_R04_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R04_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R04_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R04_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R05_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R05_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R05_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -165,6 +225,18 @@
             this.C_R05_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R05_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R05_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R05_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R06_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R06_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R06_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -184,6 +256,18 @@
             this.C_R06_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R06_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R06_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R06_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R07_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R07_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R07_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -203,6 +287,18 @@
             this.C_R07_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R07_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R07_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R07_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R08_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R08_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R08_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -222,6 +318,18 @@
             this.C_R08_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R08_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R08_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R08_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R09_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R09_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R09_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -241,6 +349,18 @@
             this.C_R09_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R09_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R09_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R09_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R10_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R10_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R10_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -260,6 +380,18 @@
             this.C_R10_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R10_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R10_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R10_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R11_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R11_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R11_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -279,6 +411,18 @@
             this.C_R11_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R11_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R11_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R11_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R12_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R12_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R12_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -298,6 +442,18 @@
             this.C_R12_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R12_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R12_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R12_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R13_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R13_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R13_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -317,6 +473,18 @@
             this.C_R13_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R13_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R13_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R13_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R14_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R14_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R14_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -336,6 +504,18 @@
             this.C_R14_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R14_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R14_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R14_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R15_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R15_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R15_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -355,6 +535,18 @@
             this.C_R15_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R15_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R15_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R15_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R16_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R16_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R16_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -374,6 +566,18 @@
             this.C_R16_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R16_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R16_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R16_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R17_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R17_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R17_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -393,6 +597,18 @@
             this.C_R17_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R17_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R17_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R17_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R18_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R18_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R18_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -412,6 +628,18 @@
             this.C_R18_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R18_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R18_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R18_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R19_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R19_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R19_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -431,6 +659,18 @@
             this.C_R19_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R19_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R19_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R19_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R20_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R20_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R20_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -450,6 +690,18 @@
             this.C_R20_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R20_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R20_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R20_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R21_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R21_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R21_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -469,6 +721,18 @@
             this.C_R21_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R21_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R21_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R21_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R22_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R22_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R22_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -488,6 +752,18 @@
             this.C_R22_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R22_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R22_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R22_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R23_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R23_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R23_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -507,6 +783,18 @@
             this.C_R23_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R23_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R23_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R23_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R24_PRC = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R24_STD = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R24_FEAT = new DevExpress.XtraReports.UI.XRLabel();
@@ -526,6 +814,18 @@
             this.C_R24_T10 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R24_T11 = new DevExpress.XtraReports.UI.XRLabel();
             this.C_R24_T12 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T13 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T14 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T15 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T16 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T17 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T18 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T19 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T20 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T21 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T22 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T23 = new DevExpress.XtraReports.UI.XRLabel();
+            this.C_R24_T24 = new DevExpress.XtraReports.UI.XRLabel();
             this.L_REMARK = new DevExpress.XtraReports.UI.XRLabel();
             this.C_REMARK = new DevExpress.XtraReports.UI.XRLabel();
             this.L_NOTE = new DevExpress.XtraReports.UI.XRLabel();
@@ -587,6 +887,18 @@
             this.C_H10,
             this.C_H11,
             this.C_H12,
+            this.C_H13,
+            this.C_H14,
+            this.C_H15,
+            this.C_H16,
+            this.C_H17,
+            this.C_H18,
+            this.C_H19,
+            this.C_H20,
+            this.C_H21,
+            this.C_H22,
+            this.C_H23,
+            this.C_H24,
             this.C_R01_PRC,
             this.C_R01_STD,
             this.C_R01_FEAT,
@@ -606,6 +918,18 @@
             this.C_R01_T10,
             this.C_R01_T11,
             this.C_R01_T12,
+            this.C_R01_T13,
+            this.C_R01_T14,
+            this.C_R01_T15,
+            this.C_R01_T16,
+            this.C_R01_T17,
+            this.C_R01_T18,
+            this.C_R01_T19,
+            this.C_R01_T20,
+            this.C_R01_T21,
+            this.C_R01_T22,
+            this.C_R01_T23,
+            this.C_R01_T24,
             this.C_R02_PRC,
             this.C_R02_STD,
             this.C_R02_FEAT,
@@ -625,6 +949,18 @@
             this.C_R02_T10,
             this.C_R02_T11,
             this.C_R02_T12,
+            this.C_R02_T13,
+            this.C_R02_T14,
+            this.C_R02_T15,
+            this.C_R02_T16,
+            this.C_R02_T17,
+            this.C_R02_T18,
+            this.C_R02_T19,
+            this.C_R02_T20,
+            this.C_R02_T21,
+            this.C_R02_T22,
+            this.C_R02_T23,
+            this.C_R02_T24,
             this.C_R03_PRC,
             this.C_R03_STD,
             this.C_R03_FEAT,
@@ -644,6 +980,18 @@
             this.C_R03_T10,
             this.C_R03_T11,
             this.C_R03_T12,
+            this.C_R03_T13,
+            this.C_R03_T14,
+            this.C_R03_T15,
+            this.C_R03_T16,
+            this.C_R03_T17,
+            this.C_R03_T18,
+            this.C_R03_T19,
+            this.C_R03_T20,
+            this.C_R03_T21,
+            this.C_R03_T22,
+            this.C_R03_T23,
+            this.C_R03_T24,
             this.C_R04_PRC,
             this.C_R04_STD,
             this.C_R04_FEAT,
@@ -663,6 +1011,18 @@
             this.C_R04_T10,
             this.C_R04_T11,
             this.C_R04_T12,
+            this.C_R04_T13,
+            this.C_R04_T14,
+            this.C_R04_T15,
+            this.C_R04_T16,
+            this.C_R04_T17,
+            this.C_R04_T18,
+            this.C_R04_T19,
+            this.C_R04_T20,
+            this.C_R04_T21,
+            this.C_R04_T22,
+            this.C_R04_T23,
+            this.C_R04_T24,
             this.C_R05_PRC,
             this.C_R05_STD,
             this.C_R05_FEAT,
@@ -682,6 +1042,18 @@
             this.C_R05_T10,
             this.C_R05_T11,
             this.C_R05_T12,
+            this.C_R05_T13,
+            this.C_R05_T14,
+            this.C_R05_T15,
+            this.C_R05_T16,
+            this.C_R05_T17,
+            this.C_R05_T18,
+            this.C_R05_T19,
+            this.C_R05_T20,
+            this.C_R05_T21,
+            this.C_R05_T22,
+            this.C_R05_T23,
+            this.C_R05_T24,
             this.C_R06_PRC,
             this.C_R06_STD,
             this.C_R06_FEAT,
@@ -701,6 +1073,18 @@
             this.C_R06_T10,
             this.C_R06_T11,
             this.C_R06_T12,
+            this.C_R06_T13,
+            this.C_R06_T14,
+            this.C_R06_T15,
+            this.C_R06_T16,
+            this.C_R06_T17,
+            this.C_R06_T18,
+            this.C_R06_T19,
+            this.C_R06_T20,
+            this.C_R06_T21,
+            this.C_R06_T22,
+            this.C_R06_T23,
+            this.C_R06_T24,
             this.C_R07_PRC,
             this.C_R07_STD,
             this.C_R07_FEAT,
@@ -720,6 +1104,18 @@
             this.C_R07_T10,
             this.C_R07_T11,
             this.C_R07_T12,
+            this.C_R07_T13,
+            this.C_R07_T14,
+            this.C_R07_T15,
+            this.C_R07_T16,
+            this.C_R07_T17,
+            this.C_R07_T18,
+            this.C_R07_T19,
+            this.C_R07_T20,
+            this.C_R07_T21,
+            this.C_R07_T22,
+            this.C_R07_T23,
+            this.C_R07_T24,
             this.C_R08_PRC,
             this.C_R08_STD,
             this.C_R08_FEAT,
@@ -739,6 +1135,18 @@
             this.C_R08_T10,
             this.C_R08_T11,
             this.C_R08_T12,
+            this.C_R08_T13,
+            this.C_R08_T14,
+            this.C_R08_T15,
+            this.C_R08_T16,
+            this.C_R08_T17,
+            this.C_R08_T18,
+            this.C_R08_T19,
+            this.C_R08_T20,
+            this.C_R08_T21,
+            this.C_R08_T22,
+            this.C_R08_T23,
+            this.C_R08_T24,
             this.C_R09_PRC,
             this.C_R09_STD,
             this.C_R09_FEAT,
@@ -758,6 +1166,18 @@
             this.C_R09_T10,
             this.C_R09_T11,
             this.C_R09_T12,
+            this.C_R09_T13,
+            this.C_R09_T14,
+            this.C_R09_T15,
+            this.C_R09_T16,
+            this.C_R09_T17,
+            this.C_R09_T18,
+            this.C_R09_T19,
+            this.C_R09_T20,
+            this.C_R09_T21,
+            this.C_R09_T22,
+            this.C_R09_T23,
+            this.C_R09_T24,
             this.C_R10_PRC,
             this.C_R10_STD,
             this.C_R10_FEAT,
@@ -777,6 +1197,18 @@
             this.C_R10_T10,
             this.C_R10_T11,
             this.C_R10_T12,
+            this.C_R10_T13,
+            this.C_R10_T14,
+            this.C_R10_T15,
+            this.C_R10_T16,
+            this.C_R10_T17,
+            this.C_R10_T18,
+            this.C_R10_T19,
+            this.C_R10_T20,
+            this.C_R10_T21,
+            this.C_R10_T22,
+            this.C_R10_T23,
+            this.C_R10_T24,
             this.C_R11_PRC,
             this.C_R11_STD,
             this.C_R11_FEAT,
@@ -796,6 +1228,18 @@
             this.C_R11_T10,
             this.C_R11_T11,
             this.C_R11_T12,
+            this.C_R11_T13,
+            this.C_R11_T14,
+            this.C_R11_T15,
+            this.C_R11_T16,
+            this.C_R11_T17,
+            this.C_R11_T18,
+            this.C_R11_T19,
+            this.C_R11_T20,
+            this.C_R11_T21,
+            this.C_R11_T22,
+            this.C_R11_T23,
+            this.C_R11_T24,
             this.C_R12_PRC,
             this.C_R12_STD,
             this.C_R12_FEAT,
@@ -815,6 +1259,18 @@
             this.C_R12_T10,
             this.C_R12_T11,
             this.C_R12_T12,
+            this.C_R12_T13,
+            this.C_R12_T14,
+            this.C_R12_T15,
+            this.C_R12_T16,
+            this.C_R12_T17,
+            this.C_R12_T18,
+            this.C_R12_T19,
+            this.C_R12_T20,
+            this.C_R12_T21,
+            this.C_R12_T22,
+            this.C_R12_T23,
+            this.C_R12_T24,
             this.C_R13_PRC,
             this.C_R13_STD,
             this.C_R13_FEAT,
@@ -834,6 +1290,18 @@
             this.C_R13_T10,
             this.C_R13_T11,
             this.C_R13_T12,
+            this.C_R13_T13,
+            this.C_R13_T14,
+            this.C_R13_T15,
+            this.C_R13_T16,
+            this.C_R13_T17,
+            this.C_R13_T18,
+            this.C_R13_T19,
+            this.C_R13_T20,
+            this.C_R13_T21,
+            this.C_R13_T22,
+            this.C_R13_T23,
+            this.C_R13_T24,
             this.C_R14_PRC,
             this.C_R14_STD,
             this.C_R14_FEAT,
@@ -853,6 +1321,18 @@
             this.C_R14_T10,
             this.C_R14_T11,
             this.C_R14_T12,
+            this.C_R14_T13,
+            this.C_R14_T14,
+            this.C_R14_T15,
+            this.C_R14_T16,
+            this.C_R14_T17,
+            this.C_R14_T18,
+            this.C_R14_T19,
+            this.C_R14_T20,
+            this.C_R14_T21,
+            this.C_R14_T22,
+            this.C_R14_T23,
+            this.C_R14_T24,
             this.C_R15_PRC,
             this.C_R15_STD,
             this.C_R15_FEAT,
@@ -872,6 +1352,18 @@
             this.C_R15_T10,
             this.C_R15_T11,
             this.C_R15_T12,
+            this.C_R15_T13,
+            this.C_R15_T14,
+            this.C_R15_T15,
+            this.C_R15_T16,
+            this.C_R15_T17,
+            this.C_R15_T18,
+            this.C_R15_T19,
+            this.C_R15_T20,
+            this.C_R15_T21,
+            this.C_R15_T22,
+            this.C_R15_T23,
+            this.C_R15_T24,
             this.C_R16_PRC,
             this.C_R16_STD,
             this.C_R16_FEAT,
@@ -891,6 +1383,18 @@
             this.C_R16_T10,
             this.C_R16_T11,
             this.C_R16_T12,
+            this.C_R16_T13,
+            this.C_R16_T14,
+            this.C_R16_T15,
+            this.C_R16_T16,
+            this.C_R16_T17,
+            this.C_R16_T18,
+            this.C_R16_T19,
+            this.C_R16_T20,
+            this.C_R16_T21,
+            this.C_R16_T22,
+            this.C_R16_T23,
+            this.C_R16_T24,
             this.C_R17_PRC,
             this.C_R17_STD,
             this.C_R17_FEAT,
@@ -910,6 +1414,18 @@
             this.C_R17_T10,
             this.C_R17_T11,
             this.C_R17_T12,
+            this.C_R17_T13,
+            this.C_R17_T14,
+            this.C_R17_T15,
+            this.C_R17_T16,
+            this.C_R17_T17,
+            this.C_R17_T18,
+            this.C_R17_T19,
+            this.C_R17_T20,
+            this.C_R17_T21,
+            this.C_R17_T22,
+            this.C_R17_T23,
+            this.C_R17_T24,
             this.C_R18_PRC,
             this.C_R18_STD,
             this.C_R18_FEAT,
@@ -929,6 +1445,18 @@
             this.C_R18_T10,
             this.C_R18_T11,
             this.C_R18_T12,
+            this.C_R18_T13,
+            this.C_R18_T14,
+            this.C_R18_T15,
+            this.C_R18_T16,
+            this.C_R18_T17,
+            this.C_R18_T18,
+            this.C_R18_T19,
+            this.C_R18_T20,
+            this.C_R18_T21,
+            this.C_R18_T22,
+            this.C_R18_T23,
+            this.C_R18_T24,
             this.C_R19_PRC,
             this.C_R19_STD,
             this.C_R19_FEAT,
@@ -948,6 +1476,18 @@
             this.C_R19_T10,
             this.C_R19_T11,
             this.C_R19_T12,
+            this.C_R19_T13,
+            this.C_R19_T14,
+            this.C_R19_T15,
+            this.C_R19_T16,
+            this.C_R19_T17,
+            this.C_R19_T18,
+            this.C_R19_T19,
+            this.C_R19_T20,
+            this.C_R19_T21,
+            this.C_R19_T22,
+            this.C_R19_T23,
+            this.C_R19_T24,
             this.C_R20_PRC,
             this.C_R20_STD,
             this.C_R20_FEAT,
@@ -967,6 +1507,18 @@
             this.C_R20_T10,
             this.C_R20_T11,
             this.C_R20_T12,
+            this.C_R20_T13,
+            this.C_R20_T14,
+            this.C_R20_T15,
+            this.C_R20_T16,
+            this.C_R20_T17,
+            this.C_R20_T18,
+            this.C_R20_T19,
+            this.C_R20_T20,
+            this.C_R20_T21,
+            this.C_R20_T22,
+            this.C_R20_T23,
+            this.C_R20_T24,
             this.C_R21_PRC,
             this.C_R21_STD,
             this.C_R21_FEAT,
@@ -986,6 +1538,18 @@
             this.C_R21_T10,
             this.C_R21_T11,
             this.C_R21_T12,
+            this.C_R21_T13,
+            this.C_R21_T14,
+            this.C_R21_T15,
+            this.C_R21_T16,
+            this.C_R21_T17,
+            this.C_R21_T18,
+            this.C_R21_T19,
+            this.C_R21_T20,
+            this.C_R21_T21,
+            this.C_R21_T22,
+            this.C_R21_T23,
+            this.C_R21_T24,
             this.C_R22_PRC,
             this.C_R22_STD,
             this.C_R22_FEAT,
@@ -1005,6 +1569,18 @@
             this.C_R22_T10,
             this.C_R22_T11,
             this.C_R22_T12,
+            this.C_R22_T13,
+            this.C_R22_T14,
+            this.C_R22_T15,
+            this.C_R22_T16,
+            this.C_R22_T17,
+            this.C_R22_T18,
+            this.C_R22_T19,
+            this.C_R22_T20,
+            this.C_R22_T21,
+            this.C_R22_T22,
+            this.C_R22_T23,
+            this.C_R22_T24,
             this.C_R23_PRC,
             this.C_R23_STD,
             this.C_R23_FEAT,
@@ -1024,6 +1600,18 @@
             this.C_R23_T10,
             this.C_R23_T11,
             this.C_R23_T12,
+            this.C_R23_T13,
+            this.C_R23_T14,
+            this.C_R23_T15,
+            this.C_R23_T16,
+            this.C_R23_T17,
+            this.C_R23_T18,
+            this.C_R23_T19,
+            this.C_R23_T20,
+            this.C_R23_T21,
+            this.C_R23_T22,
+            this.C_R23_T23,
+            this.C_R23_T24,
             this.C_R24_PRC,
             this.C_R24_STD,
             this.C_R24_FEAT,
@@ -1043,6 +1631,18 @@
             this.C_R24_T10,
             this.C_R24_T11,
             this.C_R24_T12,
+            this.C_R24_T13,
+            this.C_R24_T14,
+            this.C_R24_T15,
+            this.C_R24_T16,
+            this.C_R24_T17,
+            this.C_R24_T18,
+            this.C_R24_T19,
+            this.C_R24_T20,
+            this.C_R24_T21,
+            this.C_R24_T22,
+            this.C_R24_T23,
+            this.C_R24_T24,
             this.L_REMARK,
             this.C_REMARK,
             this.L_NOTE,
@@ -1572,14 +2172,14 @@
             this.C_H01.BorderWidth = 0.5F;
             this.C_H01.CanGrow = false;
             this.C_H01.Dpi = 100F;
-            this.C_H01.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.C_H01.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
             this.C_H01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 136F);
             this.C_H01.Multiline = true;
             this.C_H01.Name = "C_H01";
-            this.C_H01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H01.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H01.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H01.StylePriority.UseFont = false;
-            this.C_H01.Text = "";
+            this.C_H01.Text = "06:00";
             this.C_H01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H01.WordWrap = false;
             // 
@@ -1591,14 +2191,14 @@
             this.C_H02.BorderWidth = 0.5F;
             this.C_H02.CanGrow = false;
             this.C_H02.Dpi = 100F;
-            this.C_H02.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 136F);
+            this.C_H02.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 136F);
             this.C_H02.Multiline = true;
             this.C_H02.Name = "C_H02";
-            this.C_H02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H02.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H02.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H02.StylePriority.UseFont = false;
-            this.C_H02.Text = "";
+            this.C_H02.Text = "07:00";
             this.C_H02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H02.WordWrap = false;
             // 
@@ -1610,14 +2210,14 @@
             this.C_H03.BorderWidth = 0.5F;
             this.C_H03.CanGrow = false;
             this.C_H03.Dpi = 100F;
-            this.C_H03.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 136F);
+            this.C_H03.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 136F);
             this.C_H03.Multiline = true;
             this.C_H03.Name = "C_H03";
-            this.C_H03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H03.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H03.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H03.StylePriority.UseFont = false;
-            this.C_H03.Text = "";
+            this.C_H03.Text = "08:00";
             this.C_H03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H03.WordWrap = false;
             // 
@@ -1629,14 +2229,14 @@
             this.C_H04.BorderWidth = 0.5F;
             this.C_H04.CanGrow = false;
             this.C_H04.Dpi = 100F;
-            this.C_H04.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 136F);
+            this.C_H04.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 136F);
             this.C_H04.Multiline = true;
             this.C_H04.Name = "C_H04";
-            this.C_H04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H04.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H04.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H04.StylePriority.UseFont = false;
-            this.C_H04.Text = "";
+            this.C_H04.Text = "09:00";
             this.C_H04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H04.WordWrap = false;
             // 
@@ -1648,14 +2248,14 @@
             this.C_H05.BorderWidth = 0.5F;
             this.C_H05.CanGrow = false;
             this.C_H05.Dpi = 100F;
-            this.C_H05.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 136F);
+            this.C_H05.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 136F);
             this.C_H05.Multiline = true;
             this.C_H05.Name = "C_H05";
-            this.C_H05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H05.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H05.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H05.StylePriority.UseFont = false;
-            this.C_H05.Text = "";
+            this.C_H05.Text = "10:00";
             this.C_H05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H05.WordWrap = false;
             // 
@@ -1667,14 +2267,14 @@
             this.C_H06.BorderWidth = 0.5F;
             this.C_H06.CanGrow = false;
             this.C_H06.Dpi = 100F;
-            this.C_H06.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 136F);
+            this.C_H06.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 136F);
             this.C_H06.Multiline = true;
             this.C_H06.Name = "C_H06";
-            this.C_H06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H06.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H06.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H06.StylePriority.UseFont = false;
-            this.C_H06.Text = "";
+            this.C_H06.Text = "11:00";
             this.C_H06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H06.WordWrap = false;
             // 
@@ -1686,14 +2286,14 @@
             this.C_H07.BorderWidth = 0.5F;
             this.C_H07.CanGrow = false;
             this.C_H07.Dpi = 100F;
-            this.C_H07.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 136F);
+            this.C_H07.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 136F);
             this.C_H07.Multiline = true;
             this.C_H07.Name = "C_H07";
-            this.C_H07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H07.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H07.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H07.StylePriority.UseFont = false;
-            this.C_H07.Text = "";
+            this.C_H07.Text = "12:00";
             this.C_H07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H07.WordWrap = false;
             // 
@@ -1705,14 +2305,14 @@
             this.C_H08.BorderWidth = 0.5F;
             this.C_H08.CanGrow = false;
             this.C_H08.Dpi = 100F;
-            this.C_H08.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 136F);
+            this.C_H08.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 136F);
             this.C_H08.Multiline = true;
             this.C_H08.Name = "C_H08";
-            this.C_H08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H08.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H08.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H08.StylePriority.UseFont = false;
-            this.C_H08.Text = "";
+            this.C_H08.Text = "13:00";
             this.C_H08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H08.WordWrap = false;
             // 
@@ -1724,14 +2324,14 @@
             this.C_H09.BorderWidth = 0.5F;
             this.C_H09.CanGrow = false;
             this.C_H09.Dpi = 100F;
-            this.C_H09.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 136F);
+            this.C_H09.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 136F);
             this.C_H09.Multiline = true;
             this.C_H09.Name = "C_H09";
-            this.C_H09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H09.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H09.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H09.StylePriority.UseFont = false;
-            this.C_H09.Text = "";
+            this.C_H09.Text = "14:00";
             this.C_H09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H09.WordWrap = false;
             // 
@@ -1743,14 +2343,14 @@
             this.C_H10.BorderWidth = 0.5F;
             this.C_H10.CanGrow = false;
             this.C_H10.Dpi = 100F;
-            this.C_H10.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 136F);
+            this.C_H10.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 136F);
             this.C_H10.Multiline = true;
             this.C_H10.Name = "C_H10";
-            this.C_H10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H10.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H10.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H10.StylePriority.UseFont = false;
-            this.C_H10.Text = "";
+            this.C_H10.Text = "15:00";
             this.C_H10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H10.WordWrap = false;
             // 
@@ -1762,14 +2362,14 @@
             this.C_H11.BorderWidth = 0.5F;
             this.C_H11.CanGrow = false;
             this.C_H11.Dpi = 100F;
-            this.C_H11.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 136F);
+            this.C_H11.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 136F);
             this.C_H11.Multiline = true;
             this.C_H11.Name = "C_H11";
-            this.C_H11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H11.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H11.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H11.StylePriority.UseFont = false;
-            this.C_H11.Text = "";
+            this.C_H11.Text = "16:00";
             this.C_H11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H11.WordWrap = false;
             // 
@@ -1781,16 +2381,244 @@
             this.C_H12.BorderWidth = 0.5F;
             this.C_H12.CanGrow = false;
             this.C_H12.Dpi = 100F;
-            this.C_H12.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.C_H12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 136F);
+            this.C_H12.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 136F);
             this.C_H12.Multiline = true;
             this.C_H12.Name = "C_H12";
-            this.C_H12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_H12.SizeF = new System.Drawing.SizeF(53F, 18F);
+            this.C_H12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H12.SizeF = new System.Drawing.SizeF(26.5F, 18F);
             this.C_H12.StylePriority.UseFont = false;
-            this.C_H12.Text = "";
+            this.C_H12.Text = "17:00";
             this.C_H12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_H12.WordWrap = false;
+            // 
+            // C_H13
+            // 
+            this.C_H13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H13.BorderColor = System.Drawing.Color.Black;
+            this.C_H13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H13.BorderWidth = 0.5F;
+            this.C_H13.CanGrow = false;
+            this.C_H13.Dpi = 100F;
+            this.C_H13.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 136F);
+            this.C_H13.Multiline = true;
+            this.C_H13.Name = "C_H13";
+            this.C_H13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H13.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H13.StylePriority.UseFont = false;
+            this.C_H13.Text = "18:00";
+            this.C_H13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H13.WordWrap = false;
+            // 
+            // C_H14
+            // 
+            this.C_H14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H14.BorderColor = System.Drawing.Color.Black;
+            this.C_H14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H14.BorderWidth = 0.5F;
+            this.C_H14.CanGrow = false;
+            this.C_H14.Dpi = 100F;
+            this.C_H14.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 136F);
+            this.C_H14.Multiline = true;
+            this.C_H14.Name = "C_H14";
+            this.C_H14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H14.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H14.StylePriority.UseFont = false;
+            this.C_H14.Text = "19:00";
+            this.C_H14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H14.WordWrap = false;
+            // 
+            // C_H15
+            // 
+            this.C_H15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H15.BorderColor = System.Drawing.Color.Black;
+            this.C_H15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H15.BorderWidth = 0.5F;
+            this.C_H15.CanGrow = false;
+            this.C_H15.Dpi = 100F;
+            this.C_H15.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 136F);
+            this.C_H15.Multiline = true;
+            this.C_H15.Name = "C_H15";
+            this.C_H15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H15.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H15.StylePriority.UseFont = false;
+            this.C_H15.Text = "20:00";
+            this.C_H15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H15.WordWrap = false;
+            // 
+            // C_H16
+            // 
+            this.C_H16.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H16.BorderColor = System.Drawing.Color.Black;
+            this.C_H16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H16.BorderWidth = 0.5F;
+            this.C_H16.CanGrow = false;
+            this.C_H16.Dpi = 100F;
+            this.C_H16.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 136F);
+            this.C_H16.Multiline = true;
+            this.C_H16.Name = "C_H16";
+            this.C_H16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H16.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H16.StylePriority.UseFont = false;
+            this.C_H16.Text = "21:00";
+            this.C_H16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H16.WordWrap = false;
+            // 
+            // C_H17
+            // 
+            this.C_H17.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H17.BorderColor = System.Drawing.Color.Black;
+            this.C_H17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H17.BorderWidth = 0.5F;
+            this.C_H17.CanGrow = false;
+            this.C_H17.Dpi = 100F;
+            this.C_H17.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 136F);
+            this.C_H17.Multiline = true;
+            this.C_H17.Name = "C_H17";
+            this.C_H17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H17.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H17.StylePriority.UseFont = false;
+            this.C_H17.Text = "22:00";
+            this.C_H17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H17.WordWrap = false;
+            // 
+            // C_H18
+            // 
+            this.C_H18.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H18.BorderColor = System.Drawing.Color.Black;
+            this.C_H18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H18.BorderWidth = 0.5F;
+            this.C_H18.CanGrow = false;
+            this.C_H18.Dpi = 100F;
+            this.C_H18.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 136F);
+            this.C_H18.Multiline = true;
+            this.C_H18.Name = "C_H18";
+            this.C_H18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H18.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H18.StylePriority.UseFont = false;
+            this.C_H18.Text = "23:00";
+            this.C_H18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H18.WordWrap = false;
+            // 
+            // C_H19
+            // 
+            this.C_H19.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H19.BorderColor = System.Drawing.Color.Black;
+            this.C_H19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H19.BorderWidth = 0.5F;
+            this.C_H19.CanGrow = false;
+            this.C_H19.Dpi = 100F;
+            this.C_H19.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 136F);
+            this.C_H19.Multiline = true;
+            this.C_H19.Name = "C_H19";
+            this.C_H19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H19.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H19.StylePriority.UseFont = false;
+            this.C_H19.Text = "24:00";
+            this.C_H19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H19.WordWrap = false;
+            // 
+            // C_H20
+            // 
+            this.C_H20.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H20.BorderColor = System.Drawing.Color.Black;
+            this.C_H20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H20.BorderWidth = 0.5F;
+            this.C_H20.CanGrow = false;
+            this.C_H20.Dpi = 100F;
+            this.C_H20.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 136F);
+            this.C_H20.Multiline = true;
+            this.C_H20.Name = "C_H20";
+            this.C_H20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H20.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H20.StylePriority.UseFont = false;
+            this.C_H20.Text = "01:00";
+            this.C_H20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H20.WordWrap = false;
+            // 
+            // C_H21
+            // 
+            this.C_H21.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H21.BorderColor = System.Drawing.Color.Black;
+            this.C_H21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H21.BorderWidth = 0.5F;
+            this.C_H21.CanGrow = false;
+            this.C_H21.Dpi = 100F;
+            this.C_H21.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 136F);
+            this.C_H21.Multiline = true;
+            this.C_H21.Name = "C_H21";
+            this.C_H21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H21.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H21.StylePriority.UseFont = false;
+            this.C_H21.Text = "02:00";
+            this.C_H21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H21.WordWrap = false;
+            // 
+            // C_H22
+            // 
+            this.C_H22.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H22.BorderColor = System.Drawing.Color.Black;
+            this.C_H22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H22.BorderWidth = 0.5F;
+            this.C_H22.CanGrow = false;
+            this.C_H22.Dpi = 100F;
+            this.C_H22.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 136F);
+            this.C_H22.Multiline = true;
+            this.C_H22.Name = "C_H22";
+            this.C_H22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H22.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H22.StylePriority.UseFont = false;
+            this.C_H22.Text = "03:00";
+            this.C_H22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H22.WordWrap = false;
+            // 
+            // C_H23
+            // 
+            this.C_H23.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H23.BorderColor = System.Drawing.Color.Black;
+            this.C_H23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H23.BorderWidth = 0.5F;
+            this.C_H23.CanGrow = false;
+            this.C_H23.Dpi = 100F;
+            this.C_H23.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 136F);
+            this.C_H23.Multiline = true;
+            this.C_H23.Name = "C_H23";
+            this.C_H23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H23.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H23.StylePriority.UseFont = false;
+            this.C_H23.Text = "04:00";
+            this.C_H23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H23.WordWrap = false;
+            // 
+            // C_H24
+            // 
+            this.C_H24.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(238)))), ((int)(((byte)(243)))));
+            this.C_H24.BorderColor = System.Drawing.Color.Black;
+            this.C_H24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_H24.BorderWidth = 0.5F;
+            this.C_H24.CanGrow = false;
+            this.C_H24.Dpi = 100F;
+            this.C_H24.Font = new System.Drawing.Font("맑은 고딕", 6.5F);
+            this.C_H24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 136F);
+            this.C_H24.Multiline = true;
+            this.C_H24.Name = "C_H24";
+            this.C_H24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_H24.SizeF = new System.Drawing.SizeF(26.5F, 18F);
+            this.C_H24.StylePriority.UseFont = false;
+            this.C_H24.Text = "05:00";
+            this.C_H24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_H24.WordWrap = false;
             // 
             // C_R01_PRC
             // 
@@ -1925,12 +2753,12 @@
             this.C_R01_T01.BorderWidth = 0.5F;
             this.C_R01_T01.CanGrow = false;
             this.C_R01_T01.Dpi = 100F;
-            this.C_R01_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R01_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R01_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 154F);
             this.C_R01_T01.Multiline = true;
             this.C_R01_T01.Name = "C_R01_T01";
-            this.C_R01_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T01.StylePriority.UseFont = false;
             this.C_R01_T01.Text = "";
             this.C_R01_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -1943,12 +2771,12 @@
             this.C_R01_T02.BorderWidth = 0.5F;
             this.C_R01_T02.CanGrow = false;
             this.C_R01_T02.Dpi = 100F;
-            this.C_R01_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 154F);
+            this.C_R01_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 154F);
             this.C_R01_T02.Multiline = true;
             this.C_R01_T02.Name = "C_R01_T02";
-            this.C_R01_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T02.StylePriority.UseFont = false;
             this.C_R01_T02.Text = "";
             this.C_R01_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -1961,12 +2789,12 @@
             this.C_R01_T03.BorderWidth = 0.5F;
             this.C_R01_T03.CanGrow = false;
             this.C_R01_T03.Dpi = 100F;
-            this.C_R01_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 154F);
+            this.C_R01_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 154F);
             this.C_R01_T03.Multiline = true;
             this.C_R01_T03.Name = "C_R01_T03";
-            this.C_R01_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T03.StylePriority.UseFont = false;
             this.C_R01_T03.Text = "";
             this.C_R01_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -1979,12 +2807,12 @@
             this.C_R01_T04.BorderWidth = 0.5F;
             this.C_R01_T04.CanGrow = false;
             this.C_R01_T04.Dpi = 100F;
-            this.C_R01_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 154F);
+            this.C_R01_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 154F);
             this.C_R01_T04.Multiline = true;
             this.C_R01_T04.Name = "C_R01_T04";
-            this.C_R01_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T04.StylePriority.UseFont = false;
             this.C_R01_T04.Text = "";
             this.C_R01_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -1997,12 +2825,12 @@
             this.C_R01_T05.BorderWidth = 0.5F;
             this.C_R01_T05.CanGrow = false;
             this.C_R01_T05.Dpi = 100F;
-            this.C_R01_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 154F);
+            this.C_R01_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 154F);
             this.C_R01_T05.Multiline = true;
             this.C_R01_T05.Name = "C_R01_T05";
-            this.C_R01_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T05.StylePriority.UseFont = false;
             this.C_R01_T05.Text = "";
             this.C_R01_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2015,12 +2843,12 @@
             this.C_R01_T06.BorderWidth = 0.5F;
             this.C_R01_T06.CanGrow = false;
             this.C_R01_T06.Dpi = 100F;
-            this.C_R01_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 154F);
+            this.C_R01_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 154F);
             this.C_R01_T06.Multiline = true;
             this.C_R01_T06.Name = "C_R01_T06";
-            this.C_R01_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T06.StylePriority.UseFont = false;
             this.C_R01_T06.Text = "";
             this.C_R01_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2033,12 +2861,12 @@
             this.C_R01_T07.BorderWidth = 0.5F;
             this.C_R01_T07.CanGrow = false;
             this.C_R01_T07.Dpi = 100F;
-            this.C_R01_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 154F);
+            this.C_R01_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 154F);
             this.C_R01_T07.Multiline = true;
             this.C_R01_T07.Name = "C_R01_T07";
-            this.C_R01_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T07.StylePriority.UseFont = false;
             this.C_R01_T07.Text = "";
             this.C_R01_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2051,12 +2879,12 @@
             this.C_R01_T08.BorderWidth = 0.5F;
             this.C_R01_T08.CanGrow = false;
             this.C_R01_T08.Dpi = 100F;
-            this.C_R01_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 154F);
+            this.C_R01_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 154F);
             this.C_R01_T08.Multiline = true;
             this.C_R01_T08.Name = "C_R01_T08";
-            this.C_R01_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T08.StylePriority.UseFont = false;
             this.C_R01_T08.Text = "";
             this.C_R01_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2069,12 +2897,12 @@
             this.C_R01_T09.BorderWidth = 0.5F;
             this.C_R01_T09.CanGrow = false;
             this.C_R01_T09.Dpi = 100F;
-            this.C_R01_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 154F);
+            this.C_R01_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 154F);
             this.C_R01_T09.Multiline = true;
             this.C_R01_T09.Name = "C_R01_T09";
-            this.C_R01_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T09.StylePriority.UseFont = false;
             this.C_R01_T09.Text = "";
             this.C_R01_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2087,12 +2915,12 @@
             this.C_R01_T10.BorderWidth = 0.5F;
             this.C_R01_T10.CanGrow = false;
             this.C_R01_T10.Dpi = 100F;
-            this.C_R01_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 154F);
+            this.C_R01_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 154F);
             this.C_R01_T10.Multiline = true;
             this.C_R01_T10.Name = "C_R01_T10";
-            this.C_R01_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T10.StylePriority.UseFont = false;
             this.C_R01_T10.Text = "";
             this.C_R01_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2105,12 +2933,12 @@
             this.C_R01_T11.BorderWidth = 0.5F;
             this.C_R01_T11.CanGrow = false;
             this.C_R01_T11.Dpi = 100F;
-            this.C_R01_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 154F);
+            this.C_R01_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 154F);
             this.C_R01_T11.Multiline = true;
             this.C_R01_T11.Name = "C_R01_T11";
-            this.C_R01_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T11.StylePriority.UseFont = false;
             this.C_R01_T11.Text = "";
             this.C_R01_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2123,16 +2951,232 @@
             this.C_R01_T12.BorderWidth = 0.5F;
             this.C_R01_T12.CanGrow = false;
             this.C_R01_T12.Dpi = 100F;
-            this.C_R01_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R01_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 154F);
+            this.C_R01_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 154F);
             this.C_R01_T12.Multiline = true;
             this.C_R01_T12.Name = "C_R01_T12";
-            this.C_R01_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R01_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R01_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R01_T12.StylePriority.UseFont = false;
             this.C_R01_T12.Text = "";
             this.C_R01_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R01_T12.WordWrap = false;
+            // 
+            // C_R01_T13
+            // 
+            this.C_R01_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T13.BorderWidth = 0.5F;
+            this.C_R01_T13.CanGrow = false;
+            this.C_R01_T13.Dpi = 100F;
+            this.C_R01_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 154F);
+            this.C_R01_T13.Multiline = true;
+            this.C_R01_T13.Name = "C_R01_T13";
+            this.C_R01_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T13.StylePriority.UseFont = false;
+            this.C_R01_T13.Text = "";
+            this.C_R01_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T13.WordWrap = false;
+            // 
+            // C_R01_T14
+            // 
+            this.C_R01_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T14.BorderWidth = 0.5F;
+            this.C_R01_T14.CanGrow = false;
+            this.C_R01_T14.Dpi = 100F;
+            this.C_R01_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 154F);
+            this.C_R01_T14.Multiline = true;
+            this.C_R01_T14.Name = "C_R01_T14";
+            this.C_R01_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T14.StylePriority.UseFont = false;
+            this.C_R01_T14.Text = "";
+            this.C_R01_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T14.WordWrap = false;
+            // 
+            // C_R01_T15
+            // 
+            this.C_R01_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T15.BorderWidth = 0.5F;
+            this.C_R01_T15.CanGrow = false;
+            this.C_R01_T15.Dpi = 100F;
+            this.C_R01_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 154F);
+            this.C_R01_T15.Multiline = true;
+            this.C_R01_T15.Name = "C_R01_T15";
+            this.C_R01_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T15.StylePriority.UseFont = false;
+            this.C_R01_T15.Text = "";
+            this.C_R01_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T15.WordWrap = false;
+            // 
+            // C_R01_T16
+            // 
+            this.C_R01_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T16.BorderWidth = 0.5F;
+            this.C_R01_T16.CanGrow = false;
+            this.C_R01_T16.Dpi = 100F;
+            this.C_R01_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 154F);
+            this.C_R01_T16.Multiline = true;
+            this.C_R01_T16.Name = "C_R01_T16";
+            this.C_R01_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T16.StylePriority.UseFont = false;
+            this.C_R01_T16.Text = "";
+            this.C_R01_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T16.WordWrap = false;
+            // 
+            // C_R01_T17
+            // 
+            this.C_R01_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T17.BorderWidth = 0.5F;
+            this.C_R01_T17.CanGrow = false;
+            this.C_R01_T17.Dpi = 100F;
+            this.C_R01_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 154F);
+            this.C_R01_T17.Multiline = true;
+            this.C_R01_T17.Name = "C_R01_T17";
+            this.C_R01_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T17.StylePriority.UseFont = false;
+            this.C_R01_T17.Text = "";
+            this.C_R01_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T17.WordWrap = false;
+            // 
+            // C_R01_T18
+            // 
+            this.C_R01_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T18.BorderWidth = 0.5F;
+            this.C_R01_T18.CanGrow = false;
+            this.C_R01_T18.Dpi = 100F;
+            this.C_R01_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 154F);
+            this.C_R01_T18.Multiline = true;
+            this.C_R01_T18.Name = "C_R01_T18";
+            this.C_R01_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T18.StylePriority.UseFont = false;
+            this.C_R01_T18.Text = "";
+            this.C_R01_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T18.WordWrap = false;
+            // 
+            // C_R01_T19
+            // 
+            this.C_R01_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T19.BorderWidth = 0.5F;
+            this.C_R01_T19.CanGrow = false;
+            this.C_R01_T19.Dpi = 100F;
+            this.C_R01_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 154F);
+            this.C_R01_T19.Multiline = true;
+            this.C_R01_T19.Name = "C_R01_T19";
+            this.C_R01_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T19.StylePriority.UseFont = false;
+            this.C_R01_T19.Text = "";
+            this.C_R01_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T19.WordWrap = false;
+            // 
+            // C_R01_T20
+            // 
+            this.C_R01_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T20.BorderWidth = 0.5F;
+            this.C_R01_T20.CanGrow = false;
+            this.C_R01_T20.Dpi = 100F;
+            this.C_R01_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 154F);
+            this.C_R01_T20.Multiline = true;
+            this.C_R01_T20.Name = "C_R01_T20";
+            this.C_R01_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T20.StylePriority.UseFont = false;
+            this.C_R01_T20.Text = "";
+            this.C_R01_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T20.WordWrap = false;
+            // 
+            // C_R01_T21
+            // 
+            this.C_R01_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T21.BorderWidth = 0.5F;
+            this.C_R01_T21.CanGrow = false;
+            this.C_R01_T21.Dpi = 100F;
+            this.C_R01_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 154F);
+            this.C_R01_T21.Multiline = true;
+            this.C_R01_T21.Name = "C_R01_T21";
+            this.C_R01_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T21.StylePriority.UseFont = false;
+            this.C_R01_T21.Text = "";
+            this.C_R01_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T21.WordWrap = false;
+            // 
+            // C_R01_T22
+            // 
+            this.C_R01_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T22.BorderWidth = 0.5F;
+            this.C_R01_T22.CanGrow = false;
+            this.C_R01_T22.Dpi = 100F;
+            this.C_R01_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 154F);
+            this.C_R01_T22.Multiline = true;
+            this.C_R01_T22.Name = "C_R01_T22";
+            this.C_R01_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T22.StylePriority.UseFont = false;
+            this.C_R01_T22.Text = "";
+            this.C_R01_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T22.WordWrap = false;
+            // 
+            // C_R01_T23
+            // 
+            this.C_R01_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T23.BorderWidth = 0.5F;
+            this.C_R01_T23.CanGrow = false;
+            this.C_R01_T23.Dpi = 100F;
+            this.C_R01_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 154F);
+            this.C_R01_T23.Multiline = true;
+            this.C_R01_T23.Name = "C_R01_T23";
+            this.C_R01_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T23.StylePriority.UseFont = false;
+            this.C_R01_T23.Text = "";
+            this.C_R01_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T23.WordWrap = false;
+            // 
+            // C_R01_T24
+            // 
+            this.C_R01_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R01_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R01_T24.BorderWidth = 0.5F;
+            this.C_R01_T24.CanGrow = false;
+            this.C_R01_T24.Dpi = 100F;
+            this.C_R01_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R01_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 154F);
+            this.C_R01_T24.Multiline = true;
+            this.C_R01_T24.Name = "C_R01_T24";
+            this.C_R01_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R01_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R01_T24.StylePriority.UseFont = false;
+            this.C_R01_T24.Text = "";
+            this.C_R01_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R01_T24.WordWrap = false;
             // 
             // C_R02_PRC
             // 
@@ -2267,12 +3311,12 @@
             this.C_R02_T01.BorderWidth = 0.5F;
             this.C_R02_T01.CanGrow = false;
             this.C_R02_T01.Dpi = 100F;
-            this.C_R02_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R02_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R02_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 176F);
             this.C_R02_T01.Multiline = true;
             this.C_R02_T01.Name = "C_R02_T01";
-            this.C_R02_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T01.StylePriority.UseFont = false;
             this.C_R02_T01.Text = "";
             this.C_R02_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2285,12 +3329,12 @@
             this.C_R02_T02.BorderWidth = 0.5F;
             this.C_R02_T02.CanGrow = false;
             this.C_R02_T02.Dpi = 100F;
-            this.C_R02_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 176F);
+            this.C_R02_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 176F);
             this.C_R02_T02.Multiline = true;
             this.C_R02_T02.Name = "C_R02_T02";
-            this.C_R02_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T02.StylePriority.UseFont = false;
             this.C_R02_T02.Text = "";
             this.C_R02_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2303,12 +3347,12 @@
             this.C_R02_T03.BorderWidth = 0.5F;
             this.C_R02_T03.CanGrow = false;
             this.C_R02_T03.Dpi = 100F;
-            this.C_R02_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 176F);
+            this.C_R02_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 176F);
             this.C_R02_T03.Multiline = true;
             this.C_R02_T03.Name = "C_R02_T03";
-            this.C_R02_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T03.StylePriority.UseFont = false;
             this.C_R02_T03.Text = "";
             this.C_R02_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2321,12 +3365,12 @@
             this.C_R02_T04.BorderWidth = 0.5F;
             this.C_R02_T04.CanGrow = false;
             this.C_R02_T04.Dpi = 100F;
-            this.C_R02_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 176F);
+            this.C_R02_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 176F);
             this.C_R02_T04.Multiline = true;
             this.C_R02_T04.Name = "C_R02_T04";
-            this.C_R02_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T04.StylePriority.UseFont = false;
             this.C_R02_T04.Text = "";
             this.C_R02_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2339,12 +3383,12 @@
             this.C_R02_T05.BorderWidth = 0.5F;
             this.C_R02_T05.CanGrow = false;
             this.C_R02_T05.Dpi = 100F;
-            this.C_R02_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 176F);
+            this.C_R02_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 176F);
             this.C_R02_T05.Multiline = true;
             this.C_R02_T05.Name = "C_R02_T05";
-            this.C_R02_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T05.StylePriority.UseFont = false;
             this.C_R02_T05.Text = "";
             this.C_R02_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2357,12 +3401,12 @@
             this.C_R02_T06.BorderWidth = 0.5F;
             this.C_R02_T06.CanGrow = false;
             this.C_R02_T06.Dpi = 100F;
-            this.C_R02_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 176F);
+            this.C_R02_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 176F);
             this.C_R02_T06.Multiline = true;
             this.C_R02_T06.Name = "C_R02_T06";
-            this.C_R02_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T06.StylePriority.UseFont = false;
             this.C_R02_T06.Text = "";
             this.C_R02_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2375,12 +3419,12 @@
             this.C_R02_T07.BorderWidth = 0.5F;
             this.C_R02_T07.CanGrow = false;
             this.C_R02_T07.Dpi = 100F;
-            this.C_R02_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 176F);
+            this.C_R02_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 176F);
             this.C_R02_T07.Multiline = true;
             this.C_R02_T07.Name = "C_R02_T07";
-            this.C_R02_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T07.StylePriority.UseFont = false;
             this.C_R02_T07.Text = "";
             this.C_R02_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2393,12 +3437,12 @@
             this.C_R02_T08.BorderWidth = 0.5F;
             this.C_R02_T08.CanGrow = false;
             this.C_R02_T08.Dpi = 100F;
-            this.C_R02_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 176F);
+            this.C_R02_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 176F);
             this.C_R02_T08.Multiline = true;
             this.C_R02_T08.Name = "C_R02_T08";
-            this.C_R02_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T08.StylePriority.UseFont = false;
             this.C_R02_T08.Text = "";
             this.C_R02_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2411,12 +3455,12 @@
             this.C_R02_T09.BorderWidth = 0.5F;
             this.C_R02_T09.CanGrow = false;
             this.C_R02_T09.Dpi = 100F;
-            this.C_R02_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 176F);
+            this.C_R02_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 176F);
             this.C_R02_T09.Multiline = true;
             this.C_R02_T09.Name = "C_R02_T09";
-            this.C_R02_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T09.StylePriority.UseFont = false;
             this.C_R02_T09.Text = "";
             this.C_R02_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2429,12 +3473,12 @@
             this.C_R02_T10.BorderWidth = 0.5F;
             this.C_R02_T10.CanGrow = false;
             this.C_R02_T10.Dpi = 100F;
-            this.C_R02_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 176F);
+            this.C_R02_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 176F);
             this.C_R02_T10.Multiline = true;
             this.C_R02_T10.Name = "C_R02_T10";
-            this.C_R02_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T10.StylePriority.UseFont = false;
             this.C_R02_T10.Text = "";
             this.C_R02_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2447,12 +3491,12 @@
             this.C_R02_T11.BorderWidth = 0.5F;
             this.C_R02_T11.CanGrow = false;
             this.C_R02_T11.Dpi = 100F;
-            this.C_R02_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 176F);
+            this.C_R02_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 176F);
             this.C_R02_T11.Multiline = true;
             this.C_R02_T11.Name = "C_R02_T11";
-            this.C_R02_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T11.StylePriority.UseFont = false;
             this.C_R02_T11.Text = "";
             this.C_R02_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2465,16 +3509,232 @@
             this.C_R02_T12.BorderWidth = 0.5F;
             this.C_R02_T12.CanGrow = false;
             this.C_R02_T12.Dpi = 100F;
-            this.C_R02_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R02_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 176F);
+            this.C_R02_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 176F);
             this.C_R02_T12.Multiline = true;
             this.C_R02_T12.Name = "C_R02_T12";
-            this.C_R02_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R02_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R02_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R02_T12.StylePriority.UseFont = false;
             this.C_R02_T12.Text = "";
             this.C_R02_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R02_T12.WordWrap = false;
+            // 
+            // C_R02_T13
+            // 
+            this.C_R02_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T13.BorderWidth = 0.5F;
+            this.C_R02_T13.CanGrow = false;
+            this.C_R02_T13.Dpi = 100F;
+            this.C_R02_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 176F);
+            this.C_R02_T13.Multiline = true;
+            this.C_R02_T13.Name = "C_R02_T13";
+            this.C_R02_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T13.StylePriority.UseFont = false;
+            this.C_R02_T13.Text = "";
+            this.C_R02_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T13.WordWrap = false;
+            // 
+            // C_R02_T14
+            // 
+            this.C_R02_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T14.BorderWidth = 0.5F;
+            this.C_R02_T14.CanGrow = false;
+            this.C_R02_T14.Dpi = 100F;
+            this.C_R02_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 176F);
+            this.C_R02_T14.Multiline = true;
+            this.C_R02_T14.Name = "C_R02_T14";
+            this.C_R02_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T14.StylePriority.UseFont = false;
+            this.C_R02_T14.Text = "";
+            this.C_R02_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T14.WordWrap = false;
+            // 
+            // C_R02_T15
+            // 
+            this.C_R02_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T15.BorderWidth = 0.5F;
+            this.C_R02_T15.CanGrow = false;
+            this.C_R02_T15.Dpi = 100F;
+            this.C_R02_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 176F);
+            this.C_R02_T15.Multiline = true;
+            this.C_R02_T15.Name = "C_R02_T15";
+            this.C_R02_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T15.StylePriority.UseFont = false;
+            this.C_R02_T15.Text = "";
+            this.C_R02_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T15.WordWrap = false;
+            // 
+            // C_R02_T16
+            // 
+            this.C_R02_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T16.BorderWidth = 0.5F;
+            this.C_R02_T16.CanGrow = false;
+            this.C_R02_T16.Dpi = 100F;
+            this.C_R02_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 176F);
+            this.C_R02_T16.Multiline = true;
+            this.C_R02_T16.Name = "C_R02_T16";
+            this.C_R02_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T16.StylePriority.UseFont = false;
+            this.C_R02_T16.Text = "";
+            this.C_R02_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T16.WordWrap = false;
+            // 
+            // C_R02_T17
+            // 
+            this.C_R02_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T17.BorderWidth = 0.5F;
+            this.C_R02_T17.CanGrow = false;
+            this.C_R02_T17.Dpi = 100F;
+            this.C_R02_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 176F);
+            this.C_R02_T17.Multiline = true;
+            this.C_R02_T17.Name = "C_R02_T17";
+            this.C_R02_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T17.StylePriority.UseFont = false;
+            this.C_R02_T17.Text = "";
+            this.C_R02_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T17.WordWrap = false;
+            // 
+            // C_R02_T18
+            // 
+            this.C_R02_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T18.BorderWidth = 0.5F;
+            this.C_R02_T18.CanGrow = false;
+            this.C_R02_T18.Dpi = 100F;
+            this.C_R02_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 176F);
+            this.C_R02_T18.Multiline = true;
+            this.C_R02_T18.Name = "C_R02_T18";
+            this.C_R02_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T18.StylePriority.UseFont = false;
+            this.C_R02_T18.Text = "";
+            this.C_R02_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T18.WordWrap = false;
+            // 
+            // C_R02_T19
+            // 
+            this.C_R02_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T19.BorderWidth = 0.5F;
+            this.C_R02_T19.CanGrow = false;
+            this.C_R02_T19.Dpi = 100F;
+            this.C_R02_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 176F);
+            this.C_R02_T19.Multiline = true;
+            this.C_R02_T19.Name = "C_R02_T19";
+            this.C_R02_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T19.StylePriority.UseFont = false;
+            this.C_R02_T19.Text = "";
+            this.C_R02_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T19.WordWrap = false;
+            // 
+            // C_R02_T20
+            // 
+            this.C_R02_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T20.BorderWidth = 0.5F;
+            this.C_R02_T20.CanGrow = false;
+            this.C_R02_T20.Dpi = 100F;
+            this.C_R02_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 176F);
+            this.C_R02_T20.Multiline = true;
+            this.C_R02_T20.Name = "C_R02_T20";
+            this.C_R02_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T20.StylePriority.UseFont = false;
+            this.C_R02_T20.Text = "";
+            this.C_R02_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T20.WordWrap = false;
+            // 
+            // C_R02_T21
+            // 
+            this.C_R02_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T21.BorderWidth = 0.5F;
+            this.C_R02_T21.CanGrow = false;
+            this.C_R02_T21.Dpi = 100F;
+            this.C_R02_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 176F);
+            this.C_R02_T21.Multiline = true;
+            this.C_R02_T21.Name = "C_R02_T21";
+            this.C_R02_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T21.StylePriority.UseFont = false;
+            this.C_R02_T21.Text = "";
+            this.C_R02_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T21.WordWrap = false;
+            // 
+            // C_R02_T22
+            // 
+            this.C_R02_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T22.BorderWidth = 0.5F;
+            this.C_R02_T22.CanGrow = false;
+            this.C_R02_T22.Dpi = 100F;
+            this.C_R02_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 176F);
+            this.C_R02_T22.Multiline = true;
+            this.C_R02_T22.Name = "C_R02_T22";
+            this.C_R02_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T22.StylePriority.UseFont = false;
+            this.C_R02_T22.Text = "";
+            this.C_R02_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T22.WordWrap = false;
+            // 
+            // C_R02_T23
+            // 
+            this.C_R02_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T23.BorderWidth = 0.5F;
+            this.C_R02_T23.CanGrow = false;
+            this.C_R02_T23.Dpi = 100F;
+            this.C_R02_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 176F);
+            this.C_R02_T23.Multiline = true;
+            this.C_R02_T23.Name = "C_R02_T23";
+            this.C_R02_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T23.StylePriority.UseFont = false;
+            this.C_R02_T23.Text = "";
+            this.C_R02_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T23.WordWrap = false;
+            // 
+            // C_R02_T24
+            // 
+            this.C_R02_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R02_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R02_T24.BorderWidth = 0.5F;
+            this.C_R02_T24.CanGrow = false;
+            this.C_R02_T24.Dpi = 100F;
+            this.C_R02_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R02_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 176F);
+            this.C_R02_T24.Multiline = true;
+            this.C_R02_T24.Name = "C_R02_T24";
+            this.C_R02_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R02_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R02_T24.StylePriority.UseFont = false;
+            this.C_R02_T24.Text = "";
+            this.C_R02_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R02_T24.WordWrap = false;
             // 
             // C_R03_PRC
             // 
@@ -2609,12 +3869,12 @@
             this.C_R03_T01.BorderWidth = 0.5F;
             this.C_R03_T01.CanGrow = false;
             this.C_R03_T01.Dpi = 100F;
-            this.C_R03_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R03_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R03_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 198F);
             this.C_R03_T01.Multiline = true;
             this.C_R03_T01.Name = "C_R03_T01";
-            this.C_R03_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T01.StylePriority.UseFont = false;
             this.C_R03_T01.Text = "";
             this.C_R03_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2627,12 +3887,12 @@
             this.C_R03_T02.BorderWidth = 0.5F;
             this.C_R03_T02.CanGrow = false;
             this.C_R03_T02.Dpi = 100F;
-            this.C_R03_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 198F);
+            this.C_R03_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 198F);
             this.C_R03_T02.Multiline = true;
             this.C_R03_T02.Name = "C_R03_T02";
-            this.C_R03_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T02.StylePriority.UseFont = false;
             this.C_R03_T02.Text = "";
             this.C_R03_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2645,12 +3905,12 @@
             this.C_R03_T03.BorderWidth = 0.5F;
             this.C_R03_T03.CanGrow = false;
             this.C_R03_T03.Dpi = 100F;
-            this.C_R03_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 198F);
+            this.C_R03_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 198F);
             this.C_R03_T03.Multiline = true;
             this.C_R03_T03.Name = "C_R03_T03";
-            this.C_R03_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T03.StylePriority.UseFont = false;
             this.C_R03_T03.Text = "";
             this.C_R03_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2663,12 +3923,12 @@
             this.C_R03_T04.BorderWidth = 0.5F;
             this.C_R03_T04.CanGrow = false;
             this.C_R03_T04.Dpi = 100F;
-            this.C_R03_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 198F);
+            this.C_R03_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 198F);
             this.C_R03_T04.Multiline = true;
             this.C_R03_T04.Name = "C_R03_T04";
-            this.C_R03_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T04.StylePriority.UseFont = false;
             this.C_R03_T04.Text = "";
             this.C_R03_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2681,12 +3941,12 @@
             this.C_R03_T05.BorderWidth = 0.5F;
             this.C_R03_T05.CanGrow = false;
             this.C_R03_T05.Dpi = 100F;
-            this.C_R03_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 198F);
+            this.C_R03_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 198F);
             this.C_R03_T05.Multiline = true;
             this.C_R03_T05.Name = "C_R03_T05";
-            this.C_R03_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T05.StylePriority.UseFont = false;
             this.C_R03_T05.Text = "";
             this.C_R03_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2699,12 +3959,12 @@
             this.C_R03_T06.BorderWidth = 0.5F;
             this.C_R03_T06.CanGrow = false;
             this.C_R03_T06.Dpi = 100F;
-            this.C_R03_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 198F);
+            this.C_R03_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 198F);
             this.C_R03_T06.Multiline = true;
             this.C_R03_T06.Name = "C_R03_T06";
-            this.C_R03_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T06.StylePriority.UseFont = false;
             this.C_R03_T06.Text = "";
             this.C_R03_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2717,12 +3977,12 @@
             this.C_R03_T07.BorderWidth = 0.5F;
             this.C_R03_T07.CanGrow = false;
             this.C_R03_T07.Dpi = 100F;
-            this.C_R03_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 198F);
+            this.C_R03_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 198F);
             this.C_R03_T07.Multiline = true;
             this.C_R03_T07.Name = "C_R03_T07";
-            this.C_R03_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T07.StylePriority.UseFont = false;
             this.C_R03_T07.Text = "";
             this.C_R03_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2735,12 +3995,12 @@
             this.C_R03_T08.BorderWidth = 0.5F;
             this.C_R03_T08.CanGrow = false;
             this.C_R03_T08.Dpi = 100F;
-            this.C_R03_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 198F);
+            this.C_R03_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 198F);
             this.C_R03_T08.Multiline = true;
             this.C_R03_T08.Name = "C_R03_T08";
-            this.C_R03_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T08.StylePriority.UseFont = false;
             this.C_R03_T08.Text = "";
             this.C_R03_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2753,12 +4013,12 @@
             this.C_R03_T09.BorderWidth = 0.5F;
             this.C_R03_T09.CanGrow = false;
             this.C_R03_T09.Dpi = 100F;
-            this.C_R03_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 198F);
+            this.C_R03_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 198F);
             this.C_R03_T09.Multiline = true;
             this.C_R03_T09.Name = "C_R03_T09";
-            this.C_R03_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T09.StylePriority.UseFont = false;
             this.C_R03_T09.Text = "";
             this.C_R03_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2771,12 +4031,12 @@
             this.C_R03_T10.BorderWidth = 0.5F;
             this.C_R03_T10.CanGrow = false;
             this.C_R03_T10.Dpi = 100F;
-            this.C_R03_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 198F);
+            this.C_R03_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 198F);
             this.C_R03_T10.Multiline = true;
             this.C_R03_T10.Name = "C_R03_T10";
-            this.C_R03_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T10.StylePriority.UseFont = false;
             this.C_R03_T10.Text = "";
             this.C_R03_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2789,12 +4049,12 @@
             this.C_R03_T11.BorderWidth = 0.5F;
             this.C_R03_T11.CanGrow = false;
             this.C_R03_T11.Dpi = 100F;
-            this.C_R03_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 198F);
+            this.C_R03_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 198F);
             this.C_R03_T11.Multiline = true;
             this.C_R03_T11.Name = "C_R03_T11";
-            this.C_R03_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T11.StylePriority.UseFont = false;
             this.C_R03_T11.Text = "";
             this.C_R03_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2807,16 +4067,232 @@
             this.C_R03_T12.BorderWidth = 0.5F;
             this.C_R03_T12.CanGrow = false;
             this.C_R03_T12.Dpi = 100F;
-            this.C_R03_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R03_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 198F);
+            this.C_R03_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 198F);
             this.C_R03_T12.Multiline = true;
             this.C_R03_T12.Name = "C_R03_T12";
-            this.C_R03_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R03_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R03_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R03_T12.StylePriority.UseFont = false;
             this.C_R03_T12.Text = "";
             this.C_R03_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R03_T12.WordWrap = false;
+            // 
+            // C_R03_T13
+            // 
+            this.C_R03_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T13.BorderWidth = 0.5F;
+            this.C_R03_T13.CanGrow = false;
+            this.C_R03_T13.Dpi = 100F;
+            this.C_R03_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 198F);
+            this.C_R03_T13.Multiline = true;
+            this.C_R03_T13.Name = "C_R03_T13";
+            this.C_R03_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T13.StylePriority.UseFont = false;
+            this.C_R03_T13.Text = "";
+            this.C_R03_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T13.WordWrap = false;
+            // 
+            // C_R03_T14
+            // 
+            this.C_R03_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T14.BorderWidth = 0.5F;
+            this.C_R03_T14.CanGrow = false;
+            this.C_R03_T14.Dpi = 100F;
+            this.C_R03_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 198F);
+            this.C_R03_T14.Multiline = true;
+            this.C_R03_T14.Name = "C_R03_T14";
+            this.C_R03_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T14.StylePriority.UseFont = false;
+            this.C_R03_T14.Text = "";
+            this.C_R03_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T14.WordWrap = false;
+            // 
+            // C_R03_T15
+            // 
+            this.C_R03_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T15.BorderWidth = 0.5F;
+            this.C_R03_T15.CanGrow = false;
+            this.C_R03_T15.Dpi = 100F;
+            this.C_R03_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 198F);
+            this.C_R03_T15.Multiline = true;
+            this.C_R03_T15.Name = "C_R03_T15";
+            this.C_R03_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T15.StylePriority.UseFont = false;
+            this.C_R03_T15.Text = "";
+            this.C_R03_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T15.WordWrap = false;
+            // 
+            // C_R03_T16
+            // 
+            this.C_R03_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T16.BorderWidth = 0.5F;
+            this.C_R03_T16.CanGrow = false;
+            this.C_R03_T16.Dpi = 100F;
+            this.C_R03_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 198F);
+            this.C_R03_T16.Multiline = true;
+            this.C_R03_T16.Name = "C_R03_T16";
+            this.C_R03_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T16.StylePriority.UseFont = false;
+            this.C_R03_T16.Text = "";
+            this.C_R03_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T16.WordWrap = false;
+            // 
+            // C_R03_T17
+            // 
+            this.C_R03_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T17.BorderWidth = 0.5F;
+            this.C_R03_T17.CanGrow = false;
+            this.C_R03_T17.Dpi = 100F;
+            this.C_R03_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 198F);
+            this.C_R03_T17.Multiline = true;
+            this.C_R03_T17.Name = "C_R03_T17";
+            this.C_R03_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T17.StylePriority.UseFont = false;
+            this.C_R03_T17.Text = "";
+            this.C_R03_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T17.WordWrap = false;
+            // 
+            // C_R03_T18
+            // 
+            this.C_R03_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T18.BorderWidth = 0.5F;
+            this.C_R03_T18.CanGrow = false;
+            this.C_R03_T18.Dpi = 100F;
+            this.C_R03_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 198F);
+            this.C_R03_T18.Multiline = true;
+            this.C_R03_T18.Name = "C_R03_T18";
+            this.C_R03_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T18.StylePriority.UseFont = false;
+            this.C_R03_T18.Text = "";
+            this.C_R03_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T18.WordWrap = false;
+            // 
+            // C_R03_T19
+            // 
+            this.C_R03_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T19.BorderWidth = 0.5F;
+            this.C_R03_T19.CanGrow = false;
+            this.C_R03_T19.Dpi = 100F;
+            this.C_R03_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 198F);
+            this.C_R03_T19.Multiline = true;
+            this.C_R03_T19.Name = "C_R03_T19";
+            this.C_R03_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T19.StylePriority.UseFont = false;
+            this.C_R03_T19.Text = "";
+            this.C_R03_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T19.WordWrap = false;
+            // 
+            // C_R03_T20
+            // 
+            this.C_R03_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T20.BorderWidth = 0.5F;
+            this.C_R03_T20.CanGrow = false;
+            this.C_R03_T20.Dpi = 100F;
+            this.C_R03_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 198F);
+            this.C_R03_T20.Multiline = true;
+            this.C_R03_T20.Name = "C_R03_T20";
+            this.C_R03_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T20.StylePriority.UseFont = false;
+            this.C_R03_T20.Text = "";
+            this.C_R03_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T20.WordWrap = false;
+            // 
+            // C_R03_T21
+            // 
+            this.C_R03_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T21.BorderWidth = 0.5F;
+            this.C_R03_T21.CanGrow = false;
+            this.C_R03_T21.Dpi = 100F;
+            this.C_R03_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 198F);
+            this.C_R03_T21.Multiline = true;
+            this.C_R03_T21.Name = "C_R03_T21";
+            this.C_R03_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T21.StylePriority.UseFont = false;
+            this.C_R03_T21.Text = "";
+            this.C_R03_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T21.WordWrap = false;
+            // 
+            // C_R03_T22
+            // 
+            this.C_R03_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T22.BorderWidth = 0.5F;
+            this.C_R03_T22.CanGrow = false;
+            this.C_R03_T22.Dpi = 100F;
+            this.C_R03_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 198F);
+            this.C_R03_T22.Multiline = true;
+            this.C_R03_T22.Name = "C_R03_T22";
+            this.C_R03_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T22.StylePriority.UseFont = false;
+            this.C_R03_T22.Text = "";
+            this.C_R03_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T22.WordWrap = false;
+            // 
+            // C_R03_T23
+            // 
+            this.C_R03_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T23.BorderWidth = 0.5F;
+            this.C_R03_T23.CanGrow = false;
+            this.C_R03_T23.Dpi = 100F;
+            this.C_R03_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 198F);
+            this.C_R03_T23.Multiline = true;
+            this.C_R03_T23.Name = "C_R03_T23";
+            this.C_R03_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T23.StylePriority.UseFont = false;
+            this.C_R03_T23.Text = "";
+            this.C_R03_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T23.WordWrap = false;
+            // 
+            // C_R03_T24
+            // 
+            this.C_R03_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R03_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R03_T24.BorderWidth = 0.5F;
+            this.C_R03_T24.CanGrow = false;
+            this.C_R03_T24.Dpi = 100F;
+            this.C_R03_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R03_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 198F);
+            this.C_R03_T24.Multiline = true;
+            this.C_R03_T24.Name = "C_R03_T24";
+            this.C_R03_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R03_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R03_T24.StylePriority.UseFont = false;
+            this.C_R03_T24.Text = "";
+            this.C_R03_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R03_T24.WordWrap = false;
             // 
             // C_R04_PRC
             // 
@@ -2951,12 +4427,12 @@
             this.C_R04_T01.BorderWidth = 0.5F;
             this.C_R04_T01.CanGrow = false;
             this.C_R04_T01.Dpi = 100F;
-            this.C_R04_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R04_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R04_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 220F);
             this.C_R04_T01.Multiline = true;
             this.C_R04_T01.Name = "C_R04_T01";
-            this.C_R04_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T01.StylePriority.UseFont = false;
             this.C_R04_T01.Text = "";
             this.C_R04_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2969,12 +4445,12 @@
             this.C_R04_T02.BorderWidth = 0.5F;
             this.C_R04_T02.CanGrow = false;
             this.C_R04_T02.Dpi = 100F;
-            this.C_R04_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 220F);
+            this.C_R04_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 220F);
             this.C_R04_T02.Multiline = true;
             this.C_R04_T02.Name = "C_R04_T02";
-            this.C_R04_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T02.StylePriority.UseFont = false;
             this.C_R04_T02.Text = "";
             this.C_R04_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -2987,12 +4463,12 @@
             this.C_R04_T03.BorderWidth = 0.5F;
             this.C_R04_T03.CanGrow = false;
             this.C_R04_T03.Dpi = 100F;
-            this.C_R04_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 220F);
+            this.C_R04_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 220F);
             this.C_R04_T03.Multiline = true;
             this.C_R04_T03.Name = "C_R04_T03";
-            this.C_R04_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T03.StylePriority.UseFont = false;
             this.C_R04_T03.Text = "";
             this.C_R04_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3005,12 +4481,12 @@
             this.C_R04_T04.BorderWidth = 0.5F;
             this.C_R04_T04.CanGrow = false;
             this.C_R04_T04.Dpi = 100F;
-            this.C_R04_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 220F);
+            this.C_R04_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 220F);
             this.C_R04_T04.Multiline = true;
             this.C_R04_T04.Name = "C_R04_T04";
-            this.C_R04_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T04.StylePriority.UseFont = false;
             this.C_R04_T04.Text = "";
             this.C_R04_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3023,12 +4499,12 @@
             this.C_R04_T05.BorderWidth = 0.5F;
             this.C_R04_T05.CanGrow = false;
             this.C_R04_T05.Dpi = 100F;
-            this.C_R04_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 220F);
+            this.C_R04_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 220F);
             this.C_R04_T05.Multiline = true;
             this.C_R04_T05.Name = "C_R04_T05";
-            this.C_R04_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T05.StylePriority.UseFont = false;
             this.C_R04_T05.Text = "";
             this.C_R04_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3041,12 +4517,12 @@
             this.C_R04_T06.BorderWidth = 0.5F;
             this.C_R04_T06.CanGrow = false;
             this.C_R04_T06.Dpi = 100F;
-            this.C_R04_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 220F);
+            this.C_R04_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 220F);
             this.C_R04_T06.Multiline = true;
             this.C_R04_T06.Name = "C_R04_T06";
-            this.C_R04_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T06.StylePriority.UseFont = false;
             this.C_R04_T06.Text = "";
             this.C_R04_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3059,12 +4535,12 @@
             this.C_R04_T07.BorderWidth = 0.5F;
             this.C_R04_T07.CanGrow = false;
             this.C_R04_T07.Dpi = 100F;
-            this.C_R04_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 220F);
+            this.C_R04_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 220F);
             this.C_R04_T07.Multiline = true;
             this.C_R04_T07.Name = "C_R04_T07";
-            this.C_R04_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T07.StylePriority.UseFont = false;
             this.C_R04_T07.Text = "";
             this.C_R04_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3077,12 +4553,12 @@
             this.C_R04_T08.BorderWidth = 0.5F;
             this.C_R04_T08.CanGrow = false;
             this.C_R04_T08.Dpi = 100F;
-            this.C_R04_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 220F);
+            this.C_R04_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 220F);
             this.C_R04_T08.Multiline = true;
             this.C_R04_T08.Name = "C_R04_T08";
-            this.C_R04_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T08.StylePriority.UseFont = false;
             this.C_R04_T08.Text = "";
             this.C_R04_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3095,12 +4571,12 @@
             this.C_R04_T09.BorderWidth = 0.5F;
             this.C_R04_T09.CanGrow = false;
             this.C_R04_T09.Dpi = 100F;
-            this.C_R04_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 220F);
+            this.C_R04_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 220F);
             this.C_R04_T09.Multiline = true;
             this.C_R04_T09.Name = "C_R04_T09";
-            this.C_R04_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T09.StylePriority.UseFont = false;
             this.C_R04_T09.Text = "";
             this.C_R04_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3113,12 +4589,12 @@
             this.C_R04_T10.BorderWidth = 0.5F;
             this.C_R04_T10.CanGrow = false;
             this.C_R04_T10.Dpi = 100F;
-            this.C_R04_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 220F);
+            this.C_R04_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 220F);
             this.C_R04_T10.Multiline = true;
             this.C_R04_T10.Name = "C_R04_T10";
-            this.C_R04_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T10.StylePriority.UseFont = false;
             this.C_R04_T10.Text = "";
             this.C_R04_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3131,12 +4607,12 @@
             this.C_R04_T11.BorderWidth = 0.5F;
             this.C_R04_T11.CanGrow = false;
             this.C_R04_T11.Dpi = 100F;
-            this.C_R04_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 220F);
+            this.C_R04_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 220F);
             this.C_R04_T11.Multiline = true;
             this.C_R04_T11.Name = "C_R04_T11";
-            this.C_R04_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T11.StylePriority.UseFont = false;
             this.C_R04_T11.Text = "";
             this.C_R04_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3149,16 +4625,232 @@
             this.C_R04_T12.BorderWidth = 0.5F;
             this.C_R04_T12.CanGrow = false;
             this.C_R04_T12.Dpi = 100F;
-            this.C_R04_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R04_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 220F);
+            this.C_R04_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 220F);
             this.C_R04_T12.Multiline = true;
             this.C_R04_T12.Name = "C_R04_T12";
-            this.C_R04_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R04_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R04_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R04_T12.StylePriority.UseFont = false;
             this.C_R04_T12.Text = "";
             this.C_R04_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R04_T12.WordWrap = false;
+            // 
+            // C_R04_T13
+            // 
+            this.C_R04_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T13.BorderWidth = 0.5F;
+            this.C_R04_T13.CanGrow = false;
+            this.C_R04_T13.Dpi = 100F;
+            this.C_R04_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 220F);
+            this.C_R04_T13.Multiline = true;
+            this.C_R04_T13.Name = "C_R04_T13";
+            this.C_R04_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T13.StylePriority.UseFont = false;
+            this.C_R04_T13.Text = "";
+            this.C_R04_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T13.WordWrap = false;
+            // 
+            // C_R04_T14
+            // 
+            this.C_R04_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T14.BorderWidth = 0.5F;
+            this.C_R04_T14.CanGrow = false;
+            this.C_R04_T14.Dpi = 100F;
+            this.C_R04_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 220F);
+            this.C_R04_T14.Multiline = true;
+            this.C_R04_T14.Name = "C_R04_T14";
+            this.C_R04_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T14.StylePriority.UseFont = false;
+            this.C_R04_T14.Text = "";
+            this.C_R04_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T14.WordWrap = false;
+            // 
+            // C_R04_T15
+            // 
+            this.C_R04_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T15.BorderWidth = 0.5F;
+            this.C_R04_T15.CanGrow = false;
+            this.C_R04_T15.Dpi = 100F;
+            this.C_R04_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 220F);
+            this.C_R04_T15.Multiline = true;
+            this.C_R04_T15.Name = "C_R04_T15";
+            this.C_R04_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T15.StylePriority.UseFont = false;
+            this.C_R04_T15.Text = "";
+            this.C_R04_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T15.WordWrap = false;
+            // 
+            // C_R04_T16
+            // 
+            this.C_R04_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T16.BorderWidth = 0.5F;
+            this.C_R04_T16.CanGrow = false;
+            this.C_R04_T16.Dpi = 100F;
+            this.C_R04_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 220F);
+            this.C_R04_T16.Multiline = true;
+            this.C_R04_T16.Name = "C_R04_T16";
+            this.C_R04_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T16.StylePriority.UseFont = false;
+            this.C_R04_T16.Text = "";
+            this.C_R04_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T16.WordWrap = false;
+            // 
+            // C_R04_T17
+            // 
+            this.C_R04_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T17.BorderWidth = 0.5F;
+            this.C_R04_T17.CanGrow = false;
+            this.C_R04_T17.Dpi = 100F;
+            this.C_R04_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 220F);
+            this.C_R04_T17.Multiline = true;
+            this.C_R04_T17.Name = "C_R04_T17";
+            this.C_R04_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T17.StylePriority.UseFont = false;
+            this.C_R04_T17.Text = "";
+            this.C_R04_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T17.WordWrap = false;
+            // 
+            // C_R04_T18
+            // 
+            this.C_R04_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T18.BorderWidth = 0.5F;
+            this.C_R04_T18.CanGrow = false;
+            this.C_R04_T18.Dpi = 100F;
+            this.C_R04_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 220F);
+            this.C_R04_T18.Multiline = true;
+            this.C_R04_T18.Name = "C_R04_T18";
+            this.C_R04_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T18.StylePriority.UseFont = false;
+            this.C_R04_T18.Text = "";
+            this.C_R04_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T18.WordWrap = false;
+            // 
+            // C_R04_T19
+            // 
+            this.C_R04_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T19.BorderWidth = 0.5F;
+            this.C_R04_T19.CanGrow = false;
+            this.C_R04_T19.Dpi = 100F;
+            this.C_R04_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 220F);
+            this.C_R04_T19.Multiline = true;
+            this.C_R04_T19.Name = "C_R04_T19";
+            this.C_R04_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T19.StylePriority.UseFont = false;
+            this.C_R04_T19.Text = "";
+            this.C_R04_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T19.WordWrap = false;
+            // 
+            // C_R04_T20
+            // 
+            this.C_R04_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T20.BorderWidth = 0.5F;
+            this.C_R04_T20.CanGrow = false;
+            this.C_R04_T20.Dpi = 100F;
+            this.C_R04_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 220F);
+            this.C_R04_T20.Multiline = true;
+            this.C_R04_T20.Name = "C_R04_T20";
+            this.C_R04_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T20.StylePriority.UseFont = false;
+            this.C_R04_T20.Text = "";
+            this.C_R04_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T20.WordWrap = false;
+            // 
+            // C_R04_T21
+            // 
+            this.C_R04_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T21.BorderWidth = 0.5F;
+            this.C_R04_T21.CanGrow = false;
+            this.C_R04_T21.Dpi = 100F;
+            this.C_R04_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 220F);
+            this.C_R04_T21.Multiline = true;
+            this.C_R04_T21.Name = "C_R04_T21";
+            this.C_R04_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T21.StylePriority.UseFont = false;
+            this.C_R04_T21.Text = "";
+            this.C_R04_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T21.WordWrap = false;
+            // 
+            // C_R04_T22
+            // 
+            this.C_R04_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T22.BorderWidth = 0.5F;
+            this.C_R04_T22.CanGrow = false;
+            this.C_R04_T22.Dpi = 100F;
+            this.C_R04_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 220F);
+            this.C_R04_T22.Multiline = true;
+            this.C_R04_T22.Name = "C_R04_T22";
+            this.C_R04_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T22.StylePriority.UseFont = false;
+            this.C_R04_T22.Text = "";
+            this.C_R04_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T22.WordWrap = false;
+            // 
+            // C_R04_T23
+            // 
+            this.C_R04_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T23.BorderWidth = 0.5F;
+            this.C_R04_T23.CanGrow = false;
+            this.C_R04_T23.Dpi = 100F;
+            this.C_R04_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 220F);
+            this.C_R04_T23.Multiline = true;
+            this.C_R04_T23.Name = "C_R04_T23";
+            this.C_R04_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T23.StylePriority.UseFont = false;
+            this.C_R04_T23.Text = "";
+            this.C_R04_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T23.WordWrap = false;
+            // 
+            // C_R04_T24
+            // 
+            this.C_R04_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R04_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R04_T24.BorderWidth = 0.5F;
+            this.C_R04_T24.CanGrow = false;
+            this.C_R04_T24.Dpi = 100F;
+            this.C_R04_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R04_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 220F);
+            this.C_R04_T24.Multiline = true;
+            this.C_R04_T24.Name = "C_R04_T24";
+            this.C_R04_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R04_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R04_T24.StylePriority.UseFont = false;
+            this.C_R04_T24.Text = "";
+            this.C_R04_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R04_T24.WordWrap = false;
             // 
             // C_R05_PRC
             // 
@@ -3293,12 +4985,12 @@
             this.C_R05_T01.BorderWidth = 0.5F;
             this.C_R05_T01.CanGrow = false;
             this.C_R05_T01.Dpi = 100F;
-            this.C_R05_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R05_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R05_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 242F);
             this.C_R05_T01.Multiline = true;
             this.C_R05_T01.Name = "C_R05_T01";
-            this.C_R05_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T01.StylePriority.UseFont = false;
             this.C_R05_T01.Text = "";
             this.C_R05_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3311,12 +5003,12 @@
             this.C_R05_T02.BorderWidth = 0.5F;
             this.C_R05_T02.CanGrow = false;
             this.C_R05_T02.Dpi = 100F;
-            this.C_R05_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 242F);
+            this.C_R05_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 242F);
             this.C_R05_T02.Multiline = true;
             this.C_R05_T02.Name = "C_R05_T02";
-            this.C_R05_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T02.StylePriority.UseFont = false;
             this.C_R05_T02.Text = "";
             this.C_R05_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3329,12 +5021,12 @@
             this.C_R05_T03.BorderWidth = 0.5F;
             this.C_R05_T03.CanGrow = false;
             this.C_R05_T03.Dpi = 100F;
-            this.C_R05_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 242F);
+            this.C_R05_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 242F);
             this.C_R05_T03.Multiline = true;
             this.C_R05_T03.Name = "C_R05_T03";
-            this.C_R05_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T03.StylePriority.UseFont = false;
             this.C_R05_T03.Text = "";
             this.C_R05_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3347,12 +5039,12 @@
             this.C_R05_T04.BorderWidth = 0.5F;
             this.C_R05_T04.CanGrow = false;
             this.C_R05_T04.Dpi = 100F;
-            this.C_R05_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 242F);
+            this.C_R05_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 242F);
             this.C_R05_T04.Multiline = true;
             this.C_R05_T04.Name = "C_R05_T04";
-            this.C_R05_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T04.StylePriority.UseFont = false;
             this.C_R05_T04.Text = "";
             this.C_R05_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3365,12 +5057,12 @@
             this.C_R05_T05.BorderWidth = 0.5F;
             this.C_R05_T05.CanGrow = false;
             this.C_R05_T05.Dpi = 100F;
-            this.C_R05_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 242F);
+            this.C_R05_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 242F);
             this.C_R05_T05.Multiline = true;
             this.C_R05_T05.Name = "C_R05_T05";
-            this.C_R05_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T05.StylePriority.UseFont = false;
             this.C_R05_T05.Text = "";
             this.C_R05_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3383,12 +5075,12 @@
             this.C_R05_T06.BorderWidth = 0.5F;
             this.C_R05_T06.CanGrow = false;
             this.C_R05_T06.Dpi = 100F;
-            this.C_R05_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 242F);
+            this.C_R05_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 242F);
             this.C_R05_T06.Multiline = true;
             this.C_R05_T06.Name = "C_R05_T06";
-            this.C_R05_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T06.StylePriority.UseFont = false;
             this.C_R05_T06.Text = "";
             this.C_R05_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3401,12 +5093,12 @@
             this.C_R05_T07.BorderWidth = 0.5F;
             this.C_R05_T07.CanGrow = false;
             this.C_R05_T07.Dpi = 100F;
-            this.C_R05_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 242F);
+            this.C_R05_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 242F);
             this.C_R05_T07.Multiline = true;
             this.C_R05_T07.Name = "C_R05_T07";
-            this.C_R05_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T07.StylePriority.UseFont = false;
             this.C_R05_T07.Text = "";
             this.C_R05_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3419,12 +5111,12 @@
             this.C_R05_T08.BorderWidth = 0.5F;
             this.C_R05_T08.CanGrow = false;
             this.C_R05_T08.Dpi = 100F;
-            this.C_R05_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 242F);
+            this.C_R05_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 242F);
             this.C_R05_T08.Multiline = true;
             this.C_R05_T08.Name = "C_R05_T08";
-            this.C_R05_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T08.StylePriority.UseFont = false;
             this.C_R05_T08.Text = "";
             this.C_R05_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3437,12 +5129,12 @@
             this.C_R05_T09.BorderWidth = 0.5F;
             this.C_R05_T09.CanGrow = false;
             this.C_R05_T09.Dpi = 100F;
-            this.C_R05_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 242F);
+            this.C_R05_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 242F);
             this.C_R05_T09.Multiline = true;
             this.C_R05_T09.Name = "C_R05_T09";
-            this.C_R05_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T09.StylePriority.UseFont = false;
             this.C_R05_T09.Text = "";
             this.C_R05_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3455,12 +5147,12 @@
             this.C_R05_T10.BorderWidth = 0.5F;
             this.C_R05_T10.CanGrow = false;
             this.C_R05_T10.Dpi = 100F;
-            this.C_R05_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 242F);
+            this.C_R05_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 242F);
             this.C_R05_T10.Multiline = true;
             this.C_R05_T10.Name = "C_R05_T10";
-            this.C_R05_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T10.StylePriority.UseFont = false;
             this.C_R05_T10.Text = "";
             this.C_R05_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3473,12 +5165,12 @@
             this.C_R05_T11.BorderWidth = 0.5F;
             this.C_R05_T11.CanGrow = false;
             this.C_R05_T11.Dpi = 100F;
-            this.C_R05_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 242F);
+            this.C_R05_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 242F);
             this.C_R05_T11.Multiline = true;
             this.C_R05_T11.Name = "C_R05_T11";
-            this.C_R05_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T11.StylePriority.UseFont = false;
             this.C_R05_T11.Text = "";
             this.C_R05_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3491,16 +5183,232 @@
             this.C_R05_T12.BorderWidth = 0.5F;
             this.C_R05_T12.CanGrow = false;
             this.C_R05_T12.Dpi = 100F;
-            this.C_R05_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R05_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 242F);
+            this.C_R05_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 242F);
             this.C_R05_T12.Multiline = true;
             this.C_R05_T12.Name = "C_R05_T12";
-            this.C_R05_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R05_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R05_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R05_T12.StylePriority.UseFont = false;
             this.C_R05_T12.Text = "";
             this.C_R05_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R05_T12.WordWrap = false;
+            // 
+            // C_R05_T13
+            // 
+            this.C_R05_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T13.BorderWidth = 0.5F;
+            this.C_R05_T13.CanGrow = false;
+            this.C_R05_T13.Dpi = 100F;
+            this.C_R05_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 242F);
+            this.C_R05_T13.Multiline = true;
+            this.C_R05_T13.Name = "C_R05_T13";
+            this.C_R05_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T13.StylePriority.UseFont = false;
+            this.C_R05_T13.Text = "";
+            this.C_R05_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T13.WordWrap = false;
+            // 
+            // C_R05_T14
+            // 
+            this.C_R05_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T14.BorderWidth = 0.5F;
+            this.C_R05_T14.CanGrow = false;
+            this.C_R05_T14.Dpi = 100F;
+            this.C_R05_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 242F);
+            this.C_R05_T14.Multiline = true;
+            this.C_R05_T14.Name = "C_R05_T14";
+            this.C_R05_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T14.StylePriority.UseFont = false;
+            this.C_R05_T14.Text = "";
+            this.C_R05_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T14.WordWrap = false;
+            // 
+            // C_R05_T15
+            // 
+            this.C_R05_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T15.BorderWidth = 0.5F;
+            this.C_R05_T15.CanGrow = false;
+            this.C_R05_T15.Dpi = 100F;
+            this.C_R05_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 242F);
+            this.C_R05_T15.Multiline = true;
+            this.C_R05_T15.Name = "C_R05_T15";
+            this.C_R05_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T15.StylePriority.UseFont = false;
+            this.C_R05_T15.Text = "";
+            this.C_R05_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T15.WordWrap = false;
+            // 
+            // C_R05_T16
+            // 
+            this.C_R05_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T16.BorderWidth = 0.5F;
+            this.C_R05_T16.CanGrow = false;
+            this.C_R05_T16.Dpi = 100F;
+            this.C_R05_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 242F);
+            this.C_R05_T16.Multiline = true;
+            this.C_R05_T16.Name = "C_R05_T16";
+            this.C_R05_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T16.StylePriority.UseFont = false;
+            this.C_R05_T16.Text = "";
+            this.C_R05_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T16.WordWrap = false;
+            // 
+            // C_R05_T17
+            // 
+            this.C_R05_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T17.BorderWidth = 0.5F;
+            this.C_R05_T17.CanGrow = false;
+            this.C_R05_T17.Dpi = 100F;
+            this.C_R05_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 242F);
+            this.C_R05_T17.Multiline = true;
+            this.C_R05_T17.Name = "C_R05_T17";
+            this.C_R05_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T17.StylePriority.UseFont = false;
+            this.C_R05_T17.Text = "";
+            this.C_R05_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T17.WordWrap = false;
+            // 
+            // C_R05_T18
+            // 
+            this.C_R05_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T18.BorderWidth = 0.5F;
+            this.C_R05_T18.CanGrow = false;
+            this.C_R05_T18.Dpi = 100F;
+            this.C_R05_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 242F);
+            this.C_R05_T18.Multiline = true;
+            this.C_R05_T18.Name = "C_R05_T18";
+            this.C_R05_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T18.StylePriority.UseFont = false;
+            this.C_R05_T18.Text = "";
+            this.C_R05_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T18.WordWrap = false;
+            // 
+            // C_R05_T19
+            // 
+            this.C_R05_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T19.BorderWidth = 0.5F;
+            this.C_R05_T19.CanGrow = false;
+            this.C_R05_T19.Dpi = 100F;
+            this.C_R05_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 242F);
+            this.C_R05_T19.Multiline = true;
+            this.C_R05_T19.Name = "C_R05_T19";
+            this.C_R05_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T19.StylePriority.UseFont = false;
+            this.C_R05_T19.Text = "";
+            this.C_R05_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T19.WordWrap = false;
+            // 
+            // C_R05_T20
+            // 
+            this.C_R05_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T20.BorderWidth = 0.5F;
+            this.C_R05_T20.CanGrow = false;
+            this.C_R05_T20.Dpi = 100F;
+            this.C_R05_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 242F);
+            this.C_R05_T20.Multiline = true;
+            this.C_R05_T20.Name = "C_R05_T20";
+            this.C_R05_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T20.StylePriority.UseFont = false;
+            this.C_R05_T20.Text = "";
+            this.C_R05_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T20.WordWrap = false;
+            // 
+            // C_R05_T21
+            // 
+            this.C_R05_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T21.BorderWidth = 0.5F;
+            this.C_R05_T21.CanGrow = false;
+            this.C_R05_T21.Dpi = 100F;
+            this.C_R05_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 242F);
+            this.C_R05_T21.Multiline = true;
+            this.C_R05_T21.Name = "C_R05_T21";
+            this.C_R05_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T21.StylePriority.UseFont = false;
+            this.C_R05_T21.Text = "";
+            this.C_R05_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T21.WordWrap = false;
+            // 
+            // C_R05_T22
+            // 
+            this.C_R05_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T22.BorderWidth = 0.5F;
+            this.C_R05_T22.CanGrow = false;
+            this.C_R05_T22.Dpi = 100F;
+            this.C_R05_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 242F);
+            this.C_R05_T22.Multiline = true;
+            this.C_R05_T22.Name = "C_R05_T22";
+            this.C_R05_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T22.StylePriority.UseFont = false;
+            this.C_R05_T22.Text = "";
+            this.C_R05_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T22.WordWrap = false;
+            // 
+            // C_R05_T23
+            // 
+            this.C_R05_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T23.BorderWidth = 0.5F;
+            this.C_R05_T23.CanGrow = false;
+            this.C_R05_T23.Dpi = 100F;
+            this.C_R05_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 242F);
+            this.C_R05_T23.Multiline = true;
+            this.C_R05_T23.Name = "C_R05_T23";
+            this.C_R05_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T23.StylePriority.UseFont = false;
+            this.C_R05_T23.Text = "";
+            this.C_R05_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T23.WordWrap = false;
+            // 
+            // C_R05_T24
+            // 
+            this.C_R05_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R05_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R05_T24.BorderWidth = 0.5F;
+            this.C_R05_T24.CanGrow = false;
+            this.C_R05_T24.Dpi = 100F;
+            this.C_R05_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R05_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 242F);
+            this.C_R05_T24.Multiline = true;
+            this.C_R05_T24.Name = "C_R05_T24";
+            this.C_R05_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R05_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R05_T24.StylePriority.UseFont = false;
+            this.C_R05_T24.Text = "";
+            this.C_R05_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R05_T24.WordWrap = false;
             // 
             // C_R06_PRC
             // 
@@ -3635,12 +5543,12 @@
             this.C_R06_T01.BorderWidth = 0.5F;
             this.C_R06_T01.CanGrow = false;
             this.C_R06_T01.Dpi = 100F;
-            this.C_R06_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R06_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R06_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 264F);
             this.C_R06_T01.Multiline = true;
             this.C_R06_T01.Name = "C_R06_T01";
-            this.C_R06_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T01.StylePriority.UseFont = false;
             this.C_R06_T01.Text = "";
             this.C_R06_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3653,12 +5561,12 @@
             this.C_R06_T02.BorderWidth = 0.5F;
             this.C_R06_T02.CanGrow = false;
             this.C_R06_T02.Dpi = 100F;
-            this.C_R06_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 264F);
+            this.C_R06_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 264F);
             this.C_R06_T02.Multiline = true;
             this.C_R06_T02.Name = "C_R06_T02";
-            this.C_R06_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T02.StylePriority.UseFont = false;
             this.C_R06_T02.Text = "";
             this.C_R06_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3671,12 +5579,12 @@
             this.C_R06_T03.BorderWidth = 0.5F;
             this.C_R06_T03.CanGrow = false;
             this.C_R06_T03.Dpi = 100F;
-            this.C_R06_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 264F);
+            this.C_R06_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 264F);
             this.C_R06_T03.Multiline = true;
             this.C_R06_T03.Name = "C_R06_T03";
-            this.C_R06_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T03.StylePriority.UseFont = false;
             this.C_R06_T03.Text = "";
             this.C_R06_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3689,12 +5597,12 @@
             this.C_R06_T04.BorderWidth = 0.5F;
             this.C_R06_T04.CanGrow = false;
             this.C_R06_T04.Dpi = 100F;
-            this.C_R06_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 264F);
+            this.C_R06_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 264F);
             this.C_R06_T04.Multiline = true;
             this.C_R06_T04.Name = "C_R06_T04";
-            this.C_R06_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T04.StylePriority.UseFont = false;
             this.C_R06_T04.Text = "";
             this.C_R06_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3707,12 +5615,12 @@
             this.C_R06_T05.BorderWidth = 0.5F;
             this.C_R06_T05.CanGrow = false;
             this.C_R06_T05.Dpi = 100F;
-            this.C_R06_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 264F);
+            this.C_R06_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 264F);
             this.C_R06_T05.Multiline = true;
             this.C_R06_T05.Name = "C_R06_T05";
-            this.C_R06_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T05.StylePriority.UseFont = false;
             this.C_R06_T05.Text = "";
             this.C_R06_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3725,12 +5633,12 @@
             this.C_R06_T06.BorderWidth = 0.5F;
             this.C_R06_T06.CanGrow = false;
             this.C_R06_T06.Dpi = 100F;
-            this.C_R06_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 264F);
+            this.C_R06_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 264F);
             this.C_R06_T06.Multiline = true;
             this.C_R06_T06.Name = "C_R06_T06";
-            this.C_R06_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T06.StylePriority.UseFont = false;
             this.C_R06_T06.Text = "";
             this.C_R06_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3743,12 +5651,12 @@
             this.C_R06_T07.BorderWidth = 0.5F;
             this.C_R06_T07.CanGrow = false;
             this.C_R06_T07.Dpi = 100F;
-            this.C_R06_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 264F);
+            this.C_R06_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 264F);
             this.C_R06_T07.Multiline = true;
             this.C_R06_T07.Name = "C_R06_T07";
-            this.C_R06_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T07.StylePriority.UseFont = false;
             this.C_R06_T07.Text = "";
             this.C_R06_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3761,12 +5669,12 @@
             this.C_R06_T08.BorderWidth = 0.5F;
             this.C_R06_T08.CanGrow = false;
             this.C_R06_T08.Dpi = 100F;
-            this.C_R06_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 264F);
+            this.C_R06_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 264F);
             this.C_R06_T08.Multiline = true;
             this.C_R06_T08.Name = "C_R06_T08";
-            this.C_R06_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T08.StylePriority.UseFont = false;
             this.C_R06_T08.Text = "";
             this.C_R06_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3779,12 +5687,12 @@
             this.C_R06_T09.BorderWidth = 0.5F;
             this.C_R06_T09.CanGrow = false;
             this.C_R06_T09.Dpi = 100F;
-            this.C_R06_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 264F);
+            this.C_R06_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 264F);
             this.C_R06_T09.Multiline = true;
             this.C_R06_T09.Name = "C_R06_T09";
-            this.C_R06_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T09.StylePriority.UseFont = false;
             this.C_R06_T09.Text = "";
             this.C_R06_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3797,12 +5705,12 @@
             this.C_R06_T10.BorderWidth = 0.5F;
             this.C_R06_T10.CanGrow = false;
             this.C_R06_T10.Dpi = 100F;
-            this.C_R06_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 264F);
+            this.C_R06_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 264F);
             this.C_R06_T10.Multiline = true;
             this.C_R06_T10.Name = "C_R06_T10";
-            this.C_R06_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T10.StylePriority.UseFont = false;
             this.C_R06_T10.Text = "";
             this.C_R06_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3815,12 +5723,12 @@
             this.C_R06_T11.BorderWidth = 0.5F;
             this.C_R06_T11.CanGrow = false;
             this.C_R06_T11.Dpi = 100F;
-            this.C_R06_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 264F);
+            this.C_R06_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 264F);
             this.C_R06_T11.Multiline = true;
             this.C_R06_T11.Name = "C_R06_T11";
-            this.C_R06_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T11.StylePriority.UseFont = false;
             this.C_R06_T11.Text = "";
             this.C_R06_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3833,16 +5741,232 @@
             this.C_R06_T12.BorderWidth = 0.5F;
             this.C_R06_T12.CanGrow = false;
             this.C_R06_T12.Dpi = 100F;
-            this.C_R06_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R06_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 264F);
+            this.C_R06_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 264F);
             this.C_R06_T12.Multiline = true;
             this.C_R06_T12.Name = "C_R06_T12";
-            this.C_R06_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R06_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R06_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R06_T12.StylePriority.UseFont = false;
             this.C_R06_T12.Text = "";
             this.C_R06_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R06_T12.WordWrap = false;
+            // 
+            // C_R06_T13
+            // 
+            this.C_R06_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T13.BorderWidth = 0.5F;
+            this.C_R06_T13.CanGrow = false;
+            this.C_R06_T13.Dpi = 100F;
+            this.C_R06_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 264F);
+            this.C_R06_T13.Multiline = true;
+            this.C_R06_T13.Name = "C_R06_T13";
+            this.C_R06_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T13.StylePriority.UseFont = false;
+            this.C_R06_T13.Text = "";
+            this.C_R06_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T13.WordWrap = false;
+            // 
+            // C_R06_T14
+            // 
+            this.C_R06_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T14.BorderWidth = 0.5F;
+            this.C_R06_T14.CanGrow = false;
+            this.C_R06_T14.Dpi = 100F;
+            this.C_R06_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 264F);
+            this.C_R06_T14.Multiline = true;
+            this.C_R06_T14.Name = "C_R06_T14";
+            this.C_R06_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T14.StylePriority.UseFont = false;
+            this.C_R06_T14.Text = "";
+            this.C_R06_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T14.WordWrap = false;
+            // 
+            // C_R06_T15
+            // 
+            this.C_R06_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T15.BorderWidth = 0.5F;
+            this.C_R06_T15.CanGrow = false;
+            this.C_R06_T15.Dpi = 100F;
+            this.C_R06_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 264F);
+            this.C_R06_T15.Multiline = true;
+            this.C_R06_T15.Name = "C_R06_T15";
+            this.C_R06_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T15.StylePriority.UseFont = false;
+            this.C_R06_T15.Text = "";
+            this.C_R06_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T15.WordWrap = false;
+            // 
+            // C_R06_T16
+            // 
+            this.C_R06_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T16.BorderWidth = 0.5F;
+            this.C_R06_T16.CanGrow = false;
+            this.C_R06_T16.Dpi = 100F;
+            this.C_R06_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 264F);
+            this.C_R06_T16.Multiline = true;
+            this.C_R06_T16.Name = "C_R06_T16";
+            this.C_R06_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T16.StylePriority.UseFont = false;
+            this.C_R06_T16.Text = "";
+            this.C_R06_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T16.WordWrap = false;
+            // 
+            // C_R06_T17
+            // 
+            this.C_R06_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T17.BorderWidth = 0.5F;
+            this.C_R06_T17.CanGrow = false;
+            this.C_R06_T17.Dpi = 100F;
+            this.C_R06_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 264F);
+            this.C_R06_T17.Multiline = true;
+            this.C_R06_T17.Name = "C_R06_T17";
+            this.C_R06_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T17.StylePriority.UseFont = false;
+            this.C_R06_T17.Text = "";
+            this.C_R06_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T17.WordWrap = false;
+            // 
+            // C_R06_T18
+            // 
+            this.C_R06_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T18.BorderWidth = 0.5F;
+            this.C_R06_T18.CanGrow = false;
+            this.C_R06_T18.Dpi = 100F;
+            this.C_R06_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 264F);
+            this.C_R06_T18.Multiline = true;
+            this.C_R06_T18.Name = "C_R06_T18";
+            this.C_R06_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T18.StylePriority.UseFont = false;
+            this.C_R06_T18.Text = "";
+            this.C_R06_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T18.WordWrap = false;
+            // 
+            // C_R06_T19
+            // 
+            this.C_R06_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T19.BorderWidth = 0.5F;
+            this.C_R06_T19.CanGrow = false;
+            this.C_R06_T19.Dpi = 100F;
+            this.C_R06_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 264F);
+            this.C_R06_T19.Multiline = true;
+            this.C_R06_T19.Name = "C_R06_T19";
+            this.C_R06_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T19.StylePriority.UseFont = false;
+            this.C_R06_T19.Text = "";
+            this.C_R06_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T19.WordWrap = false;
+            // 
+            // C_R06_T20
+            // 
+            this.C_R06_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T20.BorderWidth = 0.5F;
+            this.C_R06_T20.CanGrow = false;
+            this.C_R06_T20.Dpi = 100F;
+            this.C_R06_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 264F);
+            this.C_R06_T20.Multiline = true;
+            this.C_R06_T20.Name = "C_R06_T20";
+            this.C_R06_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T20.StylePriority.UseFont = false;
+            this.C_R06_T20.Text = "";
+            this.C_R06_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T20.WordWrap = false;
+            // 
+            // C_R06_T21
+            // 
+            this.C_R06_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T21.BorderWidth = 0.5F;
+            this.C_R06_T21.CanGrow = false;
+            this.C_R06_T21.Dpi = 100F;
+            this.C_R06_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 264F);
+            this.C_R06_T21.Multiline = true;
+            this.C_R06_T21.Name = "C_R06_T21";
+            this.C_R06_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T21.StylePriority.UseFont = false;
+            this.C_R06_T21.Text = "";
+            this.C_R06_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T21.WordWrap = false;
+            // 
+            // C_R06_T22
+            // 
+            this.C_R06_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T22.BorderWidth = 0.5F;
+            this.C_R06_T22.CanGrow = false;
+            this.C_R06_T22.Dpi = 100F;
+            this.C_R06_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 264F);
+            this.C_R06_T22.Multiline = true;
+            this.C_R06_T22.Name = "C_R06_T22";
+            this.C_R06_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T22.StylePriority.UseFont = false;
+            this.C_R06_T22.Text = "";
+            this.C_R06_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T22.WordWrap = false;
+            // 
+            // C_R06_T23
+            // 
+            this.C_R06_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T23.BorderWidth = 0.5F;
+            this.C_R06_T23.CanGrow = false;
+            this.C_R06_T23.Dpi = 100F;
+            this.C_R06_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 264F);
+            this.C_R06_T23.Multiline = true;
+            this.C_R06_T23.Name = "C_R06_T23";
+            this.C_R06_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T23.StylePriority.UseFont = false;
+            this.C_R06_T23.Text = "";
+            this.C_R06_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T23.WordWrap = false;
+            // 
+            // C_R06_T24
+            // 
+            this.C_R06_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R06_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R06_T24.BorderWidth = 0.5F;
+            this.C_R06_T24.CanGrow = false;
+            this.C_R06_T24.Dpi = 100F;
+            this.C_R06_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R06_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 264F);
+            this.C_R06_T24.Multiline = true;
+            this.C_R06_T24.Name = "C_R06_T24";
+            this.C_R06_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R06_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R06_T24.StylePriority.UseFont = false;
+            this.C_R06_T24.Text = "";
+            this.C_R06_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R06_T24.WordWrap = false;
             // 
             // C_R07_PRC
             // 
@@ -3977,12 +6101,12 @@
             this.C_R07_T01.BorderWidth = 0.5F;
             this.C_R07_T01.CanGrow = false;
             this.C_R07_T01.Dpi = 100F;
-            this.C_R07_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R07_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R07_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 286F);
             this.C_R07_T01.Multiline = true;
             this.C_R07_T01.Name = "C_R07_T01";
-            this.C_R07_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T01.StylePriority.UseFont = false;
             this.C_R07_T01.Text = "";
             this.C_R07_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3995,12 +6119,12 @@
             this.C_R07_T02.BorderWidth = 0.5F;
             this.C_R07_T02.CanGrow = false;
             this.C_R07_T02.Dpi = 100F;
-            this.C_R07_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 286F);
+            this.C_R07_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 286F);
             this.C_R07_T02.Multiline = true;
             this.C_R07_T02.Name = "C_R07_T02";
-            this.C_R07_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T02.StylePriority.UseFont = false;
             this.C_R07_T02.Text = "";
             this.C_R07_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4013,12 +6137,12 @@
             this.C_R07_T03.BorderWidth = 0.5F;
             this.C_R07_T03.CanGrow = false;
             this.C_R07_T03.Dpi = 100F;
-            this.C_R07_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 286F);
+            this.C_R07_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 286F);
             this.C_R07_T03.Multiline = true;
             this.C_R07_T03.Name = "C_R07_T03";
-            this.C_R07_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T03.StylePriority.UseFont = false;
             this.C_R07_T03.Text = "";
             this.C_R07_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4031,12 +6155,12 @@
             this.C_R07_T04.BorderWidth = 0.5F;
             this.C_R07_T04.CanGrow = false;
             this.C_R07_T04.Dpi = 100F;
-            this.C_R07_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 286F);
+            this.C_R07_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 286F);
             this.C_R07_T04.Multiline = true;
             this.C_R07_T04.Name = "C_R07_T04";
-            this.C_R07_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T04.StylePriority.UseFont = false;
             this.C_R07_T04.Text = "";
             this.C_R07_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4049,12 +6173,12 @@
             this.C_R07_T05.BorderWidth = 0.5F;
             this.C_R07_T05.CanGrow = false;
             this.C_R07_T05.Dpi = 100F;
-            this.C_R07_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 286F);
+            this.C_R07_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 286F);
             this.C_R07_T05.Multiline = true;
             this.C_R07_T05.Name = "C_R07_T05";
-            this.C_R07_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T05.StylePriority.UseFont = false;
             this.C_R07_T05.Text = "";
             this.C_R07_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4067,12 +6191,12 @@
             this.C_R07_T06.BorderWidth = 0.5F;
             this.C_R07_T06.CanGrow = false;
             this.C_R07_T06.Dpi = 100F;
-            this.C_R07_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 286F);
+            this.C_R07_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 286F);
             this.C_R07_T06.Multiline = true;
             this.C_R07_T06.Name = "C_R07_T06";
-            this.C_R07_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T06.StylePriority.UseFont = false;
             this.C_R07_T06.Text = "";
             this.C_R07_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4085,12 +6209,12 @@
             this.C_R07_T07.BorderWidth = 0.5F;
             this.C_R07_T07.CanGrow = false;
             this.C_R07_T07.Dpi = 100F;
-            this.C_R07_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 286F);
+            this.C_R07_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 286F);
             this.C_R07_T07.Multiline = true;
             this.C_R07_T07.Name = "C_R07_T07";
-            this.C_R07_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T07.StylePriority.UseFont = false;
             this.C_R07_T07.Text = "";
             this.C_R07_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4103,12 +6227,12 @@
             this.C_R07_T08.BorderWidth = 0.5F;
             this.C_R07_T08.CanGrow = false;
             this.C_R07_T08.Dpi = 100F;
-            this.C_R07_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 286F);
+            this.C_R07_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 286F);
             this.C_R07_T08.Multiline = true;
             this.C_R07_T08.Name = "C_R07_T08";
-            this.C_R07_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T08.StylePriority.UseFont = false;
             this.C_R07_T08.Text = "";
             this.C_R07_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4121,12 +6245,12 @@
             this.C_R07_T09.BorderWidth = 0.5F;
             this.C_R07_T09.CanGrow = false;
             this.C_R07_T09.Dpi = 100F;
-            this.C_R07_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 286F);
+            this.C_R07_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 286F);
             this.C_R07_T09.Multiline = true;
             this.C_R07_T09.Name = "C_R07_T09";
-            this.C_R07_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T09.StylePriority.UseFont = false;
             this.C_R07_T09.Text = "";
             this.C_R07_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4139,12 +6263,12 @@
             this.C_R07_T10.BorderWidth = 0.5F;
             this.C_R07_T10.CanGrow = false;
             this.C_R07_T10.Dpi = 100F;
-            this.C_R07_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 286F);
+            this.C_R07_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 286F);
             this.C_R07_T10.Multiline = true;
             this.C_R07_T10.Name = "C_R07_T10";
-            this.C_R07_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T10.StylePriority.UseFont = false;
             this.C_R07_T10.Text = "";
             this.C_R07_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4157,12 +6281,12 @@
             this.C_R07_T11.BorderWidth = 0.5F;
             this.C_R07_T11.CanGrow = false;
             this.C_R07_T11.Dpi = 100F;
-            this.C_R07_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 286F);
+            this.C_R07_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 286F);
             this.C_R07_T11.Multiline = true;
             this.C_R07_T11.Name = "C_R07_T11";
-            this.C_R07_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T11.StylePriority.UseFont = false;
             this.C_R07_T11.Text = "";
             this.C_R07_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4175,16 +6299,232 @@
             this.C_R07_T12.BorderWidth = 0.5F;
             this.C_R07_T12.CanGrow = false;
             this.C_R07_T12.Dpi = 100F;
-            this.C_R07_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R07_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 286F);
+            this.C_R07_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 286F);
             this.C_R07_T12.Multiline = true;
             this.C_R07_T12.Name = "C_R07_T12";
-            this.C_R07_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R07_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R07_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R07_T12.StylePriority.UseFont = false;
             this.C_R07_T12.Text = "";
             this.C_R07_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R07_T12.WordWrap = false;
+            // 
+            // C_R07_T13
+            // 
+            this.C_R07_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T13.BorderWidth = 0.5F;
+            this.C_R07_T13.CanGrow = false;
+            this.C_R07_T13.Dpi = 100F;
+            this.C_R07_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 286F);
+            this.C_R07_T13.Multiline = true;
+            this.C_R07_T13.Name = "C_R07_T13";
+            this.C_R07_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T13.StylePriority.UseFont = false;
+            this.C_R07_T13.Text = "";
+            this.C_R07_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T13.WordWrap = false;
+            // 
+            // C_R07_T14
+            // 
+            this.C_R07_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T14.BorderWidth = 0.5F;
+            this.C_R07_T14.CanGrow = false;
+            this.C_R07_T14.Dpi = 100F;
+            this.C_R07_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 286F);
+            this.C_R07_T14.Multiline = true;
+            this.C_R07_T14.Name = "C_R07_T14";
+            this.C_R07_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T14.StylePriority.UseFont = false;
+            this.C_R07_T14.Text = "";
+            this.C_R07_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T14.WordWrap = false;
+            // 
+            // C_R07_T15
+            // 
+            this.C_R07_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T15.BorderWidth = 0.5F;
+            this.C_R07_T15.CanGrow = false;
+            this.C_R07_T15.Dpi = 100F;
+            this.C_R07_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 286F);
+            this.C_R07_T15.Multiline = true;
+            this.C_R07_T15.Name = "C_R07_T15";
+            this.C_R07_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T15.StylePriority.UseFont = false;
+            this.C_R07_T15.Text = "";
+            this.C_R07_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T15.WordWrap = false;
+            // 
+            // C_R07_T16
+            // 
+            this.C_R07_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T16.BorderWidth = 0.5F;
+            this.C_R07_T16.CanGrow = false;
+            this.C_R07_T16.Dpi = 100F;
+            this.C_R07_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 286F);
+            this.C_R07_T16.Multiline = true;
+            this.C_R07_T16.Name = "C_R07_T16";
+            this.C_R07_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T16.StylePriority.UseFont = false;
+            this.C_R07_T16.Text = "";
+            this.C_R07_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T16.WordWrap = false;
+            // 
+            // C_R07_T17
+            // 
+            this.C_R07_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T17.BorderWidth = 0.5F;
+            this.C_R07_T17.CanGrow = false;
+            this.C_R07_T17.Dpi = 100F;
+            this.C_R07_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 286F);
+            this.C_R07_T17.Multiline = true;
+            this.C_R07_T17.Name = "C_R07_T17";
+            this.C_R07_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T17.StylePriority.UseFont = false;
+            this.C_R07_T17.Text = "";
+            this.C_R07_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T17.WordWrap = false;
+            // 
+            // C_R07_T18
+            // 
+            this.C_R07_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T18.BorderWidth = 0.5F;
+            this.C_R07_T18.CanGrow = false;
+            this.C_R07_T18.Dpi = 100F;
+            this.C_R07_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 286F);
+            this.C_R07_T18.Multiline = true;
+            this.C_R07_T18.Name = "C_R07_T18";
+            this.C_R07_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T18.StylePriority.UseFont = false;
+            this.C_R07_T18.Text = "";
+            this.C_R07_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T18.WordWrap = false;
+            // 
+            // C_R07_T19
+            // 
+            this.C_R07_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T19.BorderWidth = 0.5F;
+            this.C_R07_T19.CanGrow = false;
+            this.C_R07_T19.Dpi = 100F;
+            this.C_R07_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 286F);
+            this.C_R07_T19.Multiline = true;
+            this.C_R07_T19.Name = "C_R07_T19";
+            this.C_R07_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T19.StylePriority.UseFont = false;
+            this.C_R07_T19.Text = "";
+            this.C_R07_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T19.WordWrap = false;
+            // 
+            // C_R07_T20
+            // 
+            this.C_R07_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T20.BorderWidth = 0.5F;
+            this.C_R07_T20.CanGrow = false;
+            this.C_R07_T20.Dpi = 100F;
+            this.C_R07_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 286F);
+            this.C_R07_T20.Multiline = true;
+            this.C_R07_T20.Name = "C_R07_T20";
+            this.C_R07_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T20.StylePriority.UseFont = false;
+            this.C_R07_T20.Text = "";
+            this.C_R07_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T20.WordWrap = false;
+            // 
+            // C_R07_T21
+            // 
+            this.C_R07_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T21.BorderWidth = 0.5F;
+            this.C_R07_T21.CanGrow = false;
+            this.C_R07_T21.Dpi = 100F;
+            this.C_R07_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 286F);
+            this.C_R07_T21.Multiline = true;
+            this.C_R07_T21.Name = "C_R07_T21";
+            this.C_R07_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T21.StylePriority.UseFont = false;
+            this.C_R07_T21.Text = "";
+            this.C_R07_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T21.WordWrap = false;
+            // 
+            // C_R07_T22
+            // 
+            this.C_R07_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T22.BorderWidth = 0.5F;
+            this.C_R07_T22.CanGrow = false;
+            this.C_R07_T22.Dpi = 100F;
+            this.C_R07_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 286F);
+            this.C_R07_T22.Multiline = true;
+            this.C_R07_T22.Name = "C_R07_T22";
+            this.C_R07_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T22.StylePriority.UseFont = false;
+            this.C_R07_T22.Text = "";
+            this.C_R07_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T22.WordWrap = false;
+            // 
+            // C_R07_T23
+            // 
+            this.C_R07_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T23.BorderWidth = 0.5F;
+            this.C_R07_T23.CanGrow = false;
+            this.C_R07_T23.Dpi = 100F;
+            this.C_R07_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 286F);
+            this.C_R07_T23.Multiline = true;
+            this.C_R07_T23.Name = "C_R07_T23";
+            this.C_R07_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T23.StylePriority.UseFont = false;
+            this.C_R07_T23.Text = "";
+            this.C_R07_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T23.WordWrap = false;
+            // 
+            // C_R07_T24
+            // 
+            this.C_R07_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R07_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R07_T24.BorderWidth = 0.5F;
+            this.C_R07_T24.CanGrow = false;
+            this.C_R07_T24.Dpi = 100F;
+            this.C_R07_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R07_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 286F);
+            this.C_R07_T24.Multiline = true;
+            this.C_R07_T24.Name = "C_R07_T24";
+            this.C_R07_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R07_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R07_T24.StylePriority.UseFont = false;
+            this.C_R07_T24.Text = "";
+            this.C_R07_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R07_T24.WordWrap = false;
             // 
             // C_R08_PRC
             // 
@@ -4319,12 +6659,12 @@
             this.C_R08_T01.BorderWidth = 0.5F;
             this.C_R08_T01.CanGrow = false;
             this.C_R08_T01.Dpi = 100F;
-            this.C_R08_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R08_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R08_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 308F);
             this.C_R08_T01.Multiline = true;
             this.C_R08_T01.Name = "C_R08_T01";
-            this.C_R08_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T01.StylePriority.UseFont = false;
             this.C_R08_T01.Text = "";
             this.C_R08_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4337,12 +6677,12 @@
             this.C_R08_T02.BorderWidth = 0.5F;
             this.C_R08_T02.CanGrow = false;
             this.C_R08_T02.Dpi = 100F;
-            this.C_R08_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 308F);
+            this.C_R08_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 308F);
             this.C_R08_T02.Multiline = true;
             this.C_R08_T02.Name = "C_R08_T02";
-            this.C_R08_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T02.StylePriority.UseFont = false;
             this.C_R08_T02.Text = "";
             this.C_R08_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4355,12 +6695,12 @@
             this.C_R08_T03.BorderWidth = 0.5F;
             this.C_R08_T03.CanGrow = false;
             this.C_R08_T03.Dpi = 100F;
-            this.C_R08_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 308F);
+            this.C_R08_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 308F);
             this.C_R08_T03.Multiline = true;
             this.C_R08_T03.Name = "C_R08_T03";
-            this.C_R08_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T03.StylePriority.UseFont = false;
             this.C_R08_T03.Text = "";
             this.C_R08_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4373,12 +6713,12 @@
             this.C_R08_T04.BorderWidth = 0.5F;
             this.C_R08_T04.CanGrow = false;
             this.C_R08_T04.Dpi = 100F;
-            this.C_R08_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 308F);
+            this.C_R08_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 308F);
             this.C_R08_T04.Multiline = true;
             this.C_R08_T04.Name = "C_R08_T04";
-            this.C_R08_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T04.StylePriority.UseFont = false;
             this.C_R08_T04.Text = "";
             this.C_R08_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4391,12 +6731,12 @@
             this.C_R08_T05.BorderWidth = 0.5F;
             this.C_R08_T05.CanGrow = false;
             this.C_R08_T05.Dpi = 100F;
-            this.C_R08_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 308F);
+            this.C_R08_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 308F);
             this.C_R08_T05.Multiline = true;
             this.C_R08_T05.Name = "C_R08_T05";
-            this.C_R08_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T05.StylePriority.UseFont = false;
             this.C_R08_T05.Text = "";
             this.C_R08_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4409,12 +6749,12 @@
             this.C_R08_T06.BorderWidth = 0.5F;
             this.C_R08_T06.CanGrow = false;
             this.C_R08_T06.Dpi = 100F;
-            this.C_R08_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 308F);
+            this.C_R08_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 308F);
             this.C_R08_T06.Multiline = true;
             this.C_R08_T06.Name = "C_R08_T06";
-            this.C_R08_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T06.StylePriority.UseFont = false;
             this.C_R08_T06.Text = "";
             this.C_R08_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4427,12 +6767,12 @@
             this.C_R08_T07.BorderWidth = 0.5F;
             this.C_R08_T07.CanGrow = false;
             this.C_R08_T07.Dpi = 100F;
-            this.C_R08_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 308F);
+            this.C_R08_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 308F);
             this.C_R08_T07.Multiline = true;
             this.C_R08_T07.Name = "C_R08_T07";
-            this.C_R08_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T07.StylePriority.UseFont = false;
             this.C_R08_T07.Text = "";
             this.C_R08_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4445,12 +6785,12 @@
             this.C_R08_T08.BorderWidth = 0.5F;
             this.C_R08_T08.CanGrow = false;
             this.C_R08_T08.Dpi = 100F;
-            this.C_R08_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 308F);
+            this.C_R08_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 308F);
             this.C_R08_T08.Multiline = true;
             this.C_R08_T08.Name = "C_R08_T08";
-            this.C_R08_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T08.StylePriority.UseFont = false;
             this.C_R08_T08.Text = "";
             this.C_R08_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4463,12 +6803,12 @@
             this.C_R08_T09.BorderWidth = 0.5F;
             this.C_R08_T09.CanGrow = false;
             this.C_R08_T09.Dpi = 100F;
-            this.C_R08_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 308F);
+            this.C_R08_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 308F);
             this.C_R08_T09.Multiline = true;
             this.C_R08_T09.Name = "C_R08_T09";
-            this.C_R08_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T09.StylePriority.UseFont = false;
             this.C_R08_T09.Text = "";
             this.C_R08_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4481,12 +6821,12 @@
             this.C_R08_T10.BorderWidth = 0.5F;
             this.C_R08_T10.CanGrow = false;
             this.C_R08_T10.Dpi = 100F;
-            this.C_R08_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 308F);
+            this.C_R08_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 308F);
             this.C_R08_T10.Multiline = true;
             this.C_R08_T10.Name = "C_R08_T10";
-            this.C_R08_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T10.StylePriority.UseFont = false;
             this.C_R08_T10.Text = "";
             this.C_R08_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4499,12 +6839,12 @@
             this.C_R08_T11.BorderWidth = 0.5F;
             this.C_R08_T11.CanGrow = false;
             this.C_R08_T11.Dpi = 100F;
-            this.C_R08_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 308F);
+            this.C_R08_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 308F);
             this.C_R08_T11.Multiline = true;
             this.C_R08_T11.Name = "C_R08_T11";
-            this.C_R08_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T11.StylePriority.UseFont = false;
             this.C_R08_T11.Text = "";
             this.C_R08_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4517,16 +6857,232 @@
             this.C_R08_T12.BorderWidth = 0.5F;
             this.C_R08_T12.CanGrow = false;
             this.C_R08_T12.Dpi = 100F;
-            this.C_R08_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R08_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 308F);
+            this.C_R08_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 308F);
             this.C_R08_T12.Multiline = true;
             this.C_R08_T12.Name = "C_R08_T12";
-            this.C_R08_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R08_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R08_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R08_T12.StylePriority.UseFont = false;
             this.C_R08_T12.Text = "";
             this.C_R08_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R08_T12.WordWrap = false;
+            // 
+            // C_R08_T13
+            // 
+            this.C_R08_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T13.BorderWidth = 0.5F;
+            this.C_R08_T13.CanGrow = false;
+            this.C_R08_T13.Dpi = 100F;
+            this.C_R08_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 308F);
+            this.C_R08_T13.Multiline = true;
+            this.C_R08_T13.Name = "C_R08_T13";
+            this.C_R08_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T13.StylePriority.UseFont = false;
+            this.C_R08_T13.Text = "";
+            this.C_R08_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T13.WordWrap = false;
+            // 
+            // C_R08_T14
+            // 
+            this.C_R08_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T14.BorderWidth = 0.5F;
+            this.C_R08_T14.CanGrow = false;
+            this.C_R08_T14.Dpi = 100F;
+            this.C_R08_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 308F);
+            this.C_R08_T14.Multiline = true;
+            this.C_R08_T14.Name = "C_R08_T14";
+            this.C_R08_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T14.StylePriority.UseFont = false;
+            this.C_R08_T14.Text = "";
+            this.C_R08_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T14.WordWrap = false;
+            // 
+            // C_R08_T15
+            // 
+            this.C_R08_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T15.BorderWidth = 0.5F;
+            this.C_R08_T15.CanGrow = false;
+            this.C_R08_T15.Dpi = 100F;
+            this.C_R08_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 308F);
+            this.C_R08_T15.Multiline = true;
+            this.C_R08_T15.Name = "C_R08_T15";
+            this.C_R08_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T15.StylePriority.UseFont = false;
+            this.C_R08_T15.Text = "";
+            this.C_R08_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T15.WordWrap = false;
+            // 
+            // C_R08_T16
+            // 
+            this.C_R08_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T16.BorderWidth = 0.5F;
+            this.C_R08_T16.CanGrow = false;
+            this.C_R08_T16.Dpi = 100F;
+            this.C_R08_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 308F);
+            this.C_R08_T16.Multiline = true;
+            this.C_R08_T16.Name = "C_R08_T16";
+            this.C_R08_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T16.StylePriority.UseFont = false;
+            this.C_R08_T16.Text = "";
+            this.C_R08_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T16.WordWrap = false;
+            // 
+            // C_R08_T17
+            // 
+            this.C_R08_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T17.BorderWidth = 0.5F;
+            this.C_R08_T17.CanGrow = false;
+            this.C_R08_T17.Dpi = 100F;
+            this.C_R08_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 308F);
+            this.C_R08_T17.Multiline = true;
+            this.C_R08_T17.Name = "C_R08_T17";
+            this.C_R08_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T17.StylePriority.UseFont = false;
+            this.C_R08_T17.Text = "";
+            this.C_R08_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T17.WordWrap = false;
+            // 
+            // C_R08_T18
+            // 
+            this.C_R08_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T18.BorderWidth = 0.5F;
+            this.C_R08_T18.CanGrow = false;
+            this.C_R08_T18.Dpi = 100F;
+            this.C_R08_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 308F);
+            this.C_R08_T18.Multiline = true;
+            this.C_R08_T18.Name = "C_R08_T18";
+            this.C_R08_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T18.StylePriority.UseFont = false;
+            this.C_R08_T18.Text = "";
+            this.C_R08_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T18.WordWrap = false;
+            // 
+            // C_R08_T19
+            // 
+            this.C_R08_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T19.BorderWidth = 0.5F;
+            this.C_R08_T19.CanGrow = false;
+            this.C_R08_T19.Dpi = 100F;
+            this.C_R08_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 308F);
+            this.C_R08_T19.Multiline = true;
+            this.C_R08_T19.Name = "C_R08_T19";
+            this.C_R08_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T19.StylePriority.UseFont = false;
+            this.C_R08_T19.Text = "";
+            this.C_R08_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T19.WordWrap = false;
+            // 
+            // C_R08_T20
+            // 
+            this.C_R08_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T20.BorderWidth = 0.5F;
+            this.C_R08_T20.CanGrow = false;
+            this.C_R08_T20.Dpi = 100F;
+            this.C_R08_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 308F);
+            this.C_R08_T20.Multiline = true;
+            this.C_R08_T20.Name = "C_R08_T20";
+            this.C_R08_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T20.StylePriority.UseFont = false;
+            this.C_R08_T20.Text = "";
+            this.C_R08_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T20.WordWrap = false;
+            // 
+            // C_R08_T21
+            // 
+            this.C_R08_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T21.BorderWidth = 0.5F;
+            this.C_R08_T21.CanGrow = false;
+            this.C_R08_T21.Dpi = 100F;
+            this.C_R08_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 308F);
+            this.C_R08_T21.Multiline = true;
+            this.C_R08_T21.Name = "C_R08_T21";
+            this.C_R08_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T21.StylePriority.UseFont = false;
+            this.C_R08_T21.Text = "";
+            this.C_R08_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T21.WordWrap = false;
+            // 
+            // C_R08_T22
+            // 
+            this.C_R08_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T22.BorderWidth = 0.5F;
+            this.C_R08_T22.CanGrow = false;
+            this.C_R08_T22.Dpi = 100F;
+            this.C_R08_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 308F);
+            this.C_R08_T22.Multiline = true;
+            this.C_R08_T22.Name = "C_R08_T22";
+            this.C_R08_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T22.StylePriority.UseFont = false;
+            this.C_R08_T22.Text = "";
+            this.C_R08_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T22.WordWrap = false;
+            // 
+            // C_R08_T23
+            // 
+            this.C_R08_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T23.BorderWidth = 0.5F;
+            this.C_R08_T23.CanGrow = false;
+            this.C_R08_T23.Dpi = 100F;
+            this.C_R08_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 308F);
+            this.C_R08_T23.Multiline = true;
+            this.C_R08_T23.Name = "C_R08_T23";
+            this.C_R08_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T23.StylePriority.UseFont = false;
+            this.C_R08_T23.Text = "";
+            this.C_R08_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T23.WordWrap = false;
+            // 
+            // C_R08_T24
+            // 
+            this.C_R08_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R08_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R08_T24.BorderWidth = 0.5F;
+            this.C_R08_T24.CanGrow = false;
+            this.C_R08_T24.Dpi = 100F;
+            this.C_R08_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R08_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 308F);
+            this.C_R08_T24.Multiline = true;
+            this.C_R08_T24.Name = "C_R08_T24";
+            this.C_R08_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R08_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R08_T24.StylePriority.UseFont = false;
+            this.C_R08_T24.Text = "";
+            this.C_R08_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R08_T24.WordWrap = false;
             // 
             // C_R09_PRC
             // 
@@ -4661,12 +7217,12 @@
             this.C_R09_T01.BorderWidth = 0.5F;
             this.C_R09_T01.CanGrow = false;
             this.C_R09_T01.Dpi = 100F;
-            this.C_R09_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R09_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R09_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 330F);
             this.C_R09_T01.Multiline = true;
             this.C_R09_T01.Name = "C_R09_T01";
-            this.C_R09_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T01.StylePriority.UseFont = false;
             this.C_R09_T01.Text = "";
             this.C_R09_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4679,12 +7235,12 @@
             this.C_R09_T02.BorderWidth = 0.5F;
             this.C_R09_T02.CanGrow = false;
             this.C_R09_T02.Dpi = 100F;
-            this.C_R09_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 330F);
+            this.C_R09_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 330F);
             this.C_R09_T02.Multiline = true;
             this.C_R09_T02.Name = "C_R09_T02";
-            this.C_R09_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T02.StylePriority.UseFont = false;
             this.C_R09_T02.Text = "";
             this.C_R09_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4697,12 +7253,12 @@
             this.C_R09_T03.BorderWidth = 0.5F;
             this.C_R09_T03.CanGrow = false;
             this.C_R09_T03.Dpi = 100F;
-            this.C_R09_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 330F);
+            this.C_R09_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 330F);
             this.C_R09_T03.Multiline = true;
             this.C_R09_T03.Name = "C_R09_T03";
-            this.C_R09_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T03.StylePriority.UseFont = false;
             this.C_R09_T03.Text = "";
             this.C_R09_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4715,12 +7271,12 @@
             this.C_R09_T04.BorderWidth = 0.5F;
             this.C_R09_T04.CanGrow = false;
             this.C_R09_T04.Dpi = 100F;
-            this.C_R09_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 330F);
+            this.C_R09_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 330F);
             this.C_R09_T04.Multiline = true;
             this.C_R09_T04.Name = "C_R09_T04";
-            this.C_R09_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T04.StylePriority.UseFont = false;
             this.C_R09_T04.Text = "";
             this.C_R09_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4733,12 +7289,12 @@
             this.C_R09_T05.BorderWidth = 0.5F;
             this.C_R09_T05.CanGrow = false;
             this.C_R09_T05.Dpi = 100F;
-            this.C_R09_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 330F);
+            this.C_R09_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 330F);
             this.C_R09_T05.Multiline = true;
             this.C_R09_T05.Name = "C_R09_T05";
-            this.C_R09_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T05.StylePriority.UseFont = false;
             this.C_R09_T05.Text = "";
             this.C_R09_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4751,12 +7307,12 @@
             this.C_R09_T06.BorderWidth = 0.5F;
             this.C_R09_T06.CanGrow = false;
             this.C_R09_T06.Dpi = 100F;
-            this.C_R09_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 330F);
+            this.C_R09_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 330F);
             this.C_R09_T06.Multiline = true;
             this.C_R09_T06.Name = "C_R09_T06";
-            this.C_R09_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T06.StylePriority.UseFont = false;
             this.C_R09_T06.Text = "";
             this.C_R09_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4769,12 +7325,12 @@
             this.C_R09_T07.BorderWidth = 0.5F;
             this.C_R09_T07.CanGrow = false;
             this.C_R09_T07.Dpi = 100F;
-            this.C_R09_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 330F);
+            this.C_R09_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 330F);
             this.C_R09_T07.Multiline = true;
             this.C_R09_T07.Name = "C_R09_T07";
-            this.C_R09_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T07.StylePriority.UseFont = false;
             this.C_R09_T07.Text = "";
             this.C_R09_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4787,12 +7343,12 @@
             this.C_R09_T08.BorderWidth = 0.5F;
             this.C_R09_T08.CanGrow = false;
             this.C_R09_T08.Dpi = 100F;
-            this.C_R09_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 330F);
+            this.C_R09_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 330F);
             this.C_R09_T08.Multiline = true;
             this.C_R09_T08.Name = "C_R09_T08";
-            this.C_R09_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T08.StylePriority.UseFont = false;
             this.C_R09_T08.Text = "";
             this.C_R09_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4805,12 +7361,12 @@
             this.C_R09_T09.BorderWidth = 0.5F;
             this.C_R09_T09.CanGrow = false;
             this.C_R09_T09.Dpi = 100F;
-            this.C_R09_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 330F);
+            this.C_R09_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 330F);
             this.C_R09_T09.Multiline = true;
             this.C_R09_T09.Name = "C_R09_T09";
-            this.C_R09_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T09.StylePriority.UseFont = false;
             this.C_R09_T09.Text = "";
             this.C_R09_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4823,12 +7379,12 @@
             this.C_R09_T10.BorderWidth = 0.5F;
             this.C_R09_T10.CanGrow = false;
             this.C_R09_T10.Dpi = 100F;
-            this.C_R09_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 330F);
+            this.C_R09_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 330F);
             this.C_R09_T10.Multiline = true;
             this.C_R09_T10.Name = "C_R09_T10";
-            this.C_R09_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T10.StylePriority.UseFont = false;
             this.C_R09_T10.Text = "";
             this.C_R09_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4841,12 +7397,12 @@
             this.C_R09_T11.BorderWidth = 0.5F;
             this.C_R09_T11.CanGrow = false;
             this.C_R09_T11.Dpi = 100F;
-            this.C_R09_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 330F);
+            this.C_R09_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 330F);
             this.C_R09_T11.Multiline = true;
             this.C_R09_T11.Name = "C_R09_T11";
-            this.C_R09_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T11.StylePriority.UseFont = false;
             this.C_R09_T11.Text = "";
             this.C_R09_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -4859,16 +7415,232 @@
             this.C_R09_T12.BorderWidth = 0.5F;
             this.C_R09_T12.CanGrow = false;
             this.C_R09_T12.Dpi = 100F;
-            this.C_R09_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R09_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 330F);
+            this.C_R09_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 330F);
             this.C_R09_T12.Multiline = true;
             this.C_R09_T12.Name = "C_R09_T12";
-            this.C_R09_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R09_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R09_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R09_T12.StylePriority.UseFont = false;
             this.C_R09_T12.Text = "";
             this.C_R09_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R09_T12.WordWrap = false;
+            // 
+            // C_R09_T13
+            // 
+            this.C_R09_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T13.BorderWidth = 0.5F;
+            this.C_R09_T13.CanGrow = false;
+            this.C_R09_T13.Dpi = 100F;
+            this.C_R09_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 330F);
+            this.C_R09_T13.Multiline = true;
+            this.C_R09_T13.Name = "C_R09_T13";
+            this.C_R09_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T13.StylePriority.UseFont = false;
+            this.C_R09_T13.Text = "";
+            this.C_R09_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T13.WordWrap = false;
+            // 
+            // C_R09_T14
+            // 
+            this.C_R09_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T14.BorderWidth = 0.5F;
+            this.C_R09_T14.CanGrow = false;
+            this.C_R09_T14.Dpi = 100F;
+            this.C_R09_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 330F);
+            this.C_R09_T14.Multiline = true;
+            this.C_R09_T14.Name = "C_R09_T14";
+            this.C_R09_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T14.StylePriority.UseFont = false;
+            this.C_R09_T14.Text = "";
+            this.C_R09_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T14.WordWrap = false;
+            // 
+            // C_R09_T15
+            // 
+            this.C_R09_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T15.BorderWidth = 0.5F;
+            this.C_R09_T15.CanGrow = false;
+            this.C_R09_T15.Dpi = 100F;
+            this.C_R09_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 330F);
+            this.C_R09_T15.Multiline = true;
+            this.C_R09_T15.Name = "C_R09_T15";
+            this.C_R09_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T15.StylePriority.UseFont = false;
+            this.C_R09_T15.Text = "";
+            this.C_R09_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T15.WordWrap = false;
+            // 
+            // C_R09_T16
+            // 
+            this.C_R09_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T16.BorderWidth = 0.5F;
+            this.C_R09_T16.CanGrow = false;
+            this.C_R09_T16.Dpi = 100F;
+            this.C_R09_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 330F);
+            this.C_R09_T16.Multiline = true;
+            this.C_R09_T16.Name = "C_R09_T16";
+            this.C_R09_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T16.StylePriority.UseFont = false;
+            this.C_R09_T16.Text = "";
+            this.C_R09_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T16.WordWrap = false;
+            // 
+            // C_R09_T17
+            // 
+            this.C_R09_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T17.BorderWidth = 0.5F;
+            this.C_R09_T17.CanGrow = false;
+            this.C_R09_T17.Dpi = 100F;
+            this.C_R09_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 330F);
+            this.C_R09_T17.Multiline = true;
+            this.C_R09_T17.Name = "C_R09_T17";
+            this.C_R09_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T17.StylePriority.UseFont = false;
+            this.C_R09_T17.Text = "";
+            this.C_R09_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T17.WordWrap = false;
+            // 
+            // C_R09_T18
+            // 
+            this.C_R09_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T18.BorderWidth = 0.5F;
+            this.C_R09_T18.CanGrow = false;
+            this.C_R09_T18.Dpi = 100F;
+            this.C_R09_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 330F);
+            this.C_R09_T18.Multiline = true;
+            this.C_R09_T18.Name = "C_R09_T18";
+            this.C_R09_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T18.StylePriority.UseFont = false;
+            this.C_R09_T18.Text = "";
+            this.C_R09_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T18.WordWrap = false;
+            // 
+            // C_R09_T19
+            // 
+            this.C_R09_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T19.BorderWidth = 0.5F;
+            this.C_R09_T19.CanGrow = false;
+            this.C_R09_T19.Dpi = 100F;
+            this.C_R09_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 330F);
+            this.C_R09_T19.Multiline = true;
+            this.C_R09_T19.Name = "C_R09_T19";
+            this.C_R09_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T19.StylePriority.UseFont = false;
+            this.C_R09_T19.Text = "";
+            this.C_R09_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T19.WordWrap = false;
+            // 
+            // C_R09_T20
+            // 
+            this.C_R09_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T20.BorderWidth = 0.5F;
+            this.C_R09_T20.CanGrow = false;
+            this.C_R09_T20.Dpi = 100F;
+            this.C_R09_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 330F);
+            this.C_R09_T20.Multiline = true;
+            this.C_R09_T20.Name = "C_R09_T20";
+            this.C_R09_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T20.StylePriority.UseFont = false;
+            this.C_R09_T20.Text = "";
+            this.C_R09_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T20.WordWrap = false;
+            // 
+            // C_R09_T21
+            // 
+            this.C_R09_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T21.BorderWidth = 0.5F;
+            this.C_R09_T21.CanGrow = false;
+            this.C_R09_T21.Dpi = 100F;
+            this.C_R09_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 330F);
+            this.C_R09_T21.Multiline = true;
+            this.C_R09_T21.Name = "C_R09_T21";
+            this.C_R09_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T21.StylePriority.UseFont = false;
+            this.C_R09_T21.Text = "";
+            this.C_R09_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T21.WordWrap = false;
+            // 
+            // C_R09_T22
+            // 
+            this.C_R09_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T22.BorderWidth = 0.5F;
+            this.C_R09_T22.CanGrow = false;
+            this.C_R09_T22.Dpi = 100F;
+            this.C_R09_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 330F);
+            this.C_R09_T22.Multiline = true;
+            this.C_R09_T22.Name = "C_R09_T22";
+            this.C_R09_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T22.StylePriority.UseFont = false;
+            this.C_R09_T22.Text = "";
+            this.C_R09_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T22.WordWrap = false;
+            // 
+            // C_R09_T23
+            // 
+            this.C_R09_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T23.BorderWidth = 0.5F;
+            this.C_R09_T23.CanGrow = false;
+            this.C_R09_T23.Dpi = 100F;
+            this.C_R09_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 330F);
+            this.C_R09_T23.Multiline = true;
+            this.C_R09_T23.Name = "C_R09_T23";
+            this.C_R09_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T23.StylePriority.UseFont = false;
+            this.C_R09_T23.Text = "";
+            this.C_R09_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T23.WordWrap = false;
+            // 
+            // C_R09_T24
+            // 
+            this.C_R09_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R09_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R09_T24.BorderWidth = 0.5F;
+            this.C_R09_T24.CanGrow = false;
+            this.C_R09_T24.Dpi = 100F;
+            this.C_R09_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R09_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 330F);
+            this.C_R09_T24.Multiline = true;
+            this.C_R09_T24.Name = "C_R09_T24";
+            this.C_R09_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R09_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R09_T24.StylePriority.UseFont = false;
+            this.C_R09_T24.Text = "";
+            this.C_R09_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R09_T24.WordWrap = false;
             // 
             // C_R10_PRC
             // 
@@ -5003,12 +7775,12 @@
             this.C_R10_T01.BorderWidth = 0.5F;
             this.C_R10_T01.CanGrow = false;
             this.C_R10_T01.Dpi = 100F;
-            this.C_R10_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R10_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R10_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 352F);
             this.C_R10_T01.Multiline = true;
             this.C_R10_T01.Name = "C_R10_T01";
-            this.C_R10_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T01.StylePriority.UseFont = false;
             this.C_R10_T01.Text = "";
             this.C_R10_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5021,12 +7793,12 @@
             this.C_R10_T02.BorderWidth = 0.5F;
             this.C_R10_T02.CanGrow = false;
             this.C_R10_T02.Dpi = 100F;
-            this.C_R10_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 352F);
+            this.C_R10_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 352F);
             this.C_R10_T02.Multiline = true;
             this.C_R10_T02.Name = "C_R10_T02";
-            this.C_R10_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T02.StylePriority.UseFont = false;
             this.C_R10_T02.Text = "";
             this.C_R10_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5039,12 +7811,12 @@
             this.C_R10_T03.BorderWidth = 0.5F;
             this.C_R10_T03.CanGrow = false;
             this.C_R10_T03.Dpi = 100F;
-            this.C_R10_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 352F);
+            this.C_R10_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 352F);
             this.C_R10_T03.Multiline = true;
             this.C_R10_T03.Name = "C_R10_T03";
-            this.C_R10_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T03.StylePriority.UseFont = false;
             this.C_R10_T03.Text = "";
             this.C_R10_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5057,12 +7829,12 @@
             this.C_R10_T04.BorderWidth = 0.5F;
             this.C_R10_T04.CanGrow = false;
             this.C_R10_T04.Dpi = 100F;
-            this.C_R10_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 352F);
+            this.C_R10_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 352F);
             this.C_R10_T04.Multiline = true;
             this.C_R10_T04.Name = "C_R10_T04";
-            this.C_R10_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T04.StylePriority.UseFont = false;
             this.C_R10_T04.Text = "";
             this.C_R10_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5075,12 +7847,12 @@
             this.C_R10_T05.BorderWidth = 0.5F;
             this.C_R10_T05.CanGrow = false;
             this.C_R10_T05.Dpi = 100F;
-            this.C_R10_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 352F);
+            this.C_R10_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 352F);
             this.C_R10_T05.Multiline = true;
             this.C_R10_T05.Name = "C_R10_T05";
-            this.C_R10_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T05.StylePriority.UseFont = false;
             this.C_R10_T05.Text = "";
             this.C_R10_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5093,12 +7865,12 @@
             this.C_R10_T06.BorderWidth = 0.5F;
             this.C_R10_T06.CanGrow = false;
             this.C_R10_T06.Dpi = 100F;
-            this.C_R10_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 352F);
+            this.C_R10_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 352F);
             this.C_R10_T06.Multiline = true;
             this.C_R10_T06.Name = "C_R10_T06";
-            this.C_R10_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T06.StylePriority.UseFont = false;
             this.C_R10_T06.Text = "";
             this.C_R10_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5111,12 +7883,12 @@
             this.C_R10_T07.BorderWidth = 0.5F;
             this.C_R10_T07.CanGrow = false;
             this.C_R10_T07.Dpi = 100F;
-            this.C_R10_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 352F);
+            this.C_R10_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 352F);
             this.C_R10_T07.Multiline = true;
             this.C_R10_T07.Name = "C_R10_T07";
-            this.C_R10_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T07.StylePriority.UseFont = false;
             this.C_R10_T07.Text = "";
             this.C_R10_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5129,12 +7901,12 @@
             this.C_R10_T08.BorderWidth = 0.5F;
             this.C_R10_T08.CanGrow = false;
             this.C_R10_T08.Dpi = 100F;
-            this.C_R10_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 352F);
+            this.C_R10_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 352F);
             this.C_R10_T08.Multiline = true;
             this.C_R10_T08.Name = "C_R10_T08";
-            this.C_R10_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T08.StylePriority.UseFont = false;
             this.C_R10_T08.Text = "";
             this.C_R10_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5147,12 +7919,12 @@
             this.C_R10_T09.BorderWidth = 0.5F;
             this.C_R10_T09.CanGrow = false;
             this.C_R10_T09.Dpi = 100F;
-            this.C_R10_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 352F);
+            this.C_R10_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 352F);
             this.C_R10_T09.Multiline = true;
             this.C_R10_T09.Name = "C_R10_T09";
-            this.C_R10_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T09.StylePriority.UseFont = false;
             this.C_R10_T09.Text = "";
             this.C_R10_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5165,12 +7937,12 @@
             this.C_R10_T10.BorderWidth = 0.5F;
             this.C_R10_T10.CanGrow = false;
             this.C_R10_T10.Dpi = 100F;
-            this.C_R10_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 352F);
+            this.C_R10_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 352F);
             this.C_R10_T10.Multiline = true;
             this.C_R10_T10.Name = "C_R10_T10";
-            this.C_R10_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T10.StylePriority.UseFont = false;
             this.C_R10_T10.Text = "";
             this.C_R10_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5183,12 +7955,12 @@
             this.C_R10_T11.BorderWidth = 0.5F;
             this.C_R10_T11.CanGrow = false;
             this.C_R10_T11.Dpi = 100F;
-            this.C_R10_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 352F);
+            this.C_R10_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 352F);
             this.C_R10_T11.Multiline = true;
             this.C_R10_T11.Name = "C_R10_T11";
-            this.C_R10_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T11.StylePriority.UseFont = false;
             this.C_R10_T11.Text = "";
             this.C_R10_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5201,16 +7973,232 @@
             this.C_R10_T12.BorderWidth = 0.5F;
             this.C_R10_T12.CanGrow = false;
             this.C_R10_T12.Dpi = 100F;
-            this.C_R10_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R10_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 352F);
+            this.C_R10_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 352F);
             this.C_R10_T12.Multiline = true;
             this.C_R10_T12.Name = "C_R10_T12";
-            this.C_R10_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R10_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R10_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R10_T12.StylePriority.UseFont = false;
             this.C_R10_T12.Text = "";
             this.C_R10_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R10_T12.WordWrap = false;
+            // 
+            // C_R10_T13
+            // 
+            this.C_R10_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T13.BorderWidth = 0.5F;
+            this.C_R10_T13.CanGrow = false;
+            this.C_R10_T13.Dpi = 100F;
+            this.C_R10_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 352F);
+            this.C_R10_T13.Multiline = true;
+            this.C_R10_T13.Name = "C_R10_T13";
+            this.C_R10_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T13.StylePriority.UseFont = false;
+            this.C_R10_T13.Text = "";
+            this.C_R10_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T13.WordWrap = false;
+            // 
+            // C_R10_T14
+            // 
+            this.C_R10_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T14.BorderWidth = 0.5F;
+            this.C_R10_T14.CanGrow = false;
+            this.C_R10_T14.Dpi = 100F;
+            this.C_R10_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 352F);
+            this.C_R10_T14.Multiline = true;
+            this.C_R10_T14.Name = "C_R10_T14";
+            this.C_R10_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T14.StylePriority.UseFont = false;
+            this.C_R10_T14.Text = "";
+            this.C_R10_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T14.WordWrap = false;
+            // 
+            // C_R10_T15
+            // 
+            this.C_R10_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T15.BorderWidth = 0.5F;
+            this.C_R10_T15.CanGrow = false;
+            this.C_R10_T15.Dpi = 100F;
+            this.C_R10_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 352F);
+            this.C_R10_T15.Multiline = true;
+            this.C_R10_T15.Name = "C_R10_T15";
+            this.C_R10_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T15.StylePriority.UseFont = false;
+            this.C_R10_T15.Text = "";
+            this.C_R10_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T15.WordWrap = false;
+            // 
+            // C_R10_T16
+            // 
+            this.C_R10_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T16.BorderWidth = 0.5F;
+            this.C_R10_T16.CanGrow = false;
+            this.C_R10_T16.Dpi = 100F;
+            this.C_R10_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 352F);
+            this.C_R10_T16.Multiline = true;
+            this.C_R10_T16.Name = "C_R10_T16";
+            this.C_R10_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T16.StylePriority.UseFont = false;
+            this.C_R10_T16.Text = "";
+            this.C_R10_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T16.WordWrap = false;
+            // 
+            // C_R10_T17
+            // 
+            this.C_R10_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T17.BorderWidth = 0.5F;
+            this.C_R10_T17.CanGrow = false;
+            this.C_R10_T17.Dpi = 100F;
+            this.C_R10_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 352F);
+            this.C_R10_T17.Multiline = true;
+            this.C_R10_T17.Name = "C_R10_T17";
+            this.C_R10_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T17.StylePriority.UseFont = false;
+            this.C_R10_T17.Text = "";
+            this.C_R10_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T17.WordWrap = false;
+            // 
+            // C_R10_T18
+            // 
+            this.C_R10_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T18.BorderWidth = 0.5F;
+            this.C_R10_T18.CanGrow = false;
+            this.C_R10_T18.Dpi = 100F;
+            this.C_R10_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 352F);
+            this.C_R10_T18.Multiline = true;
+            this.C_R10_T18.Name = "C_R10_T18";
+            this.C_R10_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T18.StylePriority.UseFont = false;
+            this.C_R10_T18.Text = "";
+            this.C_R10_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T18.WordWrap = false;
+            // 
+            // C_R10_T19
+            // 
+            this.C_R10_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T19.BorderWidth = 0.5F;
+            this.C_R10_T19.CanGrow = false;
+            this.C_R10_T19.Dpi = 100F;
+            this.C_R10_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 352F);
+            this.C_R10_T19.Multiline = true;
+            this.C_R10_T19.Name = "C_R10_T19";
+            this.C_R10_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T19.StylePriority.UseFont = false;
+            this.C_R10_T19.Text = "";
+            this.C_R10_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T19.WordWrap = false;
+            // 
+            // C_R10_T20
+            // 
+            this.C_R10_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T20.BorderWidth = 0.5F;
+            this.C_R10_T20.CanGrow = false;
+            this.C_R10_T20.Dpi = 100F;
+            this.C_R10_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 352F);
+            this.C_R10_T20.Multiline = true;
+            this.C_R10_T20.Name = "C_R10_T20";
+            this.C_R10_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T20.StylePriority.UseFont = false;
+            this.C_R10_T20.Text = "";
+            this.C_R10_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T20.WordWrap = false;
+            // 
+            // C_R10_T21
+            // 
+            this.C_R10_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T21.BorderWidth = 0.5F;
+            this.C_R10_T21.CanGrow = false;
+            this.C_R10_T21.Dpi = 100F;
+            this.C_R10_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 352F);
+            this.C_R10_T21.Multiline = true;
+            this.C_R10_T21.Name = "C_R10_T21";
+            this.C_R10_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T21.StylePriority.UseFont = false;
+            this.C_R10_T21.Text = "";
+            this.C_R10_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T21.WordWrap = false;
+            // 
+            // C_R10_T22
+            // 
+            this.C_R10_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T22.BorderWidth = 0.5F;
+            this.C_R10_T22.CanGrow = false;
+            this.C_R10_T22.Dpi = 100F;
+            this.C_R10_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 352F);
+            this.C_R10_T22.Multiline = true;
+            this.C_R10_T22.Name = "C_R10_T22";
+            this.C_R10_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T22.StylePriority.UseFont = false;
+            this.C_R10_T22.Text = "";
+            this.C_R10_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T22.WordWrap = false;
+            // 
+            // C_R10_T23
+            // 
+            this.C_R10_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T23.BorderWidth = 0.5F;
+            this.C_R10_T23.CanGrow = false;
+            this.C_R10_T23.Dpi = 100F;
+            this.C_R10_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 352F);
+            this.C_R10_T23.Multiline = true;
+            this.C_R10_T23.Name = "C_R10_T23";
+            this.C_R10_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T23.StylePriority.UseFont = false;
+            this.C_R10_T23.Text = "";
+            this.C_R10_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T23.WordWrap = false;
+            // 
+            // C_R10_T24
+            // 
+            this.C_R10_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R10_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R10_T24.BorderWidth = 0.5F;
+            this.C_R10_T24.CanGrow = false;
+            this.C_R10_T24.Dpi = 100F;
+            this.C_R10_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R10_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 352F);
+            this.C_R10_T24.Multiline = true;
+            this.C_R10_T24.Name = "C_R10_T24";
+            this.C_R10_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R10_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R10_T24.StylePriority.UseFont = false;
+            this.C_R10_T24.Text = "";
+            this.C_R10_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R10_T24.WordWrap = false;
             // 
             // C_R11_PRC
             // 
@@ -5345,12 +8333,12 @@
             this.C_R11_T01.BorderWidth = 0.5F;
             this.C_R11_T01.CanGrow = false;
             this.C_R11_T01.Dpi = 100F;
-            this.C_R11_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R11_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R11_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 374F);
             this.C_R11_T01.Multiline = true;
             this.C_R11_T01.Name = "C_R11_T01";
-            this.C_R11_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T01.StylePriority.UseFont = false;
             this.C_R11_T01.Text = "";
             this.C_R11_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5363,12 +8351,12 @@
             this.C_R11_T02.BorderWidth = 0.5F;
             this.C_R11_T02.CanGrow = false;
             this.C_R11_T02.Dpi = 100F;
-            this.C_R11_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 374F);
+            this.C_R11_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 374F);
             this.C_R11_T02.Multiline = true;
             this.C_R11_T02.Name = "C_R11_T02";
-            this.C_R11_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T02.StylePriority.UseFont = false;
             this.C_R11_T02.Text = "";
             this.C_R11_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5381,12 +8369,12 @@
             this.C_R11_T03.BorderWidth = 0.5F;
             this.C_R11_T03.CanGrow = false;
             this.C_R11_T03.Dpi = 100F;
-            this.C_R11_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 374F);
+            this.C_R11_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 374F);
             this.C_R11_T03.Multiline = true;
             this.C_R11_T03.Name = "C_R11_T03";
-            this.C_R11_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T03.StylePriority.UseFont = false;
             this.C_R11_T03.Text = "";
             this.C_R11_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5399,12 +8387,12 @@
             this.C_R11_T04.BorderWidth = 0.5F;
             this.C_R11_T04.CanGrow = false;
             this.C_R11_T04.Dpi = 100F;
-            this.C_R11_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 374F);
+            this.C_R11_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 374F);
             this.C_R11_T04.Multiline = true;
             this.C_R11_T04.Name = "C_R11_T04";
-            this.C_R11_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T04.StylePriority.UseFont = false;
             this.C_R11_T04.Text = "";
             this.C_R11_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5417,12 +8405,12 @@
             this.C_R11_T05.BorderWidth = 0.5F;
             this.C_R11_T05.CanGrow = false;
             this.C_R11_T05.Dpi = 100F;
-            this.C_R11_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 374F);
+            this.C_R11_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 374F);
             this.C_R11_T05.Multiline = true;
             this.C_R11_T05.Name = "C_R11_T05";
-            this.C_R11_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T05.StylePriority.UseFont = false;
             this.C_R11_T05.Text = "";
             this.C_R11_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5435,12 +8423,12 @@
             this.C_R11_T06.BorderWidth = 0.5F;
             this.C_R11_T06.CanGrow = false;
             this.C_R11_T06.Dpi = 100F;
-            this.C_R11_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 374F);
+            this.C_R11_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 374F);
             this.C_R11_T06.Multiline = true;
             this.C_R11_T06.Name = "C_R11_T06";
-            this.C_R11_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T06.StylePriority.UseFont = false;
             this.C_R11_T06.Text = "";
             this.C_R11_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5453,12 +8441,12 @@
             this.C_R11_T07.BorderWidth = 0.5F;
             this.C_R11_T07.CanGrow = false;
             this.C_R11_T07.Dpi = 100F;
-            this.C_R11_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 374F);
+            this.C_R11_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 374F);
             this.C_R11_T07.Multiline = true;
             this.C_R11_T07.Name = "C_R11_T07";
-            this.C_R11_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T07.StylePriority.UseFont = false;
             this.C_R11_T07.Text = "";
             this.C_R11_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5471,12 +8459,12 @@
             this.C_R11_T08.BorderWidth = 0.5F;
             this.C_R11_T08.CanGrow = false;
             this.C_R11_T08.Dpi = 100F;
-            this.C_R11_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 374F);
+            this.C_R11_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 374F);
             this.C_R11_T08.Multiline = true;
             this.C_R11_T08.Name = "C_R11_T08";
-            this.C_R11_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T08.StylePriority.UseFont = false;
             this.C_R11_T08.Text = "";
             this.C_R11_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5489,12 +8477,12 @@
             this.C_R11_T09.BorderWidth = 0.5F;
             this.C_R11_T09.CanGrow = false;
             this.C_R11_T09.Dpi = 100F;
-            this.C_R11_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 374F);
+            this.C_R11_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 374F);
             this.C_R11_T09.Multiline = true;
             this.C_R11_T09.Name = "C_R11_T09";
-            this.C_R11_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T09.StylePriority.UseFont = false;
             this.C_R11_T09.Text = "";
             this.C_R11_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5507,12 +8495,12 @@
             this.C_R11_T10.BorderWidth = 0.5F;
             this.C_R11_T10.CanGrow = false;
             this.C_R11_T10.Dpi = 100F;
-            this.C_R11_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 374F);
+            this.C_R11_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 374F);
             this.C_R11_T10.Multiline = true;
             this.C_R11_T10.Name = "C_R11_T10";
-            this.C_R11_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T10.StylePriority.UseFont = false;
             this.C_R11_T10.Text = "";
             this.C_R11_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5525,12 +8513,12 @@
             this.C_R11_T11.BorderWidth = 0.5F;
             this.C_R11_T11.CanGrow = false;
             this.C_R11_T11.Dpi = 100F;
-            this.C_R11_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 374F);
+            this.C_R11_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 374F);
             this.C_R11_T11.Multiline = true;
             this.C_R11_T11.Name = "C_R11_T11";
-            this.C_R11_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T11.StylePriority.UseFont = false;
             this.C_R11_T11.Text = "";
             this.C_R11_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5543,16 +8531,232 @@
             this.C_R11_T12.BorderWidth = 0.5F;
             this.C_R11_T12.CanGrow = false;
             this.C_R11_T12.Dpi = 100F;
-            this.C_R11_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R11_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 374F);
+            this.C_R11_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 374F);
             this.C_R11_T12.Multiline = true;
             this.C_R11_T12.Name = "C_R11_T12";
-            this.C_R11_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R11_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R11_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R11_T12.StylePriority.UseFont = false;
             this.C_R11_T12.Text = "";
             this.C_R11_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R11_T12.WordWrap = false;
+            // 
+            // C_R11_T13
+            // 
+            this.C_R11_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T13.BorderWidth = 0.5F;
+            this.C_R11_T13.CanGrow = false;
+            this.C_R11_T13.Dpi = 100F;
+            this.C_R11_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 374F);
+            this.C_R11_T13.Multiline = true;
+            this.C_R11_T13.Name = "C_R11_T13";
+            this.C_R11_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T13.StylePriority.UseFont = false;
+            this.C_R11_T13.Text = "";
+            this.C_R11_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T13.WordWrap = false;
+            // 
+            // C_R11_T14
+            // 
+            this.C_R11_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T14.BorderWidth = 0.5F;
+            this.C_R11_T14.CanGrow = false;
+            this.C_R11_T14.Dpi = 100F;
+            this.C_R11_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 374F);
+            this.C_R11_T14.Multiline = true;
+            this.C_R11_T14.Name = "C_R11_T14";
+            this.C_R11_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T14.StylePriority.UseFont = false;
+            this.C_R11_T14.Text = "";
+            this.C_R11_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T14.WordWrap = false;
+            // 
+            // C_R11_T15
+            // 
+            this.C_R11_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T15.BorderWidth = 0.5F;
+            this.C_R11_T15.CanGrow = false;
+            this.C_R11_T15.Dpi = 100F;
+            this.C_R11_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 374F);
+            this.C_R11_T15.Multiline = true;
+            this.C_R11_T15.Name = "C_R11_T15";
+            this.C_R11_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T15.StylePriority.UseFont = false;
+            this.C_R11_T15.Text = "";
+            this.C_R11_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T15.WordWrap = false;
+            // 
+            // C_R11_T16
+            // 
+            this.C_R11_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T16.BorderWidth = 0.5F;
+            this.C_R11_T16.CanGrow = false;
+            this.C_R11_T16.Dpi = 100F;
+            this.C_R11_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 374F);
+            this.C_R11_T16.Multiline = true;
+            this.C_R11_T16.Name = "C_R11_T16";
+            this.C_R11_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T16.StylePriority.UseFont = false;
+            this.C_R11_T16.Text = "";
+            this.C_R11_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T16.WordWrap = false;
+            // 
+            // C_R11_T17
+            // 
+            this.C_R11_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T17.BorderWidth = 0.5F;
+            this.C_R11_T17.CanGrow = false;
+            this.C_R11_T17.Dpi = 100F;
+            this.C_R11_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 374F);
+            this.C_R11_T17.Multiline = true;
+            this.C_R11_T17.Name = "C_R11_T17";
+            this.C_R11_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T17.StylePriority.UseFont = false;
+            this.C_R11_T17.Text = "";
+            this.C_R11_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T17.WordWrap = false;
+            // 
+            // C_R11_T18
+            // 
+            this.C_R11_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T18.BorderWidth = 0.5F;
+            this.C_R11_T18.CanGrow = false;
+            this.C_R11_T18.Dpi = 100F;
+            this.C_R11_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 374F);
+            this.C_R11_T18.Multiline = true;
+            this.C_R11_T18.Name = "C_R11_T18";
+            this.C_R11_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T18.StylePriority.UseFont = false;
+            this.C_R11_T18.Text = "";
+            this.C_R11_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T18.WordWrap = false;
+            // 
+            // C_R11_T19
+            // 
+            this.C_R11_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T19.BorderWidth = 0.5F;
+            this.C_R11_T19.CanGrow = false;
+            this.C_R11_T19.Dpi = 100F;
+            this.C_R11_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 374F);
+            this.C_R11_T19.Multiline = true;
+            this.C_R11_T19.Name = "C_R11_T19";
+            this.C_R11_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T19.StylePriority.UseFont = false;
+            this.C_R11_T19.Text = "";
+            this.C_R11_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T19.WordWrap = false;
+            // 
+            // C_R11_T20
+            // 
+            this.C_R11_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T20.BorderWidth = 0.5F;
+            this.C_R11_T20.CanGrow = false;
+            this.C_R11_T20.Dpi = 100F;
+            this.C_R11_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 374F);
+            this.C_R11_T20.Multiline = true;
+            this.C_R11_T20.Name = "C_R11_T20";
+            this.C_R11_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T20.StylePriority.UseFont = false;
+            this.C_R11_T20.Text = "";
+            this.C_R11_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T20.WordWrap = false;
+            // 
+            // C_R11_T21
+            // 
+            this.C_R11_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T21.BorderWidth = 0.5F;
+            this.C_R11_T21.CanGrow = false;
+            this.C_R11_T21.Dpi = 100F;
+            this.C_R11_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 374F);
+            this.C_R11_T21.Multiline = true;
+            this.C_R11_T21.Name = "C_R11_T21";
+            this.C_R11_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T21.StylePriority.UseFont = false;
+            this.C_R11_T21.Text = "";
+            this.C_R11_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T21.WordWrap = false;
+            // 
+            // C_R11_T22
+            // 
+            this.C_R11_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T22.BorderWidth = 0.5F;
+            this.C_R11_T22.CanGrow = false;
+            this.C_R11_T22.Dpi = 100F;
+            this.C_R11_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 374F);
+            this.C_R11_T22.Multiline = true;
+            this.C_R11_T22.Name = "C_R11_T22";
+            this.C_R11_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T22.StylePriority.UseFont = false;
+            this.C_R11_T22.Text = "";
+            this.C_R11_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T22.WordWrap = false;
+            // 
+            // C_R11_T23
+            // 
+            this.C_R11_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T23.BorderWidth = 0.5F;
+            this.C_R11_T23.CanGrow = false;
+            this.C_R11_T23.Dpi = 100F;
+            this.C_R11_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 374F);
+            this.C_R11_T23.Multiline = true;
+            this.C_R11_T23.Name = "C_R11_T23";
+            this.C_R11_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T23.StylePriority.UseFont = false;
+            this.C_R11_T23.Text = "";
+            this.C_R11_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T23.WordWrap = false;
+            // 
+            // C_R11_T24
+            // 
+            this.C_R11_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R11_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R11_T24.BorderWidth = 0.5F;
+            this.C_R11_T24.CanGrow = false;
+            this.C_R11_T24.Dpi = 100F;
+            this.C_R11_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R11_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 374F);
+            this.C_R11_T24.Multiline = true;
+            this.C_R11_T24.Name = "C_R11_T24";
+            this.C_R11_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R11_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R11_T24.StylePriority.UseFont = false;
+            this.C_R11_T24.Text = "";
+            this.C_R11_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R11_T24.WordWrap = false;
             // 
             // C_R12_PRC
             // 
@@ -5687,12 +8891,12 @@
             this.C_R12_T01.BorderWidth = 0.5F;
             this.C_R12_T01.CanGrow = false;
             this.C_R12_T01.Dpi = 100F;
-            this.C_R12_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R12_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R12_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 396F);
             this.C_R12_T01.Multiline = true;
             this.C_R12_T01.Name = "C_R12_T01";
-            this.C_R12_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T01.StylePriority.UseFont = false;
             this.C_R12_T01.Text = "";
             this.C_R12_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5705,12 +8909,12 @@
             this.C_R12_T02.BorderWidth = 0.5F;
             this.C_R12_T02.CanGrow = false;
             this.C_R12_T02.Dpi = 100F;
-            this.C_R12_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 396F);
+            this.C_R12_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 396F);
             this.C_R12_T02.Multiline = true;
             this.C_R12_T02.Name = "C_R12_T02";
-            this.C_R12_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T02.StylePriority.UseFont = false;
             this.C_R12_T02.Text = "";
             this.C_R12_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5723,12 +8927,12 @@
             this.C_R12_T03.BorderWidth = 0.5F;
             this.C_R12_T03.CanGrow = false;
             this.C_R12_T03.Dpi = 100F;
-            this.C_R12_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 396F);
+            this.C_R12_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 396F);
             this.C_R12_T03.Multiline = true;
             this.C_R12_T03.Name = "C_R12_T03";
-            this.C_R12_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T03.StylePriority.UseFont = false;
             this.C_R12_T03.Text = "";
             this.C_R12_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5741,12 +8945,12 @@
             this.C_R12_T04.BorderWidth = 0.5F;
             this.C_R12_T04.CanGrow = false;
             this.C_R12_T04.Dpi = 100F;
-            this.C_R12_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 396F);
+            this.C_R12_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 396F);
             this.C_R12_T04.Multiline = true;
             this.C_R12_T04.Name = "C_R12_T04";
-            this.C_R12_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T04.StylePriority.UseFont = false;
             this.C_R12_T04.Text = "";
             this.C_R12_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5759,12 +8963,12 @@
             this.C_R12_T05.BorderWidth = 0.5F;
             this.C_R12_T05.CanGrow = false;
             this.C_R12_T05.Dpi = 100F;
-            this.C_R12_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 396F);
+            this.C_R12_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 396F);
             this.C_R12_T05.Multiline = true;
             this.C_R12_T05.Name = "C_R12_T05";
-            this.C_R12_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T05.StylePriority.UseFont = false;
             this.C_R12_T05.Text = "";
             this.C_R12_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5777,12 +8981,12 @@
             this.C_R12_T06.BorderWidth = 0.5F;
             this.C_R12_T06.CanGrow = false;
             this.C_R12_T06.Dpi = 100F;
-            this.C_R12_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 396F);
+            this.C_R12_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 396F);
             this.C_R12_T06.Multiline = true;
             this.C_R12_T06.Name = "C_R12_T06";
-            this.C_R12_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T06.StylePriority.UseFont = false;
             this.C_R12_T06.Text = "";
             this.C_R12_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5795,12 +8999,12 @@
             this.C_R12_T07.BorderWidth = 0.5F;
             this.C_R12_T07.CanGrow = false;
             this.C_R12_T07.Dpi = 100F;
-            this.C_R12_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 396F);
+            this.C_R12_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 396F);
             this.C_R12_T07.Multiline = true;
             this.C_R12_T07.Name = "C_R12_T07";
-            this.C_R12_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T07.StylePriority.UseFont = false;
             this.C_R12_T07.Text = "";
             this.C_R12_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5813,12 +9017,12 @@
             this.C_R12_T08.BorderWidth = 0.5F;
             this.C_R12_T08.CanGrow = false;
             this.C_R12_T08.Dpi = 100F;
-            this.C_R12_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 396F);
+            this.C_R12_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 396F);
             this.C_R12_T08.Multiline = true;
             this.C_R12_T08.Name = "C_R12_T08";
-            this.C_R12_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T08.StylePriority.UseFont = false;
             this.C_R12_T08.Text = "";
             this.C_R12_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5831,12 +9035,12 @@
             this.C_R12_T09.BorderWidth = 0.5F;
             this.C_R12_T09.CanGrow = false;
             this.C_R12_T09.Dpi = 100F;
-            this.C_R12_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 396F);
+            this.C_R12_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 396F);
             this.C_R12_T09.Multiline = true;
             this.C_R12_T09.Name = "C_R12_T09";
-            this.C_R12_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T09.StylePriority.UseFont = false;
             this.C_R12_T09.Text = "";
             this.C_R12_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5849,12 +9053,12 @@
             this.C_R12_T10.BorderWidth = 0.5F;
             this.C_R12_T10.CanGrow = false;
             this.C_R12_T10.Dpi = 100F;
-            this.C_R12_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 396F);
+            this.C_R12_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 396F);
             this.C_R12_T10.Multiline = true;
             this.C_R12_T10.Name = "C_R12_T10";
-            this.C_R12_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T10.StylePriority.UseFont = false;
             this.C_R12_T10.Text = "";
             this.C_R12_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5867,12 +9071,12 @@
             this.C_R12_T11.BorderWidth = 0.5F;
             this.C_R12_T11.CanGrow = false;
             this.C_R12_T11.Dpi = 100F;
-            this.C_R12_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 396F);
+            this.C_R12_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 396F);
             this.C_R12_T11.Multiline = true;
             this.C_R12_T11.Name = "C_R12_T11";
-            this.C_R12_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T11.StylePriority.UseFont = false;
             this.C_R12_T11.Text = "";
             this.C_R12_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -5885,16 +9089,232 @@
             this.C_R12_T12.BorderWidth = 0.5F;
             this.C_R12_T12.CanGrow = false;
             this.C_R12_T12.Dpi = 100F;
-            this.C_R12_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R12_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 396F);
+            this.C_R12_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 396F);
             this.C_R12_T12.Multiline = true;
             this.C_R12_T12.Name = "C_R12_T12";
-            this.C_R12_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R12_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R12_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R12_T12.StylePriority.UseFont = false;
             this.C_R12_T12.Text = "";
             this.C_R12_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R12_T12.WordWrap = false;
+            // 
+            // C_R12_T13
+            // 
+            this.C_R12_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T13.BorderWidth = 0.5F;
+            this.C_R12_T13.CanGrow = false;
+            this.C_R12_T13.Dpi = 100F;
+            this.C_R12_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 396F);
+            this.C_R12_T13.Multiline = true;
+            this.C_R12_T13.Name = "C_R12_T13";
+            this.C_R12_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T13.StylePriority.UseFont = false;
+            this.C_R12_T13.Text = "";
+            this.C_R12_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T13.WordWrap = false;
+            // 
+            // C_R12_T14
+            // 
+            this.C_R12_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T14.BorderWidth = 0.5F;
+            this.C_R12_T14.CanGrow = false;
+            this.C_R12_T14.Dpi = 100F;
+            this.C_R12_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 396F);
+            this.C_R12_T14.Multiline = true;
+            this.C_R12_T14.Name = "C_R12_T14";
+            this.C_R12_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T14.StylePriority.UseFont = false;
+            this.C_R12_T14.Text = "";
+            this.C_R12_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T14.WordWrap = false;
+            // 
+            // C_R12_T15
+            // 
+            this.C_R12_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T15.BorderWidth = 0.5F;
+            this.C_R12_T15.CanGrow = false;
+            this.C_R12_T15.Dpi = 100F;
+            this.C_R12_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 396F);
+            this.C_R12_T15.Multiline = true;
+            this.C_R12_T15.Name = "C_R12_T15";
+            this.C_R12_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T15.StylePriority.UseFont = false;
+            this.C_R12_T15.Text = "";
+            this.C_R12_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T15.WordWrap = false;
+            // 
+            // C_R12_T16
+            // 
+            this.C_R12_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T16.BorderWidth = 0.5F;
+            this.C_R12_T16.CanGrow = false;
+            this.C_R12_T16.Dpi = 100F;
+            this.C_R12_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 396F);
+            this.C_R12_T16.Multiline = true;
+            this.C_R12_T16.Name = "C_R12_T16";
+            this.C_R12_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T16.StylePriority.UseFont = false;
+            this.C_R12_T16.Text = "";
+            this.C_R12_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T16.WordWrap = false;
+            // 
+            // C_R12_T17
+            // 
+            this.C_R12_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T17.BorderWidth = 0.5F;
+            this.C_R12_T17.CanGrow = false;
+            this.C_R12_T17.Dpi = 100F;
+            this.C_R12_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 396F);
+            this.C_R12_T17.Multiline = true;
+            this.C_R12_T17.Name = "C_R12_T17";
+            this.C_R12_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T17.StylePriority.UseFont = false;
+            this.C_R12_T17.Text = "";
+            this.C_R12_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T17.WordWrap = false;
+            // 
+            // C_R12_T18
+            // 
+            this.C_R12_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T18.BorderWidth = 0.5F;
+            this.C_R12_T18.CanGrow = false;
+            this.C_R12_T18.Dpi = 100F;
+            this.C_R12_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 396F);
+            this.C_R12_T18.Multiline = true;
+            this.C_R12_T18.Name = "C_R12_T18";
+            this.C_R12_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T18.StylePriority.UseFont = false;
+            this.C_R12_T18.Text = "";
+            this.C_R12_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T18.WordWrap = false;
+            // 
+            // C_R12_T19
+            // 
+            this.C_R12_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T19.BorderWidth = 0.5F;
+            this.C_R12_T19.CanGrow = false;
+            this.C_R12_T19.Dpi = 100F;
+            this.C_R12_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 396F);
+            this.C_R12_T19.Multiline = true;
+            this.C_R12_T19.Name = "C_R12_T19";
+            this.C_R12_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T19.StylePriority.UseFont = false;
+            this.C_R12_T19.Text = "";
+            this.C_R12_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T19.WordWrap = false;
+            // 
+            // C_R12_T20
+            // 
+            this.C_R12_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T20.BorderWidth = 0.5F;
+            this.C_R12_T20.CanGrow = false;
+            this.C_R12_T20.Dpi = 100F;
+            this.C_R12_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 396F);
+            this.C_R12_T20.Multiline = true;
+            this.C_R12_T20.Name = "C_R12_T20";
+            this.C_R12_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T20.StylePriority.UseFont = false;
+            this.C_R12_T20.Text = "";
+            this.C_R12_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T20.WordWrap = false;
+            // 
+            // C_R12_T21
+            // 
+            this.C_R12_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T21.BorderWidth = 0.5F;
+            this.C_R12_T21.CanGrow = false;
+            this.C_R12_T21.Dpi = 100F;
+            this.C_R12_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 396F);
+            this.C_R12_T21.Multiline = true;
+            this.C_R12_T21.Name = "C_R12_T21";
+            this.C_R12_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T21.StylePriority.UseFont = false;
+            this.C_R12_T21.Text = "";
+            this.C_R12_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T21.WordWrap = false;
+            // 
+            // C_R12_T22
+            // 
+            this.C_R12_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T22.BorderWidth = 0.5F;
+            this.C_R12_T22.CanGrow = false;
+            this.C_R12_T22.Dpi = 100F;
+            this.C_R12_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 396F);
+            this.C_R12_T22.Multiline = true;
+            this.C_R12_T22.Name = "C_R12_T22";
+            this.C_R12_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T22.StylePriority.UseFont = false;
+            this.C_R12_T22.Text = "";
+            this.C_R12_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T22.WordWrap = false;
+            // 
+            // C_R12_T23
+            // 
+            this.C_R12_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T23.BorderWidth = 0.5F;
+            this.C_R12_T23.CanGrow = false;
+            this.C_R12_T23.Dpi = 100F;
+            this.C_R12_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 396F);
+            this.C_R12_T23.Multiline = true;
+            this.C_R12_T23.Name = "C_R12_T23";
+            this.C_R12_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T23.StylePriority.UseFont = false;
+            this.C_R12_T23.Text = "";
+            this.C_R12_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T23.WordWrap = false;
+            // 
+            // C_R12_T24
+            // 
+            this.C_R12_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R12_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R12_T24.BorderWidth = 0.5F;
+            this.C_R12_T24.CanGrow = false;
+            this.C_R12_T24.Dpi = 100F;
+            this.C_R12_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R12_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 396F);
+            this.C_R12_T24.Multiline = true;
+            this.C_R12_T24.Name = "C_R12_T24";
+            this.C_R12_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R12_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R12_T24.StylePriority.UseFont = false;
+            this.C_R12_T24.Text = "";
+            this.C_R12_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R12_T24.WordWrap = false;
             // 
             // C_R13_PRC
             // 
@@ -6029,12 +9449,12 @@
             this.C_R13_T01.BorderWidth = 0.5F;
             this.C_R13_T01.CanGrow = false;
             this.C_R13_T01.Dpi = 100F;
-            this.C_R13_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R13_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R13_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 418F);
             this.C_R13_T01.Multiline = true;
             this.C_R13_T01.Name = "C_R13_T01";
-            this.C_R13_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T01.StylePriority.UseFont = false;
             this.C_R13_T01.Text = "";
             this.C_R13_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6047,12 +9467,12 @@
             this.C_R13_T02.BorderWidth = 0.5F;
             this.C_R13_T02.CanGrow = false;
             this.C_R13_T02.Dpi = 100F;
-            this.C_R13_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 418F);
+            this.C_R13_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 418F);
             this.C_R13_T02.Multiline = true;
             this.C_R13_T02.Name = "C_R13_T02";
-            this.C_R13_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T02.StylePriority.UseFont = false;
             this.C_R13_T02.Text = "";
             this.C_R13_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6065,12 +9485,12 @@
             this.C_R13_T03.BorderWidth = 0.5F;
             this.C_R13_T03.CanGrow = false;
             this.C_R13_T03.Dpi = 100F;
-            this.C_R13_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 418F);
+            this.C_R13_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 418F);
             this.C_R13_T03.Multiline = true;
             this.C_R13_T03.Name = "C_R13_T03";
-            this.C_R13_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T03.StylePriority.UseFont = false;
             this.C_R13_T03.Text = "";
             this.C_R13_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6083,12 +9503,12 @@
             this.C_R13_T04.BorderWidth = 0.5F;
             this.C_R13_T04.CanGrow = false;
             this.C_R13_T04.Dpi = 100F;
-            this.C_R13_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 418F);
+            this.C_R13_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 418F);
             this.C_R13_T04.Multiline = true;
             this.C_R13_T04.Name = "C_R13_T04";
-            this.C_R13_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T04.StylePriority.UseFont = false;
             this.C_R13_T04.Text = "";
             this.C_R13_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6101,12 +9521,12 @@
             this.C_R13_T05.BorderWidth = 0.5F;
             this.C_R13_T05.CanGrow = false;
             this.C_R13_T05.Dpi = 100F;
-            this.C_R13_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 418F);
+            this.C_R13_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 418F);
             this.C_R13_T05.Multiline = true;
             this.C_R13_T05.Name = "C_R13_T05";
-            this.C_R13_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T05.StylePriority.UseFont = false;
             this.C_R13_T05.Text = "";
             this.C_R13_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6119,12 +9539,12 @@
             this.C_R13_T06.BorderWidth = 0.5F;
             this.C_R13_T06.CanGrow = false;
             this.C_R13_T06.Dpi = 100F;
-            this.C_R13_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 418F);
+            this.C_R13_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 418F);
             this.C_R13_T06.Multiline = true;
             this.C_R13_T06.Name = "C_R13_T06";
-            this.C_R13_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T06.StylePriority.UseFont = false;
             this.C_R13_T06.Text = "";
             this.C_R13_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6137,12 +9557,12 @@
             this.C_R13_T07.BorderWidth = 0.5F;
             this.C_R13_T07.CanGrow = false;
             this.C_R13_T07.Dpi = 100F;
-            this.C_R13_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 418F);
+            this.C_R13_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 418F);
             this.C_R13_T07.Multiline = true;
             this.C_R13_T07.Name = "C_R13_T07";
-            this.C_R13_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T07.StylePriority.UseFont = false;
             this.C_R13_T07.Text = "";
             this.C_R13_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6155,12 +9575,12 @@
             this.C_R13_T08.BorderWidth = 0.5F;
             this.C_R13_T08.CanGrow = false;
             this.C_R13_T08.Dpi = 100F;
-            this.C_R13_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 418F);
+            this.C_R13_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 418F);
             this.C_R13_T08.Multiline = true;
             this.C_R13_T08.Name = "C_R13_T08";
-            this.C_R13_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T08.StylePriority.UseFont = false;
             this.C_R13_T08.Text = "";
             this.C_R13_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6173,12 +9593,12 @@
             this.C_R13_T09.BorderWidth = 0.5F;
             this.C_R13_T09.CanGrow = false;
             this.C_R13_T09.Dpi = 100F;
-            this.C_R13_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 418F);
+            this.C_R13_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 418F);
             this.C_R13_T09.Multiline = true;
             this.C_R13_T09.Name = "C_R13_T09";
-            this.C_R13_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T09.StylePriority.UseFont = false;
             this.C_R13_T09.Text = "";
             this.C_R13_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6191,12 +9611,12 @@
             this.C_R13_T10.BorderWidth = 0.5F;
             this.C_R13_T10.CanGrow = false;
             this.C_R13_T10.Dpi = 100F;
-            this.C_R13_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 418F);
+            this.C_R13_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 418F);
             this.C_R13_T10.Multiline = true;
             this.C_R13_T10.Name = "C_R13_T10";
-            this.C_R13_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T10.StylePriority.UseFont = false;
             this.C_R13_T10.Text = "";
             this.C_R13_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6209,12 +9629,12 @@
             this.C_R13_T11.BorderWidth = 0.5F;
             this.C_R13_T11.CanGrow = false;
             this.C_R13_T11.Dpi = 100F;
-            this.C_R13_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 418F);
+            this.C_R13_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 418F);
             this.C_R13_T11.Multiline = true;
             this.C_R13_T11.Name = "C_R13_T11";
-            this.C_R13_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T11.StylePriority.UseFont = false;
             this.C_R13_T11.Text = "";
             this.C_R13_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6227,16 +9647,232 @@
             this.C_R13_T12.BorderWidth = 0.5F;
             this.C_R13_T12.CanGrow = false;
             this.C_R13_T12.Dpi = 100F;
-            this.C_R13_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R13_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 418F);
+            this.C_R13_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 418F);
             this.C_R13_T12.Multiline = true;
             this.C_R13_T12.Name = "C_R13_T12";
-            this.C_R13_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R13_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R13_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R13_T12.StylePriority.UseFont = false;
             this.C_R13_T12.Text = "";
             this.C_R13_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R13_T12.WordWrap = false;
+            // 
+            // C_R13_T13
+            // 
+            this.C_R13_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T13.BorderWidth = 0.5F;
+            this.C_R13_T13.CanGrow = false;
+            this.C_R13_T13.Dpi = 100F;
+            this.C_R13_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 418F);
+            this.C_R13_T13.Multiline = true;
+            this.C_R13_T13.Name = "C_R13_T13";
+            this.C_R13_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T13.StylePriority.UseFont = false;
+            this.C_R13_T13.Text = "";
+            this.C_R13_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T13.WordWrap = false;
+            // 
+            // C_R13_T14
+            // 
+            this.C_R13_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T14.BorderWidth = 0.5F;
+            this.C_R13_T14.CanGrow = false;
+            this.C_R13_T14.Dpi = 100F;
+            this.C_R13_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 418F);
+            this.C_R13_T14.Multiline = true;
+            this.C_R13_T14.Name = "C_R13_T14";
+            this.C_R13_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T14.StylePriority.UseFont = false;
+            this.C_R13_T14.Text = "";
+            this.C_R13_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T14.WordWrap = false;
+            // 
+            // C_R13_T15
+            // 
+            this.C_R13_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T15.BorderWidth = 0.5F;
+            this.C_R13_T15.CanGrow = false;
+            this.C_R13_T15.Dpi = 100F;
+            this.C_R13_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 418F);
+            this.C_R13_T15.Multiline = true;
+            this.C_R13_T15.Name = "C_R13_T15";
+            this.C_R13_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T15.StylePriority.UseFont = false;
+            this.C_R13_T15.Text = "";
+            this.C_R13_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T15.WordWrap = false;
+            // 
+            // C_R13_T16
+            // 
+            this.C_R13_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T16.BorderWidth = 0.5F;
+            this.C_R13_T16.CanGrow = false;
+            this.C_R13_T16.Dpi = 100F;
+            this.C_R13_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 418F);
+            this.C_R13_T16.Multiline = true;
+            this.C_R13_T16.Name = "C_R13_T16";
+            this.C_R13_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T16.StylePriority.UseFont = false;
+            this.C_R13_T16.Text = "";
+            this.C_R13_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T16.WordWrap = false;
+            // 
+            // C_R13_T17
+            // 
+            this.C_R13_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T17.BorderWidth = 0.5F;
+            this.C_R13_T17.CanGrow = false;
+            this.C_R13_T17.Dpi = 100F;
+            this.C_R13_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 418F);
+            this.C_R13_T17.Multiline = true;
+            this.C_R13_T17.Name = "C_R13_T17";
+            this.C_R13_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T17.StylePriority.UseFont = false;
+            this.C_R13_T17.Text = "";
+            this.C_R13_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T17.WordWrap = false;
+            // 
+            // C_R13_T18
+            // 
+            this.C_R13_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T18.BorderWidth = 0.5F;
+            this.C_R13_T18.CanGrow = false;
+            this.C_R13_T18.Dpi = 100F;
+            this.C_R13_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 418F);
+            this.C_R13_T18.Multiline = true;
+            this.C_R13_T18.Name = "C_R13_T18";
+            this.C_R13_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T18.StylePriority.UseFont = false;
+            this.C_R13_T18.Text = "";
+            this.C_R13_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T18.WordWrap = false;
+            // 
+            // C_R13_T19
+            // 
+            this.C_R13_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T19.BorderWidth = 0.5F;
+            this.C_R13_T19.CanGrow = false;
+            this.C_R13_T19.Dpi = 100F;
+            this.C_R13_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 418F);
+            this.C_R13_T19.Multiline = true;
+            this.C_R13_T19.Name = "C_R13_T19";
+            this.C_R13_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T19.StylePriority.UseFont = false;
+            this.C_R13_T19.Text = "";
+            this.C_R13_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T19.WordWrap = false;
+            // 
+            // C_R13_T20
+            // 
+            this.C_R13_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T20.BorderWidth = 0.5F;
+            this.C_R13_T20.CanGrow = false;
+            this.C_R13_T20.Dpi = 100F;
+            this.C_R13_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 418F);
+            this.C_R13_T20.Multiline = true;
+            this.C_R13_T20.Name = "C_R13_T20";
+            this.C_R13_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T20.StylePriority.UseFont = false;
+            this.C_R13_T20.Text = "";
+            this.C_R13_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T20.WordWrap = false;
+            // 
+            // C_R13_T21
+            // 
+            this.C_R13_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T21.BorderWidth = 0.5F;
+            this.C_R13_T21.CanGrow = false;
+            this.C_R13_T21.Dpi = 100F;
+            this.C_R13_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 418F);
+            this.C_R13_T21.Multiline = true;
+            this.C_R13_T21.Name = "C_R13_T21";
+            this.C_R13_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T21.StylePriority.UseFont = false;
+            this.C_R13_T21.Text = "";
+            this.C_R13_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T21.WordWrap = false;
+            // 
+            // C_R13_T22
+            // 
+            this.C_R13_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T22.BorderWidth = 0.5F;
+            this.C_R13_T22.CanGrow = false;
+            this.C_R13_T22.Dpi = 100F;
+            this.C_R13_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 418F);
+            this.C_R13_T22.Multiline = true;
+            this.C_R13_T22.Name = "C_R13_T22";
+            this.C_R13_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T22.StylePriority.UseFont = false;
+            this.C_R13_T22.Text = "";
+            this.C_R13_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T22.WordWrap = false;
+            // 
+            // C_R13_T23
+            // 
+            this.C_R13_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T23.BorderWidth = 0.5F;
+            this.C_R13_T23.CanGrow = false;
+            this.C_R13_T23.Dpi = 100F;
+            this.C_R13_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 418F);
+            this.C_R13_T23.Multiline = true;
+            this.C_R13_T23.Name = "C_R13_T23";
+            this.C_R13_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T23.StylePriority.UseFont = false;
+            this.C_R13_T23.Text = "";
+            this.C_R13_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T23.WordWrap = false;
+            // 
+            // C_R13_T24
+            // 
+            this.C_R13_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R13_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R13_T24.BorderWidth = 0.5F;
+            this.C_R13_T24.CanGrow = false;
+            this.C_R13_T24.Dpi = 100F;
+            this.C_R13_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R13_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 418F);
+            this.C_R13_T24.Multiline = true;
+            this.C_R13_T24.Name = "C_R13_T24";
+            this.C_R13_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R13_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R13_T24.StylePriority.UseFont = false;
+            this.C_R13_T24.Text = "";
+            this.C_R13_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R13_T24.WordWrap = false;
             // 
             // C_R14_PRC
             // 
@@ -6371,12 +10007,12 @@
             this.C_R14_T01.BorderWidth = 0.5F;
             this.C_R14_T01.CanGrow = false;
             this.C_R14_T01.Dpi = 100F;
-            this.C_R14_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R14_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R14_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 440F);
             this.C_R14_T01.Multiline = true;
             this.C_R14_T01.Name = "C_R14_T01";
-            this.C_R14_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T01.StylePriority.UseFont = false;
             this.C_R14_T01.Text = "";
             this.C_R14_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6389,12 +10025,12 @@
             this.C_R14_T02.BorderWidth = 0.5F;
             this.C_R14_T02.CanGrow = false;
             this.C_R14_T02.Dpi = 100F;
-            this.C_R14_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 440F);
+            this.C_R14_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 440F);
             this.C_R14_T02.Multiline = true;
             this.C_R14_T02.Name = "C_R14_T02";
-            this.C_R14_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T02.StylePriority.UseFont = false;
             this.C_R14_T02.Text = "";
             this.C_R14_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6407,12 +10043,12 @@
             this.C_R14_T03.BorderWidth = 0.5F;
             this.C_R14_T03.CanGrow = false;
             this.C_R14_T03.Dpi = 100F;
-            this.C_R14_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 440F);
+            this.C_R14_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 440F);
             this.C_R14_T03.Multiline = true;
             this.C_R14_T03.Name = "C_R14_T03";
-            this.C_R14_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T03.StylePriority.UseFont = false;
             this.C_R14_T03.Text = "";
             this.C_R14_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6425,12 +10061,12 @@
             this.C_R14_T04.BorderWidth = 0.5F;
             this.C_R14_T04.CanGrow = false;
             this.C_R14_T04.Dpi = 100F;
-            this.C_R14_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 440F);
+            this.C_R14_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 440F);
             this.C_R14_T04.Multiline = true;
             this.C_R14_T04.Name = "C_R14_T04";
-            this.C_R14_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T04.StylePriority.UseFont = false;
             this.C_R14_T04.Text = "";
             this.C_R14_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6443,12 +10079,12 @@
             this.C_R14_T05.BorderWidth = 0.5F;
             this.C_R14_T05.CanGrow = false;
             this.C_R14_T05.Dpi = 100F;
-            this.C_R14_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 440F);
+            this.C_R14_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 440F);
             this.C_R14_T05.Multiline = true;
             this.C_R14_T05.Name = "C_R14_T05";
-            this.C_R14_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T05.StylePriority.UseFont = false;
             this.C_R14_T05.Text = "";
             this.C_R14_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6461,12 +10097,12 @@
             this.C_R14_T06.BorderWidth = 0.5F;
             this.C_R14_T06.CanGrow = false;
             this.C_R14_T06.Dpi = 100F;
-            this.C_R14_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 440F);
+            this.C_R14_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 440F);
             this.C_R14_T06.Multiline = true;
             this.C_R14_T06.Name = "C_R14_T06";
-            this.C_R14_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T06.StylePriority.UseFont = false;
             this.C_R14_T06.Text = "";
             this.C_R14_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6479,12 +10115,12 @@
             this.C_R14_T07.BorderWidth = 0.5F;
             this.C_R14_T07.CanGrow = false;
             this.C_R14_T07.Dpi = 100F;
-            this.C_R14_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 440F);
+            this.C_R14_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 440F);
             this.C_R14_T07.Multiline = true;
             this.C_R14_T07.Name = "C_R14_T07";
-            this.C_R14_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T07.StylePriority.UseFont = false;
             this.C_R14_T07.Text = "";
             this.C_R14_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6497,12 +10133,12 @@
             this.C_R14_T08.BorderWidth = 0.5F;
             this.C_R14_T08.CanGrow = false;
             this.C_R14_T08.Dpi = 100F;
-            this.C_R14_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 440F);
+            this.C_R14_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 440F);
             this.C_R14_T08.Multiline = true;
             this.C_R14_T08.Name = "C_R14_T08";
-            this.C_R14_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T08.StylePriority.UseFont = false;
             this.C_R14_T08.Text = "";
             this.C_R14_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6515,12 +10151,12 @@
             this.C_R14_T09.BorderWidth = 0.5F;
             this.C_R14_T09.CanGrow = false;
             this.C_R14_T09.Dpi = 100F;
-            this.C_R14_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 440F);
+            this.C_R14_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 440F);
             this.C_R14_T09.Multiline = true;
             this.C_R14_T09.Name = "C_R14_T09";
-            this.C_R14_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T09.StylePriority.UseFont = false;
             this.C_R14_T09.Text = "";
             this.C_R14_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6533,12 +10169,12 @@
             this.C_R14_T10.BorderWidth = 0.5F;
             this.C_R14_T10.CanGrow = false;
             this.C_R14_T10.Dpi = 100F;
-            this.C_R14_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 440F);
+            this.C_R14_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 440F);
             this.C_R14_T10.Multiline = true;
             this.C_R14_T10.Name = "C_R14_T10";
-            this.C_R14_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T10.StylePriority.UseFont = false;
             this.C_R14_T10.Text = "";
             this.C_R14_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6551,12 +10187,12 @@
             this.C_R14_T11.BorderWidth = 0.5F;
             this.C_R14_T11.CanGrow = false;
             this.C_R14_T11.Dpi = 100F;
-            this.C_R14_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 440F);
+            this.C_R14_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 440F);
             this.C_R14_T11.Multiline = true;
             this.C_R14_T11.Name = "C_R14_T11";
-            this.C_R14_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T11.StylePriority.UseFont = false;
             this.C_R14_T11.Text = "";
             this.C_R14_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6569,16 +10205,232 @@
             this.C_R14_T12.BorderWidth = 0.5F;
             this.C_R14_T12.CanGrow = false;
             this.C_R14_T12.Dpi = 100F;
-            this.C_R14_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R14_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 440F);
+            this.C_R14_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 440F);
             this.C_R14_T12.Multiline = true;
             this.C_R14_T12.Name = "C_R14_T12";
-            this.C_R14_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R14_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R14_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R14_T12.StylePriority.UseFont = false;
             this.C_R14_T12.Text = "";
             this.C_R14_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R14_T12.WordWrap = false;
+            // 
+            // C_R14_T13
+            // 
+            this.C_R14_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T13.BorderWidth = 0.5F;
+            this.C_R14_T13.CanGrow = false;
+            this.C_R14_T13.Dpi = 100F;
+            this.C_R14_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 440F);
+            this.C_R14_T13.Multiline = true;
+            this.C_R14_T13.Name = "C_R14_T13";
+            this.C_R14_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T13.StylePriority.UseFont = false;
+            this.C_R14_T13.Text = "";
+            this.C_R14_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T13.WordWrap = false;
+            // 
+            // C_R14_T14
+            // 
+            this.C_R14_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T14.BorderWidth = 0.5F;
+            this.C_R14_T14.CanGrow = false;
+            this.C_R14_T14.Dpi = 100F;
+            this.C_R14_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 440F);
+            this.C_R14_T14.Multiline = true;
+            this.C_R14_T14.Name = "C_R14_T14";
+            this.C_R14_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T14.StylePriority.UseFont = false;
+            this.C_R14_T14.Text = "";
+            this.C_R14_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T14.WordWrap = false;
+            // 
+            // C_R14_T15
+            // 
+            this.C_R14_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T15.BorderWidth = 0.5F;
+            this.C_R14_T15.CanGrow = false;
+            this.C_R14_T15.Dpi = 100F;
+            this.C_R14_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 440F);
+            this.C_R14_T15.Multiline = true;
+            this.C_R14_T15.Name = "C_R14_T15";
+            this.C_R14_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T15.StylePriority.UseFont = false;
+            this.C_R14_T15.Text = "";
+            this.C_R14_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T15.WordWrap = false;
+            // 
+            // C_R14_T16
+            // 
+            this.C_R14_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T16.BorderWidth = 0.5F;
+            this.C_R14_T16.CanGrow = false;
+            this.C_R14_T16.Dpi = 100F;
+            this.C_R14_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 440F);
+            this.C_R14_T16.Multiline = true;
+            this.C_R14_T16.Name = "C_R14_T16";
+            this.C_R14_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T16.StylePriority.UseFont = false;
+            this.C_R14_T16.Text = "";
+            this.C_R14_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T16.WordWrap = false;
+            // 
+            // C_R14_T17
+            // 
+            this.C_R14_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T17.BorderWidth = 0.5F;
+            this.C_R14_T17.CanGrow = false;
+            this.C_R14_T17.Dpi = 100F;
+            this.C_R14_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 440F);
+            this.C_R14_T17.Multiline = true;
+            this.C_R14_T17.Name = "C_R14_T17";
+            this.C_R14_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T17.StylePriority.UseFont = false;
+            this.C_R14_T17.Text = "";
+            this.C_R14_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T17.WordWrap = false;
+            // 
+            // C_R14_T18
+            // 
+            this.C_R14_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T18.BorderWidth = 0.5F;
+            this.C_R14_T18.CanGrow = false;
+            this.C_R14_T18.Dpi = 100F;
+            this.C_R14_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 440F);
+            this.C_R14_T18.Multiline = true;
+            this.C_R14_T18.Name = "C_R14_T18";
+            this.C_R14_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T18.StylePriority.UseFont = false;
+            this.C_R14_T18.Text = "";
+            this.C_R14_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T18.WordWrap = false;
+            // 
+            // C_R14_T19
+            // 
+            this.C_R14_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T19.BorderWidth = 0.5F;
+            this.C_R14_T19.CanGrow = false;
+            this.C_R14_T19.Dpi = 100F;
+            this.C_R14_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 440F);
+            this.C_R14_T19.Multiline = true;
+            this.C_R14_T19.Name = "C_R14_T19";
+            this.C_R14_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T19.StylePriority.UseFont = false;
+            this.C_R14_T19.Text = "";
+            this.C_R14_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T19.WordWrap = false;
+            // 
+            // C_R14_T20
+            // 
+            this.C_R14_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T20.BorderWidth = 0.5F;
+            this.C_R14_T20.CanGrow = false;
+            this.C_R14_T20.Dpi = 100F;
+            this.C_R14_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 440F);
+            this.C_R14_T20.Multiline = true;
+            this.C_R14_T20.Name = "C_R14_T20";
+            this.C_R14_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T20.StylePriority.UseFont = false;
+            this.C_R14_T20.Text = "";
+            this.C_R14_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T20.WordWrap = false;
+            // 
+            // C_R14_T21
+            // 
+            this.C_R14_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T21.BorderWidth = 0.5F;
+            this.C_R14_T21.CanGrow = false;
+            this.C_R14_T21.Dpi = 100F;
+            this.C_R14_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 440F);
+            this.C_R14_T21.Multiline = true;
+            this.C_R14_T21.Name = "C_R14_T21";
+            this.C_R14_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T21.StylePriority.UseFont = false;
+            this.C_R14_T21.Text = "";
+            this.C_R14_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T21.WordWrap = false;
+            // 
+            // C_R14_T22
+            // 
+            this.C_R14_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T22.BorderWidth = 0.5F;
+            this.C_R14_T22.CanGrow = false;
+            this.C_R14_T22.Dpi = 100F;
+            this.C_R14_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 440F);
+            this.C_R14_T22.Multiline = true;
+            this.C_R14_T22.Name = "C_R14_T22";
+            this.C_R14_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T22.StylePriority.UseFont = false;
+            this.C_R14_T22.Text = "";
+            this.C_R14_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T22.WordWrap = false;
+            // 
+            // C_R14_T23
+            // 
+            this.C_R14_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T23.BorderWidth = 0.5F;
+            this.C_R14_T23.CanGrow = false;
+            this.C_R14_T23.Dpi = 100F;
+            this.C_R14_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 440F);
+            this.C_R14_T23.Multiline = true;
+            this.C_R14_T23.Name = "C_R14_T23";
+            this.C_R14_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T23.StylePriority.UseFont = false;
+            this.C_R14_T23.Text = "";
+            this.C_R14_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T23.WordWrap = false;
+            // 
+            // C_R14_T24
+            // 
+            this.C_R14_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R14_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R14_T24.BorderWidth = 0.5F;
+            this.C_R14_T24.CanGrow = false;
+            this.C_R14_T24.Dpi = 100F;
+            this.C_R14_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R14_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 440F);
+            this.C_R14_T24.Multiline = true;
+            this.C_R14_T24.Name = "C_R14_T24";
+            this.C_R14_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R14_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R14_T24.StylePriority.UseFont = false;
+            this.C_R14_T24.Text = "";
+            this.C_R14_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R14_T24.WordWrap = false;
             // 
             // C_R15_PRC
             // 
@@ -6713,12 +10565,12 @@
             this.C_R15_T01.BorderWidth = 0.5F;
             this.C_R15_T01.CanGrow = false;
             this.C_R15_T01.Dpi = 100F;
-            this.C_R15_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R15_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R15_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 462F);
             this.C_R15_T01.Multiline = true;
             this.C_R15_T01.Name = "C_R15_T01";
-            this.C_R15_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T01.StylePriority.UseFont = false;
             this.C_R15_T01.Text = "";
             this.C_R15_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6731,12 +10583,12 @@
             this.C_R15_T02.BorderWidth = 0.5F;
             this.C_R15_T02.CanGrow = false;
             this.C_R15_T02.Dpi = 100F;
-            this.C_R15_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 462F);
+            this.C_R15_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 462F);
             this.C_R15_T02.Multiline = true;
             this.C_R15_T02.Name = "C_R15_T02";
-            this.C_R15_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T02.StylePriority.UseFont = false;
             this.C_R15_T02.Text = "";
             this.C_R15_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6749,12 +10601,12 @@
             this.C_R15_T03.BorderWidth = 0.5F;
             this.C_R15_T03.CanGrow = false;
             this.C_R15_T03.Dpi = 100F;
-            this.C_R15_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 462F);
+            this.C_R15_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 462F);
             this.C_R15_T03.Multiline = true;
             this.C_R15_T03.Name = "C_R15_T03";
-            this.C_R15_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T03.StylePriority.UseFont = false;
             this.C_R15_T03.Text = "";
             this.C_R15_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6767,12 +10619,12 @@
             this.C_R15_T04.BorderWidth = 0.5F;
             this.C_R15_T04.CanGrow = false;
             this.C_R15_T04.Dpi = 100F;
-            this.C_R15_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 462F);
+            this.C_R15_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 462F);
             this.C_R15_T04.Multiline = true;
             this.C_R15_T04.Name = "C_R15_T04";
-            this.C_R15_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T04.StylePriority.UseFont = false;
             this.C_R15_T04.Text = "";
             this.C_R15_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6785,12 +10637,12 @@
             this.C_R15_T05.BorderWidth = 0.5F;
             this.C_R15_T05.CanGrow = false;
             this.C_R15_T05.Dpi = 100F;
-            this.C_R15_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 462F);
+            this.C_R15_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 462F);
             this.C_R15_T05.Multiline = true;
             this.C_R15_T05.Name = "C_R15_T05";
-            this.C_R15_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T05.StylePriority.UseFont = false;
             this.C_R15_T05.Text = "";
             this.C_R15_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6803,12 +10655,12 @@
             this.C_R15_T06.BorderWidth = 0.5F;
             this.C_R15_T06.CanGrow = false;
             this.C_R15_T06.Dpi = 100F;
-            this.C_R15_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 462F);
+            this.C_R15_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 462F);
             this.C_R15_T06.Multiline = true;
             this.C_R15_T06.Name = "C_R15_T06";
-            this.C_R15_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T06.StylePriority.UseFont = false;
             this.C_R15_T06.Text = "";
             this.C_R15_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6821,12 +10673,12 @@
             this.C_R15_T07.BorderWidth = 0.5F;
             this.C_R15_T07.CanGrow = false;
             this.C_R15_T07.Dpi = 100F;
-            this.C_R15_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 462F);
+            this.C_R15_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 462F);
             this.C_R15_T07.Multiline = true;
             this.C_R15_T07.Name = "C_R15_T07";
-            this.C_R15_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T07.StylePriority.UseFont = false;
             this.C_R15_T07.Text = "";
             this.C_R15_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6839,12 +10691,12 @@
             this.C_R15_T08.BorderWidth = 0.5F;
             this.C_R15_T08.CanGrow = false;
             this.C_R15_T08.Dpi = 100F;
-            this.C_R15_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 462F);
+            this.C_R15_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 462F);
             this.C_R15_T08.Multiline = true;
             this.C_R15_T08.Name = "C_R15_T08";
-            this.C_R15_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T08.StylePriority.UseFont = false;
             this.C_R15_T08.Text = "";
             this.C_R15_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6857,12 +10709,12 @@
             this.C_R15_T09.BorderWidth = 0.5F;
             this.C_R15_T09.CanGrow = false;
             this.C_R15_T09.Dpi = 100F;
-            this.C_R15_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 462F);
+            this.C_R15_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 462F);
             this.C_R15_T09.Multiline = true;
             this.C_R15_T09.Name = "C_R15_T09";
-            this.C_R15_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T09.StylePriority.UseFont = false;
             this.C_R15_T09.Text = "";
             this.C_R15_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6875,12 +10727,12 @@
             this.C_R15_T10.BorderWidth = 0.5F;
             this.C_R15_T10.CanGrow = false;
             this.C_R15_T10.Dpi = 100F;
-            this.C_R15_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 462F);
+            this.C_R15_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 462F);
             this.C_R15_T10.Multiline = true;
             this.C_R15_T10.Name = "C_R15_T10";
-            this.C_R15_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T10.StylePriority.UseFont = false;
             this.C_R15_T10.Text = "";
             this.C_R15_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6893,12 +10745,12 @@
             this.C_R15_T11.BorderWidth = 0.5F;
             this.C_R15_T11.CanGrow = false;
             this.C_R15_T11.Dpi = 100F;
-            this.C_R15_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 462F);
+            this.C_R15_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 462F);
             this.C_R15_T11.Multiline = true;
             this.C_R15_T11.Name = "C_R15_T11";
-            this.C_R15_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T11.StylePriority.UseFont = false;
             this.C_R15_T11.Text = "";
             this.C_R15_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -6911,16 +10763,232 @@
             this.C_R15_T12.BorderWidth = 0.5F;
             this.C_R15_T12.CanGrow = false;
             this.C_R15_T12.Dpi = 100F;
-            this.C_R15_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R15_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 462F);
+            this.C_R15_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 462F);
             this.C_R15_T12.Multiline = true;
             this.C_R15_T12.Name = "C_R15_T12";
-            this.C_R15_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R15_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R15_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R15_T12.StylePriority.UseFont = false;
             this.C_R15_T12.Text = "";
             this.C_R15_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R15_T12.WordWrap = false;
+            // 
+            // C_R15_T13
+            // 
+            this.C_R15_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T13.BorderWidth = 0.5F;
+            this.C_R15_T13.CanGrow = false;
+            this.C_R15_T13.Dpi = 100F;
+            this.C_R15_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 462F);
+            this.C_R15_T13.Multiline = true;
+            this.C_R15_T13.Name = "C_R15_T13";
+            this.C_R15_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T13.StylePriority.UseFont = false;
+            this.C_R15_T13.Text = "";
+            this.C_R15_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T13.WordWrap = false;
+            // 
+            // C_R15_T14
+            // 
+            this.C_R15_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T14.BorderWidth = 0.5F;
+            this.C_R15_T14.CanGrow = false;
+            this.C_R15_T14.Dpi = 100F;
+            this.C_R15_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 462F);
+            this.C_R15_T14.Multiline = true;
+            this.C_R15_T14.Name = "C_R15_T14";
+            this.C_R15_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T14.StylePriority.UseFont = false;
+            this.C_R15_T14.Text = "";
+            this.C_R15_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T14.WordWrap = false;
+            // 
+            // C_R15_T15
+            // 
+            this.C_R15_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T15.BorderWidth = 0.5F;
+            this.C_R15_T15.CanGrow = false;
+            this.C_R15_T15.Dpi = 100F;
+            this.C_R15_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 462F);
+            this.C_R15_T15.Multiline = true;
+            this.C_R15_T15.Name = "C_R15_T15";
+            this.C_R15_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T15.StylePriority.UseFont = false;
+            this.C_R15_T15.Text = "";
+            this.C_R15_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T15.WordWrap = false;
+            // 
+            // C_R15_T16
+            // 
+            this.C_R15_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T16.BorderWidth = 0.5F;
+            this.C_R15_T16.CanGrow = false;
+            this.C_R15_T16.Dpi = 100F;
+            this.C_R15_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 462F);
+            this.C_R15_T16.Multiline = true;
+            this.C_R15_T16.Name = "C_R15_T16";
+            this.C_R15_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T16.StylePriority.UseFont = false;
+            this.C_R15_T16.Text = "";
+            this.C_R15_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T16.WordWrap = false;
+            // 
+            // C_R15_T17
+            // 
+            this.C_R15_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T17.BorderWidth = 0.5F;
+            this.C_R15_T17.CanGrow = false;
+            this.C_R15_T17.Dpi = 100F;
+            this.C_R15_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 462F);
+            this.C_R15_T17.Multiline = true;
+            this.C_R15_T17.Name = "C_R15_T17";
+            this.C_R15_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T17.StylePriority.UseFont = false;
+            this.C_R15_T17.Text = "";
+            this.C_R15_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T17.WordWrap = false;
+            // 
+            // C_R15_T18
+            // 
+            this.C_R15_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T18.BorderWidth = 0.5F;
+            this.C_R15_T18.CanGrow = false;
+            this.C_R15_T18.Dpi = 100F;
+            this.C_R15_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 462F);
+            this.C_R15_T18.Multiline = true;
+            this.C_R15_T18.Name = "C_R15_T18";
+            this.C_R15_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T18.StylePriority.UseFont = false;
+            this.C_R15_T18.Text = "";
+            this.C_R15_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T18.WordWrap = false;
+            // 
+            // C_R15_T19
+            // 
+            this.C_R15_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T19.BorderWidth = 0.5F;
+            this.C_R15_T19.CanGrow = false;
+            this.C_R15_T19.Dpi = 100F;
+            this.C_R15_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 462F);
+            this.C_R15_T19.Multiline = true;
+            this.C_R15_T19.Name = "C_R15_T19";
+            this.C_R15_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T19.StylePriority.UseFont = false;
+            this.C_R15_T19.Text = "";
+            this.C_R15_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T19.WordWrap = false;
+            // 
+            // C_R15_T20
+            // 
+            this.C_R15_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T20.BorderWidth = 0.5F;
+            this.C_R15_T20.CanGrow = false;
+            this.C_R15_T20.Dpi = 100F;
+            this.C_R15_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 462F);
+            this.C_R15_T20.Multiline = true;
+            this.C_R15_T20.Name = "C_R15_T20";
+            this.C_R15_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T20.StylePriority.UseFont = false;
+            this.C_R15_T20.Text = "";
+            this.C_R15_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T20.WordWrap = false;
+            // 
+            // C_R15_T21
+            // 
+            this.C_R15_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T21.BorderWidth = 0.5F;
+            this.C_R15_T21.CanGrow = false;
+            this.C_R15_T21.Dpi = 100F;
+            this.C_R15_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 462F);
+            this.C_R15_T21.Multiline = true;
+            this.C_R15_T21.Name = "C_R15_T21";
+            this.C_R15_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T21.StylePriority.UseFont = false;
+            this.C_R15_T21.Text = "";
+            this.C_R15_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T21.WordWrap = false;
+            // 
+            // C_R15_T22
+            // 
+            this.C_R15_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T22.BorderWidth = 0.5F;
+            this.C_R15_T22.CanGrow = false;
+            this.C_R15_T22.Dpi = 100F;
+            this.C_R15_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 462F);
+            this.C_R15_T22.Multiline = true;
+            this.C_R15_T22.Name = "C_R15_T22";
+            this.C_R15_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T22.StylePriority.UseFont = false;
+            this.C_R15_T22.Text = "";
+            this.C_R15_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T22.WordWrap = false;
+            // 
+            // C_R15_T23
+            // 
+            this.C_R15_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T23.BorderWidth = 0.5F;
+            this.C_R15_T23.CanGrow = false;
+            this.C_R15_T23.Dpi = 100F;
+            this.C_R15_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 462F);
+            this.C_R15_T23.Multiline = true;
+            this.C_R15_T23.Name = "C_R15_T23";
+            this.C_R15_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T23.StylePriority.UseFont = false;
+            this.C_R15_T23.Text = "";
+            this.C_R15_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T23.WordWrap = false;
+            // 
+            // C_R15_T24
+            // 
+            this.C_R15_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R15_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R15_T24.BorderWidth = 0.5F;
+            this.C_R15_T24.CanGrow = false;
+            this.C_R15_T24.Dpi = 100F;
+            this.C_R15_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R15_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 462F);
+            this.C_R15_T24.Multiline = true;
+            this.C_R15_T24.Name = "C_R15_T24";
+            this.C_R15_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R15_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R15_T24.StylePriority.UseFont = false;
+            this.C_R15_T24.Text = "";
+            this.C_R15_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R15_T24.WordWrap = false;
             // 
             // C_R16_PRC
             // 
@@ -7055,12 +11123,12 @@
             this.C_R16_T01.BorderWidth = 0.5F;
             this.C_R16_T01.CanGrow = false;
             this.C_R16_T01.Dpi = 100F;
-            this.C_R16_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R16_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R16_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 484F);
             this.C_R16_T01.Multiline = true;
             this.C_R16_T01.Name = "C_R16_T01";
-            this.C_R16_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T01.StylePriority.UseFont = false;
             this.C_R16_T01.Text = "";
             this.C_R16_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7073,12 +11141,12 @@
             this.C_R16_T02.BorderWidth = 0.5F;
             this.C_R16_T02.CanGrow = false;
             this.C_R16_T02.Dpi = 100F;
-            this.C_R16_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 484F);
+            this.C_R16_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 484F);
             this.C_R16_T02.Multiline = true;
             this.C_R16_T02.Name = "C_R16_T02";
-            this.C_R16_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T02.StylePriority.UseFont = false;
             this.C_R16_T02.Text = "";
             this.C_R16_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7091,12 +11159,12 @@
             this.C_R16_T03.BorderWidth = 0.5F;
             this.C_R16_T03.CanGrow = false;
             this.C_R16_T03.Dpi = 100F;
-            this.C_R16_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 484F);
+            this.C_R16_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 484F);
             this.C_R16_T03.Multiline = true;
             this.C_R16_T03.Name = "C_R16_T03";
-            this.C_R16_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T03.StylePriority.UseFont = false;
             this.C_R16_T03.Text = "";
             this.C_R16_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7109,12 +11177,12 @@
             this.C_R16_T04.BorderWidth = 0.5F;
             this.C_R16_T04.CanGrow = false;
             this.C_R16_T04.Dpi = 100F;
-            this.C_R16_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 484F);
+            this.C_R16_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 484F);
             this.C_R16_T04.Multiline = true;
             this.C_R16_T04.Name = "C_R16_T04";
-            this.C_R16_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T04.StylePriority.UseFont = false;
             this.C_R16_T04.Text = "";
             this.C_R16_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7127,12 +11195,12 @@
             this.C_R16_T05.BorderWidth = 0.5F;
             this.C_R16_T05.CanGrow = false;
             this.C_R16_T05.Dpi = 100F;
-            this.C_R16_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 484F);
+            this.C_R16_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 484F);
             this.C_R16_T05.Multiline = true;
             this.C_R16_T05.Name = "C_R16_T05";
-            this.C_R16_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T05.StylePriority.UseFont = false;
             this.C_R16_T05.Text = "";
             this.C_R16_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7145,12 +11213,12 @@
             this.C_R16_T06.BorderWidth = 0.5F;
             this.C_R16_T06.CanGrow = false;
             this.C_R16_T06.Dpi = 100F;
-            this.C_R16_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 484F);
+            this.C_R16_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 484F);
             this.C_R16_T06.Multiline = true;
             this.C_R16_T06.Name = "C_R16_T06";
-            this.C_R16_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T06.StylePriority.UseFont = false;
             this.C_R16_T06.Text = "";
             this.C_R16_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7163,12 +11231,12 @@
             this.C_R16_T07.BorderWidth = 0.5F;
             this.C_R16_T07.CanGrow = false;
             this.C_R16_T07.Dpi = 100F;
-            this.C_R16_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 484F);
+            this.C_R16_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 484F);
             this.C_R16_T07.Multiline = true;
             this.C_R16_T07.Name = "C_R16_T07";
-            this.C_R16_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T07.StylePriority.UseFont = false;
             this.C_R16_T07.Text = "";
             this.C_R16_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7181,12 +11249,12 @@
             this.C_R16_T08.BorderWidth = 0.5F;
             this.C_R16_T08.CanGrow = false;
             this.C_R16_T08.Dpi = 100F;
-            this.C_R16_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 484F);
+            this.C_R16_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 484F);
             this.C_R16_T08.Multiline = true;
             this.C_R16_T08.Name = "C_R16_T08";
-            this.C_R16_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T08.StylePriority.UseFont = false;
             this.C_R16_T08.Text = "";
             this.C_R16_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7199,12 +11267,12 @@
             this.C_R16_T09.BorderWidth = 0.5F;
             this.C_R16_T09.CanGrow = false;
             this.C_R16_T09.Dpi = 100F;
-            this.C_R16_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 484F);
+            this.C_R16_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 484F);
             this.C_R16_T09.Multiline = true;
             this.C_R16_T09.Name = "C_R16_T09";
-            this.C_R16_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T09.StylePriority.UseFont = false;
             this.C_R16_T09.Text = "";
             this.C_R16_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7217,12 +11285,12 @@
             this.C_R16_T10.BorderWidth = 0.5F;
             this.C_R16_T10.CanGrow = false;
             this.C_R16_T10.Dpi = 100F;
-            this.C_R16_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 484F);
+            this.C_R16_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 484F);
             this.C_R16_T10.Multiline = true;
             this.C_R16_T10.Name = "C_R16_T10";
-            this.C_R16_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T10.StylePriority.UseFont = false;
             this.C_R16_T10.Text = "";
             this.C_R16_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7235,12 +11303,12 @@
             this.C_R16_T11.BorderWidth = 0.5F;
             this.C_R16_T11.CanGrow = false;
             this.C_R16_T11.Dpi = 100F;
-            this.C_R16_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 484F);
+            this.C_R16_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 484F);
             this.C_R16_T11.Multiline = true;
             this.C_R16_T11.Name = "C_R16_T11";
-            this.C_R16_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T11.StylePriority.UseFont = false;
             this.C_R16_T11.Text = "";
             this.C_R16_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7253,16 +11321,232 @@
             this.C_R16_T12.BorderWidth = 0.5F;
             this.C_R16_T12.CanGrow = false;
             this.C_R16_T12.Dpi = 100F;
-            this.C_R16_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R16_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 484F);
+            this.C_R16_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 484F);
             this.C_R16_T12.Multiline = true;
             this.C_R16_T12.Name = "C_R16_T12";
-            this.C_R16_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R16_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R16_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R16_T12.StylePriority.UseFont = false;
             this.C_R16_T12.Text = "";
             this.C_R16_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R16_T12.WordWrap = false;
+            // 
+            // C_R16_T13
+            // 
+            this.C_R16_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T13.BorderWidth = 0.5F;
+            this.C_R16_T13.CanGrow = false;
+            this.C_R16_T13.Dpi = 100F;
+            this.C_R16_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 484F);
+            this.C_R16_T13.Multiline = true;
+            this.C_R16_T13.Name = "C_R16_T13";
+            this.C_R16_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T13.StylePriority.UseFont = false;
+            this.C_R16_T13.Text = "";
+            this.C_R16_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T13.WordWrap = false;
+            // 
+            // C_R16_T14
+            // 
+            this.C_R16_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T14.BorderWidth = 0.5F;
+            this.C_R16_T14.CanGrow = false;
+            this.C_R16_T14.Dpi = 100F;
+            this.C_R16_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 484F);
+            this.C_R16_T14.Multiline = true;
+            this.C_R16_T14.Name = "C_R16_T14";
+            this.C_R16_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T14.StylePriority.UseFont = false;
+            this.C_R16_T14.Text = "";
+            this.C_R16_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T14.WordWrap = false;
+            // 
+            // C_R16_T15
+            // 
+            this.C_R16_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T15.BorderWidth = 0.5F;
+            this.C_R16_T15.CanGrow = false;
+            this.C_R16_T15.Dpi = 100F;
+            this.C_R16_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 484F);
+            this.C_R16_T15.Multiline = true;
+            this.C_R16_T15.Name = "C_R16_T15";
+            this.C_R16_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T15.StylePriority.UseFont = false;
+            this.C_R16_T15.Text = "";
+            this.C_R16_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T15.WordWrap = false;
+            // 
+            // C_R16_T16
+            // 
+            this.C_R16_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T16.BorderWidth = 0.5F;
+            this.C_R16_T16.CanGrow = false;
+            this.C_R16_T16.Dpi = 100F;
+            this.C_R16_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 484F);
+            this.C_R16_T16.Multiline = true;
+            this.C_R16_T16.Name = "C_R16_T16";
+            this.C_R16_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T16.StylePriority.UseFont = false;
+            this.C_R16_T16.Text = "";
+            this.C_R16_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T16.WordWrap = false;
+            // 
+            // C_R16_T17
+            // 
+            this.C_R16_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T17.BorderWidth = 0.5F;
+            this.C_R16_T17.CanGrow = false;
+            this.C_R16_T17.Dpi = 100F;
+            this.C_R16_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 484F);
+            this.C_R16_T17.Multiline = true;
+            this.C_R16_T17.Name = "C_R16_T17";
+            this.C_R16_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T17.StylePriority.UseFont = false;
+            this.C_R16_T17.Text = "";
+            this.C_R16_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T17.WordWrap = false;
+            // 
+            // C_R16_T18
+            // 
+            this.C_R16_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T18.BorderWidth = 0.5F;
+            this.C_R16_T18.CanGrow = false;
+            this.C_R16_T18.Dpi = 100F;
+            this.C_R16_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 484F);
+            this.C_R16_T18.Multiline = true;
+            this.C_R16_T18.Name = "C_R16_T18";
+            this.C_R16_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T18.StylePriority.UseFont = false;
+            this.C_R16_T18.Text = "";
+            this.C_R16_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T18.WordWrap = false;
+            // 
+            // C_R16_T19
+            // 
+            this.C_R16_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T19.BorderWidth = 0.5F;
+            this.C_R16_T19.CanGrow = false;
+            this.C_R16_T19.Dpi = 100F;
+            this.C_R16_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 484F);
+            this.C_R16_T19.Multiline = true;
+            this.C_R16_T19.Name = "C_R16_T19";
+            this.C_R16_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T19.StylePriority.UseFont = false;
+            this.C_R16_T19.Text = "";
+            this.C_R16_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T19.WordWrap = false;
+            // 
+            // C_R16_T20
+            // 
+            this.C_R16_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T20.BorderWidth = 0.5F;
+            this.C_R16_T20.CanGrow = false;
+            this.C_R16_T20.Dpi = 100F;
+            this.C_R16_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 484F);
+            this.C_R16_T20.Multiline = true;
+            this.C_R16_T20.Name = "C_R16_T20";
+            this.C_R16_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T20.StylePriority.UseFont = false;
+            this.C_R16_T20.Text = "";
+            this.C_R16_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T20.WordWrap = false;
+            // 
+            // C_R16_T21
+            // 
+            this.C_R16_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T21.BorderWidth = 0.5F;
+            this.C_R16_T21.CanGrow = false;
+            this.C_R16_T21.Dpi = 100F;
+            this.C_R16_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 484F);
+            this.C_R16_T21.Multiline = true;
+            this.C_R16_T21.Name = "C_R16_T21";
+            this.C_R16_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T21.StylePriority.UseFont = false;
+            this.C_R16_T21.Text = "";
+            this.C_R16_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T21.WordWrap = false;
+            // 
+            // C_R16_T22
+            // 
+            this.C_R16_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T22.BorderWidth = 0.5F;
+            this.C_R16_T22.CanGrow = false;
+            this.C_R16_T22.Dpi = 100F;
+            this.C_R16_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 484F);
+            this.C_R16_T22.Multiline = true;
+            this.C_R16_T22.Name = "C_R16_T22";
+            this.C_R16_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T22.StylePriority.UseFont = false;
+            this.C_R16_T22.Text = "";
+            this.C_R16_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T22.WordWrap = false;
+            // 
+            // C_R16_T23
+            // 
+            this.C_R16_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T23.BorderWidth = 0.5F;
+            this.C_R16_T23.CanGrow = false;
+            this.C_R16_T23.Dpi = 100F;
+            this.C_R16_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 484F);
+            this.C_R16_T23.Multiline = true;
+            this.C_R16_T23.Name = "C_R16_T23";
+            this.C_R16_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T23.StylePriority.UseFont = false;
+            this.C_R16_T23.Text = "";
+            this.C_R16_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T23.WordWrap = false;
+            // 
+            // C_R16_T24
+            // 
+            this.C_R16_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R16_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R16_T24.BorderWidth = 0.5F;
+            this.C_R16_T24.CanGrow = false;
+            this.C_R16_T24.Dpi = 100F;
+            this.C_R16_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R16_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 484F);
+            this.C_R16_T24.Multiline = true;
+            this.C_R16_T24.Name = "C_R16_T24";
+            this.C_R16_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R16_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R16_T24.StylePriority.UseFont = false;
+            this.C_R16_T24.Text = "";
+            this.C_R16_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R16_T24.WordWrap = false;
             // 
             // C_R17_PRC
             // 
@@ -7397,12 +11681,12 @@
             this.C_R17_T01.BorderWidth = 0.5F;
             this.C_R17_T01.CanGrow = false;
             this.C_R17_T01.Dpi = 100F;
-            this.C_R17_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R17_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R17_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 506F);
             this.C_R17_T01.Multiline = true;
             this.C_R17_T01.Name = "C_R17_T01";
-            this.C_R17_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T01.StylePriority.UseFont = false;
             this.C_R17_T01.Text = "";
             this.C_R17_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7415,12 +11699,12 @@
             this.C_R17_T02.BorderWidth = 0.5F;
             this.C_R17_T02.CanGrow = false;
             this.C_R17_T02.Dpi = 100F;
-            this.C_R17_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 506F);
+            this.C_R17_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 506F);
             this.C_R17_T02.Multiline = true;
             this.C_R17_T02.Name = "C_R17_T02";
-            this.C_R17_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T02.StylePriority.UseFont = false;
             this.C_R17_T02.Text = "";
             this.C_R17_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7433,12 +11717,12 @@
             this.C_R17_T03.BorderWidth = 0.5F;
             this.C_R17_T03.CanGrow = false;
             this.C_R17_T03.Dpi = 100F;
-            this.C_R17_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 506F);
+            this.C_R17_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 506F);
             this.C_R17_T03.Multiline = true;
             this.C_R17_T03.Name = "C_R17_T03";
-            this.C_R17_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T03.StylePriority.UseFont = false;
             this.C_R17_T03.Text = "";
             this.C_R17_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7451,12 +11735,12 @@
             this.C_R17_T04.BorderWidth = 0.5F;
             this.C_R17_T04.CanGrow = false;
             this.C_R17_T04.Dpi = 100F;
-            this.C_R17_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 506F);
+            this.C_R17_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 506F);
             this.C_R17_T04.Multiline = true;
             this.C_R17_T04.Name = "C_R17_T04";
-            this.C_R17_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T04.StylePriority.UseFont = false;
             this.C_R17_T04.Text = "";
             this.C_R17_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7469,12 +11753,12 @@
             this.C_R17_T05.BorderWidth = 0.5F;
             this.C_R17_T05.CanGrow = false;
             this.C_R17_T05.Dpi = 100F;
-            this.C_R17_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 506F);
+            this.C_R17_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 506F);
             this.C_R17_T05.Multiline = true;
             this.C_R17_T05.Name = "C_R17_T05";
-            this.C_R17_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T05.StylePriority.UseFont = false;
             this.C_R17_T05.Text = "";
             this.C_R17_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7487,12 +11771,12 @@
             this.C_R17_T06.BorderWidth = 0.5F;
             this.C_R17_T06.CanGrow = false;
             this.C_R17_T06.Dpi = 100F;
-            this.C_R17_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 506F);
+            this.C_R17_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 506F);
             this.C_R17_T06.Multiline = true;
             this.C_R17_T06.Name = "C_R17_T06";
-            this.C_R17_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T06.StylePriority.UseFont = false;
             this.C_R17_T06.Text = "";
             this.C_R17_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7505,12 +11789,12 @@
             this.C_R17_T07.BorderWidth = 0.5F;
             this.C_R17_T07.CanGrow = false;
             this.C_R17_T07.Dpi = 100F;
-            this.C_R17_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 506F);
+            this.C_R17_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 506F);
             this.C_R17_T07.Multiline = true;
             this.C_R17_T07.Name = "C_R17_T07";
-            this.C_R17_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T07.StylePriority.UseFont = false;
             this.C_R17_T07.Text = "";
             this.C_R17_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7523,12 +11807,12 @@
             this.C_R17_T08.BorderWidth = 0.5F;
             this.C_R17_T08.CanGrow = false;
             this.C_R17_T08.Dpi = 100F;
-            this.C_R17_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 506F);
+            this.C_R17_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 506F);
             this.C_R17_T08.Multiline = true;
             this.C_R17_T08.Name = "C_R17_T08";
-            this.C_R17_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T08.StylePriority.UseFont = false;
             this.C_R17_T08.Text = "";
             this.C_R17_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7541,12 +11825,12 @@
             this.C_R17_T09.BorderWidth = 0.5F;
             this.C_R17_T09.CanGrow = false;
             this.C_R17_T09.Dpi = 100F;
-            this.C_R17_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 506F);
+            this.C_R17_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 506F);
             this.C_R17_T09.Multiline = true;
             this.C_R17_T09.Name = "C_R17_T09";
-            this.C_R17_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T09.StylePriority.UseFont = false;
             this.C_R17_T09.Text = "";
             this.C_R17_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7559,12 +11843,12 @@
             this.C_R17_T10.BorderWidth = 0.5F;
             this.C_R17_T10.CanGrow = false;
             this.C_R17_T10.Dpi = 100F;
-            this.C_R17_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 506F);
+            this.C_R17_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 506F);
             this.C_R17_T10.Multiline = true;
             this.C_R17_T10.Name = "C_R17_T10";
-            this.C_R17_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T10.StylePriority.UseFont = false;
             this.C_R17_T10.Text = "";
             this.C_R17_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7577,12 +11861,12 @@
             this.C_R17_T11.BorderWidth = 0.5F;
             this.C_R17_T11.CanGrow = false;
             this.C_R17_T11.Dpi = 100F;
-            this.C_R17_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 506F);
+            this.C_R17_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 506F);
             this.C_R17_T11.Multiline = true;
             this.C_R17_T11.Name = "C_R17_T11";
-            this.C_R17_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T11.StylePriority.UseFont = false;
             this.C_R17_T11.Text = "";
             this.C_R17_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7595,16 +11879,232 @@
             this.C_R17_T12.BorderWidth = 0.5F;
             this.C_R17_T12.CanGrow = false;
             this.C_R17_T12.Dpi = 100F;
-            this.C_R17_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R17_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 506F);
+            this.C_R17_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 506F);
             this.C_R17_T12.Multiline = true;
             this.C_R17_T12.Name = "C_R17_T12";
-            this.C_R17_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R17_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R17_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R17_T12.StylePriority.UseFont = false;
             this.C_R17_T12.Text = "";
             this.C_R17_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R17_T12.WordWrap = false;
+            // 
+            // C_R17_T13
+            // 
+            this.C_R17_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T13.BorderWidth = 0.5F;
+            this.C_R17_T13.CanGrow = false;
+            this.C_R17_T13.Dpi = 100F;
+            this.C_R17_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 506F);
+            this.C_R17_T13.Multiline = true;
+            this.C_R17_T13.Name = "C_R17_T13";
+            this.C_R17_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T13.StylePriority.UseFont = false;
+            this.C_R17_T13.Text = "";
+            this.C_R17_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T13.WordWrap = false;
+            // 
+            // C_R17_T14
+            // 
+            this.C_R17_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T14.BorderWidth = 0.5F;
+            this.C_R17_T14.CanGrow = false;
+            this.C_R17_T14.Dpi = 100F;
+            this.C_R17_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 506F);
+            this.C_R17_T14.Multiline = true;
+            this.C_R17_T14.Name = "C_R17_T14";
+            this.C_R17_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T14.StylePriority.UseFont = false;
+            this.C_R17_T14.Text = "";
+            this.C_R17_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T14.WordWrap = false;
+            // 
+            // C_R17_T15
+            // 
+            this.C_R17_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T15.BorderWidth = 0.5F;
+            this.C_R17_T15.CanGrow = false;
+            this.C_R17_T15.Dpi = 100F;
+            this.C_R17_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 506F);
+            this.C_R17_T15.Multiline = true;
+            this.C_R17_T15.Name = "C_R17_T15";
+            this.C_R17_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T15.StylePriority.UseFont = false;
+            this.C_R17_T15.Text = "";
+            this.C_R17_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T15.WordWrap = false;
+            // 
+            // C_R17_T16
+            // 
+            this.C_R17_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T16.BorderWidth = 0.5F;
+            this.C_R17_T16.CanGrow = false;
+            this.C_R17_T16.Dpi = 100F;
+            this.C_R17_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 506F);
+            this.C_R17_T16.Multiline = true;
+            this.C_R17_T16.Name = "C_R17_T16";
+            this.C_R17_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T16.StylePriority.UseFont = false;
+            this.C_R17_T16.Text = "";
+            this.C_R17_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T16.WordWrap = false;
+            // 
+            // C_R17_T17
+            // 
+            this.C_R17_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T17.BorderWidth = 0.5F;
+            this.C_R17_T17.CanGrow = false;
+            this.C_R17_T17.Dpi = 100F;
+            this.C_R17_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 506F);
+            this.C_R17_T17.Multiline = true;
+            this.C_R17_T17.Name = "C_R17_T17";
+            this.C_R17_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T17.StylePriority.UseFont = false;
+            this.C_R17_T17.Text = "";
+            this.C_R17_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T17.WordWrap = false;
+            // 
+            // C_R17_T18
+            // 
+            this.C_R17_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T18.BorderWidth = 0.5F;
+            this.C_R17_T18.CanGrow = false;
+            this.C_R17_T18.Dpi = 100F;
+            this.C_R17_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 506F);
+            this.C_R17_T18.Multiline = true;
+            this.C_R17_T18.Name = "C_R17_T18";
+            this.C_R17_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T18.StylePriority.UseFont = false;
+            this.C_R17_T18.Text = "";
+            this.C_R17_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T18.WordWrap = false;
+            // 
+            // C_R17_T19
+            // 
+            this.C_R17_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T19.BorderWidth = 0.5F;
+            this.C_R17_T19.CanGrow = false;
+            this.C_R17_T19.Dpi = 100F;
+            this.C_R17_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 506F);
+            this.C_R17_T19.Multiline = true;
+            this.C_R17_T19.Name = "C_R17_T19";
+            this.C_R17_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T19.StylePriority.UseFont = false;
+            this.C_R17_T19.Text = "";
+            this.C_R17_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T19.WordWrap = false;
+            // 
+            // C_R17_T20
+            // 
+            this.C_R17_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T20.BorderWidth = 0.5F;
+            this.C_R17_T20.CanGrow = false;
+            this.C_R17_T20.Dpi = 100F;
+            this.C_R17_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 506F);
+            this.C_R17_T20.Multiline = true;
+            this.C_R17_T20.Name = "C_R17_T20";
+            this.C_R17_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T20.StylePriority.UseFont = false;
+            this.C_R17_T20.Text = "";
+            this.C_R17_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T20.WordWrap = false;
+            // 
+            // C_R17_T21
+            // 
+            this.C_R17_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T21.BorderWidth = 0.5F;
+            this.C_R17_T21.CanGrow = false;
+            this.C_R17_T21.Dpi = 100F;
+            this.C_R17_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 506F);
+            this.C_R17_T21.Multiline = true;
+            this.C_R17_T21.Name = "C_R17_T21";
+            this.C_R17_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T21.StylePriority.UseFont = false;
+            this.C_R17_T21.Text = "";
+            this.C_R17_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T21.WordWrap = false;
+            // 
+            // C_R17_T22
+            // 
+            this.C_R17_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T22.BorderWidth = 0.5F;
+            this.C_R17_T22.CanGrow = false;
+            this.C_R17_T22.Dpi = 100F;
+            this.C_R17_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 506F);
+            this.C_R17_T22.Multiline = true;
+            this.C_R17_T22.Name = "C_R17_T22";
+            this.C_R17_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T22.StylePriority.UseFont = false;
+            this.C_R17_T22.Text = "";
+            this.C_R17_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T22.WordWrap = false;
+            // 
+            // C_R17_T23
+            // 
+            this.C_R17_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T23.BorderWidth = 0.5F;
+            this.C_R17_T23.CanGrow = false;
+            this.C_R17_T23.Dpi = 100F;
+            this.C_R17_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 506F);
+            this.C_R17_T23.Multiline = true;
+            this.C_R17_T23.Name = "C_R17_T23";
+            this.C_R17_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T23.StylePriority.UseFont = false;
+            this.C_R17_T23.Text = "";
+            this.C_R17_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T23.WordWrap = false;
+            // 
+            // C_R17_T24
+            // 
+            this.C_R17_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R17_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R17_T24.BorderWidth = 0.5F;
+            this.C_R17_T24.CanGrow = false;
+            this.C_R17_T24.Dpi = 100F;
+            this.C_R17_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R17_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 506F);
+            this.C_R17_T24.Multiline = true;
+            this.C_R17_T24.Name = "C_R17_T24";
+            this.C_R17_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R17_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R17_T24.StylePriority.UseFont = false;
+            this.C_R17_T24.Text = "";
+            this.C_R17_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R17_T24.WordWrap = false;
             // 
             // C_R18_PRC
             // 
@@ -7739,12 +12239,12 @@
             this.C_R18_T01.BorderWidth = 0.5F;
             this.C_R18_T01.CanGrow = false;
             this.C_R18_T01.Dpi = 100F;
-            this.C_R18_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R18_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R18_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 528F);
             this.C_R18_T01.Multiline = true;
             this.C_R18_T01.Name = "C_R18_T01";
-            this.C_R18_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T01.StylePriority.UseFont = false;
             this.C_R18_T01.Text = "";
             this.C_R18_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7757,12 +12257,12 @@
             this.C_R18_T02.BorderWidth = 0.5F;
             this.C_R18_T02.CanGrow = false;
             this.C_R18_T02.Dpi = 100F;
-            this.C_R18_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 528F);
+            this.C_R18_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 528F);
             this.C_R18_T02.Multiline = true;
             this.C_R18_T02.Name = "C_R18_T02";
-            this.C_R18_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T02.StylePriority.UseFont = false;
             this.C_R18_T02.Text = "";
             this.C_R18_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7775,12 +12275,12 @@
             this.C_R18_T03.BorderWidth = 0.5F;
             this.C_R18_T03.CanGrow = false;
             this.C_R18_T03.Dpi = 100F;
-            this.C_R18_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 528F);
+            this.C_R18_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 528F);
             this.C_R18_T03.Multiline = true;
             this.C_R18_T03.Name = "C_R18_T03";
-            this.C_R18_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T03.StylePriority.UseFont = false;
             this.C_R18_T03.Text = "";
             this.C_R18_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7793,12 +12293,12 @@
             this.C_R18_T04.BorderWidth = 0.5F;
             this.C_R18_T04.CanGrow = false;
             this.C_R18_T04.Dpi = 100F;
-            this.C_R18_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 528F);
+            this.C_R18_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 528F);
             this.C_R18_T04.Multiline = true;
             this.C_R18_T04.Name = "C_R18_T04";
-            this.C_R18_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T04.StylePriority.UseFont = false;
             this.C_R18_T04.Text = "";
             this.C_R18_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7811,12 +12311,12 @@
             this.C_R18_T05.BorderWidth = 0.5F;
             this.C_R18_T05.CanGrow = false;
             this.C_R18_T05.Dpi = 100F;
-            this.C_R18_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 528F);
+            this.C_R18_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 528F);
             this.C_R18_T05.Multiline = true;
             this.C_R18_T05.Name = "C_R18_T05";
-            this.C_R18_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T05.StylePriority.UseFont = false;
             this.C_R18_T05.Text = "";
             this.C_R18_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7829,12 +12329,12 @@
             this.C_R18_T06.BorderWidth = 0.5F;
             this.C_R18_T06.CanGrow = false;
             this.C_R18_T06.Dpi = 100F;
-            this.C_R18_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 528F);
+            this.C_R18_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 528F);
             this.C_R18_T06.Multiline = true;
             this.C_R18_T06.Name = "C_R18_T06";
-            this.C_R18_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T06.StylePriority.UseFont = false;
             this.C_R18_T06.Text = "";
             this.C_R18_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7847,12 +12347,12 @@
             this.C_R18_T07.BorderWidth = 0.5F;
             this.C_R18_T07.CanGrow = false;
             this.C_R18_T07.Dpi = 100F;
-            this.C_R18_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 528F);
+            this.C_R18_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 528F);
             this.C_R18_T07.Multiline = true;
             this.C_R18_T07.Name = "C_R18_T07";
-            this.C_R18_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T07.StylePriority.UseFont = false;
             this.C_R18_T07.Text = "";
             this.C_R18_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7865,12 +12365,12 @@
             this.C_R18_T08.BorderWidth = 0.5F;
             this.C_R18_T08.CanGrow = false;
             this.C_R18_T08.Dpi = 100F;
-            this.C_R18_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 528F);
+            this.C_R18_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 528F);
             this.C_R18_T08.Multiline = true;
             this.C_R18_T08.Name = "C_R18_T08";
-            this.C_R18_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T08.StylePriority.UseFont = false;
             this.C_R18_T08.Text = "";
             this.C_R18_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7883,12 +12383,12 @@
             this.C_R18_T09.BorderWidth = 0.5F;
             this.C_R18_T09.CanGrow = false;
             this.C_R18_T09.Dpi = 100F;
-            this.C_R18_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 528F);
+            this.C_R18_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 528F);
             this.C_R18_T09.Multiline = true;
             this.C_R18_T09.Name = "C_R18_T09";
-            this.C_R18_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T09.StylePriority.UseFont = false;
             this.C_R18_T09.Text = "";
             this.C_R18_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7901,12 +12401,12 @@
             this.C_R18_T10.BorderWidth = 0.5F;
             this.C_R18_T10.CanGrow = false;
             this.C_R18_T10.Dpi = 100F;
-            this.C_R18_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 528F);
+            this.C_R18_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 528F);
             this.C_R18_T10.Multiline = true;
             this.C_R18_T10.Name = "C_R18_T10";
-            this.C_R18_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T10.StylePriority.UseFont = false;
             this.C_R18_T10.Text = "";
             this.C_R18_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7919,12 +12419,12 @@
             this.C_R18_T11.BorderWidth = 0.5F;
             this.C_R18_T11.CanGrow = false;
             this.C_R18_T11.Dpi = 100F;
-            this.C_R18_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 528F);
+            this.C_R18_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 528F);
             this.C_R18_T11.Multiline = true;
             this.C_R18_T11.Name = "C_R18_T11";
-            this.C_R18_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T11.StylePriority.UseFont = false;
             this.C_R18_T11.Text = "";
             this.C_R18_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -7937,16 +12437,232 @@
             this.C_R18_T12.BorderWidth = 0.5F;
             this.C_R18_T12.CanGrow = false;
             this.C_R18_T12.Dpi = 100F;
-            this.C_R18_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R18_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 528F);
+            this.C_R18_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 528F);
             this.C_R18_T12.Multiline = true;
             this.C_R18_T12.Name = "C_R18_T12";
-            this.C_R18_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R18_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R18_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R18_T12.StylePriority.UseFont = false;
             this.C_R18_T12.Text = "";
             this.C_R18_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R18_T12.WordWrap = false;
+            // 
+            // C_R18_T13
+            // 
+            this.C_R18_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T13.BorderWidth = 0.5F;
+            this.C_R18_T13.CanGrow = false;
+            this.C_R18_T13.Dpi = 100F;
+            this.C_R18_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 528F);
+            this.C_R18_T13.Multiline = true;
+            this.C_R18_T13.Name = "C_R18_T13";
+            this.C_R18_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T13.StylePriority.UseFont = false;
+            this.C_R18_T13.Text = "";
+            this.C_R18_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T13.WordWrap = false;
+            // 
+            // C_R18_T14
+            // 
+            this.C_R18_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T14.BorderWidth = 0.5F;
+            this.C_R18_T14.CanGrow = false;
+            this.C_R18_T14.Dpi = 100F;
+            this.C_R18_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 528F);
+            this.C_R18_T14.Multiline = true;
+            this.C_R18_T14.Name = "C_R18_T14";
+            this.C_R18_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T14.StylePriority.UseFont = false;
+            this.C_R18_T14.Text = "";
+            this.C_R18_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T14.WordWrap = false;
+            // 
+            // C_R18_T15
+            // 
+            this.C_R18_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T15.BorderWidth = 0.5F;
+            this.C_R18_T15.CanGrow = false;
+            this.C_R18_T15.Dpi = 100F;
+            this.C_R18_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 528F);
+            this.C_R18_T15.Multiline = true;
+            this.C_R18_T15.Name = "C_R18_T15";
+            this.C_R18_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T15.StylePriority.UseFont = false;
+            this.C_R18_T15.Text = "";
+            this.C_R18_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T15.WordWrap = false;
+            // 
+            // C_R18_T16
+            // 
+            this.C_R18_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T16.BorderWidth = 0.5F;
+            this.C_R18_T16.CanGrow = false;
+            this.C_R18_T16.Dpi = 100F;
+            this.C_R18_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 528F);
+            this.C_R18_T16.Multiline = true;
+            this.C_R18_T16.Name = "C_R18_T16";
+            this.C_R18_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T16.StylePriority.UseFont = false;
+            this.C_R18_T16.Text = "";
+            this.C_R18_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T16.WordWrap = false;
+            // 
+            // C_R18_T17
+            // 
+            this.C_R18_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T17.BorderWidth = 0.5F;
+            this.C_R18_T17.CanGrow = false;
+            this.C_R18_T17.Dpi = 100F;
+            this.C_R18_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 528F);
+            this.C_R18_T17.Multiline = true;
+            this.C_R18_T17.Name = "C_R18_T17";
+            this.C_R18_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T17.StylePriority.UseFont = false;
+            this.C_R18_T17.Text = "";
+            this.C_R18_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T17.WordWrap = false;
+            // 
+            // C_R18_T18
+            // 
+            this.C_R18_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T18.BorderWidth = 0.5F;
+            this.C_R18_T18.CanGrow = false;
+            this.C_R18_T18.Dpi = 100F;
+            this.C_R18_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 528F);
+            this.C_R18_T18.Multiline = true;
+            this.C_R18_T18.Name = "C_R18_T18";
+            this.C_R18_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T18.StylePriority.UseFont = false;
+            this.C_R18_T18.Text = "";
+            this.C_R18_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T18.WordWrap = false;
+            // 
+            // C_R18_T19
+            // 
+            this.C_R18_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T19.BorderWidth = 0.5F;
+            this.C_R18_T19.CanGrow = false;
+            this.C_R18_T19.Dpi = 100F;
+            this.C_R18_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 528F);
+            this.C_R18_T19.Multiline = true;
+            this.C_R18_T19.Name = "C_R18_T19";
+            this.C_R18_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T19.StylePriority.UseFont = false;
+            this.C_R18_T19.Text = "";
+            this.C_R18_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T19.WordWrap = false;
+            // 
+            // C_R18_T20
+            // 
+            this.C_R18_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T20.BorderWidth = 0.5F;
+            this.C_R18_T20.CanGrow = false;
+            this.C_R18_T20.Dpi = 100F;
+            this.C_R18_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 528F);
+            this.C_R18_T20.Multiline = true;
+            this.C_R18_T20.Name = "C_R18_T20";
+            this.C_R18_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T20.StylePriority.UseFont = false;
+            this.C_R18_T20.Text = "";
+            this.C_R18_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T20.WordWrap = false;
+            // 
+            // C_R18_T21
+            // 
+            this.C_R18_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T21.BorderWidth = 0.5F;
+            this.C_R18_T21.CanGrow = false;
+            this.C_R18_T21.Dpi = 100F;
+            this.C_R18_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 528F);
+            this.C_R18_T21.Multiline = true;
+            this.C_R18_T21.Name = "C_R18_T21";
+            this.C_R18_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T21.StylePriority.UseFont = false;
+            this.C_R18_T21.Text = "";
+            this.C_R18_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T21.WordWrap = false;
+            // 
+            // C_R18_T22
+            // 
+            this.C_R18_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T22.BorderWidth = 0.5F;
+            this.C_R18_T22.CanGrow = false;
+            this.C_R18_T22.Dpi = 100F;
+            this.C_R18_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 528F);
+            this.C_R18_T22.Multiline = true;
+            this.C_R18_T22.Name = "C_R18_T22";
+            this.C_R18_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T22.StylePriority.UseFont = false;
+            this.C_R18_T22.Text = "";
+            this.C_R18_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T22.WordWrap = false;
+            // 
+            // C_R18_T23
+            // 
+            this.C_R18_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T23.BorderWidth = 0.5F;
+            this.C_R18_T23.CanGrow = false;
+            this.C_R18_T23.Dpi = 100F;
+            this.C_R18_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 528F);
+            this.C_R18_T23.Multiline = true;
+            this.C_R18_T23.Name = "C_R18_T23";
+            this.C_R18_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T23.StylePriority.UseFont = false;
+            this.C_R18_T23.Text = "";
+            this.C_R18_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T23.WordWrap = false;
+            // 
+            // C_R18_T24
+            // 
+            this.C_R18_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R18_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R18_T24.BorderWidth = 0.5F;
+            this.C_R18_T24.CanGrow = false;
+            this.C_R18_T24.Dpi = 100F;
+            this.C_R18_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R18_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 528F);
+            this.C_R18_T24.Multiline = true;
+            this.C_R18_T24.Name = "C_R18_T24";
+            this.C_R18_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R18_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R18_T24.StylePriority.UseFont = false;
+            this.C_R18_T24.Text = "";
+            this.C_R18_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R18_T24.WordWrap = false;
             // 
             // C_R19_PRC
             // 
@@ -8081,12 +12797,12 @@
             this.C_R19_T01.BorderWidth = 0.5F;
             this.C_R19_T01.CanGrow = false;
             this.C_R19_T01.Dpi = 100F;
-            this.C_R19_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R19_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R19_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 550F);
             this.C_R19_T01.Multiline = true;
             this.C_R19_T01.Name = "C_R19_T01";
-            this.C_R19_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T01.StylePriority.UseFont = false;
             this.C_R19_T01.Text = "";
             this.C_R19_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8099,12 +12815,12 @@
             this.C_R19_T02.BorderWidth = 0.5F;
             this.C_R19_T02.CanGrow = false;
             this.C_R19_T02.Dpi = 100F;
-            this.C_R19_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 550F);
+            this.C_R19_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 550F);
             this.C_R19_T02.Multiline = true;
             this.C_R19_T02.Name = "C_R19_T02";
-            this.C_R19_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T02.StylePriority.UseFont = false;
             this.C_R19_T02.Text = "";
             this.C_R19_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8117,12 +12833,12 @@
             this.C_R19_T03.BorderWidth = 0.5F;
             this.C_R19_T03.CanGrow = false;
             this.C_R19_T03.Dpi = 100F;
-            this.C_R19_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 550F);
+            this.C_R19_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 550F);
             this.C_R19_T03.Multiline = true;
             this.C_R19_T03.Name = "C_R19_T03";
-            this.C_R19_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T03.StylePriority.UseFont = false;
             this.C_R19_T03.Text = "";
             this.C_R19_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8135,12 +12851,12 @@
             this.C_R19_T04.BorderWidth = 0.5F;
             this.C_R19_T04.CanGrow = false;
             this.C_R19_T04.Dpi = 100F;
-            this.C_R19_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 550F);
+            this.C_R19_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 550F);
             this.C_R19_T04.Multiline = true;
             this.C_R19_T04.Name = "C_R19_T04";
-            this.C_R19_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T04.StylePriority.UseFont = false;
             this.C_R19_T04.Text = "";
             this.C_R19_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8153,12 +12869,12 @@
             this.C_R19_T05.BorderWidth = 0.5F;
             this.C_R19_T05.CanGrow = false;
             this.C_R19_T05.Dpi = 100F;
-            this.C_R19_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 550F);
+            this.C_R19_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 550F);
             this.C_R19_T05.Multiline = true;
             this.C_R19_T05.Name = "C_R19_T05";
-            this.C_R19_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T05.StylePriority.UseFont = false;
             this.C_R19_T05.Text = "";
             this.C_R19_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8171,12 +12887,12 @@
             this.C_R19_T06.BorderWidth = 0.5F;
             this.C_R19_T06.CanGrow = false;
             this.C_R19_T06.Dpi = 100F;
-            this.C_R19_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 550F);
+            this.C_R19_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 550F);
             this.C_R19_T06.Multiline = true;
             this.C_R19_T06.Name = "C_R19_T06";
-            this.C_R19_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T06.StylePriority.UseFont = false;
             this.C_R19_T06.Text = "";
             this.C_R19_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8189,12 +12905,12 @@
             this.C_R19_T07.BorderWidth = 0.5F;
             this.C_R19_T07.CanGrow = false;
             this.C_R19_T07.Dpi = 100F;
-            this.C_R19_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 550F);
+            this.C_R19_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 550F);
             this.C_R19_T07.Multiline = true;
             this.C_R19_T07.Name = "C_R19_T07";
-            this.C_R19_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T07.StylePriority.UseFont = false;
             this.C_R19_T07.Text = "";
             this.C_R19_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8207,12 +12923,12 @@
             this.C_R19_T08.BorderWidth = 0.5F;
             this.C_R19_T08.CanGrow = false;
             this.C_R19_T08.Dpi = 100F;
-            this.C_R19_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 550F);
+            this.C_R19_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 550F);
             this.C_R19_T08.Multiline = true;
             this.C_R19_T08.Name = "C_R19_T08";
-            this.C_R19_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T08.StylePriority.UseFont = false;
             this.C_R19_T08.Text = "";
             this.C_R19_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8225,12 +12941,12 @@
             this.C_R19_T09.BorderWidth = 0.5F;
             this.C_R19_T09.CanGrow = false;
             this.C_R19_T09.Dpi = 100F;
-            this.C_R19_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 550F);
+            this.C_R19_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 550F);
             this.C_R19_T09.Multiline = true;
             this.C_R19_T09.Name = "C_R19_T09";
-            this.C_R19_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T09.StylePriority.UseFont = false;
             this.C_R19_T09.Text = "";
             this.C_R19_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8243,12 +12959,12 @@
             this.C_R19_T10.BorderWidth = 0.5F;
             this.C_R19_T10.CanGrow = false;
             this.C_R19_T10.Dpi = 100F;
-            this.C_R19_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 550F);
+            this.C_R19_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 550F);
             this.C_R19_T10.Multiline = true;
             this.C_R19_T10.Name = "C_R19_T10";
-            this.C_R19_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T10.StylePriority.UseFont = false;
             this.C_R19_T10.Text = "";
             this.C_R19_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8261,12 +12977,12 @@
             this.C_R19_T11.BorderWidth = 0.5F;
             this.C_R19_T11.CanGrow = false;
             this.C_R19_T11.Dpi = 100F;
-            this.C_R19_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 550F);
+            this.C_R19_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 550F);
             this.C_R19_T11.Multiline = true;
             this.C_R19_T11.Name = "C_R19_T11";
-            this.C_R19_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T11.StylePriority.UseFont = false;
             this.C_R19_T11.Text = "";
             this.C_R19_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8279,16 +12995,232 @@
             this.C_R19_T12.BorderWidth = 0.5F;
             this.C_R19_T12.CanGrow = false;
             this.C_R19_T12.Dpi = 100F;
-            this.C_R19_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R19_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 550F);
+            this.C_R19_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 550F);
             this.C_R19_T12.Multiline = true;
             this.C_R19_T12.Name = "C_R19_T12";
-            this.C_R19_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R19_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R19_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R19_T12.StylePriority.UseFont = false;
             this.C_R19_T12.Text = "";
             this.C_R19_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R19_T12.WordWrap = false;
+            // 
+            // C_R19_T13
+            // 
+            this.C_R19_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T13.BorderWidth = 0.5F;
+            this.C_R19_T13.CanGrow = false;
+            this.C_R19_T13.Dpi = 100F;
+            this.C_R19_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 550F);
+            this.C_R19_T13.Multiline = true;
+            this.C_R19_T13.Name = "C_R19_T13";
+            this.C_R19_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T13.StylePriority.UseFont = false;
+            this.C_R19_T13.Text = "";
+            this.C_R19_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T13.WordWrap = false;
+            // 
+            // C_R19_T14
+            // 
+            this.C_R19_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T14.BorderWidth = 0.5F;
+            this.C_R19_T14.CanGrow = false;
+            this.C_R19_T14.Dpi = 100F;
+            this.C_R19_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 550F);
+            this.C_R19_T14.Multiline = true;
+            this.C_R19_T14.Name = "C_R19_T14";
+            this.C_R19_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T14.StylePriority.UseFont = false;
+            this.C_R19_T14.Text = "";
+            this.C_R19_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T14.WordWrap = false;
+            // 
+            // C_R19_T15
+            // 
+            this.C_R19_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T15.BorderWidth = 0.5F;
+            this.C_R19_T15.CanGrow = false;
+            this.C_R19_T15.Dpi = 100F;
+            this.C_R19_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 550F);
+            this.C_R19_T15.Multiline = true;
+            this.C_R19_T15.Name = "C_R19_T15";
+            this.C_R19_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T15.StylePriority.UseFont = false;
+            this.C_R19_T15.Text = "";
+            this.C_R19_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T15.WordWrap = false;
+            // 
+            // C_R19_T16
+            // 
+            this.C_R19_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T16.BorderWidth = 0.5F;
+            this.C_R19_T16.CanGrow = false;
+            this.C_R19_T16.Dpi = 100F;
+            this.C_R19_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 550F);
+            this.C_R19_T16.Multiline = true;
+            this.C_R19_T16.Name = "C_R19_T16";
+            this.C_R19_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T16.StylePriority.UseFont = false;
+            this.C_R19_T16.Text = "";
+            this.C_R19_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T16.WordWrap = false;
+            // 
+            // C_R19_T17
+            // 
+            this.C_R19_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T17.BorderWidth = 0.5F;
+            this.C_R19_T17.CanGrow = false;
+            this.C_R19_T17.Dpi = 100F;
+            this.C_R19_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 550F);
+            this.C_R19_T17.Multiline = true;
+            this.C_R19_T17.Name = "C_R19_T17";
+            this.C_R19_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T17.StylePriority.UseFont = false;
+            this.C_R19_T17.Text = "";
+            this.C_R19_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T17.WordWrap = false;
+            // 
+            // C_R19_T18
+            // 
+            this.C_R19_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T18.BorderWidth = 0.5F;
+            this.C_R19_T18.CanGrow = false;
+            this.C_R19_T18.Dpi = 100F;
+            this.C_R19_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 550F);
+            this.C_R19_T18.Multiline = true;
+            this.C_R19_T18.Name = "C_R19_T18";
+            this.C_R19_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T18.StylePriority.UseFont = false;
+            this.C_R19_T18.Text = "";
+            this.C_R19_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T18.WordWrap = false;
+            // 
+            // C_R19_T19
+            // 
+            this.C_R19_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T19.BorderWidth = 0.5F;
+            this.C_R19_T19.CanGrow = false;
+            this.C_R19_T19.Dpi = 100F;
+            this.C_R19_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 550F);
+            this.C_R19_T19.Multiline = true;
+            this.C_R19_T19.Name = "C_R19_T19";
+            this.C_R19_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T19.StylePriority.UseFont = false;
+            this.C_R19_T19.Text = "";
+            this.C_R19_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T19.WordWrap = false;
+            // 
+            // C_R19_T20
+            // 
+            this.C_R19_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T20.BorderWidth = 0.5F;
+            this.C_R19_T20.CanGrow = false;
+            this.C_R19_T20.Dpi = 100F;
+            this.C_R19_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 550F);
+            this.C_R19_T20.Multiline = true;
+            this.C_R19_T20.Name = "C_R19_T20";
+            this.C_R19_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T20.StylePriority.UseFont = false;
+            this.C_R19_T20.Text = "";
+            this.C_R19_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T20.WordWrap = false;
+            // 
+            // C_R19_T21
+            // 
+            this.C_R19_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T21.BorderWidth = 0.5F;
+            this.C_R19_T21.CanGrow = false;
+            this.C_R19_T21.Dpi = 100F;
+            this.C_R19_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 550F);
+            this.C_R19_T21.Multiline = true;
+            this.C_R19_T21.Name = "C_R19_T21";
+            this.C_R19_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T21.StylePriority.UseFont = false;
+            this.C_R19_T21.Text = "";
+            this.C_R19_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T21.WordWrap = false;
+            // 
+            // C_R19_T22
+            // 
+            this.C_R19_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T22.BorderWidth = 0.5F;
+            this.C_R19_T22.CanGrow = false;
+            this.C_R19_T22.Dpi = 100F;
+            this.C_R19_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 550F);
+            this.C_R19_T22.Multiline = true;
+            this.C_R19_T22.Name = "C_R19_T22";
+            this.C_R19_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T22.StylePriority.UseFont = false;
+            this.C_R19_T22.Text = "";
+            this.C_R19_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T22.WordWrap = false;
+            // 
+            // C_R19_T23
+            // 
+            this.C_R19_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T23.BorderWidth = 0.5F;
+            this.C_R19_T23.CanGrow = false;
+            this.C_R19_T23.Dpi = 100F;
+            this.C_R19_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 550F);
+            this.C_R19_T23.Multiline = true;
+            this.C_R19_T23.Name = "C_R19_T23";
+            this.C_R19_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T23.StylePriority.UseFont = false;
+            this.C_R19_T23.Text = "";
+            this.C_R19_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T23.WordWrap = false;
+            // 
+            // C_R19_T24
+            // 
+            this.C_R19_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R19_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R19_T24.BorderWidth = 0.5F;
+            this.C_R19_T24.CanGrow = false;
+            this.C_R19_T24.Dpi = 100F;
+            this.C_R19_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R19_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 550F);
+            this.C_R19_T24.Multiline = true;
+            this.C_R19_T24.Name = "C_R19_T24";
+            this.C_R19_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R19_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R19_T24.StylePriority.UseFont = false;
+            this.C_R19_T24.Text = "";
+            this.C_R19_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R19_T24.WordWrap = false;
             // 
             // C_R20_PRC
             // 
@@ -8423,12 +13355,12 @@
             this.C_R20_T01.BorderWidth = 0.5F;
             this.C_R20_T01.CanGrow = false;
             this.C_R20_T01.Dpi = 100F;
-            this.C_R20_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R20_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R20_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 572F);
             this.C_R20_T01.Multiline = true;
             this.C_R20_T01.Name = "C_R20_T01";
-            this.C_R20_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T01.StylePriority.UseFont = false;
             this.C_R20_T01.Text = "";
             this.C_R20_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8441,12 +13373,12 @@
             this.C_R20_T02.BorderWidth = 0.5F;
             this.C_R20_T02.CanGrow = false;
             this.C_R20_T02.Dpi = 100F;
-            this.C_R20_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 572F);
+            this.C_R20_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 572F);
             this.C_R20_T02.Multiline = true;
             this.C_R20_T02.Name = "C_R20_T02";
-            this.C_R20_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T02.StylePriority.UseFont = false;
             this.C_R20_T02.Text = "";
             this.C_R20_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8459,12 +13391,12 @@
             this.C_R20_T03.BorderWidth = 0.5F;
             this.C_R20_T03.CanGrow = false;
             this.C_R20_T03.Dpi = 100F;
-            this.C_R20_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 572F);
+            this.C_R20_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 572F);
             this.C_R20_T03.Multiline = true;
             this.C_R20_T03.Name = "C_R20_T03";
-            this.C_R20_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T03.StylePriority.UseFont = false;
             this.C_R20_T03.Text = "";
             this.C_R20_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8477,12 +13409,12 @@
             this.C_R20_T04.BorderWidth = 0.5F;
             this.C_R20_T04.CanGrow = false;
             this.C_R20_T04.Dpi = 100F;
-            this.C_R20_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 572F);
+            this.C_R20_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 572F);
             this.C_R20_T04.Multiline = true;
             this.C_R20_T04.Name = "C_R20_T04";
-            this.C_R20_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T04.StylePriority.UseFont = false;
             this.C_R20_T04.Text = "";
             this.C_R20_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8495,12 +13427,12 @@
             this.C_R20_T05.BorderWidth = 0.5F;
             this.C_R20_T05.CanGrow = false;
             this.C_R20_T05.Dpi = 100F;
-            this.C_R20_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 572F);
+            this.C_R20_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 572F);
             this.C_R20_T05.Multiline = true;
             this.C_R20_T05.Name = "C_R20_T05";
-            this.C_R20_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T05.StylePriority.UseFont = false;
             this.C_R20_T05.Text = "";
             this.C_R20_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8513,12 +13445,12 @@
             this.C_R20_T06.BorderWidth = 0.5F;
             this.C_R20_T06.CanGrow = false;
             this.C_R20_T06.Dpi = 100F;
-            this.C_R20_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 572F);
+            this.C_R20_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 572F);
             this.C_R20_T06.Multiline = true;
             this.C_R20_T06.Name = "C_R20_T06";
-            this.C_R20_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T06.StylePriority.UseFont = false;
             this.C_R20_T06.Text = "";
             this.C_R20_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8531,12 +13463,12 @@
             this.C_R20_T07.BorderWidth = 0.5F;
             this.C_R20_T07.CanGrow = false;
             this.C_R20_T07.Dpi = 100F;
-            this.C_R20_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 572F);
+            this.C_R20_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 572F);
             this.C_R20_T07.Multiline = true;
             this.C_R20_T07.Name = "C_R20_T07";
-            this.C_R20_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T07.StylePriority.UseFont = false;
             this.C_R20_T07.Text = "";
             this.C_R20_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8549,12 +13481,12 @@
             this.C_R20_T08.BorderWidth = 0.5F;
             this.C_R20_T08.CanGrow = false;
             this.C_R20_T08.Dpi = 100F;
-            this.C_R20_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 572F);
+            this.C_R20_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 572F);
             this.C_R20_T08.Multiline = true;
             this.C_R20_T08.Name = "C_R20_T08";
-            this.C_R20_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T08.StylePriority.UseFont = false;
             this.C_R20_T08.Text = "";
             this.C_R20_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8567,12 +13499,12 @@
             this.C_R20_T09.BorderWidth = 0.5F;
             this.C_R20_T09.CanGrow = false;
             this.C_R20_T09.Dpi = 100F;
-            this.C_R20_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 572F);
+            this.C_R20_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 572F);
             this.C_R20_T09.Multiline = true;
             this.C_R20_T09.Name = "C_R20_T09";
-            this.C_R20_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T09.StylePriority.UseFont = false;
             this.C_R20_T09.Text = "";
             this.C_R20_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8585,12 +13517,12 @@
             this.C_R20_T10.BorderWidth = 0.5F;
             this.C_R20_T10.CanGrow = false;
             this.C_R20_T10.Dpi = 100F;
-            this.C_R20_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 572F);
+            this.C_R20_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 572F);
             this.C_R20_T10.Multiline = true;
             this.C_R20_T10.Name = "C_R20_T10";
-            this.C_R20_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T10.StylePriority.UseFont = false;
             this.C_R20_T10.Text = "";
             this.C_R20_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8603,12 +13535,12 @@
             this.C_R20_T11.BorderWidth = 0.5F;
             this.C_R20_T11.CanGrow = false;
             this.C_R20_T11.Dpi = 100F;
-            this.C_R20_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 572F);
+            this.C_R20_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 572F);
             this.C_R20_T11.Multiline = true;
             this.C_R20_T11.Name = "C_R20_T11";
-            this.C_R20_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T11.StylePriority.UseFont = false;
             this.C_R20_T11.Text = "";
             this.C_R20_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8621,16 +13553,232 @@
             this.C_R20_T12.BorderWidth = 0.5F;
             this.C_R20_T12.CanGrow = false;
             this.C_R20_T12.Dpi = 100F;
-            this.C_R20_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R20_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 572F);
+            this.C_R20_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 572F);
             this.C_R20_T12.Multiline = true;
             this.C_R20_T12.Name = "C_R20_T12";
-            this.C_R20_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R20_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R20_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R20_T12.StylePriority.UseFont = false;
             this.C_R20_T12.Text = "";
             this.C_R20_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R20_T12.WordWrap = false;
+            // 
+            // C_R20_T13
+            // 
+            this.C_R20_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T13.BorderWidth = 0.5F;
+            this.C_R20_T13.CanGrow = false;
+            this.C_R20_T13.Dpi = 100F;
+            this.C_R20_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 572F);
+            this.C_R20_T13.Multiline = true;
+            this.C_R20_T13.Name = "C_R20_T13";
+            this.C_R20_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T13.StylePriority.UseFont = false;
+            this.C_R20_T13.Text = "";
+            this.C_R20_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T13.WordWrap = false;
+            // 
+            // C_R20_T14
+            // 
+            this.C_R20_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T14.BorderWidth = 0.5F;
+            this.C_R20_T14.CanGrow = false;
+            this.C_R20_T14.Dpi = 100F;
+            this.C_R20_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 572F);
+            this.C_R20_T14.Multiline = true;
+            this.C_R20_T14.Name = "C_R20_T14";
+            this.C_R20_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T14.StylePriority.UseFont = false;
+            this.C_R20_T14.Text = "";
+            this.C_R20_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T14.WordWrap = false;
+            // 
+            // C_R20_T15
+            // 
+            this.C_R20_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T15.BorderWidth = 0.5F;
+            this.C_R20_T15.CanGrow = false;
+            this.C_R20_T15.Dpi = 100F;
+            this.C_R20_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 572F);
+            this.C_R20_T15.Multiline = true;
+            this.C_R20_T15.Name = "C_R20_T15";
+            this.C_R20_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T15.StylePriority.UseFont = false;
+            this.C_R20_T15.Text = "";
+            this.C_R20_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T15.WordWrap = false;
+            // 
+            // C_R20_T16
+            // 
+            this.C_R20_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T16.BorderWidth = 0.5F;
+            this.C_R20_T16.CanGrow = false;
+            this.C_R20_T16.Dpi = 100F;
+            this.C_R20_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 572F);
+            this.C_R20_T16.Multiline = true;
+            this.C_R20_T16.Name = "C_R20_T16";
+            this.C_R20_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T16.StylePriority.UseFont = false;
+            this.C_R20_T16.Text = "";
+            this.C_R20_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T16.WordWrap = false;
+            // 
+            // C_R20_T17
+            // 
+            this.C_R20_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T17.BorderWidth = 0.5F;
+            this.C_R20_T17.CanGrow = false;
+            this.C_R20_T17.Dpi = 100F;
+            this.C_R20_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 572F);
+            this.C_R20_T17.Multiline = true;
+            this.C_R20_T17.Name = "C_R20_T17";
+            this.C_R20_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T17.StylePriority.UseFont = false;
+            this.C_R20_T17.Text = "";
+            this.C_R20_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T17.WordWrap = false;
+            // 
+            // C_R20_T18
+            // 
+            this.C_R20_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T18.BorderWidth = 0.5F;
+            this.C_R20_T18.CanGrow = false;
+            this.C_R20_T18.Dpi = 100F;
+            this.C_R20_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 572F);
+            this.C_R20_T18.Multiline = true;
+            this.C_R20_T18.Name = "C_R20_T18";
+            this.C_R20_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T18.StylePriority.UseFont = false;
+            this.C_R20_T18.Text = "";
+            this.C_R20_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T18.WordWrap = false;
+            // 
+            // C_R20_T19
+            // 
+            this.C_R20_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T19.BorderWidth = 0.5F;
+            this.C_R20_T19.CanGrow = false;
+            this.C_R20_T19.Dpi = 100F;
+            this.C_R20_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 572F);
+            this.C_R20_T19.Multiline = true;
+            this.C_R20_T19.Name = "C_R20_T19";
+            this.C_R20_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T19.StylePriority.UseFont = false;
+            this.C_R20_T19.Text = "";
+            this.C_R20_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T19.WordWrap = false;
+            // 
+            // C_R20_T20
+            // 
+            this.C_R20_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T20.BorderWidth = 0.5F;
+            this.C_R20_T20.CanGrow = false;
+            this.C_R20_T20.Dpi = 100F;
+            this.C_R20_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 572F);
+            this.C_R20_T20.Multiline = true;
+            this.C_R20_T20.Name = "C_R20_T20";
+            this.C_R20_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T20.StylePriority.UseFont = false;
+            this.C_R20_T20.Text = "";
+            this.C_R20_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T20.WordWrap = false;
+            // 
+            // C_R20_T21
+            // 
+            this.C_R20_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T21.BorderWidth = 0.5F;
+            this.C_R20_T21.CanGrow = false;
+            this.C_R20_T21.Dpi = 100F;
+            this.C_R20_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 572F);
+            this.C_R20_T21.Multiline = true;
+            this.C_R20_T21.Name = "C_R20_T21";
+            this.C_R20_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T21.StylePriority.UseFont = false;
+            this.C_R20_T21.Text = "";
+            this.C_R20_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T21.WordWrap = false;
+            // 
+            // C_R20_T22
+            // 
+            this.C_R20_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T22.BorderWidth = 0.5F;
+            this.C_R20_T22.CanGrow = false;
+            this.C_R20_T22.Dpi = 100F;
+            this.C_R20_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 572F);
+            this.C_R20_T22.Multiline = true;
+            this.C_R20_T22.Name = "C_R20_T22";
+            this.C_R20_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T22.StylePriority.UseFont = false;
+            this.C_R20_T22.Text = "";
+            this.C_R20_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T22.WordWrap = false;
+            // 
+            // C_R20_T23
+            // 
+            this.C_R20_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T23.BorderWidth = 0.5F;
+            this.C_R20_T23.CanGrow = false;
+            this.C_R20_T23.Dpi = 100F;
+            this.C_R20_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 572F);
+            this.C_R20_T23.Multiline = true;
+            this.C_R20_T23.Name = "C_R20_T23";
+            this.C_R20_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T23.StylePriority.UseFont = false;
+            this.C_R20_T23.Text = "";
+            this.C_R20_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T23.WordWrap = false;
+            // 
+            // C_R20_T24
+            // 
+            this.C_R20_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R20_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R20_T24.BorderWidth = 0.5F;
+            this.C_R20_T24.CanGrow = false;
+            this.C_R20_T24.Dpi = 100F;
+            this.C_R20_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R20_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 572F);
+            this.C_R20_T24.Multiline = true;
+            this.C_R20_T24.Name = "C_R20_T24";
+            this.C_R20_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R20_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R20_T24.StylePriority.UseFont = false;
+            this.C_R20_T24.Text = "";
+            this.C_R20_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R20_T24.WordWrap = false;
             // 
             // C_R21_PRC
             // 
@@ -8765,12 +13913,12 @@
             this.C_R21_T01.BorderWidth = 0.5F;
             this.C_R21_T01.CanGrow = false;
             this.C_R21_T01.Dpi = 100F;
-            this.C_R21_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R21_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R21_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 594F);
             this.C_R21_T01.Multiline = true;
             this.C_R21_T01.Name = "C_R21_T01";
-            this.C_R21_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T01.StylePriority.UseFont = false;
             this.C_R21_T01.Text = "";
             this.C_R21_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8783,12 +13931,12 @@
             this.C_R21_T02.BorderWidth = 0.5F;
             this.C_R21_T02.CanGrow = false;
             this.C_R21_T02.Dpi = 100F;
-            this.C_R21_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 594F);
+            this.C_R21_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 594F);
             this.C_R21_T02.Multiline = true;
             this.C_R21_T02.Name = "C_R21_T02";
-            this.C_R21_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T02.StylePriority.UseFont = false;
             this.C_R21_T02.Text = "";
             this.C_R21_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8801,12 +13949,12 @@
             this.C_R21_T03.BorderWidth = 0.5F;
             this.C_R21_T03.CanGrow = false;
             this.C_R21_T03.Dpi = 100F;
-            this.C_R21_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 594F);
+            this.C_R21_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 594F);
             this.C_R21_T03.Multiline = true;
             this.C_R21_T03.Name = "C_R21_T03";
-            this.C_R21_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T03.StylePriority.UseFont = false;
             this.C_R21_T03.Text = "";
             this.C_R21_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8819,12 +13967,12 @@
             this.C_R21_T04.BorderWidth = 0.5F;
             this.C_R21_T04.CanGrow = false;
             this.C_R21_T04.Dpi = 100F;
-            this.C_R21_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 594F);
+            this.C_R21_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 594F);
             this.C_R21_T04.Multiline = true;
             this.C_R21_T04.Name = "C_R21_T04";
-            this.C_R21_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T04.StylePriority.UseFont = false;
             this.C_R21_T04.Text = "";
             this.C_R21_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8837,12 +13985,12 @@
             this.C_R21_T05.BorderWidth = 0.5F;
             this.C_R21_T05.CanGrow = false;
             this.C_R21_T05.Dpi = 100F;
-            this.C_R21_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 594F);
+            this.C_R21_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 594F);
             this.C_R21_T05.Multiline = true;
             this.C_R21_T05.Name = "C_R21_T05";
-            this.C_R21_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T05.StylePriority.UseFont = false;
             this.C_R21_T05.Text = "";
             this.C_R21_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8855,12 +14003,12 @@
             this.C_R21_T06.BorderWidth = 0.5F;
             this.C_R21_T06.CanGrow = false;
             this.C_R21_T06.Dpi = 100F;
-            this.C_R21_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 594F);
+            this.C_R21_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 594F);
             this.C_R21_T06.Multiline = true;
             this.C_R21_T06.Name = "C_R21_T06";
-            this.C_R21_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T06.StylePriority.UseFont = false;
             this.C_R21_T06.Text = "";
             this.C_R21_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8873,12 +14021,12 @@
             this.C_R21_T07.BorderWidth = 0.5F;
             this.C_R21_T07.CanGrow = false;
             this.C_R21_T07.Dpi = 100F;
-            this.C_R21_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 594F);
+            this.C_R21_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 594F);
             this.C_R21_T07.Multiline = true;
             this.C_R21_T07.Name = "C_R21_T07";
-            this.C_R21_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T07.StylePriority.UseFont = false;
             this.C_R21_T07.Text = "";
             this.C_R21_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8891,12 +14039,12 @@
             this.C_R21_T08.BorderWidth = 0.5F;
             this.C_R21_T08.CanGrow = false;
             this.C_R21_T08.Dpi = 100F;
-            this.C_R21_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 594F);
+            this.C_R21_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 594F);
             this.C_R21_T08.Multiline = true;
             this.C_R21_T08.Name = "C_R21_T08";
-            this.C_R21_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T08.StylePriority.UseFont = false;
             this.C_R21_T08.Text = "";
             this.C_R21_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8909,12 +14057,12 @@
             this.C_R21_T09.BorderWidth = 0.5F;
             this.C_R21_T09.CanGrow = false;
             this.C_R21_T09.Dpi = 100F;
-            this.C_R21_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 594F);
+            this.C_R21_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 594F);
             this.C_R21_T09.Multiline = true;
             this.C_R21_T09.Name = "C_R21_T09";
-            this.C_R21_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T09.StylePriority.UseFont = false;
             this.C_R21_T09.Text = "";
             this.C_R21_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8927,12 +14075,12 @@
             this.C_R21_T10.BorderWidth = 0.5F;
             this.C_R21_T10.CanGrow = false;
             this.C_R21_T10.Dpi = 100F;
-            this.C_R21_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 594F);
+            this.C_R21_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 594F);
             this.C_R21_T10.Multiline = true;
             this.C_R21_T10.Name = "C_R21_T10";
-            this.C_R21_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T10.StylePriority.UseFont = false;
             this.C_R21_T10.Text = "";
             this.C_R21_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8945,12 +14093,12 @@
             this.C_R21_T11.BorderWidth = 0.5F;
             this.C_R21_T11.CanGrow = false;
             this.C_R21_T11.Dpi = 100F;
-            this.C_R21_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 594F);
+            this.C_R21_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 594F);
             this.C_R21_T11.Multiline = true;
             this.C_R21_T11.Name = "C_R21_T11";
-            this.C_R21_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T11.StylePriority.UseFont = false;
             this.C_R21_T11.Text = "";
             this.C_R21_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -8963,16 +14111,232 @@
             this.C_R21_T12.BorderWidth = 0.5F;
             this.C_R21_T12.CanGrow = false;
             this.C_R21_T12.Dpi = 100F;
-            this.C_R21_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R21_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 594F);
+            this.C_R21_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 594F);
             this.C_R21_T12.Multiline = true;
             this.C_R21_T12.Name = "C_R21_T12";
-            this.C_R21_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R21_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R21_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R21_T12.StylePriority.UseFont = false;
             this.C_R21_T12.Text = "";
             this.C_R21_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R21_T12.WordWrap = false;
+            // 
+            // C_R21_T13
+            // 
+            this.C_R21_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T13.BorderWidth = 0.5F;
+            this.C_R21_T13.CanGrow = false;
+            this.C_R21_T13.Dpi = 100F;
+            this.C_R21_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 594F);
+            this.C_R21_T13.Multiline = true;
+            this.C_R21_T13.Name = "C_R21_T13";
+            this.C_R21_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T13.StylePriority.UseFont = false;
+            this.C_R21_T13.Text = "";
+            this.C_R21_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T13.WordWrap = false;
+            // 
+            // C_R21_T14
+            // 
+            this.C_R21_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T14.BorderWidth = 0.5F;
+            this.C_R21_T14.CanGrow = false;
+            this.C_R21_T14.Dpi = 100F;
+            this.C_R21_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 594F);
+            this.C_R21_T14.Multiline = true;
+            this.C_R21_T14.Name = "C_R21_T14";
+            this.C_R21_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T14.StylePriority.UseFont = false;
+            this.C_R21_T14.Text = "";
+            this.C_R21_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T14.WordWrap = false;
+            // 
+            // C_R21_T15
+            // 
+            this.C_R21_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T15.BorderWidth = 0.5F;
+            this.C_R21_T15.CanGrow = false;
+            this.C_R21_T15.Dpi = 100F;
+            this.C_R21_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 594F);
+            this.C_R21_T15.Multiline = true;
+            this.C_R21_T15.Name = "C_R21_T15";
+            this.C_R21_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T15.StylePriority.UseFont = false;
+            this.C_R21_T15.Text = "";
+            this.C_R21_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T15.WordWrap = false;
+            // 
+            // C_R21_T16
+            // 
+            this.C_R21_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T16.BorderWidth = 0.5F;
+            this.C_R21_T16.CanGrow = false;
+            this.C_R21_T16.Dpi = 100F;
+            this.C_R21_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 594F);
+            this.C_R21_T16.Multiline = true;
+            this.C_R21_T16.Name = "C_R21_T16";
+            this.C_R21_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T16.StylePriority.UseFont = false;
+            this.C_R21_T16.Text = "";
+            this.C_R21_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T16.WordWrap = false;
+            // 
+            // C_R21_T17
+            // 
+            this.C_R21_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T17.BorderWidth = 0.5F;
+            this.C_R21_T17.CanGrow = false;
+            this.C_R21_T17.Dpi = 100F;
+            this.C_R21_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 594F);
+            this.C_R21_T17.Multiline = true;
+            this.C_R21_T17.Name = "C_R21_T17";
+            this.C_R21_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T17.StylePriority.UseFont = false;
+            this.C_R21_T17.Text = "";
+            this.C_R21_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T17.WordWrap = false;
+            // 
+            // C_R21_T18
+            // 
+            this.C_R21_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T18.BorderWidth = 0.5F;
+            this.C_R21_T18.CanGrow = false;
+            this.C_R21_T18.Dpi = 100F;
+            this.C_R21_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 594F);
+            this.C_R21_T18.Multiline = true;
+            this.C_R21_T18.Name = "C_R21_T18";
+            this.C_R21_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T18.StylePriority.UseFont = false;
+            this.C_R21_T18.Text = "";
+            this.C_R21_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T18.WordWrap = false;
+            // 
+            // C_R21_T19
+            // 
+            this.C_R21_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T19.BorderWidth = 0.5F;
+            this.C_R21_T19.CanGrow = false;
+            this.C_R21_T19.Dpi = 100F;
+            this.C_R21_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 594F);
+            this.C_R21_T19.Multiline = true;
+            this.C_R21_T19.Name = "C_R21_T19";
+            this.C_R21_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T19.StylePriority.UseFont = false;
+            this.C_R21_T19.Text = "";
+            this.C_R21_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T19.WordWrap = false;
+            // 
+            // C_R21_T20
+            // 
+            this.C_R21_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T20.BorderWidth = 0.5F;
+            this.C_R21_T20.CanGrow = false;
+            this.C_R21_T20.Dpi = 100F;
+            this.C_R21_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 594F);
+            this.C_R21_T20.Multiline = true;
+            this.C_R21_T20.Name = "C_R21_T20";
+            this.C_R21_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T20.StylePriority.UseFont = false;
+            this.C_R21_T20.Text = "";
+            this.C_R21_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T20.WordWrap = false;
+            // 
+            // C_R21_T21
+            // 
+            this.C_R21_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T21.BorderWidth = 0.5F;
+            this.C_R21_T21.CanGrow = false;
+            this.C_R21_T21.Dpi = 100F;
+            this.C_R21_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 594F);
+            this.C_R21_T21.Multiline = true;
+            this.C_R21_T21.Name = "C_R21_T21";
+            this.C_R21_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T21.StylePriority.UseFont = false;
+            this.C_R21_T21.Text = "";
+            this.C_R21_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T21.WordWrap = false;
+            // 
+            // C_R21_T22
+            // 
+            this.C_R21_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T22.BorderWidth = 0.5F;
+            this.C_R21_T22.CanGrow = false;
+            this.C_R21_T22.Dpi = 100F;
+            this.C_R21_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 594F);
+            this.C_R21_T22.Multiline = true;
+            this.C_R21_T22.Name = "C_R21_T22";
+            this.C_R21_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T22.StylePriority.UseFont = false;
+            this.C_R21_T22.Text = "";
+            this.C_R21_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T22.WordWrap = false;
+            // 
+            // C_R21_T23
+            // 
+            this.C_R21_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T23.BorderWidth = 0.5F;
+            this.C_R21_T23.CanGrow = false;
+            this.C_R21_T23.Dpi = 100F;
+            this.C_R21_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 594F);
+            this.C_R21_T23.Multiline = true;
+            this.C_R21_T23.Name = "C_R21_T23";
+            this.C_R21_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T23.StylePriority.UseFont = false;
+            this.C_R21_T23.Text = "";
+            this.C_R21_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T23.WordWrap = false;
+            // 
+            // C_R21_T24
+            // 
+            this.C_R21_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R21_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R21_T24.BorderWidth = 0.5F;
+            this.C_R21_T24.CanGrow = false;
+            this.C_R21_T24.Dpi = 100F;
+            this.C_R21_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R21_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 594F);
+            this.C_R21_T24.Multiline = true;
+            this.C_R21_T24.Name = "C_R21_T24";
+            this.C_R21_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R21_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R21_T24.StylePriority.UseFont = false;
+            this.C_R21_T24.Text = "";
+            this.C_R21_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R21_T24.WordWrap = false;
             // 
             // C_R22_PRC
             // 
@@ -9107,12 +14471,12 @@
             this.C_R22_T01.BorderWidth = 0.5F;
             this.C_R22_T01.CanGrow = false;
             this.C_R22_T01.Dpi = 100F;
-            this.C_R22_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R22_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R22_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 616F);
             this.C_R22_T01.Multiline = true;
             this.C_R22_T01.Name = "C_R22_T01";
-            this.C_R22_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T01.StylePriority.UseFont = false;
             this.C_R22_T01.Text = "";
             this.C_R22_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9125,12 +14489,12 @@
             this.C_R22_T02.BorderWidth = 0.5F;
             this.C_R22_T02.CanGrow = false;
             this.C_R22_T02.Dpi = 100F;
-            this.C_R22_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 616F);
+            this.C_R22_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 616F);
             this.C_R22_T02.Multiline = true;
             this.C_R22_T02.Name = "C_R22_T02";
-            this.C_R22_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T02.StylePriority.UseFont = false;
             this.C_R22_T02.Text = "";
             this.C_R22_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9143,12 +14507,12 @@
             this.C_R22_T03.BorderWidth = 0.5F;
             this.C_R22_T03.CanGrow = false;
             this.C_R22_T03.Dpi = 100F;
-            this.C_R22_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 616F);
+            this.C_R22_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 616F);
             this.C_R22_T03.Multiline = true;
             this.C_R22_T03.Name = "C_R22_T03";
-            this.C_R22_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T03.StylePriority.UseFont = false;
             this.C_R22_T03.Text = "";
             this.C_R22_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9161,12 +14525,12 @@
             this.C_R22_T04.BorderWidth = 0.5F;
             this.C_R22_T04.CanGrow = false;
             this.C_R22_T04.Dpi = 100F;
-            this.C_R22_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 616F);
+            this.C_R22_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 616F);
             this.C_R22_T04.Multiline = true;
             this.C_R22_T04.Name = "C_R22_T04";
-            this.C_R22_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T04.StylePriority.UseFont = false;
             this.C_R22_T04.Text = "";
             this.C_R22_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9179,12 +14543,12 @@
             this.C_R22_T05.BorderWidth = 0.5F;
             this.C_R22_T05.CanGrow = false;
             this.C_R22_T05.Dpi = 100F;
-            this.C_R22_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 616F);
+            this.C_R22_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 616F);
             this.C_R22_T05.Multiline = true;
             this.C_R22_T05.Name = "C_R22_T05";
-            this.C_R22_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T05.StylePriority.UseFont = false;
             this.C_R22_T05.Text = "";
             this.C_R22_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9197,12 +14561,12 @@
             this.C_R22_T06.BorderWidth = 0.5F;
             this.C_R22_T06.CanGrow = false;
             this.C_R22_T06.Dpi = 100F;
-            this.C_R22_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 616F);
+            this.C_R22_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 616F);
             this.C_R22_T06.Multiline = true;
             this.C_R22_T06.Name = "C_R22_T06";
-            this.C_R22_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T06.StylePriority.UseFont = false;
             this.C_R22_T06.Text = "";
             this.C_R22_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9215,12 +14579,12 @@
             this.C_R22_T07.BorderWidth = 0.5F;
             this.C_R22_T07.CanGrow = false;
             this.C_R22_T07.Dpi = 100F;
-            this.C_R22_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 616F);
+            this.C_R22_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 616F);
             this.C_R22_T07.Multiline = true;
             this.C_R22_T07.Name = "C_R22_T07";
-            this.C_R22_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T07.StylePriority.UseFont = false;
             this.C_R22_T07.Text = "";
             this.C_R22_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9233,12 +14597,12 @@
             this.C_R22_T08.BorderWidth = 0.5F;
             this.C_R22_T08.CanGrow = false;
             this.C_R22_T08.Dpi = 100F;
-            this.C_R22_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 616F);
+            this.C_R22_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 616F);
             this.C_R22_T08.Multiline = true;
             this.C_R22_T08.Name = "C_R22_T08";
-            this.C_R22_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T08.StylePriority.UseFont = false;
             this.C_R22_T08.Text = "";
             this.C_R22_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9251,12 +14615,12 @@
             this.C_R22_T09.BorderWidth = 0.5F;
             this.C_R22_T09.CanGrow = false;
             this.C_R22_T09.Dpi = 100F;
-            this.C_R22_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 616F);
+            this.C_R22_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 616F);
             this.C_R22_T09.Multiline = true;
             this.C_R22_T09.Name = "C_R22_T09";
-            this.C_R22_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T09.StylePriority.UseFont = false;
             this.C_R22_T09.Text = "";
             this.C_R22_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9269,12 +14633,12 @@
             this.C_R22_T10.BorderWidth = 0.5F;
             this.C_R22_T10.CanGrow = false;
             this.C_R22_T10.Dpi = 100F;
-            this.C_R22_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 616F);
+            this.C_R22_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 616F);
             this.C_R22_T10.Multiline = true;
             this.C_R22_T10.Name = "C_R22_T10";
-            this.C_R22_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T10.StylePriority.UseFont = false;
             this.C_R22_T10.Text = "";
             this.C_R22_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9287,12 +14651,12 @@
             this.C_R22_T11.BorderWidth = 0.5F;
             this.C_R22_T11.CanGrow = false;
             this.C_R22_T11.Dpi = 100F;
-            this.C_R22_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 616F);
+            this.C_R22_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 616F);
             this.C_R22_T11.Multiline = true;
             this.C_R22_T11.Name = "C_R22_T11";
-            this.C_R22_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T11.StylePriority.UseFont = false;
             this.C_R22_T11.Text = "";
             this.C_R22_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9305,16 +14669,232 @@
             this.C_R22_T12.BorderWidth = 0.5F;
             this.C_R22_T12.CanGrow = false;
             this.C_R22_T12.Dpi = 100F;
-            this.C_R22_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R22_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 616F);
+            this.C_R22_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 616F);
             this.C_R22_T12.Multiline = true;
             this.C_R22_T12.Name = "C_R22_T12";
-            this.C_R22_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R22_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R22_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R22_T12.StylePriority.UseFont = false;
             this.C_R22_T12.Text = "";
             this.C_R22_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R22_T12.WordWrap = false;
+            // 
+            // C_R22_T13
+            // 
+            this.C_R22_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T13.BorderWidth = 0.5F;
+            this.C_R22_T13.CanGrow = false;
+            this.C_R22_T13.Dpi = 100F;
+            this.C_R22_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 616F);
+            this.C_R22_T13.Multiline = true;
+            this.C_R22_T13.Name = "C_R22_T13";
+            this.C_R22_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T13.StylePriority.UseFont = false;
+            this.C_R22_T13.Text = "";
+            this.C_R22_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T13.WordWrap = false;
+            // 
+            // C_R22_T14
+            // 
+            this.C_R22_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T14.BorderWidth = 0.5F;
+            this.C_R22_T14.CanGrow = false;
+            this.C_R22_T14.Dpi = 100F;
+            this.C_R22_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 616F);
+            this.C_R22_T14.Multiline = true;
+            this.C_R22_T14.Name = "C_R22_T14";
+            this.C_R22_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T14.StylePriority.UseFont = false;
+            this.C_R22_T14.Text = "";
+            this.C_R22_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T14.WordWrap = false;
+            // 
+            // C_R22_T15
+            // 
+            this.C_R22_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T15.BorderWidth = 0.5F;
+            this.C_R22_T15.CanGrow = false;
+            this.C_R22_T15.Dpi = 100F;
+            this.C_R22_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 616F);
+            this.C_R22_T15.Multiline = true;
+            this.C_R22_T15.Name = "C_R22_T15";
+            this.C_R22_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T15.StylePriority.UseFont = false;
+            this.C_R22_T15.Text = "";
+            this.C_R22_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T15.WordWrap = false;
+            // 
+            // C_R22_T16
+            // 
+            this.C_R22_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T16.BorderWidth = 0.5F;
+            this.C_R22_T16.CanGrow = false;
+            this.C_R22_T16.Dpi = 100F;
+            this.C_R22_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 616F);
+            this.C_R22_T16.Multiline = true;
+            this.C_R22_T16.Name = "C_R22_T16";
+            this.C_R22_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T16.StylePriority.UseFont = false;
+            this.C_R22_T16.Text = "";
+            this.C_R22_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T16.WordWrap = false;
+            // 
+            // C_R22_T17
+            // 
+            this.C_R22_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T17.BorderWidth = 0.5F;
+            this.C_R22_T17.CanGrow = false;
+            this.C_R22_T17.Dpi = 100F;
+            this.C_R22_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 616F);
+            this.C_R22_T17.Multiline = true;
+            this.C_R22_T17.Name = "C_R22_T17";
+            this.C_R22_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T17.StylePriority.UseFont = false;
+            this.C_R22_T17.Text = "";
+            this.C_R22_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T17.WordWrap = false;
+            // 
+            // C_R22_T18
+            // 
+            this.C_R22_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T18.BorderWidth = 0.5F;
+            this.C_R22_T18.CanGrow = false;
+            this.C_R22_T18.Dpi = 100F;
+            this.C_R22_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 616F);
+            this.C_R22_T18.Multiline = true;
+            this.C_R22_T18.Name = "C_R22_T18";
+            this.C_R22_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T18.StylePriority.UseFont = false;
+            this.C_R22_T18.Text = "";
+            this.C_R22_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T18.WordWrap = false;
+            // 
+            // C_R22_T19
+            // 
+            this.C_R22_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T19.BorderWidth = 0.5F;
+            this.C_R22_T19.CanGrow = false;
+            this.C_R22_T19.Dpi = 100F;
+            this.C_R22_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 616F);
+            this.C_R22_T19.Multiline = true;
+            this.C_R22_T19.Name = "C_R22_T19";
+            this.C_R22_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T19.StylePriority.UseFont = false;
+            this.C_R22_T19.Text = "";
+            this.C_R22_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T19.WordWrap = false;
+            // 
+            // C_R22_T20
+            // 
+            this.C_R22_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T20.BorderWidth = 0.5F;
+            this.C_R22_T20.CanGrow = false;
+            this.C_R22_T20.Dpi = 100F;
+            this.C_R22_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 616F);
+            this.C_R22_T20.Multiline = true;
+            this.C_R22_T20.Name = "C_R22_T20";
+            this.C_R22_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T20.StylePriority.UseFont = false;
+            this.C_R22_T20.Text = "";
+            this.C_R22_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T20.WordWrap = false;
+            // 
+            // C_R22_T21
+            // 
+            this.C_R22_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T21.BorderWidth = 0.5F;
+            this.C_R22_T21.CanGrow = false;
+            this.C_R22_T21.Dpi = 100F;
+            this.C_R22_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 616F);
+            this.C_R22_T21.Multiline = true;
+            this.C_R22_T21.Name = "C_R22_T21";
+            this.C_R22_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T21.StylePriority.UseFont = false;
+            this.C_R22_T21.Text = "";
+            this.C_R22_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T21.WordWrap = false;
+            // 
+            // C_R22_T22
+            // 
+            this.C_R22_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T22.BorderWidth = 0.5F;
+            this.C_R22_T22.CanGrow = false;
+            this.C_R22_T22.Dpi = 100F;
+            this.C_R22_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 616F);
+            this.C_R22_T22.Multiline = true;
+            this.C_R22_T22.Name = "C_R22_T22";
+            this.C_R22_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T22.StylePriority.UseFont = false;
+            this.C_R22_T22.Text = "";
+            this.C_R22_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T22.WordWrap = false;
+            // 
+            // C_R22_T23
+            // 
+            this.C_R22_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T23.BorderWidth = 0.5F;
+            this.C_R22_T23.CanGrow = false;
+            this.C_R22_T23.Dpi = 100F;
+            this.C_R22_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 616F);
+            this.C_R22_T23.Multiline = true;
+            this.C_R22_T23.Name = "C_R22_T23";
+            this.C_R22_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T23.StylePriority.UseFont = false;
+            this.C_R22_T23.Text = "";
+            this.C_R22_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T23.WordWrap = false;
+            // 
+            // C_R22_T24
+            // 
+            this.C_R22_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R22_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R22_T24.BorderWidth = 0.5F;
+            this.C_R22_T24.CanGrow = false;
+            this.C_R22_T24.Dpi = 100F;
+            this.C_R22_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R22_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 616F);
+            this.C_R22_T24.Multiline = true;
+            this.C_R22_T24.Name = "C_R22_T24";
+            this.C_R22_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R22_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R22_T24.StylePriority.UseFont = false;
+            this.C_R22_T24.Text = "";
+            this.C_R22_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R22_T24.WordWrap = false;
             // 
             // C_R23_PRC
             // 
@@ -9449,12 +15029,12 @@
             this.C_R23_T01.BorderWidth = 0.5F;
             this.C_R23_T01.CanGrow = false;
             this.C_R23_T01.Dpi = 100F;
-            this.C_R23_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R23_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R23_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 638F);
             this.C_R23_T01.Multiline = true;
             this.C_R23_T01.Name = "C_R23_T01";
-            this.C_R23_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T01.StylePriority.UseFont = false;
             this.C_R23_T01.Text = "";
             this.C_R23_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9467,12 +15047,12 @@
             this.C_R23_T02.BorderWidth = 0.5F;
             this.C_R23_T02.CanGrow = false;
             this.C_R23_T02.Dpi = 100F;
-            this.C_R23_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 638F);
+            this.C_R23_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 638F);
             this.C_R23_T02.Multiline = true;
             this.C_R23_T02.Name = "C_R23_T02";
-            this.C_R23_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T02.StylePriority.UseFont = false;
             this.C_R23_T02.Text = "";
             this.C_R23_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9485,12 +15065,12 @@
             this.C_R23_T03.BorderWidth = 0.5F;
             this.C_R23_T03.CanGrow = false;
             this.C_R23_T03.Dpi = 100F;
-            this.C_R23_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 638F);
+            this.C_R23_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 638F);
             this.C_R23_T03.Multiline = true;
             this.C_R23_T03.Name = "C_R23_T03";
-            this.C_R23_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T03.StylePriority.UseFont = false;
             this.C_R23_T03.Text = "";
             this.C_R23_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9503,12 +15083,12 @@
             this.C_R23_T04.BorderWidth = 0.5F;
             this.C_R23_T04.CanGrow = false;
             this.C_R23_T04.Dpi = 100F;
-            this.C_R23_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 638F);
+            this.C_R23_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 638F);
             this.C_R23_T04.Multiline = true;
             this.C_R23_T04.Name = "C_R23_T04";
-            this.C_R23_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T04.StylePriority.UseFont = false;
             this.C_R23_T04.Text = "";
             this.C_R23_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9521,12 +15101,12 @@
             this.C_R23_T05.BorderWidth = 0.5F;
             this.C_R23_T05.CanGrow = false;
             this.C_R23_T05.Dpi = 100F;
-            this.C_R23_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 638F);
+            this.C_R23_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 638F);
             this.C_R23_T05.Multiline = true;
             this.C_R23_T05.Name = "C_R23_T05";
-            this.C_R23_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T05.StylePriority.UseFont = false;
             this.C_R23_T05.Text = "";
             this.C_R23_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9539,12 +15119,12 @@
             this.C_R23_T06.BorderWidth = 0.5F;
             this.C_R23_T06.CanGrow = false;
             this.C_R23_T06.Dpi = 100F;
-            this.C_R23_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 638F);
+            this.C_R23_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 638F);
             this.C_R23_T06.Multiline = true;
             this.C_R23_T06.Name = "C_R23_T06";
-            this.C_R23_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T06.StylePriority.UseFont = false;
             this.C_R23_T06.Text = "";
             this.C_R23_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9557,12 +15137,12 @@
             this.C_R23_T07.BorderWidth = 0.5F;
             this.C_R23_T07.CanGrow = false;
             this.C_R23_T07.Dpi = 100F;
-            this.C_R23_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 638F);
+            this.C_R23_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 638F);
             this.C_R23_T07.Multiline = true;
             this.C_R23_T07.Name = "C_R23_T07";
-            this.C_R23_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T07.StylePriority.UseFont = false;
             this.C_R23_T07.Text = "";
             this.C_R23_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9575,12 +15155,12 @@
             this.C_R23_T08.BorderWidth = 0.5F;
             this.C_R23_T08.CanGrow = false;
             this.C_R23_T08.Dpi = 100F;
-            this.C_R23_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 638F);
+            this.C_R23_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 638F);
             this.C_R23_T08.Multiline = true;
             this.C_R23_T08.Name = "C_R23_T08";
-            this.C_R23_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T08.StylePriority.UseFont = false;
             this.C_R23_T08.Text = "";
             this.C_R23_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9593,12 +15173,12 @@
             this.C_R23_T09.BorderWidth = 0.5F;
             this.C_R23_T09.CanGrow = false;
             this.C_R23_T09.Dpi = 100F;
-            this.C_R23_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 638F);
+            this.C_R23_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 638F);
             this.C_R23_T09.Multiline = true;
             this.C_R23_T09.Name = "C_R23_T09";
-            this.C_R23_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T09.StylePriority.UseFont = false;
             this.C_R23_T09.Text = "";
             this.C_R23_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9611,12 +15191,12 @@
             this.C_R23_T10.BorderWidth = 0.5F;
             this.C_R23_T10.CanGrow = false;
             this.C_R23_T10.Dpi = 100F;
-            this.C_R23_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 638F);
+            this.C_R23_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 638F);
             this.C_R23_T10.Multiline = true;
             this.C_R23_T10.Name = "C_R23_T10";
-            this.C_R23_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T10.StylePriority.UseFont = false;
             this.C_R23_T10.Text = "";
             this.C_R23_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9629,12 +15209,12 @@
             this.C_R23_T11.BorderWidth = 0.5F;
             this.C_R23_T11.CanGrow = false;
             this.C_R23_T11.Dpi = 100F;
-            this.C_R23_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 638F);
+            this.C_R23_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 638F);
             this.C_R23_T11.Multiline = true;
             this.C_R23_T11.Name = "C_R23_T11";
-            this.C_R23_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T11.StylePriority.UseFont = false;
             this.C_R23_T11.Text = "";
             this.C_R23_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9647,16 +15227,232 @@
             this.C_R23_T12.BorderWidth = 0.5F;
             this.C_R23_T12.CanGrow = false;
             this.C_R23_T12.Dpi = 100F;
-            this.C_R23_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R23_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 638F);
+            this.C_R23_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 638F);
             this.C_R23_T12.Multiline = true;
             this.C_R23_T12.Name = "C_R23_T12";
-            this.C_R23_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R23_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R23_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R23_T12.StylePriority.UseFont = false;
             this.C_R23_T12.Text = "";
             this.C_R23_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R23_T12.WordWrap = false;
+            // 
+            // C_R23_T13
+            // 
+            this.C_R23_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T13.BorderWidth = 0.5F;
+            this.C_R23_T13.CanGrow = false;
+            this.C_R23_T13.Dpi = 100F;
+            this.C_R23_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 638F);
+            this.C_R23_T13.Multiline = true;
+            this.C_R23_T13.Name = "C_R23_T13";
+            this.C_R23_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T13.StylePriority.UseFont = false;
+            this.C_R23_T13.Text = "";
+            this.C_R23_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T13.WordWrap = false;
+            // 
+            // C_R23_T14
+            // 
+            this.C_R23_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T14.BorderWidth = 0.5F;
+            this.C_R23_T14.CanGrow = false;
+            this.C_R23_T14.Dpi = 100F;
+            this.C_R23_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 638F);
+            this.C_R23_T14.Multiline = true;
+            this.C_R23_T14.Name = "C_R23_T14";
+            this.C_R23_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T14.StylePriority.UseFont = false;
+            this.C_R23_T14.Text = "";
+            this.C_R23_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T14.WordWrap = false;
+            // 
+            // C_R23_T15
+            // 
+            this.C_R23_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T15.BorderWidth = 0.5F;
+            this.C_R23_T15.CanGrow = false;
+            this.C_R23_T15.Dpi = 100F;
+            this.C_R23_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 638F);
+            this.C_R23_T15.Multiline = true;
+            this.C_R23_T15.Name = "C_R23_T15";
+            this.C_R23_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T15.StylePriority.UseFont = false;
+            this.C_R23_T15.Text = "";
+            this.C_R23_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T15.WordWrap = false;
+            // 
+            // C_R23_T16
+            // 
+            this.C_R23_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T16.BorderWidth = 0.5F;
+            this.C_R23_T16.CanGrow = false;
+            this.C_R23_T16.Dpi = 100F;
+            this.C_R23_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 638F);
+            this.C_R23_T16.Multiline = true;
+            this.C_R23_T16.Name = "C_R23_T16";
+            this.C_R23_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T16.StylePriority.UseFont = false;
+            this.C_R23_T16.Text = "";
+            this.C_R23_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T16.WordWrap = false;
+            // 
+            // C_R23_T17
+            // 
+            this.C_R23_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T17.BorderWidth = 0.5F;
+            this.C_R23_T17.CanGrow = false;
+            this.C_R23_T17.Dpi = 100F;
+            this.C_R23_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 638F);
+            this.C_R23_T17.Multiline = true;
+            this.C_R23_T17.Name = "C_R23_T17";
+            this.C_R23_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T17.StylePriority.UseFont = false;
+            this.C_R23_T17.Text = "";
+            this.C_R23_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T17.WordWrap = false;
+            // 
+            // C_R23_T18
+            // 
+            this.C_R23_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T18.BorderWidth = 0.5F;
+            this.C_R23_T18.CanGrow = false;
+            this.C_R23_T18.Dpi = 100F;
+            this.C_R23_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 638F);
+            this.C_R23_T18.Multiline = true;
+            this.C_R23_T18.Name = "C_R23_T18";
+            this.C_R23_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T18.StylePriority.UseFont = false;
+            this.C_R23_T18.Text = "";
+            this.C_R23_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T18.WordWrap = false;
+            // 
+            // C_R23_T19
+            // 
+            this.C_R23_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T19.BorderWidth = 0.5F;
+            this.C_R23_T19.CanGrow = false;
+            this.C_R23_T19.Dpi = 100F;
+            this.C_R23_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 638F);
+            this.C_R23_T19.Multiline = true;
+            this.C_R23_T19.Name = "C_R23_T19";
+            this.C_R23_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T19.StylePriority.UseFont = false;
+            this.C_R23_T19.Text = "";
+            this.C_R23_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T19.WordWrap = false;
+            // 
+            // C_R23_T20
+            // 
+            this.C_R23_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T20.BorderWidth = 0.5F;
+            this.C_R23_T20.CanGrow = false;
+            this.C_R23_T20.Dpi = 100F;
+            this.C_R23_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 638F);
+            this.C_R23_T20.Multiline = true;
+            this.C_R23_T20.Name = "C_R23_T20";
+            this.C_R23_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T20.StylePriority.UseFont = false;
+            this.C_R23_T20.Text = "";
+            this.C_R23_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T20.WordWrap = false;
+            // 
+            // C_R23_T21
+            // 
+            this.C_R23_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T21.BorderWidth = 0.5F;
+            this.C_R23_T21.CanGrow = false;
+            this.C_R23_T21.Dpi = 100F;
+            this.C_R23_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 638F);
+            this.C_R23_T21.Multiline = true;
+            this.C_R23_T21.Name = "C_R23_T21";
+            this.C_R23_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T21.StylePriority.UseFont = false;
+            this.C_R23_T21.Text = "";
+            this.C_R23_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T21.WordWrap = false;
+            // 
+            // C_R23_T22
+            // 
+            this.C_R23_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T22.BorderWidth = 0.5F;
+            this.C_R23_T22.CanGrow = false;
+            this.C_R23_T22.Dpi = 100F;
+            this.C_R23_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 638F);
+            this.C_R23_T22.Multiline = true;
+            this.C_R23_T22.Name = "C_R23_T22";
+            this.C_R23_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T22.StylePriority.UseFont = false;
+            this.C_R23_T22.Text = "";
+            this.C_R23_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T22.WordWrap = false;
+            // 
+            // C_R23_T23
+            // 
+            this.C_R23_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T23.BorderWidth = 0.5F;
+            this.C_R23_T23.CanGrow = false;
+            this.C_R23_T23.Dpi = 100F;
+            this.C_R23_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 638F);
+            this.C_R23_T23.Multiline = true;
+            this.C_R23_T23.Name = "C_R23_T23";
+            this.C_R23_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T23.StylePriority.UseFont = false;
+            this.C_R23_T23.Text = "";
+            this.C_R23_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T23.WordWrap = false;
+            // 
+            // C_R23_T24
+            // 
+            this.C_R23_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R23_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R23_T24.BorderWidth = 0.5F;
+            this.C_R23_T24.CanGrow = false;
+            this.C_R23_T24.Dpi = 100F;
+            this.C_R23_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R23_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 638F);
+            this.C_R23_T24.Multiline = true;
+            this.C_R23_T24.Name = "C_R23_T24";
+            this.C_R23_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R23_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R23_T24.StylePriority.UseFont = false;
+            this.C_R23_T24.Text = "";
+            this.C_R23_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R23_T24.WordWrap = false;
             // 
             // C_R24_PRC
             // 
@@ -9791,12 +15587,12 @@
             this.C_R24_T01.BorderWidth = 0.5F;
             this.C_R24_T01.CanGrow = false;
             this.C_R24_T01.Dpi = 100F;
-            this.C_R24_T01.Font = new System.Drawing.Font("맑은 고딕", 7F);
+            this.C_R24_T01.Font = new System.Drawing.Font("맑은 고딕", 6F);
             this.C_R24_T01.LocationFloat = new DevExpress.Utils.PointFloat(493F, 660F);
             this.C_R24_T01.Multiline = true;
             this.C_R24_T01.Name = "C_R24_T01";
-            this.C_R24_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T01.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T01.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T01.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T01.StylePriority.UseFont = false;
             this.C_R24_T01.Text = "";
             this.C_R24_T01.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9809,12 +15605,12 @@
             this.C_R24_T02.BorderWidth = 0.5F;
             this.C_R24_T02.CanGrow = false;
             this.C_R24_T02.Dpi = 100F;
-            this.C_R24_T02.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T02.LocationFloat = new DevExpress.Utils.PointFloat(546F, 660F);
+            this.C_R24_T02.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T02.LocationFloat = new DevExpress.Utils.PointFloat(519.5F, 660F);
             this.C_R24_T02.Multiline = true;
             this.C_R24_T02.Name = "C_R24_T02";
-            this.C_R24_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T02.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T02.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T02.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T02.StylePriority.UseFont = false;
             this.C_R24_T02.Text = "";
             this.C_R24_T02.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9827,12 +15623,12 @@
             this.C_R24_T03.BorderWidth = 0.5F;
             this.C_R24_T03.CanGrow = false;
             this.C_R24_T03.Dpi = 100F;
-            this.C_R24_T03.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T03.LocationFloat = new DevExpress.Utils.PointFloat(599F, 660F);
+            this.C_R24_T03.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T03.LocationFloat = new DevExpress.Utils.PointFloat(546F, 660F);
             this.C_R24_T03.Multiline = true;
             this.C_R24_T03.Name = "C_R24_T03";
-            this.C_R24_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T03.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T03.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T03.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T03.StylePriority.UseFont = false;
             this.C_R24_T03.Text = "";
             this.C_R24_T03.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9845,12 +15641,12 @@
             this.C_R24_T04.BorderWidth = 0.5F;
             this.C_R24_T04.CanGrow = false;
             this.C_R24_T04.Dpi = 100F;
-            this.C_R24_T04.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T04.LocationFloat = new DevExpress.Utils.PointFloat(652F, 660F);
+            this.C_R24_T04.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T04.LocationFloat = new DevExpress.Utils.PointFloat(572.5F, 660F);
             this.C_R24_T04.Multiline = true;
             this.C_R24_T04.Name = "C_R24_T04";
-            this.C_R24_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T04.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T04.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T04.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T04.StylePriority.UseFont = false;
             this.C_R24_T04.Text = "";
             this.C_R24_T04.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9863,12 +15659,12 @@
             this.C_R24_T05.BorderWidth = 0.5F;
             this.C_R24_T05.CanGrow = false;
             this.C_R24_T05.Dpi = 100F;
-            this.C_R24_T05.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T05.LocationFloat = new DevExpress.Utils.PointFloat(705F, 660F);
+            this.C_R24_T05.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T05.LocationFloat = new DevExpress.Utils.PointFloat(599F, 660F);
             this.C_R24_T05.Multiline = true;
             this.C_R24_T05.Name = "C_R24_T05";
-            this.C_R24_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T05.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T05.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T05.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T05.StylePriority.UseFont = false;
             this.C_R24_T05.Text = "";
             this.C_R24_T05.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9881,12 +15677,12 @@
             this.C_R24_T06.BorderWidth = 0.5F;
             this.C_R24_T06.CanGrow = false;
             this.C_R24_T06.Dpi = 100F;
-            this.C_R24_T06.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T06.LocationFloat = new DevExpress.Utils.PointFloat(758F, 660F);
+            this.C_R24_T06.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T06.LocationFloat = new DevExpress.Utils.PointFloat(625.5F, 660F);
             this.C_R24_T06.Multiline = true;
             this.C_R24_T06.Name = "C_R24_T06";
-            this.C_R24_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T06.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T06.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T06.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T06.StylePriority.UseFont = false;
             this.C_R24_T06.Text = "";
             this.C_R24_T06.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9899,12 +15695,12 @@
             this.C_R24_T07.BorderWidth = 0.5F;
             this.C_R24_T07.CanGrow = false;
             this.C_R24_T07.Dpi = 100F;
-            this.C_R24_T07.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T07.LocationFloat = new DevExpress.Utils.PointFloat(811F, 660F);
+            this.C_R24_T07.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T07.LocationFloat = new DevExpress.Utils.PointFloat(652F, 660F);
             this.C_R24_T07.Multiline = true;
             this.C_R24_T07.Name = "C_R24_T07";
-            this.C_R24_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T07.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T07.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T07.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T07.StylePriority.UseFont = false;
             this.C_R24_T07.Text = "";
             this.C_R24_T07.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9917,12 +15713,12 @@
             this.C_R24_T08.BorderWidth = 0.5F;
             this.C_R24_T08.CanGrow = false;
             this.C_R24_T08.Dpi = 100F;
-            this.C_R24_T08.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T08.LocationFloat = new DevExpress.Utils.PointFloat(864F, 660F);
+            this.C_R24_T08.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T08.LocationFloat = new DevExpress.Utils.PointFloat(678.5F, 660F);
             this.C_R24_T08.Multiline = true;
             this.C_R24_T08.Name = "C_R24_T08";
-            this.C_R24_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T08.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T08.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T08.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T08.StylePriority.UseFont = false;
             this.C_R24_T08.Text = "";
             this.C_R24_T08.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9935,12 +15731,12 @@
             this.C_R24_T09.BorderWidth = 0.5F;
             this.C_R24_T09.CanGrow = false;
             this.C_R24_T09.Dpi = 100F;
-            this.C_R24_T09.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T09.LocationFloat = new DevExpress.Utils.PointFloat(917F, 660F);
+            this.C_R24_T09.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T09.LocationFloat = new DevExpress.Utils.PointFloat(705F, 660F);
             this.C_R24_T09.Multiline = true;
             this.C_R24_T09.Name = "C_R24_T09";
-            this.C_R24_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T09.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T09.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T09.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T09.StylePriority.UseFont = false;
             this.C_R24_T09.Text = "";
             this.C_R24_T09.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9953,12 +15749,12 @@
             this.C_R24_T10.BorderWidth = 0.5F;
             this.C_R24_T10.CanGrow = false;
             this.C_R24_T10.Dpi = 100F;
-            this.C_R24_T10.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T10.LocationFloat = new DevExpress.Utils.PointFloat(970F, 660F);
+            this.C_R24_T10.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T10.LocationFloat = new DevExpress.Utils.PointFloat(731.5F, 660F);
             this.C_R24_T10.Multiline = true;
             this.C_R24_T10.Name = "C_R24_T10";
-            this.C_R24_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T10.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T10.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T10.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T10.StylePriority.UseFont = false;
             this.C_R24_T10.Text = "";
             this.C_R24_T10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9971,12 +15767,12 @@
             this.C_R24_T11.BorderWidth = 0.5F;
             this.C_R24_T11.CanGrow = false;
             this.C_R24_T11.Dpi = 100F;
-            this.C_R24_T11.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T11.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 660F);
+            this.C_R24_T11.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T11.LocationFloat = new DevExpress.Utils.PointFloat(758F, 660F);
             this.C_R24_T11.Multiline = true;
             this.C_R24_T11.Name = "C_R24_T11";
-            this.C_R24_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T11.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T11.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T11.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T11.StylePriority.UseFont = false;
             this.C_R24_T11.Text = "";
             this.C_R24_T11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -9989,16 +15785,232 @@
             this.C_R24_T12.BorderWidth = 0.5F;
             this.C_R24_T12.CanGrow = false;
             this.C_R24_T12.Dpi = 100F;
-            this.C_R24_T12.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            this.C_R24_T12.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 660F);
+            this.C_R24_T12.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T12.LocationFloat = new DevExpress.Utils.PointFloat(784.5F, 660F);
             this.C_R24_T12.Multiline = true;
             this.C_R24_T12.Name = "C_R24_T12";
-            this.C_R24_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.C_R24_T12.SizeF = new System.Drawing.SizeF(53F, 22F);
+            this.C_R24_T12.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T12.SizeF = new System.Drawing.SizeF(26.5F, 22F);
             this.C_R24_T12.StylePriority.UseFont = false;
             this.C_R24_T12.Text = "";
             this.C_R24_T12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.C_R24_T12.WordWrap = false;
+            // 
+            // C_R24_T13
+            // 
+            this.C_R24_T13.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T13.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T13.BorderWidth = 0.5F;
+            this.C_R24_T13.CanGrow = false;
+            this.C_R24_T13.Dpi = 100F;
+            this.C_R24_T13.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T13.LocationFloat = new DevExpress.Utils.PointFloat(811F, 660F);
+            this.C_R24_T13.Multiline = true;
+            this.C_R24_T13.Name = "C_R24_T13";
+            this.C_R24_T13.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T13.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T13.StylePriority.UseFont = false;
+            this.C_R24_T13.Text = "";
+            this.C_R24_T13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T13.WordWrap = false;
+            // 
+            // C_R24_T14
+            // 
+            this.C_R24_T14.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T14.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T14.BorderWidth = 0.5F;
+            this.C_R24_T14.CanGrow = false;
+            this.C_R24_T14.Dpi = 100F;
+            this.C_R24_T14.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T14.LocationFloat = new DevExpress.Utils.PointFloat(837.5F, 660F);
+            this.C_R24_T14.Multiline = true;
+            this.C_R24_T14.Name = "C_R24_T14";
+            this.C_R24_T14.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T14.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T14.StylePriority.UseFont = false;
+            this.C_R24_T14.Text = "";
+            this.C_R24_T14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T14.WordWrap = false;
+            // 
+            // C_R24_T15
+            // 
+            this.C_R24_T15.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T15.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T15.BorderWidth = 0.5F;
+            this.C_R24_T15.CanGrow = false;
+            this.C_R24_T15.Dpi = 100F;
+            this.C_R24_T15.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T15.LocationFloat = new DevExpress.Utils.PointFloat(864F, 660F);
+            this.C_R24_T15.Multiline = true;
+            this.C_R24_T15.Name = "C_R24_T15";
+            this.C_R24_T15.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T15.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T15.StylePriority.UseFont = false;
+            this.C_R24_T15.Text = "";
+            this.C_R24_T15.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T15.WordWrap = false;
+            // 
+            // C_R24_T16
+            // 
+            this.C_R24_T16.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T16.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T16.BorderWidth = 0.5F;
+            this.C_R24_T16.CanGrow = false;
+            this.C_R24_T16.Dpi = 100F;
+            this.C_R24_T16.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T16.LocationFloat = new DevExpress.Utils.PointFloat(890.5F, 660F);
+            this.C_R24_T16.Multiline = true;
+            this.C_R24_T16.Name = "C_R24_T16";
+            this.C_R24_T16.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T16.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T16.StylePriority.UseFont = false;
+            this.C_R24_T16.Text = "";
+            this.C_R24_T16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T16.WordWrap = false;
+            // 
+            // C_R24_T17
+            // 
+            this.C_R24_T17.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T17.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T17.BorderWidth = 0.5F;
+            this.C_R24_T17.CanGrow = false;
+            this.C_R24_T17.Dpi = 100F;
+            this.C_R24_T17.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T17.LocationFloat = new DevExpress.Utils.PointFloat(917F, 660F);
+            this.C_R24_T17.Multiline = true;
+            this.C_R24_T17.Name = "C_R24_T17";
+            this.C_R24_T17.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T17.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T17.StylePriority.UseFont = false;
+            this.C_R24_T17.Text = "";
+            this.C_R24_T17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T17.WordWrap = false;
+            // 
+            // C_R24_T18
+            // 
+            this.C_R24_T18.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T18.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T18.BorderWidth = 0.5F;
+            this.C_R24_T18.CanGrow = false;
+            this.C_R24_T18.Dpi = 100F;
+            this.C_R24_T18.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T18.LocationFloat = new DevExpress.Utils.PointFloat(943.5F, 660F);
+            this.C_R24_T18.Multiline = true;
+            this.C_R24_T18.Name = "C_R24_T18";
+            this.C_R24_T18.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T18.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T18.StylePriority.UseFont = false;
+            this.C_R24_T18.Text = "";
+            this.C_R24_T18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T18.WordWrap = false;
+            // 
+            // C_R24_T19
+            // 
+            this.C_R24_T19.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T19.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T19.BorderWidth = 0.5F;
+            this.C_R24_T19.CanGrow = false;
+            this.C_R24_T19.Dpi = 100F;
+            this.C_R24_T19.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T19.LocationFloat = new DevExpress.Utils.PointFloat(970F, 660F);
+            this.C_R24_T19.Multiline = true;
+            this.C_R24_T19.Name = "C_R24_T19";
+            this.C_R24_T19.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T19.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T19.StylePriority.UseFont = false;
+            this.C_R24_T19.Text = "";
+            this.C_R24_T19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T19.WordWrap = false;
+            // 
+            // C_R24_T20
+            // 
+            this.C_R24_T20.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T20.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T20.BorderWidth = 0.5F;
+            this.C_R24_T20.CanGrow = false;
+            this.C_R24_T20.Dpi = 100F;
+            this.C_R24_T20.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T20.LocationFloat = new DevExpress.Utils.PointFloat(996.5F, 660F);
+            this.C_R24_T20.Multiline = true;
+            this.C_R24_T20.Name = "C_R24_T20";
+            this.C_R24_T20.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T20.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T20.StylePriority.UseFont = false;
+            this.C_R24_T20.Text = "";
+            this.C_R24_T20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T20.WordWrap = false;
+            // 
+            // C_R24_T21
+            // 
+            this.C_R24_T21.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T21.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T21.BorderWidth = 0.5F;
+            this.C_R24_T21.CanGrow = false;
+            this.C_R24_T21.Dpi = 100F;
+            this.C_R24_T21.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T21.LocationFloat = new DevExpress.Utils.PointFloat(1023F, 660F);
+            this.C_R24_T21.Multiline = true;
+            this.C_R24_T21.Name = "C_R24_T21";
+            this.C_R24_T21.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T21.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T21.StylePriority.UseFont = false;
+            this.C_R24_T21.Text = "";
+            this.C_R24_T21.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T21.WordWrap = false;
+            // 
+            // C_R24_T22
+            // 
+            this.C_R24_T22.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T22.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T22.BorderWidth = 0.5F;
+            this.C_R24_T22.CanGrow = false;
+            this.C_R24_T22.Dpi = 100F;
+            this.C_R24_T22.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T22.LocationFloat = new DevExpress.Utils.PointFloat(1049.5F, 660F);
+            this.C_R24_T22.Multiline = true;
+            this.C_R24_T22.Name = "C_R24_T22";
+            this.C_R24_T22.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T22.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T22.StylePriority.UseFont = false;
+            this.C_R24_T22.Text = "";
+            this.C_R24_T22.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T22.WordWrap = false;
+            // 
+            // C_R24_T23
+            // 
+            this.C_R24_T23.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T23.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T23.BorderWidth = 0.5F;
+            this.C_R24_T23.CanGrow = false;
+            this.C_R24_T23.Dpi = 100F;
+            this.C_R24_T23.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T23.LocationFloat = new DevExpress.Utils.PointFloat(1076F, 660F);
+            this.C_R24_T23.Multiline = true;
+            this.C_R24_T23.Name = "C_R24_T23";
+            this.C_R24_T23.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T23.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T23.StylePriority.UseFont = false;
+            this.C_R24_T23.Text = "";
+            this.C_R24_T23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T23.WordWrap = false;
+            // 
+            // C_R24_T24
+            // 
+            this.C_R24_T24.BorderColor = System.Drawing.Color.Black;
+            this.C_R24_T24.Borders = DevExpress.XtraPrinting.BorderSide.All;
+            this.C_R24_T24.BorderWidth = 0.5F;
+            this.C_R24_T24.CanGrow = false;
+            this.C_R24_T24.Dpi = 100F;
+            this.C_R24_T24.Font = new System.Drawing.Font("맑은 고딕", 6F);
+            this.C_R24_T24.LocationFloat = new DevExpress.Utils.PointFloat(1102.5F, 660F);
+            this.C_R24_T24.Multiline = true;
+            this.C_R24_T24.Name = "C_R24_T24";
+            this.C_R24_T24.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.C_R24_T24.SizeF = new System.Drawing.SizeF(26.5F, 22F);
+            this.C_R24_T24.StylePriority.UseFont = false;
+            this.C_R24_T24.Text = "";
+            this.C_R24_T24.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.C_R24_T24.WordWrap = false;
             // 
             // L_REMARK
             // 
@@ -10132,6 +16144,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_H10;
         private DevExpress.XtraReports.UI.XRLabel C_H11;
         private DevExpress.XtraReports.UI.XRLabel C_H12;
+        private DevExpress.XtraReports.UI.XRLabel C_H13;
+        private DevExpress.XtraReports.UI.XRLabel C_H14;
+        private DevExpress.XtraReports.UI.XRLabel C_H15;
+        private DevExpress.XtraReports.UI.XRLabel C_H16;
+        private DevExpress.XtraReports.UI.XRLabel C_H17;
+        private DevExpress.XtraReports.UI.XRLabel C_H18;
+        private DevExpress.XtraReports.UI.XRLabel C_H19;
+        private DevExpress.XtraReports.UI.XRLabel C_H20;
+        private DevExpress.XtraReports.UI.XRLabel C_H21;
+        private DevExpress.XtraReports.UI.XRLabel C_H22;
+        private DevExpress.XtraReports.UI.XRLabel C_H23;
+        private DevExpress.XtraReports.UI.XRLabel C_H24;
         private DevExpress.XtraReports.UI.XRLabel C_R01_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R01_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R01_FEAT;
@@ -10151,6 +16175,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R01_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R01_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R01_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R01_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R02_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R02_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R02_FEAT;
@@ -10170,6 +16206,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R02_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R02_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R02_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R02_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R03_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R03_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R03_FEAT;
@@ -10189,6 +16237,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R03_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R03_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R03_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R03_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R04_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R04_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R04_FEAT;
@@ -10208,6 +16268,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R04_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R04_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R04_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R04_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R05_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R05_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R05_FEAT;
@@ -10227,6 +16299,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R05_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R05_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R05_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R05_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R06_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R06_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R06_FEAT;
@@ -10246,6 +16330,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R06_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R06_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R06_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R06_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R07_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R07_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R07_FEAT;
@@ -10265,6 +16361,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R07_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R07_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R07_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R07_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R08_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R08_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R08_FEAT;
@@ -10284,6 +16392,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R08_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R08_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R08_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R08_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R09_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R09_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R09_FEAT;
@@ -10303,6 +16423,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R09_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R09_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R09_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R09_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R10_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R10_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R10_FEAT;
@@ -10322,6 +16454,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R10_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R10_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R10_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R10_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R11_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R11_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R11_FEAT;
@@ -10341,6 +16485,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R11_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R11_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R11_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R11_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R12_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R12_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R12_FEAT;
@@ -10360,6 +16516,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R12_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R12_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R12_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R12_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R13_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R13_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R13_FEAT;
@@ -10379,6 +16547,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R13_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R13_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R13_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R13_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R14_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R14_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R14_FEAT;
@@ -10398,6 +16578,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R14_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R14_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R14_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R14_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R15_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R15_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R15_FEAT;
@@ -10417,6 +16609,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R15_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R15_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R15_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R15_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R16_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R16_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R16_FEAT;
@@ -10436,6 +16640,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R16_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R16_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R16_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R16_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R17_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R17_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R17_FEAT;
@@ -10455,6 +16671,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R17_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R17_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R17_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R17_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R18_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R18_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R18_FEAT;
@@ -10474,6 +16702,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R18_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R18_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R18_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R18_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R19_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R19_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R19_FEAT;
@@ -10493,6 +16733,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R19_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R19_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R19_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R19_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R20_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R20_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R20_FEAT;
@@ -10512,6 +16764,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R20_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R20_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R20_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R20_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R21_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R21_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R21_FEAT;
@@ -10531,6 +16795,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R21_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R21_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R21_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R21_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R22_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R22_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R22_FEAT;
@@ -10550,6 +16826,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R22_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R22_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R22_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R22_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R23_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R23_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R23_FEAT;
@@ -10569,6 +16857,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R23_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R23_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R23_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R23_T24;
         private DevExpress.XtraReports.UI.XRLabel C_R24_PRC;
         private DevExpress.XtraReports.UI.XRLabel C_R24_STD;
         private DevExpress.XtraReports.UI.XRLabel C_R24_FEAT;
@@ -10588,6 +16888,18 @@
         private DevExpress.XtraReports.UI.XRLabel C_R24_T10;
         private DevExpress.XtraReports.UI.XRLabel C_R24_T11;
         private DevExpress.XtraReports.UI.XRLabel C_R24_T12;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T13;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T14;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T15;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T16;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T17;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T18;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T19;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T20;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T21;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T22;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T23;
+        private DevExpress.XtraReports.UI.XRLabel C_R24_T24;
         private DevExpress.XtraReports.UI.XRLabel L_REMARK;
         private DevExpress.XtraReports.UI.XRLabel C_REMARK;
         private DevExpress.XtraReports.UI.XRLabel L_NOTE;

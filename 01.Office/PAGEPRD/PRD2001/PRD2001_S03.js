@@ -18,6 +18,7 @@ ItsPage.Load = function () {
             column.create('시간가동률', 'Y_TIMEOEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
             column.create('성능가동률', 'Y_PERFOEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
             column.create('종합가동률', 'Y_OEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
+            column.create('불량수량', 'Y_BAD', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),   // 2026-12-08 연 누적
             column.create('불량(PPM)', 'Y_BADPPM', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 })
         ]),
         column.band('월간 생산계획 대비 실적', {}, [
@@ -29,6 +30,7 @@ ItsPage.Load = function () {
             column.create('시간가동률', 'M_TIMEOEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
             column.create('성능가동률', 'M_PERFOEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
             column.create('종합가동률', 'M_OEE', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 1 }),
+            column.create('불량수량', 'M_BAD', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),   // 2026-12-08 월간
             column.create('월 불량률(PPM)', 'M_BADPPM', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 })
         ]),
         column.split()

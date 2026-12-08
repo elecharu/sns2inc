@@ -9,8 +9,6 @@ ItsPage.Load = function () {
 
     var columns = [
         column.create('검사시간', 'DATENOW', { width: 140, align: 'center' }),
-        column.create('작업장', 'LINENM', { width: 80, align: 'center' }),
-        column.create('공정', 'PRCNM', { width: 90, align: 'center' }),
         column.create('라인', 'EQMNM', { width: 110, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 90, align: 'center' }),
         column.create('품명', 'ITEMNM', { width: 150 }),
@@ -80,6 +78,7 @@ ItsButton.EventSearch = function () {
         grid.columns[ItsGrid.$colIndex('grid1', 'CP' + no + '_N')].visible = hasValue || len == 0;
     }
     grid.refresh();
+    grid.autoSizeColumns();   // 조회한 내용에 맞춰 열 너비 자동 최적화
 
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };

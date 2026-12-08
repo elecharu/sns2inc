@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`MST3001_R03`(
 --          2026-11-13          한성수  INC 2공장(법인 60·공장 07) 고정 조회·저장, 로케이션 지정·기준정보 관리 주석처리
 --          2026-11-19          한성수  미사용 파라미터·지역변수·컬럼 및 주석처리된 로케이션 분기 삭제, SAVE_ITEM 선택 공장 반영
 --          2026-12-02          한성수  품목유형 설비자재·소모자재·준공구 선택 조회, 최근 출고 설비 평가 리비전·공장 발주 최신단가(취소·반려·0원 제외)·총금액 추가 및 SQL 튜닝
+--          2026-12-08          한성수  재고관리여부(STOCKYN) 조회·저장 추가
 -- *****************************************************************************
   IN $COMPANYCD       VARCHAR(100),
   IN $FACTORYCD       VARCHAR(100),
@@ -17,6 +18,7 @@ PROCEDURE `MES_SNS2`.`MST3001_R03`(
   IN $ITEMID_LIST     MEDIUMTEXT,
   IN $GRADE_LIST      MEDIUMTEXT,
   IN $SAFEQTY_LIST    MEDIUMTEXT,
+  IN $STOCKYN_LIST    MEDIUMTEXT,
 -- *****************************************************************************
   IN $CALLTYPE        VARCHAR(100)
 )
@@ -25,6 +27,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$ITEMID    VARCHAR(100);
   DECLARE _$GRADE     VARCHAR(100);
   DECLARE _$SAFEQTY   VARCHAR(100);
+  DECLARE _$STOCKYN   VARCHAR(100);
 
 -- *****************************************************************************
   CASE $CALLTYPE
@@ -56,6 +59,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            COALESCE(LAST_ODR.MTRODRPRICE, 0) * COALESCE(MSTITEM_EQMPARTS.LOTQTY, 0) AS TOTAMT,
            COALESCE(MSTITEM_EQMPARTS.LOCACD, '') AS LOCACD,
            COALESCE(MSTLOCA_EQMPARTS.LOCANM, '') AS LOCANM,
+           COALESCE(MSTITEM_EQMPARTS.STOCKYN, 'Y') AS STOCKYN,
            CASE WHEN COALESCE(MSTITEM_EQMPARTS.LOTQTY, 0) < COALESCE(MSTITEM_EQMPARTS.SAFEQTY, 0)
                 THEN 'PINK'
                 ELSE ''
@@ -122,7 +126,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
 -- *****************************************************************************
 
-  WHEN 'SAVE_ITEM' THEN -- 설비부품 등급·안전재고 저장
+  WHEN 'SAVE_ITEM' THEN -- 설비부품 등급·안전재고·재고관리여부 저장
 
     IF TRIM(COALESCE($FACTORYCD, '')) = '' THEN
       CALL COMERR('공장을 선택해주세요.');
@@ -138,16 +142,19 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       CALL COMSPLIT($ITEMID_LIST, _$ITEMID);
       CALL COMSPLIT($GRADE_LIST, _$GRADE);
       CALL COMSPLIT($SAFEQTY_LIST, _$SAFEQTY);
+      CALL COMSPLIT($STOCKYN_LIST, _$STOCKYN);
 
       SET _$ITEMID  = TRIM(COALESCE(_$ITEMID, ''));
       SET _$GRADE   = TRIM(COALESCE(_$GRADE, ''));
       SET _$SAFEQTY = TRIM(COALESCE(_$SAFEQTY, '0'));
+      SET _$STOCKYN = IF(_$STOCKYN = 'N', 'N', 'Y');
 
       IF _$ITEMID <> '' THEN
         IF EXISTS (SELECT 1 FROM MSTITEM_EQMPARTS WHERE FACTORYCD = $FACTORYCD AND ITEMID = CAST(_$ITEMID AS UNSIGNED) LIMIT 1) THEN
           UPDATE MSTITEM_EQMPARTS
           SET GRADE   = _$GRADE,
               SAFEQTY = CAST(_$SAFEQTY AS DECIMAL(20, 8)),
+              STOCKYN = _$STOCKYN,
               MTIME   = CALLTIME(),
               MEMP    = CALLEMP(),
               MPRG    = CALLPRG()
@@ -155,11 +162,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
             AND ITEMID = CAST(_$ITEMID AS UNSIGNED);
         ELSE
           INSERT INTO MSTITEM_EQMPARTS (
-            FACTORYCD, ITEMID, GRADE, SAFEQTY, LOCACD,
+            FACTORYCD, ITEMID, GRADE, SAFEQTY, LOCACD, STOCKYN,
             RTIME, REMP, RPRG, MTIME, MEMP, MPRG
           ) VALUES (
             $FACTORYCD, CAST(_$ITEMID AS UNSIGNED), _$GRADE,
-            CAST(_$SAFEQTY AS DECIMAL(20, 8)), '',
+            CAST(_$SAFEQTY AS DECIMAL(20, 8)), '', _$STOCKYN,
             CALLTIME(), CALLEMP(), CALLPRG(), '', '', ''
           );
         END IF;

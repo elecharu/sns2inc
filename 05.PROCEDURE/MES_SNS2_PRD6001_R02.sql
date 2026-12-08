@@ -21,6 +21,9 @@ PROCEDURE MES_SNS2.PRD6001_R02(
 --                                - 새 REV 만들 때 위치사진 파일키도 이전 REV 것 복사 (설비 복사 COPY_PLAN_ITEM 은 자기 사진 유지)
 --                                - LIST_PLAN_REV 에 IMGYN, LIST_PLAN_REV_ITEM 의 IMGCNT 제외, PRINT_CHKSHEET [2] 는 리비전 사진 1장
 --                                - 예전 점검항목별 사진은 테이블에 남겨 두고 쓰지 않음. 파라미터 변경 없음
+--         2026-12-08 신정수      CANCEL_PLAN_STATUS(최신 REV 승인취소), DELETE_PLAN_REV(최신 대기 REV 삭제) 추가
+--                                - 둘 다 그 REV 로 등록한 일상점검 실적(CHKRSTEQM)이 있으면 막음
+--                                - 승인취소 이력은 CHKPLANEQM_APRV 에 APRVSTT = 'C'. 파라미터 변경 없음
 -- *****************************************************************************
   IN $PLANTP        CHAR(1),          -- 계획구분 (G: 설비그룹, E: 설비)
   IN $PLANCD        VARCHAR(50),      -- 설비그룹코드 또는 설비코드
@@ -803,6 +806,106 @@ WHEN 'SAVE_PLAN_STATUS' THEN  -- 점검계획 승인
     , MEMP = CALLEMP()
     , MPRG = CALLPRG()
   WHERE MSTEQMREV_HEADER.REVCD = _$REVCD
+  ;
+
+-- ****************************************************************************
+WHEN 'CANCEL_PLAN_STATUS' THEN  -- 2026-12-08 최신 REV 승인취소 (대기로 되돌림. 개정내용·승인요청은 남겨서 바로 다시 승인할 수 있음)
+
+  IF $PLANTP NOT IN ('G', 'E') OR $PLANCD = '' OR $REVNUM NOT REGEXP '^[0-9]+$' THEN
+    CALL COMERR('승인취소할 REV 를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  SET _$REVCD   = (SELECT MSTEQMREV_HEADER.REVCD FROM MSTEQMREV_HEADER
+                   WHERE MSTEQMREV_HEADER.CHKTP = '01' AND MSTEQMREV_HEADER.PLANTP = $PLANTP AND MSTEQMREV_HEADER.PLANCD = $PLANCD
+                   ORDER BY MSTEQMREV_HEADER.REVNUM DESC LIMIT 1 FOR UPDATE);
+  SET _$REVNUM  = (SELECT MSTEQMREV_HEADER.REVNUM FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD);
+  SET _$APRVSTT = (SELECT MSTEQMREV_HEADER.APRVSTT FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD);
+
+  IF _$REVCD IS NULL OR CAST(_$REVNUM AS CHAR) <> $REVNUM THEN
+    CALL COMERR('최신 REV 만 승인취소할 수 있습니다. 다시 조회하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL(_$APRVSTT, '') <> 'A' THEN
+    CALL COMERR('승인된 REV 가 아닙니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 실적이 있는 REV 를 대기로 돌리면 점검항목을 고칠 수 있게 되어 실적의 기준이 바뀐다
+  IF EXISTS (SELECT 1 FROM CHKRSTEQM WHERE CHKRSTEQM.REVCD = _$REVCD OR CHKRSTEQM.GRPREVCD = _$REVCD LIMIT 1) THEN
+    CALL COMERR('이 REV 로 등록한 일상점검 실적이 있어서 승인취소할 수 없습니다.\n점검항목을 바꾸려면 항목을 수정해 새 REV 를 만드세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 승인취소 이력 (APRVSTT = 'C')
+  INSERT INTO CHKPLANEQM_APRV (
+      APRVKEY, REVCD, PLANTP, PLANCD, APRVSTT
+    , REQTIME, REQEMP, REQPRG
+    , APRVTIME, APRVEMP, APRVPRG
+    , RTIME, REMP, RPRG)
+  SELECT
+      GETKEY('APRVKEY'), MSTEQMREV_HEADER.REVCD, MSTEQMREV_HEADER.PLANTP, MSTEQMREV_HEADER.PLANCD, 'C'
+    , MSTEQMREV_HEADER.REQTIME, MSTEQMREV_HEADER.REQEMP, MSTEQMREV_HEADER.REQPRG
+    , CALLTIME(), CALLEMP(), CALLPRG()
+    , CALLTIME(), CALLEMP(), CALLPRG()
+  FROM MSTEQMREV_HEADER
+  WHERE MSTEQMREV_HEADER.REVCD = _$REVCD
+  ;
+
+  UPDATE MSTEQMREV_HEADER
+  SET APRVSTT = ''
+    , APRVTIME = ''
+    , APRVEMP = ''
+    , APRVPRG = ''
+    , MTIME = CALLTIME()
+    , MEMP = CALLEMP()
+    , MPRG = CALLPRG()
+  WHERE MSTEQMREV_HEADER.REVCD = _$REVCD
+  ;
+
+-- ****************************************************************************
+WHEN 'DELETE_PLAN_REV' THEN  -- 2026-12-08 최신 대기 REV 삭제 (승인된 REV 는 승인취소 후). 아래 REV 가 다시 최신
+                             -- 결과: FILEKEY(그 REV 위치사진), FILEDELYN = Y 면 화면에서 그 파일 실물도 삭제
+
+  IF $PLANTP NOT IN ('G', 'E') OR $PLANCD = '' OR $REVNUM NOT REGEXP '^[0-9]+$' THEN
+    CALL COMERR('삭제할 REV 를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  SET _$REVCD   = (SELECT MSTEQMREV_HEADER.REVCD FROM MSTEQMREV_HEADER
+                   WHERE MSTEQMREV_HEADER.CHKTP = '01' AND MSTEQMREV_HEADER.PLANTP = $PLANTP AND MSTEQMREV_HEADER.PLANCD = $PLANCD
+                   ORDER BY MSTEQMREV_HEADER.REVNUM DESC LIMIT 1 FOR UPDATE);
+  SET _$REVNUM  = (SELECT MSTEQMREV_HEADER.REVNUM FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD);
+  SET _$APRVSTT = (SELECT MSTEQMREV_HEADER.APRVSTT FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD);
+  SET _$IMGFILEKEY = IFNULL((SELECT MSTEQMREV_HEADER.IMGFILEKEY FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD), '');
+
+  IF _$REVCD IS NULL OR CAST(_$REVNUM AS CHAR) <> $REVNUM THEN
+    CALL COMERR('최신 REV 만 삭제할 수 있습니다. 다시 조회하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF _$APRVSTT = 'A' THEN
+    CALL COMERR('승인된 REV 는 삭제할 수 없습니다.\n[승인취소] 후 삭제하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM CHKRSTEQM WHERE CHKRSTEQM.REVCD = _$REVCD OR CHKRSTEQM.GRPREVCD = _$REVCD LIMIT 1) THEN
+    CALL COMERR('이 REV 로 등록한 일상점검 실적이 있어서 삭제할 수 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  DELETE FROM MSTEQMREV_DETAIL     WHERE MSTEQMREV_DETAIL.REVCD = _$REVCD;
+  DELETE FROM MSTEQMREV_DETAIL_IMG WHERE MSTEQMREV_DETAIL_IMG.REVCD = _$REVCD;   -- 예전 점검항목별 사진 연결
+  DELETE FROM CHKPLANEQM_APRV      WHERE CHKPLANEQM_APRV.REVCD = _$REVCD;        -- 승인·승인취소 이력
+  DELETE FROM MSTEQMREV_HEADER     WHERE MSTEQMREV_HEADER.REVCD = _$REVCD;
+
+  -- 위치사진은 다른 REV(예전 점검항목별 사진 포함)가 같은 파일을 쓰지 않을 때만 파일 실물 삭제
+  SELECT
+      _$IMGFILEKEY AS FILEKEY
+    , IF(_$IMGFILEKEY = ''
+         OR EXISTS (SELECT 1 FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.IMGFILEKEY = _$IMGFILEKEY)
+         OR EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL_IMG WHERE MSTEQMREV_DETAIL_IMG.FILEKEY = _$IMGFILEKEY), 'N', 'Y') AS FILEDELYN
   ;
 
 -- ****************************************************************************

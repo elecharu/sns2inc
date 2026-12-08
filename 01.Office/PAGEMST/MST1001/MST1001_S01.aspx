@@ -13,7 +13,11 @@
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
         <Its:combo runat="server" Label="품목유형" ID="cmb_ITEMCG" Field="ITEMCG" GPCD="*DM100" Value="DM100100"/>
         <Its:find runat="server" Label="품목코드" ID="sdiv1_find_ITEMID" GPCD="ITEMID" Field="ITEMID" />
-        <Its:check runat="server" Label="종료여부" Field="ENDYN" ID="chk_ENDYN" Value="false"/>        
+        <Its:check runat="server" Label="종료여부" Field="ENDYN" ID="chk_ENDYN" Value="false"/>
+        <%-- 오른쪽 BOM 줄 색 (프로시저 BACKGROUND 와 같은 색) 2026-12-08 --%>
+        <Its:label runat="server" Text="선택 품목" BackColorHex="Honeydew" Align="center" MarginLeft="20"/>
+        <Its:label runat="server" Text="바로 아래 품목 (Lv 1)" BackColorHex="Seashell" Align="center" MarginLeft="5"/>
+        <Its:label runat="server" Text="품목코드의 [−]/[+] 를 누르면 접기/펴기" ForeColorHex="Gray" MarginLeft="10"/>
     </Its:div>   
   
 </asp:Content>

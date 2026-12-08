@@ -1,6 +1,7 @@
 -- *****************************************************************************
 -- Comment: MST3001_R03 설비부품정보 호출 파라미터 등록
 -- Create:  2026-12-02  한성수  품목유형(ITEMCG) 파라미터 추가 (9건)
+-- Modify:  2026-12-08  한성수  재고관리여부 목록(STOCKYN_LIST) 파라미터 추가 (10건)
 -- *****************************************************************************
 -- MST3001_R03 프로시저 저장 후 아래 트랜잭션을 실행
 START TRANSACTION;
@@ -14,7 +15,7 @@ WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
   AND SPECIFIC_NAME = 'MST3001_R03';
 COMMIT;
 
--- 정상 9건: COMPANYCD 1번, FACTORYCD 2번, ITEMCG 3번, ITEMID 4번, ENDYN 5번, ITEMID_LIST 6번, GRADE_LIST 7번, SAFEQTY_LIST 8번, CALLTYPE 9번
+-- 정상 10건: COMPANYCD 1번, FACTORYCD 2번, ITEMCG 3번, ITEMID 4번, ENDYN 5번, ITEMID_LIST 6번, GRADE_LIST 7번, SAFEQTY_LIST 8번, STOCKYN_LIST 9번, CALLTYPE 10번
 SELECT ORDINAL_POSITION, PARAMETER_NAME, DATA_TYPE
 FROM MES_SNS2.SYSTEM_PARAMETERS
 WHERE SPECIFIC_SCHEMA = 'MES_SNS2'

@@ -6,7 +6,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R09`(
 -- Modify:  2026-11-20                한성수  TML1010_R05와 같은 워크플로우로 변경 (재고 조회 중요도등급·로케이션 조건, 출고 라인·설비 저장, 출고 이력 라인·설비·설비부품코드 표시, 출고취소(이력 삭제 및 재고 복원), 로케이션 지정·해제 추가, 출고 이력 기간 미입력 허용, 화면 확인 대신 프로시저에서 지정 로케이션 없음 확인)
 --          2026-11-23                한성수  불필요 코드 정리 (출고자 확인을 출고 분기로 이동, 품목ID 문자 변환 제거)
 --          2026-11-25                한성수  출고 팝업 작업장 → 라인 → 설비 선택 (작업장별 라인·설비 목록 추가)
---          2026-12-08                한성수  재고 조회 규격 표시 (품명 검색 후보 구분)
+--          2026-12-08                한성수  재고 조회 규격 표시 (품명 검색 후보 구분), 출고 이력·출고취소 재고미관리 자동출고(OUT_99) 제외
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -169,6 +169,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       ON MSTEQM.FANO = INOUT_EQMPARTS.EQMCD
     WHERE INOUT_EQMPARTS.ITEMID = $ITEMID
       AND INOUT_EQMPARTS.INOROUT = 'OUT'
+      AND INOUT_EQMPARTS.INOUTTP_EQMPARTS <> 'OUT_99'   -- 재고미관리 자동출고 제외
       AND ($SDATE = '' OR INOUT_EQMPARTS.INOUTDATE >= $SDATE)
       AND ($EDATE = '' OR INOUT_EQMPARTS.INOUTDATE <= $EDATE)
     ORDER BY INOUT_EQMPARTS.RTIME ASC;
@@ -177,12 +178,13 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   WHEN 'CANCEL_OUT_EQMPARTS' THEN -- 설비부품 출고취소
 
-    -- 취소할 출고 이력 취득 (집계라 이력이 없어도 한 행이 나와 NULL로 받음)
+    -- 취소할 출고 이력 취득 (집계라 이력이 없어도 한 행이 나와 NULL로 받음, 재고미관리 자동출고 제외)
     SELECT MAX(ITEMID), MAX(INOUTQTY)
       INTO _$ITEMID, _$OUTQTY
     FROM INOUT_EQMPARTS
     WHERE INOUTKEY = $INOUTKEY
       AND INOROUT = 'OUT'
+      AND INOUTTP_EQMPARTS <> 'OUT_99'
     FOR UPDATE;
 
     IF _$ITEMID IS NULL THEN

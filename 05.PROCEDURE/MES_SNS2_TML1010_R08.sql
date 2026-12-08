@@ -6,6 +6,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R08`(
 -- Modify:  2026-11-18                한성수  재고조회 등급·로케이션 조건, 입고취소 추가, 발주 잔량 MES 입고 기준 계산, 입고공장 기준 발주 조회
 --          2026-11-24                한성수  재고조회 삭제, 발주조회·발주 품목별 일괄 입고 추가, 입고 이력 일괄 취소·라벨 재발행, 입고 가능 상태 발주확정·발주승인 제한
 --          2026-12-02                한성수  입고 가능 상태에 발주(MM110100) 추가 (발주·발주확정·발주승인)
+--          2026-12-08                한성수  재고미관리 품목(STOCKYN = 'N') 입고 시 OUT_99 자동출고(그룹키 연결·재고 변동 없음), 자동출고된 입고는 입고 이력·입고취소 제외, 발주조회 생산기술보전팀(발주부서 44F30) 발주만
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE          VARCHAR(10),
@@ -32,6 +33,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$ITEMCD    VARCHAR(100);
   DECLARE _$SEQ       INT;
   DECLARE _$INOUTKEY  VARCHAR(100);
+  DECLARE _$STOCKYN   VARCHAR(1);
+  DECLARE _$GROUPKEY  VARCHAR(100);
 
 -- *****************************************************************************
   SET $SDATE     = IFNULL($SDATE, '');
@@ -75,7 +78,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       ON ODRD.MTRODRKEY = MTRODR.MTRODRKEY
     LEFT JOIN MSTCUST
       ON MSTCUST.CUSTCD = MTRODR.CUSTCD
-    WHERE ($FACTORYCD = '' OR MTRODR.INFACTORYCD = $FACTORYCD)
+    WHERE MTRODR.ODRDEPT = '44F30'  -- 생산기술보전팀 발주만
+      AND ($FACTORYCD = '' OR MTRODR.INFACTORYCD = $FACTORYCD)
       AND ($SDATE = '' OR MTRODR.MTRODRDATE >= $SDATE)
       AND ($EDATE = '' OR MTRODR.MTRODRDATE <= $EDATE)
       AND ($CUSTCD = '' OR MTRODR.CUSTCD = $CUSTCD)
@@ -231,7 +235,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    -- 품목별 입고 이력 등록 및 재고 증가
+    -- 품목별 입고 이력 등록 및 재고 증가 (재고미관리 품목은 즉시 출고)
     WHILE EXISTS (SELECT 1 FROM TEMP_IN WHERE DONEYN = 'N') DO
       SET _$SEQ = (SELECT MIN(SEQ) FROM TEMP_IN WHERE DONEYN = 'N');
 
@@ -240,25 +244,47 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       FROM TEMP_IN
       WHERE SEQ = _$SEQ;
 
-      SET _$OLDQTY = (SELECT LOTQTY FROM MSTITEM_EQMPARTS WHERE ITEMID = _$ITEMID AND FACTORYCD = _$FACTORYCD LIMIT 1 FOR UPDATE);
+      SELECT LOTQTY, STOCKYN
+        INTO _$OLDQTY, _$STOCKYN
+      FROM MSTITEM_EQMPARTS
+      WHERE ITEMID = _$ITEMID
+        AND FACTORYCD = _$FACTORYCD
+      LIMIT 1
+      FOR UPDATE;
+
+      -- 재고미관리 품목은 입고·자동출고를 같은 그룹키로 연결
+      SET _$GROUPKEY = IF(_$STOCKYN = 'N', GETKEY('GETGROUPKEY'), '');
 
       INSERT INTO INOUT_EQMPARTS (
           INOUTKEY, INOROUT, INOUTDATE, INOUTTP_EQMPARTS, INOUTQTY, OLDQTY,
-          ITEMID, EMPCD, MTRODRKEY, MTRODRSEQ, REMARK,
+          ITEMID, EMPCD, MTRODRKEY, MTRODRSEQ, GROUPKEY, REMARK,
           RTIME, REMP, RPRG
       ) VALUES (
           GETKEY('INOUTKEY'), 'IN', $INDATE, $INTP, _$INQTY, _$OLDQTY,
-          _$ITEMID, $EMPCD, $MTRODRKEY, _$MTRODRSEQ, '',
+          _$ITEMID, $EMPCD, $MTRODRKEY, _$MTRODRSEQ, _$GROUPKEY, '',
           CALLTIME(), CALLEMP(), CALLPRG()
       );
 
-      UPDATE MSTITEM_EQMPARTS
-      SET LOTQTY = LOTQTY + _$INQTY,
-          MTIME  = CALLTIME(),
-          MEMP   = CALLEMP(),
-          MPRG   = CALLPRG()
-      WHERE ITEMID = _$ITEMID
-        AND FACTORYCD = _$FACTORYCD;
+      IF _$STOCKYN = 'N' THEN
+        -- 입고수량 즉시 출고 (설비·라인 없이 OUT_99, 재고 변동 없음)
+        INSERT INTO INOUT_EQMPARTS (
+            INOUTKEY, INOROUT, INOUTDATE, INOUTTP_EQMPARTS, INOUTQTY, OLDQTY,
+            ITEMID, EMPCD, GROUPKEY, REMARK,
+            RTIME, REMP, RPRG
+        ) VALUES (
+            GETKEY('INOUTKEY'), 'OUT', $INDATE, 'OUT_99', _$INQTY, _$OLDQTY + _$INQTY,
+            _$ITEMID, $EMPCD, _$GROUPKEY, '',
+            CALLTIME(), CALLEMP(), CALLPRG()
+        );
+      ELSE
+        UPDATE MSTITEM_EQMPARTS
+        SET LOTQTY = LOTQTY + _$INQTY,
+            MTIME  = CALLTIME(),
+            MEMP   = CALLEMP(),
+            MPRG   = CALLPRG()
+        WHERE ITEMID = _$ITEMID
+          AND FACTORYCD = _$FACTORYCD;
+      END IF;
 
       UPDATE TEMP_IN
       SET DONEYN = 'Y'
@@ -293,6 +319,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     LEFT JOIN MSTCUST
       ON MSTCUST.CUSTCD = MTRODR.CUSTCD
     WHERE INOUT_EQMPARTS.INOROUT = 'IN'
+      AND INOUT_EQMPARTS.GROUPKEY = ''   -- 재고미관리 자동출고된 입고 제외
       AND ($FACTORYCD = '' OR IFNULL(MTRODR.INFACTORYCD, '07') = $FACTORYCD)
       AND ($CUSTCD = '' OR MTRODR.CUSTCD = $CUSTCD)
       AND ($SDATE = '' OR INOUT_EQMPARTS.INOUTDATE >= $SDATE)
@@ -312,7 +339,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       CALL COMSPLIT($INOUTKEY_LIST, _$INOUTKEY);
 
       IF IFNULL(_$INOUTKEY, '') <> '' THEN
-        -- 취소할 입고 이력·입고공장 취득 (발주 없는 입고는 2공장)
+        -- 취소할 입고 이력·입고공장 취득 (발주 없는 입고는 2공장, 재고미관리 자동출고된 입고 제외)
         SELECT MAX(INOUT_EQMPARTS.ITEMID), MAX(INOUT_EQMPARTS.INOUTQTY), MAX(IFNULL(MTRODR.INFACTORYCD, '07'))
           INTO _$ITEMID, _$CANQTY, _$FACTORYCD
         FROM INOUT_EQMPARTS
@@ -320,6 +347,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           ON MTRODR.MTRODRKEY = INOUT_EQMPARTS.MTRODRKEY
         WHERE INOUT_EQMPARTS.INOUTKEY = _$INOUTKEY
           AND INOUT_EQMPARTS.INOROUT = 'IN'
+          AND INOUT_EQMPARTS.GROUPKEY = ''
         FOR UPDATE;
 
         IF _$ITEMID IS NULL THEN

@@ -24,8 +24,7 @@
     <Its:div runat="server" Type="SplitRight">
         <Its:div runat="server" Type="SplitTop" TopHeightPc="50">
             <Its:div runat="server" Type="SplitTop" TopHeightPc="8">
-                <Its:button runat="server" Label="SPC관리항목 등록" ID="btn_ADD_SPC" BackColor="CustomButton2" MarginTop="4" MarginLeft="10"/>
-                <Its:button runat="server" Label="SPC관리항목 삭제" ID="btn_DEL_SPC" BackColor="CustomButton3" MarginTop="4"/>
+                <Its:button runat="server" Label="SPC관리항목 저장" ID="btn_SAVE_SPC" BackColor="CustomButton2" MarginTop="4" MarginLeft="10"/>   <%-- 2026-12-08 등록/삭제 버튼 합침: SPC관리 칸 체크/해제한 줄만 저장 --%>
             </Its:div>
 
             <Its:split runat="server" Type="Horizon" Resizeable="false" />
@@ -37,8 +36,7 @@
         <Its:split runat="server" Type="Horizon" />
         <Its:div runat="server" Type="SplitDown">
             <Its:div runat="server" Type="SplitTop" TopHeightPc="8">
-                <Its:button runat="server" Label="CPK,PPK 저장" ID="btn_SAVE_CPKPPK" BackColor="CustomButton2" MarginTop="4" MarginLeft="10"/>
-                <Its:button runat="server" Label="CPK,PPK 삭제" ID="btn_DELETE_CPKPPK" BackColor="CustomButton3" MarginTop="4" />
+                <Its:button runat="server" Label="CPK,PPK 저장" ID="btn_SAVE_CPKPPK" BackColor="CustomButton2" MarginTop="4" MarginLeft="10"/>   <%-- 2026-12-08 삭제 버튼 합침: 체크한 줄 저장, 해제한 줄 삭제 --%>
             </Its:div>
 
             <Its:split runat="server" Type="Horizon" Resizeable="false" />

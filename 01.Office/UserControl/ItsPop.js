@@ -560,3 +560,49 @@ ItsGrid.Event('COMMON_ACCPOP_grid1').onDoubleClick = function (rowIndex, field) 
         ItsPage.Jump('ACC0202_R01', param[0]);
     }
 }
+/********************************************
+ * 2026-12-08 신정수: 팝업은 화면 안에서만 움직인다
+ * - 열 때 화면보다 크면 화면 크기로 줄이고, 화면 밖으로 끌려 나가지 않게 막는다
+ * - 끌거나 크기를 바꾸는 동안 iframe(PDF 뷰어 등)이 마우스를 가로채 끊기는 것을 막는다
+ *******************************************/
+$(document).on('dialogopen', function (e) {
+    var $content = $(e.target);
+    var $widget = $content.dialog('widget');
+    if ($widget.hasClass('ui-draggable')) {
+        $widget.draggable('option', 'containment', 'window');
+    }
+    // 열기 처리(open 콜백의 크기 조정)가 끝난 뒤에 화면 안으로 맞춘다
+    setTimeout(function () {
+        if (!$content.dialog('isOpen')) {
+            return;
+        }
+        var $winW = $(window).width();
+        var $winH = $(window).height();
+        var $changed = false;
+        if ($widget.outerWidth() > $winW) {
+            $content.dialog('option', 'width', $winW);
+            $changed = true;
+        }
+        if ($widget.outerHeight() > $winH) {
+            $content.dialog('option', 'height', $winH);
+            $changed = true;
+        }
+        if ($changed) {
+            $content.dialog('option', 'position', { my: 'center', at: 'center', of: window });
+            try { ItsSplit.Resize($content); } catch (ex) { }
+        }
+        var $pos = $widget.position();
+        if ($pos.top < 0) {
+            $widget.css('top', '0px');
+        }
+        if ($pos.left < 0) {
+            $widget.css('left', '0px');
+        }
+    }, 0);
+});
+$(document).on('dialogdragstart dialogresizestart', function () {
+    $('iframe').css('pointer-events', 'none');
+});
+$(document).on('dialogdragstop dialogresizestop', function () {
+    $('iframe').css('pointer-events', '');
+});

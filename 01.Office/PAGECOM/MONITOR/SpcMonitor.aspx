@@ -34,6 +34,13 @@
                 <button type="button" id="btn_pause">멈춤</button>
                 <span class="page-sec" id="page_sec"></span>
             </div>
+            <%-- 2026-12-08 조회할 달 (◀ ▶ 한 달씩, [이번 달] 오늘이 속한 달). 라인 창도 같은 달로 열린다 --%>
+            <div class="spc-month">
+                <button type="button" id="btn_month_prev" title="이전 달">◀</button>
+                <input type="month" id="inp_month" title="조회할 달" />
+                <button type="button" id="btn_month_next" title="다음 달">▶</button>
+                <button type="button" id="btn_month_now">이번 달</button>
+            </div>
             <button type="button" id="btn_mode">히스토그램 보기</button>
             <div class="spc-clock">현재시간 <span id="spc_clock"></span></div>
         </header>

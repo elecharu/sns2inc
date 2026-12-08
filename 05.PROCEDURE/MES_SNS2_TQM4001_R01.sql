@@ -1,9 +1,10 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQM4001_R01(
 -- *****************************************************************************
 -- Comment: SPC 관리항목 등록
 -- Create: 2026-11-27 신정수 (SEA TQM3001_R01 참조, 고객사코드 제외 / 품목은 ITEMID / 검사항목 키는 STDCD+STDPART+PRCDETAIL)
 -- Modify: 2026-11-27 신정수 검사구분은 자주검사만, LIST_CPKPPK 에 특성(FEATURE) 추가
+-- Modify: 2026-12-08 신정수 LIST_ITEM·LIST_CPKPPK 에 처음 SPC관리 값(SPC_YN_ORG) 추가(화면에서 바뀐 줄만 저장), LIST_CPKPPK 에 검사규격(STDJUDGE) 추가
 -- *****************************************************************************
   IN $STDTP             VARCHAR(100), -- 검사구분
   IN $ITEMCG            VARCHAR(100), -- 품목유형 (조회조건)
@@ -63,6 +64,7 @@ WHEN 'LIST_ITEM' THEN -- 사용중 검사기준(리비전)이 있는 품목 조�
 
   SELECT
       LIST_ITEM.SPC_YN
+    , LIST_ITEM.SPC_YN AS SPC_YN_ORG -- 조회 때 값 (저장 때 바뀐 줄 찾기)
     , LIST_ITEM.ITEMCG
     , LIST_ITEM.ITEMID
     , LIST_ITEM.ITEMCD
@@ -112,11 +114,13 @@ WHEN 'LIST_CPKPPK' THEN -- 사용중 리비전의 측정 검사항목별 CPK, PP
 
   SELECT
       IF(SPC_TYPE_CPKPPK.STDCD IS NOT NULL, 'Y', 'N') AS SPC_YN
+    , IF(SPC_TYPE_CPKPPK.STDCD IS NOT NULL, 'Y', 'N') AS SPC_YN_ORG -- 조회 때 값 (저장 때 해제한 줄 찾기)
     , MSTRPTREV_DETAIL.STDCD
     , MSTRPTREV_DETAIL.STDNM
     , MSTRPTREV_DETAIL.STDPART
     , MSTRPTREV_DETAIL.PRCDETAIL
     , MSTRPTREV_DETAIL.FEATURE
+    , MSTRPTREV_DETAIL.STDJUDGE -- 검사규격 (TQC1001_R02 에서 입력한 판정기준 글자)
     , ROUND(IFNULL(SPC_TYPE_CPKPPK.CPK, 0), 3) AS CPK
     , ROUND(IFNULL(SPC_TYPE_CPKPPK.PPK, 0), 3) AS PPK
     , ROUND(IFNULL(SPC_TYPE_CPKPPK.XBAR_UCL, 0), 3) AS XBAR_UCL

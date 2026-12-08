@@ -24,14 +24,15 @@ ItsPage.Load = function () {
     ]);
 
     // 자주검사 체크시트 (줄 = 검사항목 × 시료, 열 = 작업 중 검사 회차. 회차 열 제목은 검사시각으로 바꿔 보여준다)
+    // 2026-12-08 공정·항목 정보 칸 셀병합 (allowMerging: true 인 열만)
     var columns = [
-        column.create('공정', 'PRCDETAILNM', { width: 70, align: 'center' }),
-        column.create('검사항목', 'STDNM', { width: 110 }),
-        column.create('세부항목', 'STDPART', { width: 90, align: 'center' }),
-        column.create('특성', 'FEATURE', { width: 50, align: 'center' }),
-        column.create('검사규격', 'STDJUDGE', { width: 150 }),
-        column.create('검사주기', 'STDCYCLENM', { width: 80, align: 'center' }),
-        column.create('검사게이지', 'STDMACHINENM', { width: 100, align: 'center' }),
+        column.create('공정', 'PRCDETAILNM', { width: 70, align: 'center', allowMerging: true }),
+        column.create('검사항목', 'STDNM', { width: 110, allowMerging: true }),
+        column.create('세부항목', 'STDPART', { width: 90, align: 'center', allowMerging: true }),
+        column.create('특성', 'FEATURE', { width: 50, align: 'center', allowMerging: true }),
+        column.create('검사규격', 'STDJUDGE', { width: 150, allowMerging: true }),
+        column.create('검사주기', 'STDCYCLENM', { width: 80, align: 'center', allowMerging: true }),
+        column.create('검사게이지', 'STDMACHINENM', { width: 100, align: 'center', allowMerging: true }),
         column.create('시료', 'SAMPLENO', { width: 55, align: 'center' })   // L/R 유무 항목은 '1 L' / '1 R' (2026-11-26)
     ];
     for (var i = 1; i <= TQM_MAXSEQ; i++) {
@@ -39,7 +40,22 @@ ItsPage.Load = function () {
         columns.push(column.create(i + '회', 'T' + no, { width: 80, align: 'center', hidden: true }));
     }
     columns.push(column.split());
-    ItsGrid.Create('grid_TQMRST', { isCheckBoxGrid: false, isSubTotalGrid: false }, columns);
+    ItsGrid.Create('grid_TQMRST', { isCheckBoxGrid: false, isSubTotalGrid: false, allowMerging: 'Cells' }, columns);
+
+    // 2026-12-08 셀병합: 항목 정보는 프로시저가 항목 첫 줄(ROWSEQ = 1)에만 주고 아래 시료 줄은 빈칸이다.
+    //   같은 항목(_ITEMGRP)의 줄을 합치고, 공정은 같은 공정이 이어지는 줄(_PRCGRP)끼리 합친다. 글자는 맨 윗줄 값
+    ItsGrid.Get('grid_TQMRST').mergeManager.getMergedRange = function (panel, r, c, clip) {
+        if (panel.cellType != 1 || !panel.columns[c].allowMerging) return null;   // 1 = 데이터 셀
+        var key = panel.columns[c].binding == 'PRCDETAILNM' ? '_PRCGRP' : '_ITEMGRP';
+        var same = function (i) {
+            var a = panel.rows[i].dataItem, b = panel.rows[r].dataItem;
+            return a && b && a[key] != undefined && a[key] == b[key];
+        };
+        var rng = new wijmo.grid.CellRange(r, c);
+        while (rng.row > 0 && same(rng.row - 1)) rng.row--;
+        while (rng.row2 < panel.rows.length - 1 && same(rng.row2 + 1)) rng.row2++;
+        return (rng.row == rng.row2) ? null : rng;
+    };
 
     ItsDateRange.SetInitValueFrom('dateR_WORKDATE', ItsHelper.GetYearMonth() + '-01');
     ItsCombo.SetValue('cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
@@ -106,7 +122,21 @@ ItsGrid.Event('grid_PRDWORK').onSelect = function (rowIndex) {
         col.header = i <= seqCount ? maria.storeExtend1.data[i - 1]['HHMM'] : i + '회';
     }
 
+    // 2026-12-08 셀병합용 묶음 번호: 항목 첫 줄(ROWSEQ = 1, 없으면 시료 1)마다 항목 번호를 올리고, 공정이 바뀌면 공정 번호를 올린다
+    var itemGrp = 0, prcGrp = 0, prcNm = null;
+    maria.storeExtend2.data.forEach(function (row) {
+        var start = row.ROWSEQ != undefined ? String(row.ROWSEQ) == '1' : String(row.SAMPLENO) == '1';
+        if (start || itemGrp == 0) {
+            itemGrp++;
+            if (prcNm === null || row.PRCDETAILNM != prcNm) prcGrp++;
+            prcNm = row.PRCDETAILNM;
+        }
+        row._ITEMGRP = itemGrp;
+        row._PRCGRP = prcGrp;
+    });
+
     ItsGrid.SetStore('grid_TQMRST', maria.storeExtend2);
+    grid.autoSizeColumns();   // 2026-12-08 너비 최적화
 
     // 불합격 회차 값은 빨간 글자 (N01~N30 = 'Y'). SetCellForeColor 가 호출마다 다시 그리므로 묶어서 한 번에
     grid.deferUpdate(function () {
@@ -134,9 +164,10 @@ ItsButton.Event('btn_PRINT_CHECK').onClick = function () {
         keys.push(ItsGrid.GetValue('grid_PRDWORK', i, 'PRDWORKKEY'));
     }
 
+    // 2026-12-08 바로 인쇄창(CallPop) → 전체 창 리포트 팝업(끌기·크기조절). 전체 창이 없으면 화면 안 pop_print 로
     var rpt = new ItsXtraRpt('PRD5001_S01');
     rpt.AddParam('PRDWORKKEYS', keys.join(','));
-    rpt.CallPop();
+    rpt.CallShell('자주검사 체크시트 출력', 'pop_print', 'rpt1');
     if (rpt.isError) {
         ItsMsg.Alert(rpt.errMessage);
     }

@@ -748,6 +748,77 @@ function remove_iframe(prgcd, single) {
         main_right_tabmenu.selectedIndex = curIndex;
     }
 }
+/********************************************
+ * 2026-12-08 신정수: 리포트 팝업을 전체 창(main)에 띄운다
+ * - 메뉴탭·왼쪽 메뉴 위로도 끌어서 옮길 수 있고(브라우저 창 안), 크기를 바꿀 수 있다
+ * - 화면(iframe)에서 ItsXtraRpt.CallShell 로 부른다
+ *******************************************/
+function OpenShellReport(src, title, width, height) {
+    var $pop = $('#shell_rpt_pop');
+    if ($pop.length == 0) {
+        if ($('#shell_rpt_style').length == 0) {
+            $('head').append('<style id="shell_rpt_style">'
+                + '#shell_rpt_pop { position:fixed; z-index:9000; background:#fff; border:1px solid #6b7a99; box-shadow:0 4px 18px rgba(0,0,0,0.35); box-sizing:border-box; display:none; }'
+                + '#shell_rpt_pop .shell_rpt_title { height:34px; line-height:34px; padding:0 40px 0 12px; background:#4b5c80; color:#fff; font-size:14px; font-weight:bold; cursor:move; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; user-select:none; }'
+                + '#shell_rpt_pop .shell_rpt_close { position:absolute; top:0; right:0; width:36px; height:34px; line-height:34px; text-align:center; color:#fff; font-size:16px; cursor:pointer; }'
+                + '#shell_rpt_pop .shell_rpt_close:hover { background:#d9534f; }'
+                + '#shell_rpt_pop .shell_rpt_body { position:absolute; top:34px; left:0; right:0; bottom:0; }'
+                + '#shell_rpt_pop .shell_rpt_body > iframe { width:100%; height:100%; border:0; display:block; }'
+                + '#shell_rpt_pop .ui-resizable-handle { position:absolute; display:block; font-size:0.1px; z-index:90; }'
+                + '#shell_rpt_pop .ui-resizable-n { cursor:n-resize; height:7px; width:100%; top:-4px; left:0; }'
+                + '#shell_rpt_pop .ui-resizable-s { cursor:s-resize; height:7px; width:100%; bottom:-4px; left:0; }'
+                + '#shell_rpt_pop .ui-resizable-e { cursor:e-resize; width:7px; right:-4px; top:0; height:100%; }'
+                + '#shell_rpt_pop .ui-resizable-w { cursor:w-resize; width:7px; left:-4px; top:0; height:100%; }'
+                + '#shell_rpt_pop .ui-resizable-se { cursor:se-resize; width:14px; height:14px; right:-4px; bottom:-4px; }'
+                + '#shell_rpt_pop .ui-resizable-sw { cursor:sw-resize; width:12px; height:12px; left:-4px; bottom:-4px; }'
+                + '#shell_rpt_pop .ui-resizable-ne { cursor:ne-resize; width:12px; height:12px; right:-4px; top:-4px; }'
+                + '#shell_rpt_pop .ui-resizable-nw { cursor:nw-resize; width:12px; height:12px; left:-4px; top:-4px; }'
+                + '</style>');
+        }
+        // 화면 iframe 들(.m_content) 보다 앞에 둔다. add_iframe 이 마지막 iframe 을 새 화면으로 보기 때문
+        $pop = $('<div id="shell_rpt_pop">'
+            + '<div class="shell_rpt_title"></div>'
+            + '<div class="shell_rpt_close" title="닫기"><i class="fa fa-times"></i></div>'
+            + '<div class="shell_rpt_body"><iframe frameborder="0" framespacing="0"></iframe></div>'
+            + '</div>');
+        $('body').prepend($pop);
+        $pop.find('.shell_rpt_close').on('click', function () {
+            $pop.hide();
+            $pop.find('iframe').attr('src', 'about:blank');
+        });
+        // 끌거나 크기를 바꾸는 동안 iframe(화면·PDF 뷰어)이 마우스를 가로채지 않게 한다
+        var $lockIframe = function () { $('iframe').css('pointer-events', 'none'); };
+        var $unlockIframe = function () { $('iframe').css('pointer-events', ''); };
+        $pop.draggable({
+            handle: '.shell_rpt_title',
+            cancel: '.shell_rpt_close',
+            containment: 'window',
+            start: $lockIframe,
+            stop: $unlockIframe
+        });
+        $pop.resizable({
+            handles: 'n, e, s, w, ne, se, sw, nw',
+            minWidth: 400,
+            minHeight: 300,
+            start: $lockIframe,
+            stop: $unlockIframe
+        });
+    }
+    // 크기: 지정값(기본 1200 x 800)을 창 크기 안으로 맞춘다
+    var $winW = $(window).width();
+    var $winH = $(window).height();
+    var $w = Math.min(width || 1200, $winW - 20);
+    var $h = Math.min(height || 800, $winH - 20);
+    $pop.css({
+        width: $w + 'px',
+        height: $h + 'px',
+        left: Math.max(0, Math.round(($winW - $w) / 2)) + 'px',
+        top: Math.max(0, Math.round(($winH - $h) / 2)) + 'px'
+    });
+    $pop.find('.shell_rpt_title').text(title || '출력');
+    $pop.find('iframe').attr('src', '../../Script/pdfjs/web/viewer.html?file=' + src);
+    $pop.show();
+}
 function SetRelation(data, key, parentCode) {
     var oldData = [];
     data.forEach(function (node) {

@@ -5,45 +5,93 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:AUTOTEST"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="900" Height="560">
-    <Canvas Background="Silver">
+      xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+      mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="700">
+    <!-- 2026-12-08 창 크기를 바꿀 수 있게 고정 크기(Canvas) 대신 Grid 로 배치. 왼쪽 설정 / 오른쪽 상태판 + 처리 기록 -->
+    <Grid Background="#F4F5F7">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!--설정: 라인·결과파일 폴더-->
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S1" Width="900" Height="90">
+        <!--왼쪽: 설정과 실행 버튼-->
+        <Border Grid.Column="0" Background="White" BorderBrush="#DCDFE4" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,14,14,14">
+                <TextBlock DockPanel.Dock="Top" Text="설정" FontSize="16" FontWeight="SemiBold" Foreground="#2C2C2A" Margin="2,0,0,10"/>
+
                 <!-- 작업장 → 공정 → 라인 순으로 거름 (공정 콤보 PRCCD_LINE 은 라인 기준정보가 있는 공정만 → GP-12·출하검사 공정은 안 나옴) -->
-                <its:Combo Label="작업장" LabelWidth="70" Width="295" GPCD="LINECD" Value="{Binding LINECD}" REF01="07"/>
-                <its:Combo Label="공정" LabelWidth="70" Width="295" GPCD="PRCCD_LINE" Value="{Binding PRCCD}"/>
-                <its:Combo Label="라인" LabelWidth="70" Width="295" GPCD="EQMCD_LINE" Value="{Binding EQMCD}"/>
-                <its:Text Label="결과파일 폴더" LabelWidth="90" Width="780" Value="{Binding FOLDER}" ReadOnly="True"/>
-                <its:Button Label="폴더선택" Width="100" Height="35" CommandName="SELECT_FOLDER"/>
-            </its:WrapContent>
-        </UserControl>
+                <its:WrapContent x:Name="PANEL_S1" DockPanel.Dock="Top" Width="272">
+                    <its:Combo Label="작업장" LabelWidth="60" Width="270" GPCD="LINECD" Value="{Binding LINECD}" REF01="07"/>
+                    <its:Combo Label="공정" LabelWidth="60" Width="270" GPCD="PRCCD_LINE" Value="{Binding PRCCD}"/>
+                    <its:Combo x:Name="CMB_EQMCD" Label="라인" LabelWidth="60" Width="270" GPCD="EQMCD_LINE" Value="{Binding EQMCD}"/>
+                    <its:Text Label="폴더" LabelWidth="60" Width="270" Value="{Binding FOLDER}" ReadOnly="True"/>
+                    <its:Button Label="결과파일 폴더선택" Width="270" Height="38" SetFontSize="13" CommandName="SELECT_FOLDER" BackColor="#FFFFFF" ForeColor="#185FA5"/>
+                </its:WrapContent>
 
-        <!--실행 버튼·상태-->
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="90">
-            <its:WrapContent x:Name="PANEL_B1" Width="900" Height="60">
-                <its:Button Label="시작" Width="100" Height="45" SetFontSize="14" CommandName="START" BackColor="GREEN" FontWeight="Bold"/>
-                <its:Button Label="중지" Width="100" Height="45" SetFontSize="14" CommandName="STOP" BackColor="RED" FontWeight="Bold"/>
-                <its:Button Label="지금 옮기기" Width="110" Height="45" SetFontSize="14" CommandName="RUN_NOW" FontWeight="Bold"/>
-                <its:Text Label="상태" LabelWidth="40" Width="200" Value="{Binding STATUS}" ReadOnly="True"/>
-                <its:Text Label="마지막 확인" LabelWidth="75" Width="200" Value="{Binding LASTTIME}" ReadOnly="True"/>
-                <its:Text Label="저장 건수" LabelWidth="65" Width="160" Value="{Binding SAVETOTAL}" ReadOnly="True"/>
-            </its:WrapContent>
-        </UserControl>
+                <!--저장 주기 (글자는 R01.xaml.cs 의 SAVE_MINUTES 로 넣음)-->
+                <Border DockPanel.Dock="Top" Background="#F4F5F7" CornerRadius="6" Padding="10,8,10,8" Margin="2,10,2,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="저장 주기" FontSize="13" Foreground="#5F5E5A" Width="70"/>
+                        <TextBlock x:Name="TXT_INTERVAL" Text="" FontSize="13" FontWeight="SemiBold" Foreground="#2C2C2A"/>
+                    </StackPanel>
+                </Border>
 
-        <!--처리 기록 (최근 300건, 위가 최신)-->
-        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="150">
-            <its:Grid x:Name="GRID_G1" Width="900" Height="410">
-                <its:Grid.Columns>
-                    <its:Column Width="140" Header="시각" FieldName="LOGTIME" ALGIN="CENTER"/>
-                    <its:Column Width="210" Header="파일" FieldName="FILENM"/>
-                    <its:Column Width="70" Header="저장" FieldName="SAVECNT" ALGIN="RIGHT"/>
-                    <its:Column Width="70" Header="건너뜀" FieldName="SKIPCNT" ALGIN="RIGHT"/>
-                    <its:Column Width="390" Header="내용" FieldName="MSG"/>
-                </its:Grid.Columns>
-            </its:Grid>
-        </UserControl>
+                <!--실행 버튼 (아래쪽에 붙임)-->
+                <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                    <its:Button Label="시작" Height="52" SetFontSize="16" CommandName="START" BackColor="#185FA5" FontWeight="Bold"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <its:Button Grid.Column="0" Label="중지" Height="44" SetFontSize="14" CommandName="STOP" BackColor="#A32D2D"/>
+                        <its:Button Grid.Column="1" Label="즉시 저장" Height="44" SetFontSize="14" CommandName="RUN_NOW" BackColor="#5F5E5A"/>
+                    </Grid>
+                    <TextBlock Text="즉시 저장: 저장 주기를 기다리지 않고 새 검사결과를 지금 바로 저장해요. [시작]을 누른 뒤에 쓸 수 있어요."
+                               FontSize="12" Foreground="#5F5E5A" TextWrapping="Wrap" LineHeight="18" Margin="5,4,5,0"/>
+                </StackPanel>
+                <Border/>
+            </DockPanel>
+        </Border>
 
-    </Canvas>
+        <!--오른쪽: 상태판 + 처리 기록-->
+        <DockPanel Grid.Column="1" Margin="14,14,14,14">
+            <!--상태판: 작동 중이면 초록, 중지면 회색 (색·글자는 SetStatus 에서 바꿈)-->
+            <Border x:Name="BORDER_STATUS" DockPanel.Dock="Top" CornerRadius="10" Padding="18,14,18,14" Margin="0,0,0,12" Background="#F1EFE8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DOT_STATUS" Grid.Column="0" Width="16" Height="16" Margin="0,0,14,0" VerticalAlignment="Center" Fill="#888780"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TXT_STATUS" Text="중지" FontSize="20" FontWeight="SemiBold" Foreground="#444441"/>
+                        <TextBlock x:Name="TXT_STATUS_SUB" Text="마지막 확인 -   ·   저장 0건" FontSize="13" Margin="0,4,0,0" Foreground="#5F5E5A"/>
+                        <!--프로그램 비트·Access 드라이버 상태 (드라이버가 없으면 빨간 글자)-->
+                        <TextBlock x:Name="TXT_ACE" Text="" FontSize="12" Margin="0,4,0,0" Foreground="#5F5E5A"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top" Text="처리 기록 (최근 300건, 위가 최신)" FontSize="13" Foreground="#5F5E5A" Margin="2,0,0,6"/>
+
+            <!--처리 기록-->
+            <Border Background="White" BorderBrush="#DCDFE4" BorderThickness="1" CornerRadius="6">
+                <its:Grid x:Name="GRID_G1">
+                    <its:Grid.Columns>
+                        <!-- 앞 4개 열은 너비 고정(FixedWidth), 남는 폭은 '내용' 열이 다 쓰고 길면 줄바꿈해서 한 번에 다 보이게 -->
+                        <its:Column Width="170" FixedWidth="True" Header="시간" FieldName="LOGTIME" ALGIN="CENTER"/>
+                        <its:Column Width="200" FixedWidth="True" Header="파일" FieldName="FILENM"/>
+                        <its:Column Width="60" FixedWidth="True" Header="저장" FieldName="SAVECNT" ALGIN="RIGHT"/>
+                        <its:Column Width="70" FixedWidth="True" Header="건너뜀" FieldName="SKIPCNT" ALGIN="RIGHT"/>
+                        <its:Column Width="400" Header="내용" FieldName="MSG">
+                            <its:Column.EditSettings>
+                                <dxe:TextEditSettings TextWrapping="Wrap"/>
+                            </its:Column.EditSettings>
+                        </its:Column>
+                    </its:Grid.Columns>
+                </its:Grid>
+            </Border>
+        </DockPanel>
+    </Grid>
 </its:ItsPageTml>

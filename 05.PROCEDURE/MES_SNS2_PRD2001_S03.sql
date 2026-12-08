@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD2001_S03(
 -- *****************************************************************************
 -- Comment: 월간생산실적 조회 (웹) - 생산팀 "월간 업무추진현황" 양식
@@ -14,6 +14,7 @@ PROCEDURE MES_SNS2.PRD2001_S03(
 -- Create: 2026-11-06
 -- Modify: 2026-11-06 줄 기준을 작업장 + 공정 → 작업장 + 공정 + 품목(ITEMID)으로 변경, 품목ID·품목코드·품명 추가
 --         2026-11-06 품목 공정을 생산기준정보(MSTEQM_STD) 공정으로 표시 (없으면 라인 공정), 불량률 ISSUE 는 실적 공정 그대로
+--         2026-12-08 신정수 월간 생산실적에 불량수량 Y_BAD(연 누적)·M_BAD(월간) 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),       -- 조회년월 (YYYY-MM)
   IN $LINECD VARCHAR(100),      -- 작업장 (빈 값이면 전체)
@@ -462,6 +463,7 @@ WHEN 'LIST' THEN  -- 월간생산실적
     , NULL AS Y_TIMEOEE
     , NULL AS Y_PERFOEE
     , NULL AS Y_OEE
+    , MONTH_ROW.Y_BAD   -- 2026-12-08 연 누적 불량수량
     , IF(MONTH_ROW.Y_PROD = 0, NULL, ROUND(MONTH_ROW.Y_BAD / MONTH_ROW.Y_PROD * 1000000, 0)) AS Y_BADPPM
     , MONTH_ROW.M_PLAN_DAY
     , MONTH_ROW.M_PLAN_NIGHT
@@ -472,6 +474,7 @@ WHEN 'LIST' THEN  -- 월간생산실적
     , NULL AS M_TIMEOEE
     , NULL AS M_PERFOEE
     , NULL AS M_OEE
+    , MONTH_ROW.M_BAD   -- 2026-12-08 월간 불량수량
     , IF(MONTH_ROW.M_PROD = 0, NULL, ROUND(MONTH_ROW.M_BAD / MONTH_ROW.M_PROD * 1000000, 0)) AS M_BADPPM
     , IF(MONTH_ROW.ROWTP = 'T', '#E4DFEC', '') AS BACKGROUND
   FROM (

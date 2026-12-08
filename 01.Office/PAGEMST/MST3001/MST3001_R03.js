@@ -14,6 +14,7 @@ ItsPage.Load = function () {
         column.create("규격", "ITEMSPEC", { width: 120 }),
         column.create("중요도등급", "GRADE", { width: 90, align: 'center', readOnly: false }),
         column.create("평가된 리비전", "EVALREV", { width: 100, align: 'center', readOnly: true }),
+        column.create("재고관리", "STOCKYN", { width: 90, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),
         column.create("안전재고", "SAFEQTY", { width: 90, align: 'right', format: '#,##0', readOnly: false }),
         column.create("현재고", "LOTQTY", { width: 90, align: 'right', format: '#,##0', readOnly: true }),
         column.create("최신단가", "LASTPRICE", { width: 100, align: 'right', format: '#,##0', readOnly: true }),
@@ -141,11 +142,12 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    var store = maria.store.YnToBool('ENDYN');
+    var store = maria.store.YnToBool('ENDYN').YnToBool('STOCKYN');
     for (var i = 0; i < store.data.length; i++) {
         var row = store.data[i];
         row._ORG_GRADE = row.GRADE;
         row._ORG_SAFEQTY = row.SAFEQTY;
+        row._ORG_STOCKYN = row.STOCKYN;
         // row._ORG_LOCACD = row.LOCACD;
     }
 
@@ -178,6 +180,7 @@ ItsButton.EventSave = function () {
             maria.AddList('ITEMID_LIST', (row.ITEMID || '').trim());
             maria.AddList('GRADE_LIST', (row.GRADE || '').trim());
             maria.AddList('SAFEQTY_LIST', parseFloat(row.SAFEQTY) || 0);
+            maria.AddList('STOCKYN_LIST', row.STOCKYN ? 'Y' : 'N');
             // maria.AddList('LOCACD_LIST', (row.LOCACD || '').trim());
         }
 
@@ -320,6 +323,7 @@ function GetCheckedRows(gridId, isCheckChange) {
             if (isCheckChange && (
                 (row.GRADE || '').trim() !== (row._ORG_GRADE || '').trim()
                 || (parseFloat(row.SAFEQTY) || 0) !== (parseFloat(row._ORG_SAFEQTY) || 0)
+                || row.STOCKYN !== row._ORG_STOCKYN
                 /* || (row.LOCACD || '').trim() !== (row._ORG_LOCACD || '').trim() */)) {
                 if (row.isRowCheck !== true && row.isRowCheck !== 'true') {
                     ItsGrid.CheckRow(gridId, i);

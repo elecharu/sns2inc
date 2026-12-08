@@ -542,6 +542,75 @@ ItsButton.Event('btn_EQM_APPROVE').onClick = function () {
     });
 };
 
+// 2026-12-08 최신 REV 승인취소 (대기로 되돌림, 그 REV 로 등록한 점검 실적이 있으면 프로시저가 막음)
+ItsButton.Event('btn_EQM_APPROVE_CANCEL').onClick = function () {
+    var FANO = CUR_FANO();
+
+    if (ItsGrid.Length('grid_EQM_REV') == 0) {
+        ItsMsg.Toast('승인취소할 REV 가 없습니다.');
+        return;
+    }
+
+    if (ItsGrid.GetValue('grid_EQM_REV', 0, 'APRVSTT') != 'A') {
+        ItsMsg.Toast('최신 REV 가 승인 상태가 아닙니다.');
+        return;
+    }
+
+    ItsMsg.Confirm('[' + FANO + '] ' + ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNM') + '의 승인을 취소하시겠습니까?', function () {
+        var maria = new ItsMaria('PRD6001_R02', 'CANCEL_PLAN_STATUS');
+        maria.AddParam('PLANTP', 'E');
+        maria.AddParam('PLANCD', FANO);
+        maria.AddParam('REVNUM', ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNUM'));
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        ItsMsg.Toast('승인취소가 완료되었습니다.');
+        ItsGrid.Setkey('grid1', 'FANO', FANO);
+        ItsButton.EventSearch();
+    });
+};
+
+// 2026-12-08 최신 대기 REV 삭제 (승인된 REV 는 승인취소 후, 점검 실적이 있으면 프로시저가 막음). 아래 REV 가 다시 최신
+ItsButton.Event('btn_EQM_REV_DEL').onClick = function () {
+    var FANO = CUR_FANO();
+
+    if (ItsGrid.Length('grid_EQM_REV') == 0) {
+        ItsMsg.Toast('삭제할 REV 가 없습니다.');
+        return;
+    }
+
+    if (ItsGrid.GetValue('grid_EQM_REV', 0, 'APRVSTT') == 'A') {
+        ItsMsg.Toast('승인된 REV 는 [승인취소] 후 삭제하세요.');
+        return;
+    }
+
+    ItsMsg.Confirm('[' + FANO + '] ' + ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNM') + '을 삭제하시겠습니까?\n점검항목·위치사진 연결이 함께 삭제되고 되돌릴 수 없습니다.', function () {
+        var maria = new ItsMaria('PRD6001_R02', 'DELETE_PLAN_REV');
+        maria.AddParam('PLANTP', 'E');
+        maria.AddParam('PLANCD', FANO);
+        maria.AddParam('REVNUM', ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNUM'));
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        // 다른 REV 가 안 쓰는 위치사진이면 파일 실물도 삭제
+        if (maria.store.data.length > 0 && maria.store.data[0].FILEDELYN == 'Y') {
+            ItsFileManager.Delete('pop_IMG_file', maria.store.data[0].FILEKEY);
+        }
+
+        ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete());
+        ItsGrid.Setkey('grid1', 'FANO', FANO);
+        ItsButton.EventSearch();
+    }, function () {
+        ItsMsg.Toast('삭제가 취소되었습니다.');
+    });
+};
+
 // 점검표 출력 (2026-11-26 정기점검 계획서 EQM1001_R03 → 설비 일상점검표 PRD6001_R02, 고른 REV, 없으면 최신)
 ItsButton.Event('btn_EQM_PLAN_RPT').onClick = function () {
     var FANO = CUR_FANO();

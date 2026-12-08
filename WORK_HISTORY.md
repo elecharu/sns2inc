@@ -18,6 +18,58 @@
 
 ## 🕒 2026-12-08 (화) 작업 내역
 
+### 4. TML1010_R08 발주조회 생산기술보전팀(44F30) 발주만 + 테스트 발주 부서 변경 SQL
+- **요청**: MTR0001_R04 발주조회의 "발주부서 생산기술보전팀(`ODRDEPT = '44F30'`) 발주만" 조건을 TML1010_R08에도 적용, 기존 테스트 발주를 그 기준에 맞게 수정하는 SQL 작성
+- **배경 (실DB 읽기 조회)**: R04에 발주가 0건, R08에는 TEST-R08-1·2·3만 표시. 테스트 발주 3건은 발주부서 44F10(생산관리2팀)이라 R04 조건에서 빠짐. 전체 발주 1,148건 중 44F30 발주 0건, 2공장(07) 실제 발주 29건(ERP IF, 5/1~12/1)은 전부 생산관리2팀이고 설비부품 품목 0줄. R04 생기팀 조건은 2026-12-02 변경(git 498d6df)
+- **작업 내용**
+  - 1. [05.Procedure/MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql) `LIST_MTRODR` : 바깥 WHERE에 `MTRODR.ODRDEPT = '44F30'` 추가 (R04와 같은 형태), 12-08 이력 행에 통합
+  - 2. [output/TEST_DATA_R08_ODRDEPT_44F30.sql](output/TEST_DATA_R08_ODRDEPT_44F30.sql) (SVN 밖, 무BOM+CRLF) : TEST-R08-1~3 발주부서 44F30, 담당자 생산기술보전팀 재직 사원(사원ID 최소 = 4432)으로 UPDATE, 결과 확인 조회, 되돌리기(주석). 실제 발주는 담당자 부서 = 발주부서(42F30 53건·44F10 32건 모두 일치)라 담당자도 함께 변경
+  - 3. [output/TEST_DATA_R08_STOCKYN.sql](output/TEST_DATA_R08_STOCKYN.sql) : 재실행 시에도 같은 기준이 되도록 발주 INSERT 부서·담당자 44F10/4438 → 44F30/4432
+- **검증**: SVN r1242 → r1259 업데이트 후 수정. 파일에서 뽑은 `LIST_MTRODR` SELECT를 실DB MariaCall로 실행 → 44F30 0건(07 당월·07 전체·전체), 부서만 44F10으로 바꾸면 기존과 같은 TEST-R08 1·3건. 파생 테이블 안쪽에 부서 조건을 넣는 안과 6개 조건 결과 동일, 7회 중앙값 현행 35ms·변경 31ms·안쪽 조건 31ms(HTTP 왕복 31ms 안 오차)라 한 줄 추가 방식 유지. UPDATE 반영 후 상태(TEST-R08 부서만 44F30 치환)로 R08·R04 조회 → 두 화면 모두 07 당월 TEST-R08-3, 전체 TEST-R08-1·2·3 동일. 결과 확인 SELECT 실행 정상. 형식: sql 무BOM+CRLF 유지
+- **참고**: 검증 중 인덱스 확인용 information_schema 조회(SELECT 목록 상관 서브쿼리 포함)를 보낸 직후 "Fatal error" 후 DB 서버 재시작(16:07경, 재접속 시 UPTIME 55초), 자동 복구. 이후 단순 SELECT만 사용
+- **미확인**: 프로시저 실DB 저장·UPDATE 실행(사용자), TML 실제 화면(단독 실행 불가)
+
+### 3. 설비부품 재고관리 입고·출고 테스트용 가상 발주 데이터 (스크립트만, 실행은 사용자)
+- **요청**: 발주부터 입고 > 출고까지 직접 화면 테스트할 가상 데이터 20개. 입고·출고는 SQL로 만들지 않음
+- **배경**: MST3001_R03 공장 07 고정. 실DB 사용 중 설비부품(DM100700) 3,851개는 MSTITEM_FACTORY 06에만 있고, 07 등록 355개는 전부 단종 → 기존 품목으로는 재고관리 해제(MST3001_R03)·입고(R08)·출고(R05, 단종 제외)를 한 품목으로 이어 볼 수 없어 가상 품목 신설
+- **작업 내용** — [output/TEST_DATA_R08_STOCKYN.sql](output/TEST_DATA_R08_STOCKYN.sql) (SVN 밖, 무BOM+CRLF, 트랜잭션)
+  - 1. 가상 설비부품 : MSTITEM 20건 (ITEMID 999901~999920, 품목코드 TEST-EQP-01~20, 품명 "테스트 베어링" 등, DM100700, EA, 사용)
+  - 2. 07공장 등록 : MSTITEM_FACTORY 20건 (MST3001_R03 조회 대상)
+  - 3. 설비부품 재고 : MSTITEM_EQMPARTS 20건 (07, 현재고 0, 재고관리 'Y')
+  - 4. 발주 : MTRODR TEST-R08-3 (발주일자 실행일, 납기 +7일, 입고공장 07, 나눔정밀, 발주승인 MM110201)
+  - 5. 발주 품목 : MTRODRD 20건 (발주승인, 발주수량 120~300, 단가·금액 포함)
+  - 6. 삭제 블록(주석) : 위 데이터 + 화면에서 만든 INOUT_EQMPARTS 이력 삭제
+- **검증**: 실DB SELECT로 ITEMID·품목코드·발주번호 미사용, MSTITEM AUTO_INCREMENT 1000000(영향 없음), MST3001_R03 SYSTEM_PARAMETERS 10건(STOCKYN_LIST 포함) 확인. 격리 DB(관련 16개 테이블·공통 루틴 덤프 + 현재 프로시저 4개)에서 스크립트 실행 → 결과 20/20/20/1/20, 화면 호출 12건 통과(R08 발주·품목 조회, MST3001_R03 조회·품명 검색·최근 단가, R05·태블릿 재고 목록, 입고 → 설비 출고 → 재고관리 해제 → 100 입고 시 OUT_99 자동출고·재고 유지·미입고량). 삭제 블록 실행 시 테스트 데이터·이력만 0건, 기존 데이터 유지. 검증 컨테이너·임시 파일 삭제
+
+### 2. MST3001_R03 설비부품 재고관리 체크 + 재고미관리 품목 입고 시 OUT_99 자동출고
+- **요청**: MST3001_R03 그리드에 "재고관리" 체크 컬럼 추가(DB 컬럼 신설, 기존 데이터 전부 체크). 체크 품목은 지금처럼 입고, 미체크 품목은 입고와 동시에 설비·라인·공정 없이 출고 이력 생성(`INOUTTP_EQMPARTS = 'OUT_99'`)
+- **사용자 결정**: OUT_99 자동출고 건은 입고·출고 이력 조회와 취소에서 제외, 재고 남은 품목을 해제해도 남은 재고 그대로, 입고·자동출고 연결은 `INOUT_EQMPARTS.GROUPKEY` 신설
+- **배경**: 입고는 TML1010_R08 `IN_EQMPARTS` 한 곳(발주 기준, 입고공장 `MSTITEM_EQMPARTS` 행 필수). OUT_99 공통코드 기존 존재(재고미관리로 인한 출고, REF01 공백 → 출고구분 콤보 비표시). 다른 출고 조회(EQM1001_R01 부품 이력, MST3001_S01, MST3001_R03 최근 출고 설비)는 설비코드 있는 출고만 읽어 영향 없음
+- **작업 내용**
+  - 1. 테이블
+    - 1) 설비부품 재고 : MSTITEM_EQMPARTS.STOCKYN 추가 (VARCHAR(1), 기본값 'Y' → 기존 데이터 전부 'Y') — [MES_SNS2_MSTITEM_EQMPARTS_ADD_STOCKYN.sql](06.Table/MES_SNS2_MSTITEM_EQMPARTS_ADD_STOCKYN.sql)
+    - 2) 설비부품 입출고이력 : INOUT_EQMPARTS.GROUPKEY 추가 (VARCHAR(100), 기본값 '') — [MES_SNS2_INOUT_EQMPARTS_ADD_GROUPKEY.sql](06.Table/MES_SNS2_INOUT_EQMPARTS_ADD_GROUPKEY.sql)
+  - 2. 설비부품정보 조회 (MST3001_R03 / SEL_ITEM)
+    - 1) 그리드 : 평가된 리비전 → 평가된 리비전, 재고관리(체크, 수정 가능)
+    - 2) 재고관리 : MSTITEM_EQMPARTS.STOCKYN (재고 행 없는 품목은 'Y')
+  - 3. 설비부품정보 저장 (MST3001_R03 / SAVE_ITEM)
+    - 1) 저장 대상 : 등급·안전재고 변경 행 → 등급·안전재고·재고관리 변경 행
+    - 2) 저장 : MSTITEM_EQMPARTS.STOCKYN (체크 'Y', 해제 'N', 값 없으면 'Y')
+    - 3) 해제 시 남은 재고(LOTQTY) 변경 없음
+    - 4) 파라미터 STOCKYN_LIST 추가 → SYSTEM_PARAMETERS 10건 재등록
+  - 4. 발주 입고 (TML1010_R08 / IN_EQMPARTS)
+    - 1) 재고관리 'Y' : 기존과 같음 (입고 이력 + 재고 증가)
+    - 2) 재고관리 'N' : 입고 이력(GROUPKEY = GETKEY('GETGROUPKEY')) + 출고 이력(INOROUT = 'OUT', INOUTTP_EQMPARTS = 'OUT_99', 같은 GROUPKEY, 입고일자·수량·처리자 동일, 설비·라인·발주 공백, OLDQTY = 입고 전 재고 + 입고수량), 재고 변동 없음
+    - 3) 발주 미입고량·라벨 출력 : 기존과 같음 (자동출고된 입고도 입고량에 포함)
+  - 5. 입고 이력·입고취소 (TML1010_R08 / LIST_IN_EQMPARTS, CANCEL_IN_EQMPARTS)
+    - 1) 조회 : GROUPKEY 있는 입고 제외
+    - 2) 취소 : GROUPKEY 있는 입고는 '취소할 입고 이력이 없습니다.' (함께 선택한 다른 입고 취소도 롤백)
+  - 6. 출고 이력·출고취소 (TML1010_R05·TAL0001_R09 / LIST_OUT_EQMPARTS, CANCEL_OUT_EQMPARTS)
+    - 1) 조회 : INOUTTP_EQMPARTS = 'OUT_99' 제외
+    - 2) 취소 : OUT_99 출고는 '취소할 출고 이력이 없습니다.'
+  - 수정 파일 : [MST3001_R03.js](01.Office/PAGEMST/MST3001/MST3001_R03.js), [MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql), [MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_MST3001_R03_SYSTEM_PARAMETERS.sql), [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql), [MES_SNS2_TML1010_R05.sql](05.Procedure/MES_SNS2_TML1010_R05.sql), [MES_SNS2_TAL0001_R09.sql](05.Procedure/MES_SNS2_TAL0001_R09.sql) (R08·R05·TAL 파라미터 변경 없음)
+- **검증**: 격리 DB(MariaDB 10.2, 관련 16개 테이블·공통 루틴 덤프)에 ALTER·프로시저 생성 후 화면과 같은 COMCALLC 호출. 회귀: 기존 조회 15종 변경 전과 동일(MST3001_R03 조회만 재고관리 'Y' 추가). 시나리오 46건 통과 — 여러 행 Y/N 저장·신규 저장·STOCKYN_LIST 없는 호출 'Y', Y 1 + N 2 혼합 입고(재고 +10 / 변동 없음, 이력 5건, 그룹키 2회 발번, OUT_99 값·OLDQTY), 입고 이력 제외·발주 잔량, 자동출고 입고 취소 차단·혼합 취소 롤백, R05·태블릿 OUT_99 조회 제외·취소 차단·일반 출고/취소 회귀, 해제 후 남은 재고 유지·자동출고, 재체크 후 일반 입고, 품목별 재고 변동 = 이력 합계, 평가 리비전 불변. 인코딩: sql 무BOM+CRLF, js BOM+CRLF. SVN r1222, 06.Table 2개 svn add. 미확인: 실제 화면(MST3001_R03 체크 표시·저장, R08 TML 단말), 실DB 반영(사용자 수행)
+
 ### 1. TML1010_R05·TAL0001_R09 설비부품 품명 검색 (바코드·품명 칸, 후보 선택 팝업)
 - **요청**: 바코드 스캔 칸에서 품명으로도 부품을 찾기 (품명이 겹치는 부품 구분). R05(현장터미널)·TAL0001_R09(태블릿)만 적용, R08 입고등록은 제외(사용자 착각)
 - **배경**: 두 화면 모두 화면 로드 때 `LIST_EQMPARTS` 로 2공장(07) 재고 전체를 받고, 스캔값은 그리드에서 ITEMID·ITEMCD 일치 행을 찾음(서버 호출 없음). 실데이터: 설비부품 마스터 사용 3,916건 중 품명 겹침 478개 이름/1,817건, 품명+규격 동일 105건 → 후보에 코드·규격 필요. 현재 07 재고 등록 12건(겹침 0, 입고 시 자동 등록되어 증가)

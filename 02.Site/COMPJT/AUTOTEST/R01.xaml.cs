@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ITSLIB;
 
@@ -20,16 +21,17 @@ namespace AUTOTEST
     public partial class R01 : ItsPageTml
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel(); //라인·결과파일 폴더
-        ItsModelPanel MODEL_B1 = new ItsModelPanel(); //상태
         ItsModelGrid MODEL_G1 = new ItsModelGrid();   //처리 기록
 
         private const string CONFIG_FILE = "ConfigAutotest.config";   // exe 폴더, 줄마다 이름=값
         private const int BATCH_ROWS = 100;    // 프로시저 한 번에 넘기는 줄 수
         private const int RECENT_DAYS = 10;    // 최근 며칠 안에 바뀐 파일만 확인
+        private const int SAVE_MINUTES = 1;    // 저장 주기 (분). 화면 '저장 주기'·상태판 글자도 이 값으로 나온다
 
         private DispatcherTimer _timer;
         private bool _busy = false;
         private int _saveTotal = 0;
+        private string _lastTime = "-";   // 마지막으로 파일을 확인한 시각 (상태판 표시용)
         private DataTable _log = new DataTable();
 
         // 시작할 때 정한 라인·폴더 (작동 중에 콤보를 바꿔도 [시작]을 다시 누르기 전에는 이 값으로 옮긴다)
@@ -47,10 +49,8 @@ namespace AUTOTEST
             MODEL_S1.InitData();
             MODEL_S1.EventValueChanged += MODEL_S1_EventValueChanged;
 
-            MODEL_B1.Binding(PANEL_B1);
-            MODEL_B1.InitData();
-
             MODEL_G1.Binding(GRID_G1);
+            (GRID_G1.View as DevExpress.Xpf.Grid.TableView).AutoWidth = true;   // 열을 그리드 폭에 맞춤 (가로로 밀려 '내용' 열만 보이던 것 방지)
 
             _log.Columns.Add("LOGTIME");
             _log.Columns.Add("FILENM");
@@ -59,7 +59,8 @@ namespace AUTOTEST
             _log.Columns.Add("MSG");
 
             _timer = new DispatcherTimer();
-            _timer.Interval = TimeSpan.FromMinutes(1);
+            _timer.Interval = TimeSpan.FromMinutes(SAVE_MINUTES);
+            TXT_INTERVAL.Text = SAVE_MINUTES + "분마다 자동 저장";
             _timer.Tick += (s, e) => RunTransfer();
         }
         /***************************************************************************************************************************************************************/
@@ -80,8 +81,8 @@ namespace AUTOTEST
         {
             base.EventPageLoaded();
 
-            MODEL_B1.SetValue("STATUS", "중지");
-            MODEL_B1.SetValue("SAVETOTAL", "0");
+            SetStatus();
+            AddLog("", "", "", "프로그램 켜짐 - " + App.AceInfo);
 
             // 저장해 둔 설정을 넣고, 다 있으면 바로 시작 (PC 를 켜면 알아서 옮기도록)
             Dictionary<string, string> config = new Dictionary<string, string>();
@@ -134,6 +135,11 @@ namespace AUTOTEST
             else if (commandName == "START")
             {
                 // 설정을 저장하고 시작 (다음에 켤 때 이 설정으로 바로 시작)
+                if (_timer.IsEnabled)
+                {
+                    ShowMessageBox("", "이미 작동 중입니다.\n설정을 바꾸려면 [중지] 후 다시 [시작]하세요.");
+                    return;
+                }
                 if (MODEL_S1.GetText("LINECD") == "" || MODEL_S1.GetText("PRCCD") == "" || MODEL_S1.GetText("EQMCD") == "")
                 {
                     ShowMessageBox("", "작업장·공정·라인을 선택하세요.");
@@ -157,14 +163,14 @@ namespace AUTOTEST
                     "FOLDER=" + _folder }, Encoding.UTF8);
 
                 _timer.Start();
-                MODEL_B1.SetValue("STATUS", "작동 중 (1분마다)");
-                AddLog("", "", "", "시작 - 라인 " + _eqmcd + ", 폴더 " + _folder);
+                SetStatus();
+                AddLog("", "", "", "시작\n라인 : " + CMB_EQMCD.SelectedLabel + "\n폴더 : " + _folder);
                 RunTransfer();
             }
             else if (commandName == "STOP")
             {
                 _timer.Stop();
-                MODEL_B1.SetValue("STATUS", "중지");
+                SetStatus();
                 AddLog("", "", "", "중지");
             }
             else if (commandName == "RUN_NOW")
@@ -178,7 +184,7 @@ namespace AUTOTEST
             }
         }
         /***************************************************************************************************************************************************************/
-        // 결과파일에서 새 검사 건을 읽어 DB 에 저장 (1분마다·시작할 때·[지금 옮기기])
+        // 결과파일에서 새 검사 건을 읽어 DB 에 저장 (저장 주기마다·시작할 때·[즉시 저장])
         // 오류는 창을 띄우지 않고 처리 기록에만 남긴다 (사람이 없을 때도 계속 돌아야 하므로). 다음 차례에 같은 줄부터 다시 시도한다
         private void RunTransfer()
         {
@@ -187,7 +193,8 @@ namespace AUTOTEST
 
             try
             {
-                MODEL_B1.SetValue("LASTTIME", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                _lastTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                SetStatus();
 
                 if (!Directory.Exists(_folder))
                 {
@@ -236,7 +243,7 @@ namespace AUTOTEST
                     DataTable dt = new DataTable();
                     try
                     {
-                        string connString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + file.FullName + ";Mode=Share Deny None;";
+                        string connString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + file.FullName + ";Mode=Read;";   // 원본은 읽기 전용으로 연다. 검사기가 쓰는 것은 막지 않는다 (Read|Share Deny None 조합은 ACE 가 0x80040E21 로 거부함, 12-08 시험)
                         using (OleDbDataAdapter adapter = new OleDbDataAdapter("SELECT * FROM measure WHERE ID > " + lastKey + " ORDER BY ID", connString))
                         {
                             adapter.Fill(dt);
@@ -245,9 +252,9 @@ namespace AUTOTEST
                     catch (Exception ex)
                     {
                         string msg = ex.Message;
-                        if (msg.Contains("등록되어 있지 않습니다") || msg.Contains("not registered"))
+                        if (msg.Contains("ACE.OLEDB"))
                         {
-                            msg = "Access 드라이버(ACE)가 없습니다. 32비트 Microsoft Access Database Engine 을 설치하세요. (" + ex.Message + ")";
+                            msg = "이 프로그램(" + (Environment.Is64BitProcess ? "64" : "32") + "비트)에 맞는 Access 드라이버(ACE)가 없습니다. 같은 비트의 Microsoft Access Database Engine 을 설치하세요. (" + ex.Message + ")";
                         }
                         AddLog(file.Name, "", "", "파일을 읽지 못했습니다: " + msg);
                         continue;
@@ -303,7 +310,7 @@ namespace AUTOTEST
                     }
 
                     _saveTotal += saveCnt;
-                    MODEL_B1.SetValue("SAVETOTAL", _saveTotal.ToString());
+                    SetStatus();
                 }
             }
             catch (Exception ex)
@@ -324,6 +331,20 @@ namespace AUTOTEST
             object value = row[columnName];
             string text = (value is DateTime) ? ((DateTime)value).ToString("yyyy-MM-dd HH:mm:ss") : value.ToString();
             return text.Replace("»", "").Replace("┃", "").Trim();
+        }
+
+        // 상태판: 작동 중이면 초록, 중지면 회색
+        private void SetStatus()
+        {
+            bool running = _timer.IsEnabled;
+            BORDER_STATUS.Background = (Brush)new BrushConverter().ConvertFromString(running ? "#EAF3DE" : "#F1EFE8");
+            DOT_STATUS.Fill = (Brush)new BrushConverter().ConvertFromString(running ? "#639922" : "#888780");
+            TXT_STATUS.Foreground = (Brush)new BrushConverter().ConvertFromString(running ? "#27500A" : "#444441");
+            TXT_STATUS_SUB.Foreground = (Brush)new BrushConverter().ConvertFromString(running ? "#3B6D11" : "#5F5E5A");
+            TXT_STATUS.Text = running ? "작동 중 · " + SAVE_MINUTES + "분마다 저장" : "중지";
+            TXT_STATUS_SUB.Text = "마지막 확인 " + _lastTime + "   ·   저장 " + _saveTotal.ToString("N0") + "건";
+            TXT_ACE.Text = App.AceInfo;
+            TXT_ACE.Foreground = (Brush)new BrushConverter().ConvertFromString(App.AceOk ? (running ? "#3B6D11" : "#5F5E5A") : "#A32D2D");
         }
 
         // 처리 기록 (위가 최신, 300건까지)

@@ -42,6 +42,9 @@
                             <Its:label runat="server" Text="■ 개정 이력 (REV)" Bold="true" MarginLeft="10"/>
                             <Its:button runat="server" Label="개정내용 저장" ID="btn_EQM_REV_SAVE" MarginLeft="40" BackColor="CustomButton2" />
                             <Its:button runat="server" Label="승인" ID="btn_EQM_APPROVE" MarginLeft="10" BackColor="CustomButton" />
+                            <%-- 2026-12-08 최신 REV 승인취소 · 리비전삭제 (대기 REV 만, 실적 있으면 안 됨) --%>
+                            <Its:button runat="server" Label="승인취소" ID="btn_EQM_APPROVE_CANCEL" MarginLeft="10" BackColor="CustomButton3" />
+                            <Its:button runat="server" Label="리비전삭제" ID="btn_EQM_REV_DEL" MarginLeft="10" BackColor="CustomButton3" />
                             <%-- 2026-12-07 위치사진: 점검항목별 → 리비전당 1장 (고른 REV, 위치사진 열 더블클릭해도 열림) --%>
                             <Its:button runat="server" Label="위치사진" ID="btn_EQM_IMG" MarginLeft="10" BackColor="CustomButton2" />
                             <%-- 2026-11-26 명칭 '계획서 출력' → '점검표 출력' (리포트 PRD6001_R02 설비 일상점검표, 고른 REV) --%>

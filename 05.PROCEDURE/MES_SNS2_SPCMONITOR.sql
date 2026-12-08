@@ -13,9 +13,11 @@ PROCEDURE MES_SNS2.SPCMONITOR(
 -- Modify: 2026-11-27 신정수 라인 품목을 PRDLINEITEM(지금 생산중) 대신 이번 달 그 라인 자주검사 품목 전부로 (사용자 지시)
 --         2026-11-27 신정수 라인 정렬을 라인코드(EQMCD) 순으로 (사용자 지시)
 --         2026-12-03 신정수 검사항목 STDJUDGE = 검사기준관리(TQC1001_R02)에서 입력한 판정기준 글자 (비어 있으면 지금처럼 범위 글자). 파라미터 변경 없음
+--         2026-12-08 신정수 $BASEMONTH(YYYY-MM) 추가: 화면에서 고른 달을 조회 (비어 있거나 형식이 틀리면 지금처럼 오늘이 속한 달)
 -- *****************************************************************************
   IN $EQMCD VARCHAR(100),          -- 라인 (빈값이면 SPC 모니터링 라인 전체)
   IN $FEATUREYN VARCHAR(1),        -- Y = 특성 있는 SPC 관리항목만
+  IN $BASEMONTH VARCHAR(7),        -- 조회할 달 YYYY-MM (빈값이면 이번 달)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -27,8 +29,12 @@ CASE $CALLTYPE
 -- ****************************************************************************
 WHEN 'LIST' THEN
 
-  SET _$SDATE = DATE_FORMAT(GETDATE(), '%Y-%m-01');
-  SET _$EDATE = DATE_FORMAT(LAST_DAY(GETDATE()), '%Y-%m-%d');
+  IF IFNULL($BASEMONTH, '') REGEXP '^[0-9]{4}-(0[1-9]|1[0-2])$' THEN
+    SET _$SDATE = CONCAT($BASEMONTH, '-01');   -- 고른 달
+  ELSE
+    SET _$SDATE = DATE_FORMAT(GETDATE(), '%Y-%m-01');   -- 이번 달
+  END IF;
+  SET _$EDATE = DATE_FORMAT(LAST_DAY(_$SDATE), '%Y-%m-%d');
 
   -- 라인
   DROP TEMPORARY TABLE IF EXISTS TMP_SPCMON_LINE;

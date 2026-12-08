@@ -2,8 +2,8 @@
 // 매개변수: PRDWORKKEYS = 작업키 (쉼표 구분, 여러 개면 작업마다 체크시트를 한 PDF 에 이어 붙인다)
 // 2026-11-17 검사항목 칸에 세부항목(STDPART)을 '검사항목_세부항목' 으로 붙임, 여러 작업 출력 (사용자 요청)
 // 양식은 S01.Designer.cs (받은자료 생산팀 "자주검사(MES-Sample)검토" 시트). 여기서는 C_ 칸에 이름으로 값만 넣는다.
-// 줄 = 검사항목 × 시료, 열 = 작업 중 실제 검사 회차(검사시각). 한 장에 줄 24개 · 회차 12개
-//   줄이 넘치면 다음 장에 이어서, 회차가 12개를 넘으면 13번째 회차부터 같은 줄을 다시 찍는다.
+// 줄 = 검사항목 × 시료, 열 = 정시 24칸(06:00~05:00, 2026-12-08 전에는 실제 검사 회차 12칸). 한 장에 줄 24개
+//   줄이 넘치면 다음 장에 이어서 찍는다.
 // 프로시저 PRD5001_S01 LIST_TQM (화면 그리드와 같은 결과)
 //   Tables[0] 머리 (TITLE, WORKDATE_TXT, DAYEMP, NIGHTEMP, ITEMNM, ITEMCD)
 //   Tables[1] 검사 회차 (SEQNO, HHMM ...)
@@ -22,7 +22,10 @@ namespace XtraRpt
     public partial class S01 : XtraReport
     {
         private const int PageRowCount = 24;    // 한 장의 검사항목 줄 수 (양식 고정)
-        private const int TimeCount = 12;   // 한 장의 검사 회차 열 수 (양식 고정)
+        // 2026-12-08 시간 열: 검사 회차 12칸 → 정시 24칸 고정 (06:00 ~ 05:00, 글자는 디자이너에 있음)
+        //            검사시각의 '시' 칸에 표시, 같은 시간대에 검사가 여러 번이면 가장 빠른 검사값 (그 항목 값이 있는 것 중)
+        private const int TimeCount = 24;
+        private const int FirstHour = 6;
         private const float RowHeight = 22F;
 
         // 시료 줄을 세로로 합쳐 한 번만 보여주는 항목 정보 칸 (공정은 같은 공정끼리 따로 합친다)
@@ -107,30 +110,55 @@ namespace XtraRpt
                 rowPages.Add(page);
             }
 
-            int colPages = Math.Max(1, (seq.Rows.Count + TimeCount - 1) / TimeCount);
-            int total = rowPages.Count * colPages;
+            // 2026-12-08 시간 열이 정시 24칸 고정이라 회차가 넘쳐 옆 장으로 가는 일은 없다
+            List<int>[] slotSeq = HourSlots(seq);
+            int total = rowPages.Count;
 
             // 쪽 번호는 작업마다 1 부터
             int pageNo = 0;
-            for (int c = 0; c < colPages; c++)
+            for (int p = 0; p < rowPages.Count; p++)
             {
-                for (int p = 0; p < rowPages.Count; p++)
+                pageNo++;
+                if (first)
                 {
-                    pageNo++;
-                    if (first)
-                    {
-                        FillPage(head, seq, rowPages[p], c, pageNo, total);
-                        this.CreateDocument();
-                        first = false;
-                        continue;
-                    }
-
-                    S01 next = new S01();
-                    next.FillPage(head, seq, rowPages[p], c, pageNo, total);
-                    next.CreateDocument();
-                    this.Pages.AddRange(next.Pages);
+                    FillPage(head, slotSeq, rowPages[p], pageNo, total);
+                    this.CreateDocument();
+                    first = false;
+                    continue;
                 }
+
+                S01 next = new S01();
+                next.FillPage(head, slotSeq, rowPages[p], pageNo, total);
+                next.CreateDocument();
+                this.Pages.AddRange(next.Pages);
             }
+        }
+
+        /// 2026-12-08 시간 칸(0 = 06시 … 23 = 05시)마다 그 시간대 검사 회차(SEQNO)를 검사시각 빠른 순으로
+        private static List<int>[] HourSlots(DataTable seq)
+        {
+            List<int>[] slots = new List<int>[TimeCount];
+            for (int k = 0; k < TimeCount; k++)
+            {
+                slots[k] = new List<int>();
+            }
+
+            DataView view = new DataView(seq);
+            if (seq.Columns.Contains("FIXTIME"))
+            {
+                view.Sort = "FIXTIME";
+            }
+            foreach (DataRowView v in view)
+            {
+                int hour, seqNo;
+                string hhmm = Value(v.Row, "HHMM");
+                if (hhmm.Length < 2 || !int.TryParse(hhmm.Substring(0, 2), out hour) || !int.TryParse(Value(v.Row, "SEQNO"), out seqNo))
+                {
+                    continue;
+                }
+                slots[(hour - FirstHour + 24) % 24].Add(seqNo);
+            }
+            return slots;
         }
 
         /// 검사항목 하나(시료 줄 묶음)를 장에 넣는다. 남은 줄이 모자라면 다음 장에서 시작
@@ -159,7 +187,7 @@ namespace XtraRpt
             }
         }
 
-        private void FillPage(DataRow head, DataTable seq, List<DataRow> rows, int colPage, int pageNo, int pageTotal)
+        private void FillPage(DataRow head, List<int>[] slotSeq, List<DataRow> rows, int pageNo, int pageTotal)
         {
             foreach (string field in new string[] { "TITLE", "WORKDATE_TXT", "DAYEMP", "NIGHTEMP", "ITEMNM", "ITEMCD" })
             {
@@ -167,12 +195,7 @@ namespace XtraRpt
             }
             SetCell("C_PAGE", pageTotal > 1 ? pageNo + " / " + pageTotal : "");
 
-            // 검사 회차 열 제목 = 검사시각
-            for (int k = 1; k <= TimeCount; k++)
-            {
-                int s = colPage * TimeCount + k;
-                SetCell("C_H" + k.ToString("00"), s <= seq.Rows.Count ? Value(seq.Rows[s - 1], "HHMM") : "");
-            }
+            // 2026-12-08 시간 열 제목은 디자이너에 고정 (06:00 ~ 05:00)
 
             // 줄마다 시료번호·회차 값
             string[] itemPrc = new string[rows.Count];   // 줄이 속한 검사항목의 공정
@@ -185,16 +208,28 @@ namespace XtraRpt
                 itemPrc[i] = itemStart ? Value(r, "PRCDETAILNM") : itemPrc[i - 1];
                 SetCell(row + "NO", Value(r, "SAMPLENO"));
 
+                // 2026-12-08 시간 칸마다 그 시간대의 가장 빠른 검사값 (그 줄에 값이 있는 회차 중)
                 for (int k = 1; k <= TimeCount; k++)
                 {
-                    string s = (colPage * TimeCount + k).ToString("00");
                     XRLabel cell = FindControl(row + "T" + k.ToString("00"), true) as XRLabel;
                     if (cell == null)
                     {
                         continue;
                     }
-                    cell.Text = Value(r, "T" + s);
-                    cell.ForeColor = Value(r, "N" + s) == "Y" ? Color.Red : Color.Black;
+                    cell.Text = "";
+                    cell.ForeColor = Color.Black;
+                    foreach (int seqNo in slotSeq[k - 1])
+                    {
+                        string s = seqNo.ToString("00");
+                        if (Value(r, "T" + s).Trim() == "")
+                        {
+                            continue;
+                        }
+                        cell.Text = Value(r, "T" + s);
+                        cell.ForeColor = Value(r, "N" + s) == "Y" ? Color.Red : Color.Black;
+                        break;
+                    }
+                    FitText(cell);   // 2026-12-08 칸보다 긴 값은 2줄 → 글자 축소
                 }
 
                 // 항목 정보는 그 항목의 첫 줄 칸을 시료 줄 수만큼 늘리고, 아래 칸은 숨긴다
@@ -237,6 +272,7 @@ namespace XtraRpt
             first.Text = text;
             first.HeightF = RowHeight * span;
             first.WordWrap = true;
+            FitText(first);   // 2026-12-08 칸보다 긴 글은 줄바꿈 → 글자 축소
 
             for (int j = 1; j < span; j++)
             {
@@ -246,6 +282,88 @@ namespace XtraRpt
                     below.Visible = false;
                 }
             }
+        }
+
+        // 2026-12-08 칸보다 긴 글 처리: 원래 글자 크기에서 한 줄로 안 들어가면 줄을 나눠 보고(칸 높이만큼),
+        //            그래도 안 들어가면 0.5pt 씩 줄인다 (최소 MinFontSize). 짧은 글은 그대로
+        //            단어 사이가 없는 긴 글(예: 내경_Ø81.973±0.011)도 나뉘게 줄바꿈은 여기서 직접 넣는다 ('_'·공백 뒤를 먼저)
+        private const float MinFontSize = 4.5F;
+        private static readonly Graphics Measure = Graphics.FromImage(new Bitmap(1, 1));
+
+        private static void FitText(XRLabel label)
+        {
+            string text = label.Text.Replace("\r\n", "\n").Trim();
+            if (text == "")
+            {
+                return;
+            }
+
+            // 칸 안쪽 크기 (리포트 단위 1/100 인치 → 인치). 글자 폭은 GDI+ 와 PDF 가 조금 달라 여유를 둔다
+            float width = (label.WidthF - label.Padding.Left - label.Padding.Right) / 100F * 0.92F;
+            float height = (label.HeightF - label.Padding.Top - label.Padding.Bottom) / 100F;
+            Measure.PageUnit = GraphicsUnit.Inch;
+
+            // 1차: '_'·공백에서만 줄을 나누며 글자를 줄여 본다 (숫자 '81.9625' 가 두 줄로 쪼개지지 않게)
+            // 2차: 최소 크기에서도 안 되면 글자 중간에서도 끊는다
+            Font font = label.Font;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (float size = pass == 0 ? font.Size : MinFontSize; size >= MinFontSize - 0.01F; size -= 0.5F)
+                {
+                    Font f = new Font(font.FontFamily, size, font.Style);
+                    List<string> lines = WrapLines(text, f, width, pass == 1);
+                    if (lines != null && (lines.Count * f.GetHeight(Measure) <= height || pass == 1))
+                    {
+                        label.Font = f;
+                        label.Multiline = true;
+                        label.WordWrap = false;   // 줄은 직접 나눴으니 DevExpress 줄바꿈은 끔
+                        label.Text = string.Join("\n", lines);
+                        return;
+                    }
+                    f.Dispose();
+                }
+            }
+        }
+
+        /// width(인치) 안에 들어가게 글을 줄로 나눈다. 원래 있던 줄바꿈은 그대로 두고, '_'·공백 뒤에서 끊는다
+        /// charBreak = false 면 '_'·공백 사이 한 덩어리가 width 보다 길 때 null (글자를 더 줄여 보라는 뜻)
+        private static List<string> WrapLines(string text, Font font, float width, bool charBreak)
+        {
+            List<string> result = new List<string>();
+            foreach (string para in text.Split('\n'))
+            {
+                string rest = para.Trim();
+                while (rest != "")
+                {
+                    if (TextWidth(rest, font) <= width)
+                    {
+                        result.Add(rest);
+                        break;
+                    }
+                    int fit = 1;
+                    while (fit < rest.Length && TextWidth(rest.Substring(0, fit + 1), font) <= width)
+                    {
+                        fit++;
+                    }
+                    int cut = Math.Max(rest.LastIndexOf(' ', fit - 1), rest.LastIndexOf('_', fit - 1));
+                    if (cut > 0 && cut < fit)
+                    {
+                        fit = cut + 1;   // 끊는 글자('_'·공백)는 앞 줄에 남김
+                    }
+                    else if (!charBreak)
+                    {
+                        return null;
+                    }
+                    result.Add(rest.Substring(0, fit).Trim());
+                    rest = rest.Substring(fit).Trim();
+                }
+            }
+            return result;
+        }
+
+        private static float TextWidth(string s, Font font)
+        {
+            return Measure.MeasureString(s, font, PointF.Empty, StringFormat.GenericTypographic).Width;
         }
 
         /// 검사항목의 첫 줄인지 (ROWSEQ = 1. 예전 프로시저처럼 ROWSEQ 가 없으면 SAMPLENO = 1). null(빈 줄)은 아님

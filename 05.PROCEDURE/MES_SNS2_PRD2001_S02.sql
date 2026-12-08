@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD2001_S02(
 -- *****************************************************************************
 -- Comment: 주간생산실적 조회 (웹) - 생산팀 "주간 업무추진현황" 양식
@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.PRD2001_S02(
 --         2026-11-06 주간 생산실적에 품목유형(DM100)·품목ID·품목코드 추가
 --         2026-11-06 MSTEQM_STD 매칭 품목은 주간생산계획 대상 공정(MSTPRC.WEEKPLANYN = 'Y')만
 --         2026-11-06 합계 행 배경색: 작업장 합계 #FCE4D6(살구색), 공정 합계 #FEF2EA(연한 살구색)
+--         2026-12-08 신정수 주간 생산실적에 불량수량 W_BAD(주간)·M_BAD(월 누적) 추가. 파라미터 변경 없음
 --         2026-11-06 제품(MSTITEM.ITEMCG = 'DM100100')은 주간 생산실적에서 제외
 --         2026-11-06 제품품명 추가 (BOM 을 위로 따라가 만나는 제품, 여러 개면 쉼표로)
 --         2026-11-06 품목 공정을 생산기준정보(MSTEQM_STD) 공정으로 표시 (없으면 라인 공정), 공정 합계도 품목 공정 기준
@@ -420,6 +421,7 @@ WHEN 'LIST' THEN  -- 주간생산실적
     , NULL AS W_TIMEOEE
     , NULL AS W_PERFOEE
     , NULL AS W_OEE
+    , WEEK_ROW.W_BAD   -- 2026-12-08 주간 불량수량
     , IF(WEEK_ROW.W_PROD = 0, NULL, ROUND(WEEK_ROW.W_BAD / WEEK_ROW.W_PROD * 1000000, 0)) AS W_BADPPM
     , WEEK_ROW.M_PLAN
     , WEEK_ROW.M_RST
@@ -427,6 +429,7 @@ WHEN 'LIST' THEN  -- 주간생산실적
     , NULL AS M_TIMEOEE
     , NULL AS M_PERFOEE
     , NULL AS M_OEE
+    , WEEK_ROW.M_BAD   -- 2026-12-08 월 누적 불량수량
     , IF(WEEK_ROW.M_PROD = 0, NULL, ROUND(WEEK_ROW.M_BAD / WEEK_ROW.M_PROD * 1000000, 0)) AS M_BADPPM
     , CASE WEEK_ROW.ROWTP
         WHEN 'P' THEN '#FEF2EA'  -- 공정 합계 (작업장 합계보다 연한 살구색)

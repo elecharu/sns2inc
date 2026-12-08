@@ -45,6 +45,8 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    LIST_LOT: 재작업상태·재작업수량·지정일·완료일·작업자 컬럼, 재작업상태 조회조건($REWORKSTT)
 --                    SAVE_JUDGE: 재작업 대상(R) 로트는 새 판정 막음, 재작업 완료(D) 로트 판정은 REWORKKEY 기록,
 --                                재작업수량만큼 판정되거나 재고가 0 이면 재작업 종료(E)
+--         2026-12-08 김영철 SAVE_JUDGE 창고이동 ERP 송신 추가 (FAC2_ERP_IF_WORK I, 기타출고보다 먼저). 양품전환 반제품 WORK_60 / 제품 WORK_61, 외주불량·사내불량 WORK_50
+--                    DELETE_JUDGE 는 기타출고 D → 창고이동 D (IO_MOVELOT_WARE_DEL 의 WORK_DEL, 등록 때와 같은 MOVENO·MOVESEQ) 순서. 파라미터 변경 없음
 --                    DELETE_JUDGE: 재작업 후 판정을 지우면 종료(E) → 완료(D) 로 되돌림
 --                    LIST_JUDGE: 재작업 후 판정 여부(REWORKYN)
 --                    파라미터 5개 추가 ($REWORKSTT·$REWORKDATE·$REWORKDESC·$REWORKQTY_LIST·$REWORKKEY_LIST, SYSTEM_PARAMETERS 갱신 필요)
@@ -587,6 +589,13 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
       SET _$MOVEGROUP = @MOVEGROUPKEY;
       SET _$ETCOUTKEY = '';
 
+      -- 2026-12-08 ERP 창고이동(WORK) I 송신 (기타출고보다 먼저). 양품전환 반제품 WORK_60 / 제품 WORK_61, 외주불량·사내불량 WORK_50
+      CALL IO_ERP_INTERFACE(IF(_$JUDGETP = 'GOOD', IF(_$WARECD = '04S230_N', 'WORK_61', 'WORK_60'), 'WORK_50'), _$MOVEGROUP, 'I');
+
+      IF IFNULL(@ERRMSG, '') <> '' THEN
+        LEAVE PROC;
+      END IF;
+
       -- 불량-2공장 : 폐기창고에서 바로 기타출고 (불량폐기) → 수량 0
       IF _$INWARE = '04U001_N' THEN
         SET _$ITEMID = (SELECT COMLOT.ITEMID FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD LIMIT 1);
@@ -729,7 +738,7 @@ WHEN 'DELETE_JUDGE' THEN  -- 판정 삭제
     IF _$PROCYN = 'Y' THEN
       -- 2-1. 폐기 기타출고 취소 : ERP 에 I 를 보낸 건만 D, 출고이력 삭제, 폐기창고 재고 복원
       IF IFNULL(_$ETCOUTKEY, '') <> '' THEN
-        IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE ETCNO = CONCAT('2MES', _$ETCOUTKEY) AND IF_TYPE = 'I') THEN
+        IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE FLAG = 'OUT' AND (MESKEY = _$ETCOUTKEY OR (MESKEY = '' AND ETCNO = CONCAT('2MES', _$ETCOUTKEY))) AND IF_TYPE = 'I') THEN
           CALL IO_ERP_INTERFACE('ETC_OUT', _$ETCOUTKEY, 'D');
 
           IF IFNULL(@ERRMSG, '') <> '' THEN
