@@ -69,6 +69,14 @@
 
             <Its:find runat="server" Label="점검자" ID="pop1_find_EMPCD" Field="EMPCD" REF01="44F20" GPCD="EMPCD"   InputWidth="110" />
             <Its:text runat="server" Label="리비전" ID="pop1_txt_REVTEXT" Field="REVTEXT" ReadOnly="true" InputWidth="80" />   <%-- 2026-11-26 일상점검 계획 리비전번호 --%>
+            <%-- 2026-12-07 위치사진 보기 (설비 최신 승인 REV 의 사진) --%>
+            <Its:button runat="server" Label="위치사진" ID="pop1_btn_IMG" BackColor="CustomButton2" MarginLeft="20" Width="100" />
+            <Its:newline runat="server" />
+            <%-- 2026-12-07 점검라인·생산품목 (설비가 매칭된 생산라인, 그 라인에 지금 선택된 생산품). 표시만 --%>
+            <Its:text runat="server" Label="점검라인" ID="pop1_txt_LINENM" ReadOnly="true" InputWidth="180" />
+            <Its:text runat="server" Label="생산품목코드" ID="pop1_txt_ITEMCD" ReadOnly="true" InputWidth="130" />
+            <Its:text runat="server" Label="생산품명" ID="pop1_txt_ITEMNM" ReadOnly="true" InputWidth="220" />
+            <Its:text runat="server" Label="생산규격" ID="pop1_txt_ITEMSPEC" ReadOnly="true" InputWidth="160" />
 
         </Its:div>
 
@@ -139,6 +147,11 @@
        <Its:button runat="server" Label="NG" Width="141" Height="95" ID="btn_NG_TAL0001_R05" BackColor="CustomButton3"  />
     </Its:pop>
 
+
+    <%-- 2026-12-07 점검항목 위치사진 보기 (PRD6001_R02 에서 리비전당 1장 등록) --%>
+    <Its:pop runat="server" ID="pop_IMGVIEW" Title="점검항목 위치사진" Width="1100" Height="680">
+        <div id="pop_IMGVIEW_BOX"></div>
+    </Its:pop>
 
     <Its:pop runat="server" ID="pop_PROB_SOL"  Type="add" Title="문제점/조치사항" Width="1250" >
        <Its:textarea runat="server" Label="문제점" ID="txtArea_PROBLEM" Field="PROBLEM" InputWidth="500" InputHeight="180"  />

@@ -333,7 +333,13 @@
                 <its:Text Label="리비전" LabelWidth="55" Width="120" Value="{Binding REVTEXT}" ReadOnly="True"/>   <!--2026-11-26 일상점검 계획 리비전번호 (그룹 있으면 '(그룹 n)')-->
                 <its:Button Label="저    장" Width="150" Height="40" SetFontSize="18" CommandName="SAVE_CHK" FontWeight="Bold"/>
                 <its:Text Label="점검키" Value="{Binding CHKRSTKEY}" Visibility="Collapsed"/>
-                <its:Grid x:Name="GRID_G9" Width="995" Height="420">
+                <!--2026-12-07 점검라인(메인에서 고른 생산라인)·생산품목(메인에서 고른 생산품), 위치사진 보기 (설비 최신 승인 REV 사진, PRD6001_R02 에서 등록)-->
+                <its:Text Label="점검라인" LabelWidth="70" Width="220" Value="{Binding LINENM}" ReadOnly="True"/>
+                <its:Text Label="생산품목코드" LabelWidth="95" Width="215" Value="{Binding ITEMCD}" ReadOnly="True"/>
+                <its:Text Label="생산품명" LabelWidth="70" Width="270" Value="{Binding ITEMNM}" ReadOnly="True"/>
+                <its:Text Label="생산규격" LabelWidth="70" Width="170" Value="{Binding ITEMSPEC}" ReadOnly="True"/>
+                <its:Button Label="위치사진" Width="110" Height="40" SetFontSize="16" CommandName="CHK_IMG" FontWeight="Bold"/>
+                <its:Grid x:Name="GRID_G9" Width="995" Height="375">
                     <its:Grid.Columns>
                         <!--2026-11-26 순번 열 삭제, 점검기준(점검주기 왼쪽)·판정(점검값 오른쪽, 자동판정 화면 표시만) 추가-->
                         <!--<its:Column Width="50" Header="순번" FieldName="SORTNO" ALGIN="CENTER"/>-->
@@ -354,6 +360,14 @@
                         <its:Column Width="60" Header="그룹리비전" FieldName="GRPREVCD" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
+            </its:WrapContent>
+        </UserControl>
+
+        <!--2026-12-07 일상점검 위치사진 보기 (일상점검 등록·수정 팝업 위에 뜸)-->
+        <UserControl x:Name="POPUP_A14" Panel.ZIndex="100001" Style="{DynamicResource TML_POP}" Canvas.Left="138" Canvas.Top="40" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A14" Width="900" Height="560">
+                <TextBlock Width="890" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="점검항목 위치사진"/>
+                <its:Image x:Name="IMG_CHK" Width="890" Height="515" ShowButton="N"/>
             </its:WrapContent>
         </UserControl>
 

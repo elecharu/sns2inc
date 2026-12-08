@@ -49,6 +49,17 @@
 .eqm-btn.active .eqm-cd {
     color: #dce6f5;
 }
+/* 2026-12-07 위치사진 보기 팝업 */
+#pop_IMGVIEW_BOX {
+    text-align: center;
+    padding: 8px;
+}
+#pop_IMGVIEW_BOX img {
+    max-width: 1060px;
+    max-height: 600px;
+    object-fit: contain;
+    border: 1px solid #cccccc;
+}
 #pop_PROB_SOL textarea {
     font-size: 30px !important;
     line-height: 1.4 !important;

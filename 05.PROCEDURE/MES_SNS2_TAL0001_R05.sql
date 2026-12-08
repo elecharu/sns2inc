@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.TAL0001_R05(
 -- Create: 2026-05-12 : 이대규
 -- Modify: 2026-10-23 11:30:      2공장 기준으로 재작성 (설비=MSTEQM.FANO·FACTORYCD '07', 점검항목=일상점검 계획 최신 승인 REV, 작업장·라인 조회조건 추가)
 -- Modify: 2026-11-26 LIST_PLAN_ITEM·LIST_CHKRSTEQM_EDIT 에 계획 리비전번호 REVTEXT 추가 (설비 REV, 설비그룹 REV 있으면 '(그룹 n)')
+-- Modify: 2026-12-07 신정수 LIST_EQMCD 에 LINENM·EQMGROUP2NM(설비 버튼 라인명/설비중분류명/설비명), LIST_PLAN_ITEM 에 [1] 점검라인·생산품목·위치사진 추가, LIST_EQMIMG(위치사진) 추가. 파라미터 변경 없음
 --         2026-10-23 11:50:      라인 조회조건 제거 (작업장만 사용, LIST_LINEEQM·$LINEEQMCD 삭제)
 --         2026-10-23 15:24:      공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 (DC_COMBO EQMTP·EQMGROUP1 콤보 기준)
 --         2026-11-26:            점검항목 조회(LIST_PLAN_ITEM, LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 점검기준(CHKSTD)·판정범위(STDTP, MINVAL, MAXVAL) 추가
@@ -64,6 +65,14 @@ WHEN 'LIST_EQMCD' THEN  -- 설비 목록 (2공장, 작업장·공정·라인 조
   SELECT
       MSTEQM.FANO AS EQMCD
     , MSTEQM.EQMNM
+    -- 2026-12-07 설비 버튼 글자: 라인명 / 설비중분류명 / 설비명 (라인 = 설비가 매칭된 생산라인 MSTLINE_EQM, 없으면 설비대분류 FM113)
+    , COALESCE((SELECT GROUP_CONCAT(DISTINCT MSTLINE_EQM.EQMNM ORDER BY MSTLINE_EQM.EQMNM SEPARATOR ', ')
+                  FROM MSTEQM_MATCH
+                  INNER JOIN MSTLINE_EQM
+                    ON MSTLINE_EQM.EQMCD = MSTEQM_MATCH.EQMCD
+                  WHERE MSTEQM_MATCH.FANO = MSTEQM.FANO)
+             , NULLIF(GPCD('FM113', MSTEQM.EQMGROUP1), ''), IFNULL(MSTEQM.EQMGROUP1, '')) AS LINENM
+    , COALESCE(NULLIF(GPCD('FM114', MSTEQM.EQMGROUP2), ''), IFNULL(MSTEQM.EQMGROUP2, '')) AS EQMGROUP2NM   -- 설비중분류
   FROM MSTEQM
   WHERE MSTEQM.FACTORYCD = '07'
     AND MSTEQM.USEYN = 'Y'
@@ -262,6 +271,50 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
                                 AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)))
 
   ORDER BY PLANTP DESC, SORTNO, CHKKNDCD
+  ;
+
+  -- [1] 2026-12-07 팝업 머리: 점검라인·생산품목(코드·품명·규격)·위치사진 (1행)
+  --     점검라인 = 설비가 매칭된 생산라인(MSTEQM_MATCH → MSTLINE_EQM), 생산품목 = 그 라인에 지금 선택된 생산품(PRDLINEITEM, 가장 최근 선택)
+  --     위치사진 = 설비 최신 승인 REV 의 사진(MSTEQMREV_HEADER.IMGFILEKEY), 없으면 빈값
+  SELECT
+      IFNULL(LINE_ITEM.LINENM, IFNULL((SELECT GROUP_CONCAT(DISTINCT MSTLINE_EQM.EQMNM ORDER BY MSTLINE_EQM.EQMNM SEPARATOR ', ')
+                                         FROM MSTEQM_MATCH
+                                         INNER JOIN MSTLINE_EQM
+                                           ON MSTLINE_EQM.EQMCD = MSTEQM_MATCH.EQMCD
+                                         WHERE MSTEQM_MATCH.FANO = $EQMCD), '')) AS LINENM
+    , IFNULL(LINE_ITEM.ITEMCD, '') AS ITEMCD
+    , IFNULL(LINE_ITEM.ITEMNM, '') AS ITEMNM
+    , IFNULL(LINE_ITEM.ITEMSPEC, '') AS ITEMSPEC
+    , IFNULL((SELECT MSTEQMREV_HEADER.IMGFILEKEY FROM MSTEQMREV_HEADER WHERE MSTEQMREV_HEADER.REVCD = _$REVCD), '') AS IMGFILEKEY
+    , IFNULL((SELECT FILEURL(MSTEQMREV_HEADER.IMGFILEKEY) FROM MSTEQMREV_HEADER
+               WHERE MSTEQMREV_HEADER.REVCD = _$REVCD AND MSTEQMREV_HEADER.IMGFILEKEY <> ''), '') AS IMGURL
+  FROM (SELECT 1 AS ONE) AS DUAL_ROW
+  LEFT JOIN (SELECT MSTLINE_EQM.EQMNM AS LINENM, MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC
+               FROM MSTEQM_MATCH
+               INNER JOIN MSTLINE_EQM
+                 ON MSTLINE_EQM.EQMCD = MSTEQM_MATCH.EQMCD
+               INNER JOIN PRDLINEITEM
+                 ON PRDLINEITEM.EQMCD = MSTEQM_MATCH.EQMCD
+               INNER JOIN MSTITEM
+                 ON MSTITEM.ITEMID = PRDLINEITEM.ITEMID
+              WHERE MSTEQM_MATCH.FANO = $EQMCD
+              ORDER BY PRDLINEITEM.INPUTTIME DESC
+              LIMIT 1) AS LINE_ITEM
+    ON 1 = 1
+  ;
+
+-- ****************************************************************************
+WHEN 'LIST_EQMIMG' THEN  -- 2026-12-07 위치사진: 설비 최신 승인 REV 의 사진 (없으면 0행). 생산실적등록(TML2010) 일상점검 팝업에서 씀
+
+  SELECT
+      MSTEQMREV_HEADER.IMGFILEKEY AS FILEKEY
+    , FILEURL(MSTEQMREV_HEADER.IMGFILEKEY) AS FILEURL
+  FROM MSTEQMREV_HEADER
+  WHERE MSTEQMREV_HEADER.REVCD = (SELECT REV_H.REVCD FROM MSTEQMREV_HEADER AS REV_H
+                                   WHERE REV_H.CHKTP = '01' AND REV_H.PLANTP = 'E' AND REV_H.PLANCD = $EQMCD
+                                     AND REV_H.APRVSTT = 'A'
+                                   ORDER BY REV_H.REVNUM DESC LIMIT 1)
+    AND MSTEQMREV_HEADER.IMGFILEKEY <> ''
   ;
 
 -- ****************************************************************************

@@ -2,6 +2,7 @@
 
 // 2026-11-26 설비그룹 점검계획 탭 삭제 (설비별 점검계획만 씀, 프로시저 PLANTP = 'E')
 //            점검주기는 이 화면에서 선택, 점검기준(글자) 입력 → 판정범위 자동 해석 (CHKSTD_PARSE), 점검항목 위치사진
+// 2026-12-07 위치사진: 점검항목별 → 리비전당 1장 (개정 이력 줄 [위치사진], LIST_REVIMG / SAVE_REVIMG / DEL_REVIMG)
 
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
@@ -28,13 +29,15 @@ ItsPage.Load = function () {
         column.create('수정일시', 'REQTIME', { width: 130, align: 'center' }),
         column.create('승인자', 'APRVEMP', { width: 80, align: 'center' }),
         column.create('처리일시', 'APRVTIME', { width: 130, align: 'center' }),
+        column.create('위치사진', 'IMGYN', { width: 65, align: 'center' }),   // 2026-12-07 리비전당 1장
         column.create('REV번호', 'REVNUM', { hidden: true }),
         column.create('상태코드', 'APRVSTT', { hidden: true }),
         column.split()
     ]);
 
     // 일상점검 항목
-    // 2026-11-26 점검기준(입력) · 판정범위(자동) · 점검주기(선택) · 위치사진 장수
+    // 2026-11-26 점검기준(입력) · 판정범위(자동) · 점검주기(선택)
+    // 2026-12-07 위치사진 장수 열 삭제 (위치사진은 리비전당 1장)
     ItsGrid.Create('grid3', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center' }),
         column.create('점검명', 'CHKKNDNM', { width: 220 }),
@@ -44,7 +47,6 @@ ItsPage.Load = function () {
         column.create('점검기준', 'CHKSTD', { width: 150, readOnly: false }),
         column.create('판정범위', 'STDRANGE', { width: 110, align: 'center' }),
         column.create('점검주기', 'CHKCYCLE', { width: 90, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKCYCLE', readOnly: false }),
-        column.create('사진', 'IMGCNT', { width: 50, align: 'center' }),
         column.create('정렬순서', 'SORTNO', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
         column.create('점검값구분코드', 'CHKVALTP', { hidden: true }),
         column.create('판정방식', 'STDTP', { hidden: true }),
@@ -90,11 +92,10 @@ ItsPage.Load = function () {
     $('#pop_IMG_LIST').on('click', '.del', function () {
         var fileKey = $(this).data('filekey');
         ItsMsg.Confirm('사진을 삭제하시겠습니까?', function () {
-            var maria = new ItsMaria('PRD6001_R02', 'DEL_ITEMIMG');
+            var maria = new ItsMaria('PRD6001_R02', 'DEL_REVIMG');   // 2026-12-07 리비전 사진
             maria.AddParam('PLANTP', 'E');
             maria.AddParam('PLANCD', CUR_FANO());
             maria.AddParam('REVNUM', ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNUM'));
-            maria.AddParam('CHKKNDCD', ItsText.GetValue('pop_IMG_txt_CHKKNDCD'));
             maria.AddParam('FILEKEY', fileKey);
             maria.CallProc();
             if (maria.isError) {
@@ -227,10 +228,10 @@ ItsGrid.Event('grid3').onChanged = function (rowIndex, field, newValue, oldValue
     ItsGrid.SetValue('grid3', rowIndex, 'STDRANGE', r.ERROR ? '⚠ 해석 불가' : STDRANGE_TEXT(r));
 };
 
-// 사진 열 더블클릭 → 위치사진 팝업
-ItsGrid.Event('grid3').onDoubleClick = function (rowIndex, field) {
-    if (field == 'IMGCNT') {
-        POP_IMG_OPEN(rowIndex);
+// 2026-12-07 REV 의 위치사진 열 더블클릭 → 위치사진 팝업 (점검항목 사진 열은 삭제)
+ItsGrid.Event('grid_EQM_REV').onDoubleClick = function (rowIndex, field) {
+    if (field == 'IMGYN') {
+        POP_IMG_OPEN();
     }
 };
 
@@ -608,21 +609,22 @@ ItsButton.Event('btn_CANCEL_ADD_EQM02').onClick = function () {
 };
 /**********************************************************************************************************************************************************************/
 // 2026-11-26 점검항목 위치사진 팝업
+// 2026-12-07 점검항목별 → 리비전당 1장 (고른 REV)
 
-// [위치사진] 버튼 → 고른 점검항목의 사진 팝업
-ItsButton.Event('bdiv3_btn_IMG').onClick = function () {
-    var rowIndex = ItsGrid.GetCurrentIndex('grid3');
-    if (rowIndex < 0 || !ItsGrid.GetValue('grid3', rowIndex, 'CHKKNDCD')) {
-        ItsMsg.Toast('점검항목을 선택하세요.');
+// [위치사진] 버튼 (개정 이력 줄) → 고른 REV 의 사진 팝업
+ItsButton.Event('btn_EQM_IMG').onClick = function () {
+    if (!CUR_FANO() || ItsGrid.Length('grid_EQM_REV') == 0) {
+        ItsMsg.Toast('점검항목을 먼저 등록하세요.');
         return;
     }
-    POP_IMG_OPEN(rowIndex);
+    POP_IMG_OPEN();
 };
 
-function POP_IMG_OPEN(rowIndex) {
+function POP_IMG_OPEN() {
     var revIndex = ItsGrid.GetCurrentIndex('grid_EQM_REV');
-    ItsText.SetValue('pop_IMG_txt_CHKKNDCD', ItsGrid.GetValue('grid3', rowIndex, 'CHKKNDCD'));
-    ItsText.SetValue('pop_IMG_txt_CHKKNDNM', ItsGrid.GetValue('grid3', rowIndex, 'CHKKNDNM'));
+    if (revIndex < 0) {
+        revIndex = 0;
+    }
     ItsText.SetValue('pop_IMG_txt_REVNM', ItsGrid.GetValue('grid_EQM_REV', revIndex, 'REVNM'));
 
     // 예전 REV 는 보기만 (올리기·삭제는 최신 REV 에서)
@@ -639,11 +641,10 @@ function POP_IMG_LIST(revNum, editable) {
     if (editable === undefined) {
         editable = true;
     }
-    var maria = new ItsMaria('PRD6001_R02', 'LIST_ITEMIMG');
+    var maria = new ItsMaria('PRD6001_R02', 'LIST_REVIMG');   // 2026-12-07 리비전 사진 (0~1장)
     maria.AddParam('PLANTP', 'E');
     maria.AddParam('PLANCD', CUR_FANO());
     maria.AddParam('REVNUM', revNum);
-    maria.AddParam('CHKKNDCD', ItsText.GetValue('pop_IMG_txt_CHKKNDCD'));
     maria.CallProc();
     if (maria.isError) {
         maria.ShowErrMsg();
@@ -661,21 +662,24 @@ function POP_IMG_LIST(revNum, editable) {
 }
 
 // 사진 선택 → 바로 업로드 → 파일키 등록 (최신 REV 가 승인돼 있으면 프로시저가 새 REV 를 만듦)
+// 2026-12-07 리비전당 1장: 이미 있으면 새 사진으로 바꾸고, 다른 REV 가 안 쓰는 예전 사진 파일은 지움
 ItsFileManager.Event('pop_IMG_file').onFileChange = function (id) {
     ItsFileManager.Upload(id);
 };
 ItsFileManager.Event('pop_IMG_file').onUpload = function (id, fileKey) {
-    var maria = new ItsMaria('PRD6001_R02', 'ADD_ITEMIMG');
+    var maria = new ItsMaria('PRD6001_R02', 'SAVE_REVIMG');
     maria.AddParam('PLANTP', 'E');
     maria.AddParam('PLANCD', CUR_FANO());
     maria.AddParam('REVNUM', ItsGrid.GetValue('grid_EQM_REV', 0, 'REVNUM'));
-    maria.AddParam('CHKKNDCD', ItsText.GetValue('pop_IMG_txt_CHKKNDCD'));
     maria.AddParam('FILEKEY', fileKey);
     maria.CallProc();
     if (maria.isError) {
         maria.ShowErrMsg();
         ItsFileManager.Delete(id, fileKey);   // 등록 못 한 파일은 지움
         return;
+    }
+    if (maria.store.data.length > 0 && maria.store.data[0].FILEDELYN == 'Y') {
+        ItsFileManager.Delete(id, maria.store.data[0].OLDFILEKEY);
     }
     ItsFileManager.Clear(id);
     POP_IMG_LIST('');

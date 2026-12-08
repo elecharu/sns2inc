@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 -- *****************************************************************************
 -- Comment: 생산실적등록 (현장)
 -- Create: 2026-10-26 신정수
+-- Modify: 2026-12-07 신정수 LIST_FANO 에 LINENM(라인명)·EQMGROUP2NM(설비중분류명) 추가 (일상점검 설비 버튼). 파라미터 변경 없음
 -- Modify: 2026-11-19 16:36 신정수 공정이동표 발행 팝업: 실적로트 조회(LIST_MOVE), 잔량 자재로트(LIST_REMAIN),
 --           PRINT_MOVE 에 $PRINTTP = 'REMAIN'(자재로트 현재고로 출력) 추가
 --         2026-11-19 17:40 신정수 소라벨(해외 수출) 출력 PRINT_LABEL (MAGNA / 일반), LIST_MOVE 라벨번호
@@ -1579,9 +1580,14 @@ WHEN 'LIST_FANO' THEN  -- 라인 설비 목록
   SELECT
       MSTEQM.FANO
     , MSTEQM.EQMNM
+    -- 2026-12-07 설비 버튼 글자 라인명 / 설비중분류명 / 설비명, 일상점검 팝업 점검라인
+    , IFNULL(MSTLINE_EQM.EQMNM, '') AS LINENM
+    , COALESCE(NULLIF(GPCD('FM114', MSTEQM.EQMGROUP2), ''), IFNULL(MSTEQM.EQMGROUP2, '')) AS EQMGROUP2NM   -- 설비중분류
   FROM MSTEQM_MATCH
   INNER JOIN MSTEQM
     ON MSTEQM.FANO = MSTEQM_MATCH.FANO
+  LEFT JOIN MSTLINE_EQM
+    ON MSTLINE_EQM.EQMCD = MSTEQM_MATCH.EQMCD
   WHERE MSTEQM_MATCH.EQMCD = $EQMCD
     AND MSTEQM.FACTORYCD = '07' -- 2공장
     AND MSTEQM.USEYN = 'Y'

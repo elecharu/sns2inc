@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.PRD2001_S01(
 --         2026-11-06 생산일보 불량현황을 중분류(QM220)·불량명별로 변경 (불량상세 제외)
 --         2026-12-07 신정수 LIST_PRDWORK 작업 1건 = 1줄 → 작업지시(PRDINS) 1건 = 1줄 (실적등록마다 PRDWORK 가 생겨서)
 --                    LIST_DETAIL 은 선택 작업의 작업지시에 속한 작업 전체, 생산실적에 PRDRSTKEY·RSTTIME 추가. 파라미터 변경 없음
+--         2026-12-07 신정수 LIST_PRDWORK ISSUE = 비가동 비고 / 불량 비고 / 설비일상점검 비고 (작업조 시간에 등록한 라인 설비 점검). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),        -- 작업일자 시작
   IN $EDATE VARCHAR(10),        -- 작업일자 종료
@@ -28,6 +29,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$EQMCD VARCHAR(100);
   DECLARE _$ITEMID VARCHAR(100);
   DECLARE _$PRDINSKEY VARCHAR(100);   -- 2026-12-07 LIST_DETAIL: 선택한 작업의 작업지시
+  DECLARE _$DAYSTART VARCHAR(5);      -- 2026-12-07 LIST_PRDWORK ISSUE: 주간 시작 (PP161100N.REF01)
+  DECLARE _$NIGHTSTART VARCHAR(5);    -- 야간 시작 (PP161102N.REF01)
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -41,6 +44,11 @@ WHEN 'LIST_PRDWORK' THEN  -- 작업 목록
   -- 2026-12-07 작업지시(PRDINS) 1건 = 1줄. 실적등록마다 작업이력(PRDWORK)이 1건씩 생겨서 작업지시 기준으로 묶음
   --   작업시간 = 첫 작업 시작 ~ 마지막 작업 종료, 수량·비가동 = 작업지시의 작업 전체 합계
   --   PRDWORKKEY = 작업지시의 첫 작업키 (LIST_DETAIL·PRINT_DAILY 호출용. LIST_DETAIL 은 이 키로 작업지시를 찾아 전체를 보여줌)
+  -- 2026-12-07 ISSUE = 비가동 비고 / 불량 비고 / 설비일상점검 비고 (비고가 있는 것만, ' / ' 로 이음)
+  --   일상점검: 라인 설비(MSTEQM_MATCH)의 일상점검(CHKTP 01) 중 이 작업조 시간(작업일 + 주야, PP161 REF01)에 등록한 항목 비고
+  SET _$DAYSTART   = IFNULL((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161100N' LIMIT 1), '06:00');
+  SET _$NIGHTSTART = IFNULL((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N' LIMIT 1), '16:00');
+
   SELECT
       WORK.WORKDATE
     , CASE PRDINS.DNTP
@@ -62,6 +70,10 @@ WHEN 'LIST_PRDWORK' THEN  -- 작업 목록
     , IFNULL(WORK_RST.GOODQTY, 0) AS GOODQTY
     , IFNULL(WORK_RST.BADQTY, 0) AS BADQTY
     , IFNULL(WORK_NON.NONMIN, 0) AS NONMIN
+    , CONCAT_WS(' / '
+              , CONCAT('[비가동] ', RMK_NON.RMK)
+              , CONCAT('[불량] ', RMK_BAD.RMK)
+              , CONCAT('[일상점검] ', RMK_CHK.RMK)) AS ISSUE   -- 2026-12-07 비고가 없는 종류는 빠짐 (CONCAT 에 NULL → NULL → CONCAT_WS 가 건너뜀)
     , WORK.WORKCNT          -- 작업(실적등록) 건수
     , PRDINS.WORKSTT        -- 작업지시 상태 (ING 진행 / END 작업완료)
     , PRDINS.PRDINSKEY
@@ -137,6 +149,71 @@ WHEN 'LIST_PRDWORK' THEN  -- 작업 목록
               GROUP BY PRDWORK.PRDINSKEY
             ) AS WORK_NON
     ON WORK_NON.PRDINSKEY = WORK.PRDINSKEY
+  LEFT JOIN (
+              -- 2026-12-07 비가동 비고 (비가동명: 비고, 시작시간 순)
+              SELECT
+                  PRDWORK.PRDINSKEY
+                , GROUP_CONCAT(CONCAT(IFNULL(MSTNON.NONNM, PRDRSTNON.NONCD), ': ', TRIM(PRDRSTNON.REMARK))
+                               ORDER BY PRDRSTNON.NONSTIME SEPARATOR ', ') AS RMK
+              FROM PRDRSTNON
+              INNER JOIN PRDWORK
+                ON PRDWORK.PRDWORKKEY = PRDRSTNON.PRDWORKKEY
+              LEFT JOIN MSTNON
+                ON MSTNON.LINECD = PRDRSTNON.LINECD
+               AND MSTNON.NONCD = PRDRSTNON.NONCD
+              WHERE PRDRSTNON.PRDWORKKEY <> ''
+                AND TRIM(PRDRSTNON.REMARK) <> ''
+                AND PRDWORK.WORKDATE BETWEEN $SDATE AND $EDATE
+              GROUP BY PRDWORK.PRDINSKEY
+            ) AS RMK_NON
+    ON RMK_NON.PRDINSKEY = WORK.PRDINSKEY
+  LEFT JOIN (
+              -- 2026-12-07 불량 비고 (불량명: 비고, 등록 순)
+              SELECT
+                  PRDWORK.PRDINSKEY
+                , GROUP_CONCAT(CONCAT(IFNULL(MSTBAD.BADNM, PRDRSTBAD.BADCD), ': ', TRIM(PRDRSTBAD.REMARK))
+                               ORDER BY PRDRSTBAD.RTIME, PRDRSTBAD.BADCD SEPARATOR ', ') AS RMK
+              FROM PRDRSTBAD
+              INNER JOIN PRDRST
+                ON PRDRST.PRDRSTKEY = PRDRSTBAD.PRDRSTKEY
+              INNER JOIN PRDWORK
+                ON PRDWORK.PRDWORKKEY = PRDRST.PRDWORKKEY
+              LEFT JOIN MSTBAD
+                ON MSTBAD.BADCD = PRDRSTBAD.BADCD
+              WHERE TRIM(PRDRSTBAD.REMARK) <> ''
+                AND PRDWORK.WORKDATE BETWEEN $SDATE AND $EDATE
+              GROUP BY PRDWORK.PRDINSKEY
+            ) AS RMK_BAD
+    ON RMK_BAD.PRDINSKEY = WORK.PRDINSKEY
+  LEFT JOIN (
+              -- 2026-12-07 설비일상점검 비고 (점검항목명: 비고, 점검시간 순)
+              --   라인 설비(MSTEQM_MATCH) 의 일상점검(CHKTP 01) 중 등록시간(CHKTIME)이 작업조 시간 안인 것
+              --   주간 = 작업일 주간시작 ~ 작업일 야간시작, 야간 = 작업일 야간시작 ~ 다음날 주간시작
+              --   출하검사공정(I2M1400_N)은 전공정 라인을 같이 써서 빼고 (TML2010_R01 작업완료 점검 확인과 같음)
+              SELECT
+                  PRDINS.PRDINSKEY
+                , GROUP_CONCAT(CONCAT(CHKRSTEQMKND.CHKKNDNM, ': ', TRIM(CHKRSTEQMKND.REMARK))
+                               ORDER BY CHKRSTEQM.CHKTIME, CHKRSTEQMKND.SORTNO SEPARATOR ', ') AS RMK
+              FROM PRDINS
+              INNER JOIN MSTEQM_MATCH
+                ON MSTEQM_MATCH.EQMCD = PRDINS.EQMCD
+              INNER JOIN CHKRSTEQM
+                ON CHKRSTEQM.EQMCD = MSTEQM_MATCH.FANO
+               AND CHKRSTEQM.CHKTP = '01'
+               AND CHKRSTEQM.CHKTIME >= IF(PRDINS.DNTP = 'NIGHT'
+                                         , CONCAT(PRDINS.INSDATE, ' ', _$NIGHTSTART, ':00')
+                                         , CONCAT(PRDINS.INSDATE, ' ', _$DAYSTART, ':00'))
+               AND CHKRSTEQM.CHKTIME <  IF(PRDINS.DNTP = 'NIGHT'
+                                         , CONCAT(DATE_FORMAT(DATE_ADD(PRDINS.INSDATE, INTERVAL 1 DAY), '%Y-%m-%d'), ' ', _$DAYSTART, ':00')
+                                         , CONCAT(PRDINS.INSDATE, ' ', _$NIGHTSTART, ':00'))
+              INNER JOIN CHKRSTEQMKND
+                ON CHKRSTEQMKND.CHKRSTKEY = CHKRSTEQM.CHKRSTKEY
+               AND TRIM(CHKRSTEQMKND.REMARK) <> ''
+              WHERE PRDINS.INSDATE BETWEEN $SDATE AND $EDATE
+                AND PRDINS.PRCCD <> 'I2M1400_N'
+              GROUP BY PRDINS.PRDINSKEY
+            ) AS RMK_CHK
+    ON RMK_CHK.PRDINSKEY = WORK.PRDINSKEY
   ORDER BY WORK.WORKDATE, WORK.WORKSTIME, PRDINS.PRDINSKEY
   ;
 

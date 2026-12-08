@@ -10,7 +10,7 @@
     <style>
         #pop_IMG_LIST { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 10px 0 10px; }
         #pop_IMG_LIST .item { position: relative; }
-        #pop_IMG_LIST img { width: 200px; height: 150px; object-fit: cover; border: 1px solid #ccc; cursor: pointer; }
+        #pop_IMG_LIST img { max-width: 860px; max-height: 420px; object-fit: contain; border: 1px solid #ccc; cursor: pointer; }   /* 2026-12-07 1장이라 크게 */
         #pop_IMG_LIST .del { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; line-height: 20px; text-align: center; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; }
         #pop_IMG_LIST .empty { color: #999; }
     </style>
@@ -42,6 +42,8 @@
                             <Its:label runat="server" Text="■ 개정 이력 (REV)" Bold="true" MarginLeft="10"/>
                             <Its:button runat="server" Label="개정내용 저장" ID="btn_EQM_REV_SAVE" MarginLeft="40" BackColor="CustomButton2" />
                             <Its:button runat="server" Label="승인" ID="btn_EQM_APPROVE" MarginLeft="10" BackColor="CustomButton" />
+                            <%-- 2026-12-07 위치사진: 점검항목별 → 리비전당 1장 (고른 REV, 위치사진 열 더블클릭해도 열림) --%>
+                            <Its:button runat="server" Label="위치사진" ID="btn_EQM_IMG" MarginLeft="10" BackColor="CustomButton2" />
                             <%-- 2026-11-26 명칭 '계획서 출력' → '점검표 출력' (리포트 PRD6001_R02 설비 일상점검표, 고른 REV) --%>
                             <Its:button runat="server" Label="점검표 출력" ID="btn_EQM_PLAN_RPT" MarginRight="10" Float="right" BackColor="CustomButton2" />
                         </Its:div>
@@ -62,8 +64,7 @@
                             <Its:button runat="server" Label="추가" ID="bdiv3_btn_ADD" MarginLeft="10" BackColor="CustomButton2" />
                             <Its:button runat="server" Label="저장" ID="bdiv3_btn_SAVE" MarginLeft="10" BackColor="CustomButton" />
                             <Its:button runat="server" Label="삭제" ID="bdiv3_btn_DEL" MarginLeft="10" BackColor="CustomButton3" />
-                            <%-- 2026-11-26 고른 점검항목의 위치사진 (사진 열 더블클릭해도 열림) --%>
-                            <Its:button runat="server" Label="위치사진" ID="bdiv3_btn_IMG" MarginLeft="10" BackColor="CustomButton2" />
+                            <%-- 2026-12-07 점검항목별 [위치사진] 버튼 삭제 → 개정 이력(REV) 줄의 [위치사진] --%>
                         </Its:div>
 
                         <Its:split runat="server" Type="Horizon" Resizeable="false" />
@@ -127,11 +128,11 @@
     <%-- 2026-11-26 설비그룹 일상점검 복사 팝업 삭제 (설비그룹 탭 삭제) --%>
 
     <%-- 2026-11-26 점검항목 위치사진: 선택하면 바로 업로드·등록, 사진 클릭하면 크게 보기, ✕ 는 삭제 --%>
+    <%-- 2026-12-07 리비전당 1장: 점검항목 칸 삭제, 새로 올리면 기존 사진을 바꿈 --%>
     <Its:pop runat="server" ID="pop_IMG" Title="점검항목 위치사진" Width="900" Height="560">
         <Its:div runat="server" Type="SplitSingle" ID="pdiv_IMG">
-            <Its:text runat="server" Label="점검항목" ID="pop_IMG_txt_CHKKNDNM" InputWidth="400" ReadOnly="true" MarginLeft="10" MarginTop="6" />
-            <Its:text runat="server" Label="REV" ID="pop_IMG_txt_REVNM" InputWidth="80" ReadOnly="true" MarginTop="6" />
-            <Its:text runat="server" Label="점검코드" ID="pop_IMG_txt_CHKKNDCD" Hidden="true" />
+            <Its:text runat="server" Label="REV" ID="pop_IMG_txt_REVNM" InputWidth="80" ReadOnly="true" MarginLeft="10" MarginTop="6" />
+            <Its:label runat="server" ID="pop_IMG_lbl_GUIDE" Text="리비전당 1장 · 새로 올리면 기존 사진이 바뀝니다" MarginLeft="10" MarginTop="6" />
             <Its:newline runat="server" />
             <Its:fileManager runat="server" StyleType="simple" FileType="image" ID="pop_IMG_file" MarginLeft="10" />
             <div id="pop_IMG_LIST"></div>

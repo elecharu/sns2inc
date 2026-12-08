@@ -133,9 +133,12 @@ LIST_EQMCD_BUTTON = function () {
     for (var i = 0; i < maria.store.Length(); i++) {
         var EQMCD = maria.store.data[i].EQMCD;
         var EQMNM = maria.store.data[i].EQMNM;
+        // 2026-12-07 설비코드(FANO) 대신 라인명 / 설비중분류명 / 설비명
+        var SUBTXT = [maria.store.data[i].LINENM, maria.store.data[i].EQMGROUP2NM]
+            .filter(function (s) { return $.trim(String(s || '')) != ''; }).join(' / ');
 
         $('#EQM_LIST').append('<button class="eqm-btn" data-EQMCD="' + EQMCD + '">'
-            + '<span class="eqm-cd">' + EQMCD + '</span>'
+            + '<span class="eqm-cd">' + SUBTXT + '</span>'
             + '<span class="eqm-nm">' + EQMNM + '</span>'
             + '</button>');
     }
@@ -253,9 +256,28 @@ ItsButton.Event('btn_REG').onClick = function () {
         var item = maria.store.data[i];
         if (item.CHKVALTP != '01' && $.trim(String(item.CHKVALUE || '')) == '') item.CHKVALUE = 'OK';
     }
+    // 2026-12-07 [1] 점검라인·생산품목·위치사진
+    var HEAD = maria.storeExtend1.Length() > 0 ? maria.storeExtend1.data[0] : {};
+    ItsText.SetValue('pop1_txt_LINENM', HEAD.LINENM || '');
+    ItsText.SetValue('pop1_txt_ITEMCD', HEAD.ITEMCD || '');
+    ItsText.SetValue('pop1_txt_ITEMNM', HEAD.ITEMNM || '');
+    ItsText.SetValue('pop1_txt_ITEMSPEC', HEAD.ITEMSPEC || '');
+    POP1_IMGURL = HEAD.IMGURL || '';
+
     ItsGrid.SetStore('grid3', maria.store);
     JUDGE_ALL('grid3');
     ItsPop.Open('pop1');
+};
+
+// 2026-12-07 위치사진 보기
+var POP1_IMGURL = '';
+ItsButton.Event('pop1_btn_IMG').onClick = function () {
+    if (POP1_IMGURL == '') {
+        ItsMsg.Alert('등록된 위치사진이 없습니다.\n설비 일상점검 계획등록(PRD6001_R02)에서 등록하세요.');
+        return;
+    }
+    $('#pop_IMGVIEW_BOX').html('<img src="' + POP1_IMGURL + '" />');
+    ItsPop.Open('pop_IMGVIEW');
 };
 
 // 점검값 입력: 점검값구분이 숫자(01)면 숫자키패드, 아니면 OK/NG

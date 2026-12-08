@@ -453,6 +453,16 @@ namespace TML2010
             if (row >= 0) KeyPadOpen("CHK", row, "CHKVALUE");
         }
 
+        //일상점검 팝업 점검라인·생산품목 (메인에서 고른 생산라인·생산품, 2026-12-07)
+        string chkLineNm = "";
+        private void SetChkHead()
+        {
+            MODEL_A6.SetValue("LINENM", chkLineNm);
+            MODEL_A6.SetValue("ITEMCD", MODEL_S1.GetText("ITEMCD"));
+            MODEL_A6.SetValue("ITEMNM", MODEL_S1.GetText("ITEMNM"));
+            MODEL_A6.SetValue("ITEMSPEC", MODEL_S1.GetText("ITEMSPEC"));
+        }
+
         //OK/NG 항목 새 점검은 OK 를 미리 넣음 (값이 비어 있는 것만, 2026-11-26)
         private void ChkDefaultOk()
         {
@@ -1547,10 +1557,17 @@ namespace TML2010
 
                 FANO_LIST.Clear();
                 FANO_LIST.ButtonWidth = "230";
-                FANO_LIST.ButtonHeight = "70";
+                FANO_LIST.ButtonHeight = "90";   // 2026-12-07 세 줄 (70 → 90)
+                chkLineNm = ItsData.GetText(ds.Tables[0], 0, "LINENM");   // 2026-12-07 일상점검 팝업 점검라인
                 for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
                 {
-                    FANO_LIST.AddButton(ItsData.GetText(ds.Tables[0], i, "FANO") + "\n" + ItsData.GetText(ds.Tables[0], i, "EQMNM"), ItsData.GetText(ds.Tables[0], i, "FANO"));
+                    // 2026-12-07 설비코드(FANO) 대신 라인명 / 설비중분류명 / 설비명 (값은 그대로 FANO)
+                    List<string> btnText = new List<string>();
+                    foreach (string col in new string[] { "LINENM", "EQMGROUP2NM", "EQMNM" })
+                    {
+                        if (ItsData.GetText(ds.Tables[0], i, col).Trim() != "") btnText.Add(ItsData.GetText(ds.Tables[0], i, col).Trim());
+                    }
+                    FANO_LIST.AddButton(string.Join("\n", btnText), ItsData.GetText(ds.Tables[0], i, "FANO"));
                 }
 
                 PANEL_A5.Show();
@@ -1753,7 +1770,34 @@ namespace TML2010
                 ChkDefaultOk();    // 새 점검: OK/NG 항목은 OK 미리 입력
                 JudgeAll(MODEL_G9);
                 MODEL_A6.SetValue("REVTEXT", ds.Tables[0].Columns.Contains("REVTEXT") ? ItsData.GetText(ds.Tables[0], 0, "REVTEXT") : "");   // 2026-11-26 계획 리비전번호
+                SetChkHead();
                 PANEL_A6.Show();
+            }
+            else if (commandName == "CHK_IMG")
+            {   // 2026-12-07 일상점검 위치사진 보기: 설비 최신 승인 REV 의 사진 (PRD6001_R02 에서 리비전당 1장 등록)
+                if (FANO_LIST.Value == "")
+                {
+                    ShowMessageBox("", "설비를 선택하세요.");
+                    return;
+                }
+
+                ItsMaria.Set("TAL0001_R05", "LIST_EQMIMG");
+                ItsMaria.AddOne("EQMCD", FANO_LIST.Value);
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0 || ItsData.GetText(ds.Tables[0], 0, "FILEURL") == "")
+                {
+                    ShowMessageBox("", "등록된 위치사진이 없습니다.\n설비 일상점검 계획등록(PRD6001_R02)에서 등록하세요.");
+                    return;
+                }
+
+                IMG_CHK.Source = ItsData.GetText(ds.Tables[0], 0, "FILEURL");
+                PANEL_A14.Show();
             }
             else if (commandName == "POP_CHKEDIT")
             {   // 점검 수정 팝업: 선택한 실적
@@ -1784,6 +1828,7 @@ namespace TML2010
                 NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
                 MODEL_G9.SetData(ds.Tables[0]);
                 JudgeAll(MODEL_G9);
+                SetChkHead();
                 PANEL_A6.Show();
             }
             else if (commandName == "INPUT_CHKVAL")

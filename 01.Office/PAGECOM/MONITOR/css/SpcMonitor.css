@@ -146,13 +146,19 @@ body.is-line .line-head { cursor: default; font-size: 17px; }
 .item { padding: 6px 4px 8px; border-bottom: 1px solid var(--grid); }
 .item:last-child { border-bottom: 0; }
 .line-one .item { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
-.item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 2px; }
-body.is-line .item-head { font-size: 15px; }
+/* 2026-12-07 머리줄 글씨 키움, 두 줄: 첫 줄 공정·항목명·특성항목·CP·CPK / 둘째 줄 검사기준 글자 (카드 폭이 좁아 글자가 잘리던 것) */
+.item-head { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; font-size: 15px; margin-bottom: 2px; }
+body.is-line .item-head { font-size: 17px; }
+.item-head b { font-size: 17px; white-space: nowrap; }
+body.is-line .item-head b { font-size: 19px; }
+.item-head .prc, .item-head .feat { white-space: nowrap; }
 .item-head .prc { color: var(--muted); }
-.item-head .feat { background: var(--spec); color: #fff; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 3px; }
+.item-head .feat { background: var(--spec); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
 /* 2026-12-03 판정기준 글자(검사기준관리 입력값) 크게 */
 .item-head .spec { color: var(--text); font-size: 17px; font-weight: 700; }
 body.is-line .item-head .spec { font-size: 19px; }
+/* 2026-12-07 검사기준 글자는 둘째 줄에 통째로 (잘리지 않게), CP·CPK 는 첫 줄 오른쪽 끝 */
+.item-head .spec { order: 10; flex-basis: 100%; min-width: 0; }
 /* 2026-12-03 공정능력 CP·CPK 배지 (머리줄 오른쪽 끝, 첫 배지를 오른쪽으로 밀기) */
 .item-head .cap { font-size: 12px; border: 1px solid; border-radius: 4px; padding: 0 7px; white-space: nowrap; }
 .item-head .spec + .cap { margin-left: auto; }
