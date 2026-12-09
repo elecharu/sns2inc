@@ -28,6 +28,7 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --         2026-11-27 김영철 LIST_NOTICE 받는 사람을 공통코드 지정 1명에서 작업장 호출사원(MSTEQM_CALLEMP)의 MSTEMP 이메일로 변경 (두레이에서 이메일로 ID 를 조회해 전송).
 --         2026-11-27 김영철 두레이 API 토큰을 공통코드 DOORAY / APIKEY 의 REF01 에서 읽도록 변경 (LIST_NOTICE 두 번째 결과). 받는 사람 지정용 CALL_NOTICE 행은 더 이상 쓰지 않음
 --         2026-12-01 한성수 호출사원 작업장 구분 삭제(등록 사원 전체), 호출 라인 단위로 변경(설비 선택 삭제)·라인 호출 수리는 설비 없이 시작·수리종료에서 수리한 설비 필수 기록, 이력 '(설비 모름)' 문구 삭제, 수리종료 시 시간이 겹치는 같은 설비 수리 기록 차단(설비 행 잠금)
+--         2026-12-09 김영철 LIST_NOTICE 두 번째 결과에 호출자 이름(CALLEMPNM, $EMPCD_CALL) 추가 (두레이 알림 문구에 작업장·공정·라인·사유·시각·호출자를 줄별로 표시) (사용자 지시)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -724,6 +725,7 @@ WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저). [0] 받는 사람
    ORDER BY P.EMPNM, P.EMPCD;
 
   SELECT T.REF01 AS TOKEN
+       , IFNULL((SELECT P.EMPNM FROM MSTEMP AS P WHERE P.EMPCD = $EMPCD_CALL LIMIT 1), '') AS CALLEMPNM   -- 호출자 이름 (알림 문구용)
     FROM COMTYPE AS T
    WHERE T.GPCD = 'DOORAY'
      AND T.TPCD = 'APIKEY'

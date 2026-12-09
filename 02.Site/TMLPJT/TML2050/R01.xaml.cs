@@ -1437,16 +1437,21 @@ namespace TML2050
             {
                 ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
                 ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
-                DataSet dsNotice = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01)
+                ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP);   //호출자(단말기 작업자) 이름을 알림에 넣기 위해 보냄
+                DataSet dsNotice = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01) + 호출자 이름
                 if (ItsMaria.IsError || dsNotice.Tables.Count < 2) return;
                 DataTable dt = dsNotice.Tables[0];
                 if (dt.Rows.Count == 0 || dsNotice.Tables[1].Rows.Count == 0) return;
 
                 string token = ItsData.GetText(dsNotice.Tables[1], 0, "TOKEN");
-                string text = "[생산기술팀 호출] " + GetLineNm(MODEL_S1.GetText("LINECD"))
-                            + " - " + GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value)
-                            + " - " + GetReasonText()
-                            + " - " + DateTime.Now.ToString("HH:mm");
+                //2026-12-09 알림 양식: 호출 화면(③ 호출 대상)의 작업장·공정·라인·이유와 같은 항목을 줄마다 나눠서 보냄
+                string callEmpNm = dsNotice.Tables[1].Columns.Contains("CALLEMPNM") ? ItsData.GetText(dsNotice.Tables[1], 0, "CALLEMPNM") : "";
+                string text = "[생산기술팀 호출]"
+                            + "\n작업장 : " + GetLineNm(MODEL_S1.GetText("LINECD"))
+                            + "\n공정·라인 : " + GetDicText(eqmtpNmDic, EQMTP_LIST.Value) + " / " + GetDicText(eqmgroup1NmDic, EQMGROUP1_LIST.Value)
+                            + "\n호출사유 : " + GetReasonText()
+                            + "\n호출시각 : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+                            + (callEmpNm == "" ? "" : "\n호출자 : " + callEmpNm);
 
                 for (int i = 0; i < dt.Rows.Count; i++)   //한 명이 실패해도 나머지는 계속 보냄
                 {

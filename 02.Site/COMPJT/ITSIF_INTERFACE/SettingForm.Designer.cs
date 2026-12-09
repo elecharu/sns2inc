@@ -48,6 +48,13 @@
             this.lblErpPass = new System.Windows.Forms.Label();
             this.txtErpPass = new System.Windows.Forms.TextBox();
             this.chkAutoRun = new System.Windows.Forms.CheckBox();
+            this.chkNotice = new System.Windows.Forms.CheckBox();
+            this.lblNoticeDay = new System.Windows.Forms.Label();
+            this.nudNoticeDay = new System.Windows.Forms.NumericUpDown();
+            this.lblNoticeDayUnit = new System.Windows.Forms.Label();
+            this.lblNoticeTime = new System.Windows.Forms.Label();
+            this.dtpNoticeTime = new System.Windows.Forms.DateTimePicker();
+            ((System.ComponentModel.ISupportInitialize)(this.nudNoticeDay)).BeginInit();
             this.btnDbCheck = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
@@ -332,6 +339,66 @@
             this.chkAutoRun.Text = "프로그램 시작 시 바로 수집 실행";
             this.chkAutoRun.UseVisualStyleBackColor = true;
             //
+            // chkNotice
+            //
+            this.chkNotice.AutoSize = true;
+            this.chkNotice.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.chkNotice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.chkNotice.Location = new System.Drawing.Point(26, 626);
+            this.chkNotice.Name = "chkNotice";
+            this.chkNotice.Size = new System.Drawing.Size(250, 19);
+            this.chkNotice.TabIndex = 22;
+            this.chkNotice.Text = "설비 정기점검 미실시 알림 보내기 (두레이)";
+            this.chkNotice.UseVisualStyleBackColor = true;
+            this.chkNotice.CheckedChanged += new System.EventHandler(this.chkNotice_CheckedChanged);
+            //
+            // lblNoticeDay
+            //
+            this.lblNoticeDay.Location = new System.Drawing.Point(44, 656);
+            this.lblNoticeDay.Name = "lblNoticeDay";
+            this.lblNoticeDay.Size = new System.Drawing.Size(90, 25);
+            this.lblNoticeDay.TabIndex = 0;
+            this.lblNoticeDay.Text = "발송일 (매월)";
+            this.lblNoticeDay.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // nudNoticeDay
+            //
+            this.nudNoticeDay.Location = new System.Drawing.Point(140, 657);
+            this.nudNoticeDay.Maximum = new decimal(new int[] { 28, 0, 0, 0 });
+            this.nudNoticeDay.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.nudNoticeDay.Name = "nudNoticeDay";
+            this.nudNoticeDay.Size = new System.Drawing.Size(56, 23);
+            this.nudNoticeDay.TabIndex = 23;
+            this.nudNoticeDay.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            //
+            // lblNoticeDayUnit
+            //
+            this.lblNoticeDayUnit.Location = new System.Drawing.Point(200, 656);
+            this.lblNoticeDayUnit.Name = "lblNoticeDayUnit";
+            this.lblNoticeDayUnit.Size = new System.Drawing.Size(24, 25);
+            this.lblNoticeDayUnit.TabIndex = 0;
+            this.lblNoticeDayUnit.Text = "일";
+            this.lblNoticeDayUnit.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // lblNoticeTime
+            //
+            this.lblNoticeTime.Location = new System.Drawing.Point(244, 656);
+            this.lblNoticeTime.Name = "lblNoticeTime";
+            this.lblNoticeTime.Size = new System.Drawing.Size(44, 25);
+            this.lblNoticeTime.TabIndex = 0;
+            this.lblNoticeTime.Text = "시각";
+            this.lblNoticeTime.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // dtpNoticeTime
+            //
+            this.dtpNoticeTime.CustomFormat = "HH:mm";
+            this.dtpNoticeTime.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpNoticeTime.Location = new System.Drawing.Point(290, 657);
+            this.dtpNoticeTime.Name = "dtpNoticeTime";
+            this.dtpNoticeTime.ShowUpDown = true;
+            this.dtpNoticeTime.Size = new System.Drawing.Size(80, 23);
+            this.dtpNoticeTime.TabIndex = 24;
+            //
             // btnDbCheck
             //
             this.btnDbCheck.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -339,7 +406,7 @@
             this.btnDbCheck.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnDbCheck.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDbCheck.Font = new System.Drawing.Font("맑은 고딕", 9.75F);
-            this.btnDbCheck.Location = new System.Drawing.Point(24, 638);
+            this.btnDbCheck.Location = new System.Drawing.Point(24, 698);
             this.btnDbCheck.Name = "btnDbCheck";
             this.btnDbCheck.Size = new System.Drawing.Size(104, 36);
             this.btnDbCheck.TabIndex = 21;
@@ -356,7 +423,7 @@
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("맑은 고딕", 9.75F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(262, 638);
+            this.btnSave.Location = new System.Drawing.Point(262, 698);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(104, 36);
             this.btnSave.TabIndex = 19;
@@ -372,7 +439,7 @@
             this.btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("맑은 고딕", 9.75F);
-            this.btnCancel.Location = new System.Drawing.Point(372, 638);
+            this.btnCancel.Location = new System.Drawing.Point(372, 698);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(104, 36);
             this.btnCancel.TabIndex = 20;
@@ -386,7 +453,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(500, 694);
+            this.ClientSize = new System.Drawing.Size(500, 754);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.lblDesc);
             this.Controls.Add(this.lblMariaTitle);
@@ -418,6 +485,12 @@
             this.Controls.Add(this.lblErpPass);
             this.Controls.Add(this.txtErpPass);
             this.Controls.Add(this.chkAutoRun);
+            this.Controls.Add(this.chkNotice);
+            this.Controls.Add(this.lblNoticeDay);
+            this.Controls.Add(this.nudNoticeDay);
+            this.Controls.Add(this.lblNoticeDayUnit);
+            this.Controls.Add(this.lblNoticeTime);
+            this.Controls.Add(this.dtpNoticeTime);
             this.Controls.Add(this.btnDbCheck);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.btnCancel);
@@ -430,6 +503,7 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "설정";
             this.Load += new System.EventHandler(this.SettingForm_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.nudNoticeDay)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -468,6 +542,12 @@
         private System.Windows.Forms.Label lblErpPass;
         private System.Windows.Forms.TextBox txtErpPass;
         private System.Windows.Forms.CheckBox chkAutoRun;
+        private System.Windows.Forms.CheckBox chkNotice;
+        private System.Windows.Forms.Label lblNoticeDay;
+        private System.Windows.Forms.NumericUpDown nudNoticeDay;
+        private System.Windows.Forms.Label lblNoticeDayUnit;
+        private System.Windows.Forms.Label lblNoticeTime;
+        private System.Windows.Forms.DateTimePicker dtpNoticeTime;
         private System.Windows.Forms.Button btnDbCheck;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnCancel;

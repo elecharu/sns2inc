@@ -6,7 +6,7 @@ PROCEDURE `MES_SNS2`.`MTR0001_R04`(
 -- Modify:  2026-10-14          한성수  발주헤더·상세 분리 조회, 사원명 조인(DOUBLE 에러 방지) 및 발주서 출력 리포트(CALL_RPT) 조회 추가
 --          2026-10-15          한성수  발주서 출력(CALL_RPT) 부서명·직위코드 보완, 사원 조인 타입 불일치(DOUBLE 에러) 방지
 --          2026-12-02          한성수  화면 법인·공장 조회조건 삭제로 발주헤더 목록 INC 2공장(07) 고정, 생기팀(발주부서 44F30) 발주 대상·총금액(구매금액 합) 추가, 품목유형(DM100700) 제한 삭제
---          2026-12-09          한성수  발주헤더 목록 입고상태(미납·분납·완납, 설비부품 입고이력 기준) 추가, 미사용 파라미터($COMPANYCD·$FACTORYCD) 삭제, 발주상세 입고수량(MES 입고이력 합) 추가, 입고상태 잔량 판정에서 취소·강제완결 품목 제외, 입고수량 합 불필요 조건(발주번호 공백 제외)·탭 공백 정리
+--          2026-12-09          한성수  발주헤더 목록 입고상태(미납·분납·완납, 설비부품 입고이력 기준) 추가, 미사용 파라미터($COMPANYCD·$FACTORYCD) 삭제, 발주상세 입고수량(MES 입고이력 합) 추가, 입고상태 잔량 판정에서 취소·강제완결 품목 제외, 입고수량 합 불필요 조건(발주번호 공백 제외)·탭 공백 정리, 발주상세 입고 부족 행 배경색(BACKGROUND) 추가
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -89,7 +89,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            MTRODRD.MTRODRPRICE,
            MTRODRD.MTRODRAMT,
            MTRODRD.MTRODRFPRICE,
-           MTRODRD.MTRODRFAMT
+           MTRODRD.MTRODRFAMT,
+           CASE
+             WHEN COALESCE(MTRODRD.MTRODRSTT, '') NOT IN ('MM110700', 'MM110900')  -- 강제완결·취소 품목 제외 (입고상태 판정과 동일)
+              AND COALESCE(MTRODRD.ODRQTY, 0) > COALESCE(INSUM.INQTY, 0) THEN '#FFC7CE'  -- 입고 부족 행 빨강 (선택 행 연분홍과 구분)
+             ELSE ''
+           END AS BACKGROUND
     FROM MTRODRD
     INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRODRD.ITEMID
     LEFT JOIN (

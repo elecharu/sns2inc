@@ -113,7 +113,7 @@ namespace ITSIF_INTERFACE
                     AddLog("ERR", "IF_ERR_LOG", ex.Message);
                 }
 
-                // 설비 정기점검 미실시 알림 (매월 1일 08:30 이후 전월 분) - IF 실행 여부와 관계없이 확인한다
+                // 설비 정기점검 미실시 알림 (설정한 발송일·시각 이후 전월 분) - IF 실행 여부와 관계없이 확인한다
                 try
                 {
                     CheckEqmChkNotice();
@@ -128,15 +128,13 @@ namespace ITSIF_INTERFACE
             }
         }
 
-        // 정기점검 미실시 알림 확인 주기(초)와 발송 시각
+        // 정기점검 미실시 알림 확인 주기(초)
         private const int NOTICE_CYCLE = 60;
-        private const int NOTICE_HOUR = 8;
-        private const int NOTICE_MINUTE = 30;
 
         private DateTime _lastNoticeCheck = DateTime.MinValue;
         private string _noticeDoneYm = "";   // 이번 실행 중 발송을 끝냈거나 보낼 것이 없다고 확인한 계획월
 
-        // 매월 1일 08:30 이후, 전월 계획 중 미실시 설비를 계획 점검자에게 두레이 메신저로 보낸다.
+        // 설정한 발송일·시각(기본 매월 1일 08:30) 이후, 전월 계획 중 미실시 설비를 계획 점검자에게 두레이 메신저로 보낸다.
         // 대상 조회와 '발송 완료' 기록은 IF_EQMCHK_NOTICE 프로시저가 한다 (같은 계획월은 한 번만).
         // 조회·토큰 오류는 다음 확인 때 다시 시도하고, 발송까지 갔으면 일부 실패가 있어도 완료로 기록한다.
         // (프로그램을 다시 켜도 완료 기록 때문에 같은 달에 두 번 보내지 않는다.)
@@ -146,8 +144,10 @@ namespace ITSIF_INTERFACE
             if ((now - _lastNoticeCheck).TotalSeconds < NOTICE_CYCLE) return;
             _lastNoticeCheck = now;
 
-            if (now.Day != 1) return;
-            if (now.Hour < NOTICE_HOUR || (now.Hour == NOTICE_HOUR && now.Minute < NOTICE_MINUTE)) return;
+            // 발송 여부·발송일·시각은 설정 화면(IfConfig.txt)에서 정한다
+            if (!IfConfig.NoticeOn) return;
+            if (now.Day != IfConfig.NoticeDay) return;
+            if (now.Hour < IfConfig.NoticeHour || (now.Hour == IfConfig.NoticeHour && now.Minute < IfConfig.NoticeMinute)) return;
 
             string planYm = now.AddMonths(-1).ToString("yyyy-MM");
             if (_noticeDoneYm == planYm) return;
@@ -221,8 +221,7 @@ namespace ITSIF_INTERFACE
                     sb.Append("\n미실시 설비 : " + rows.Length + "대");
                     foreach (DataRow r in rows)
                     {
-                        string line = r["LINENM"].ToString();
-                        sb.Append("\n- " + r["EQMNM"] + " (" + r["EQMCD"] + ")" + (line == "" ? "" : " / " + line));
+                        sb.Append("\n- " + r["EQMPATH"]);   // 작업장 / 설비구분 / 대분류 / 중분류 / 소분류 / 설비명
                     }
 
                     DoorayMessenger.SendDirect(token, memberId, sb.ToString());

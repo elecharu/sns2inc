@@ -18,8 +18,8 @@ ItsPage.Load = function () {
         column.create('총금액', 'TOTAMT', { width: 100, columnType: enumColumnTypes.number }),
     ]);
 
-    // 2026-10-14 [발주상세 목록] 우측 발주상세 그리드 생성 (MTR0001_R01 컬럼 구성 기반)
-    ItsGrid.Create('grid2', {}, [
+    // 2026-10-14 [발주상세 목록] 우측 발주상세 그리드 생성 (MTR0001_R01 컬럼 구성 기반, 2026-12-09 수량·금액 합계 행 추가)
+    ItsGrid.Create('grid2', { isSubTotalGrid: true }, [
         column.create('발주순번', 'MTRODRSEQ', { width: 50, align: 'center', hidden: true }),
         column.create('발주상태', 'MTRODRSTT', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'MM110' }),
         column.create('품목유형', 'ITEMCG', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM100' }),
@@ -27,13 +27,13 @@ ItsPage.Load = function () {
         column.create('품명', 'ITEMNM', { width: 250, align: 'center' }),
         column.create('규격', 'ITEMSPEC', { width: 200, align: 'center' }),
         column.create('납기일자', 'EXPDATE', { width: 100, align: 'center' }),
-        column.create('발주수량', 'ODRQTY', { width: 80, columnType: enumColumnTypes.number }),
+        column.create('발주수량', 'ODRQTY', { width: 80, columnType: enumColumnTypes.number, groupType: enumGrouping.sum }),
         // 2026-12-09 입고수량(MES 입고이력 합, 입고상태 판정 근거) 추가
-        column.create('입고수량', 'MESINQTY', { width: 80, columnType: enumColumnTypes.number }),
+        column.create('입고수량', 'MESINQTY', { width: 80, columnType: enumColumnTypes.number, groupType: enumGrouping.sum }),
         column.create('구매단가', 'MTRODRPRICE', { width: 80, columnType: enumColumnTypes.number }),
-        column.create('구매금액', 'MTRODRAMT', { width: 80, columnType: enumColumnTypes.number }),
+        column.create('구매금액', 'MTRODRAMT', { width: 80, columnType: enumColumnTypes.number, groupType: enumGrouping.sum }),
         column.create('발주단가', 'MTRODRFPRICE', { width: 80, columnType: enumColumnTypes.number }),
-        column.create('발주금액', 'MTRODRFAMT', { width: 80, columnType: enumColumnTypes.number })
+        column.create('발주금액', 'MTRODRFAMT', { width: 80, columnType: enumColumnTypes.number, groupType: enumGrouping.sum })
     ]);
 
     ItsDateRange.SetInitValueFrom('date_DATE', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));

@@ -60,6 +60,18 @@ namespace ITSIF_INTERFACE
             txtErpPass.Text = IfConfig.ErpPass;
 
             chkAutoRun.Checked = IfConfig.AutoRun;
+
+            chkNotice.Checked = IfConfig.NoticeOn;
+            nudNoticeDay.Value = IfConfig.NoticeDay;
+            dtpNoticeTime.Value = DateTime.Today.AddHours(IfConfig.NoticeHour).AddMinutes(IfConfig.NoticeMinute);
+            chkNotice_CheckedChanged(null, null);
+        }
+
+        // 알림을 끄면 발송일·시각은 못 바꾸게 한다
+        private void chkNotice_CheckedChanged(object sender, EventArgs e)
+        {
+            nudNoticeDay.Enabled = chkNotice.Checked;
+            dtpNoticeTime.Enabled = chkNotice.Checked;
         }
 
         // ERP DB 종류를 바꾸면 기본 포트와 DB명 안내를 맞춘다
@@ -165,6 +177,10 @@ namespace ITSIF_INTERFACE
                 IfConfig.ErpUser = txtErpUser.Text.Trim();
                 IfConfig.ErpPass = txtErpPass.Text;
                 IfConfig.AutoRun = chkAutoRun.Checked;
+                IfConfig.NoticeOn = chkNotice.Checked;
+                IfConfig.NoticeDay = (int)nudNoticeDay.Value;
+                IfConfig.NoticeHour = dtpNoticeTime.Value.Hour;
+                IfConfig.NoticeMinute = dtpNoticeTime.Value.Minute;
                 IfConfig.Save();
             }
 

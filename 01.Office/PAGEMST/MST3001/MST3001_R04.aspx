@@ -20,11 +20,12 @@
 <%-- BODY --%>
 <asp:Content ContentPlaceHolderID="CPH_BODY" Runat="Server">
     <%-- 2026-11-27 분류(사용위치) 기능: 외주처 소모품(MST3001_R05)과 같게 왼쪽 품목 / 오른쪽 사용위치 + 일괄 추가 팝업 --%>
-    <Its:div runat="server" Type="SplitLeft" LeftWidthPc="45">
+    <%-- 2026-12-09 위 품목 / 아래 사용위치 (좌우 → 위아래) --%>
+    <Its:div runat="server" Type="SplitTop" TopHeightPc="60">
         <Its:grid runat="server" ID="grid1" />
     </Its:div>
-    <Its:split runat="server" Type="Vertical" />
-    <Its:div runat="server" Type="SplitRight">
+    <Its:split runat="server" Type="Horizon" />
+    <Its:div runat="server" Type="SplitDown">
         <Its:grid runat="server" ID="grid2" />
     </Its:div>
 

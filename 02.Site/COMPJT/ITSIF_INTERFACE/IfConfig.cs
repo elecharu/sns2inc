@@ -35,6 +35,12 @@ namespace ITSIF_INTERFACE
         // 프로그램 시작 시 바로 수집 시작
         public static bool AutoRun = true;
 
+        // 설비 정기점검 미실시 알림 (두레이) - 사용 여부, 매월 발송일(1~28), 발송 시각
+        public static bool NoticeOn = true;
+        public static int NoticeDay = 1;
+        public static int NoticeHour = 8;
+        public static int NoticeMinute = 30;
+
         // 설정 파일이 둘 다 있으면 설정화면 없이 시작한다
         public static bool IsConfigured()
         {
@@ -63,6 +69,19 @@ namespace ITSIF_INTERFACE
                     case "erp_user": ErpUser = value; break;
                     case "erp_password": ErpPass = value; break;
                     case "autorun": AutoRun = value.ToUpper() == "Y"; break;
+                    case "notice_on": NoticeOn = value.ToUpper() == "Y"; break;
+                    case "notice_day":
+                        int day;
+                        if (int.TryParse(value, out day) && day >= 1 && day <= 28) NoticeDay = day;
+                        break;
+                    case "notice_time":
+                        DateTime time;
+                        if (DateTime.TryParseExact(value, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out time))
+                        {
+                            NoticeHour = time.Hour;
+                            NoticeMinute = time.Minute;
+                        }
+                        break;
                 }
             }
         }
@@ -78,6 +97,9 @@ namespace ITSIF_INTERFACE
             sb.AppendLine("--erp_user=" + ErpUser);
             sb.AppendLine("--erp_password=" + ErpPass);
             sb.AppendLine("--autorun=" + (AutoRun ? "Y" : "N"));
+            sb.AppendLine("--notice_on=" + (NoticeOn ? "Y" : "N"));
+            sb.AppendLine("--notice_day=" + NoticeDay);
+            sb.AppendLine("--notice_time=" + NoticeHour.ToString("00") + ":" + NoticeMinute.ToString("00"));
 
             File.WriteAllText(FILE, sb.ToString(), new UTF8Encoding(false));
         }
