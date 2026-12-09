@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.IO_ETC_OUT(
 -- Create: 2026-09-04: 김영철
 -- Modify: 2026-11-11: ERP 인터페이스(ETC_OUT) 송신 추가
 -- Modify: 2026-11-19: 출고구분을 ETCTP 로 받아 COMOUTLOT.ETCTP·COMOUT.ETCTP 에 저장, OUTTP 는 99 고정
+-- Modify: 2026-12-09 김영철 로트별 창고 리스트($WARECDLIST) 추가 - 같은 로트번호가 두 창고에 있으면 창고를 로트번호만으로 찾을 때 'Result consisted of more than one row' 오류. 리스트가 비면 재고(LOTQTY)가 있는 창고로 찾음
 -- ***************************************************************************** 
  IN $ITEMID         VARCHAR(50),
  IN $OUTDATE         VARCHAR(10),
@@ -13,7 +14,8 @@ PROCEDURE MES_SNS2.IO_ETC_OUT(
  IN $REMARK         VARCHAR(100),
 
  IN $LOTKEYLIST     MEDIUMTEXT,
- IN $OUTQTYLIST      MEDIUMTEXT
+ IN $OUTQTYLIST      MEDIUMTEXT,
+ IN $WARECDLIST      MEDIUMTEXT    -- 로트별 출고창고 (LOTKEYLIST 와 같은 순서, 빈값이면 재고 있는 창고)
  
 -- *****************************************************************************
 )
@@ -24,6 +26,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
  DECLARE _$OUTQTY    VARCHAR(100);
  DECLARE _$OUTKEY    VARCHAR(100);
  DECLARE _$WARECD    VARCHAR(20);
+ DECLARE _$WARECD_IN VARCHAR(20);
 
 -- ****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
@@ -82,9 +85,22 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     CALL COMSPLIT($LOTKEYLIST, _$LOTKEY);
     CALL COMSPLIT($OUTQTYLIST, _$OUTQTY);
 
-    SELECT WARECD INTO _$WARECD 
-      FROM COMLOT 
-      WHERE LOTKEY = _$LOTKEY;
+    SET _$WARECD_IN = '';
+    IF IFNULL($WARECDLIST, '') <> '' THEN
+      CALL COMSPLIT($WARECDLIST, _$WARECD_IN);
+    END IF;
+
+    IF IFNULL(_$WARECD_IN, '') <> '' THEN
+      SET _$WARECD = _$WARECD_IN;
+    ELSE
+      SELECT WARECD INTO _$WARECD
+        FROM COMLOT
+       WHERE LOTKEY = _$LOTKEY
+         AND ITEMID = $ITEMID
+         AND LOTQTY > 0
+       ORDER BY LOTQTY DESC
+       LIMIT 1;
+    END IF;
 
     SET _$OUTKEY = GETKEY('OUTKEY'); 
 

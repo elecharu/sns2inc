@@ -212,6 +212,13 @@
                                 <Image Source="image/settings_ic_settings_white.png" Width="5.5" Height="4.1" Margin="0 3 0 0"></Image>
                                 <Label   Content="환경설정" FontSize="5" Margin="7 2 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White"/>
                             </Canvas>
+                            <!-- 2026-12-09 메뉴얼: 지금 화면의 웹서버 Manual/<화면코드>.png 를 팝업으로 (ICON_MANUAL_MouseDown)
+                                 제목줄 프린트 콤보와 겹쳐서 환경설정 오른쪽으로 옮김 -->
+                            <Canvas x:Name="ICON_MANUAL" DockPanel.Dock="Left" Width="30" Height="11"
+                                    Style="{DynamicResource TopMenuIcon}" MouseDown="ICON_MANUAL_MouseDown" Margin="10 0 0 0">
+                                <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="4.5" Foreground="White" Margin="0 3.3 0 0"/>
+                                <Label Content="메뉴얼" FontSize="5" Margin="7 2 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White"/>
+                            </Canvas>
                             
                             <!--경진에서는 자동발행 주석처리-->
                             <Canvas DockPanel.Dock="Right" Width="34" Height="11" HorizontalAlignment="Right" >

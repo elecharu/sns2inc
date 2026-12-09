@@ -19,8 +19,8 @@
 <asp:Content ContentPlaceHolderID="CPH_BODY" runat="Server">
     <Its:div runat="server" Type="SplitTop" ID="div1">
         <Its:text runat="server" Label="바코드·품명" ID="txt_SCAN" LabelWidth="115" InputWidth="240" MarginLeft="20" MarginTop="15" />
-        <Its:combo runat="server" Label="등급" ID="cmb_S_GRADE" Field="GRADE" GPCD="*SELECT DISTINCT COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, ''), COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') FROM MSTITEM INNER JOIN MSTITEM_FACTORY ON MSTITEM_FACTORY.ITEMID = MSTITEM.ITEMID AND MSTITEM_FACTORY.FACTORYCD = '07' LEFT JOIN MSTITEM_EQMPARTS ON MSTITEM_EQMPARTS.ITEMID = MSTITEM.ITEMID AND MSTITEM_EQMPARTS.FACTORYCD = '07' WHERE MSTITEM.COMPANYCD = '60' AND MSTITEM.ITEMCG IN ('DM100700', 'DM100750', 'DM100760') AND MSTITEM.ENDYN = 'N' AND COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') != '' ORDER BY 1" LabelWidth="50" InputWidth="110" MarginLeft="30" MarginTop="15" />
-        <Its:combo runat="server" Label="로케이션" ID="cmb_S_LOCACD" Field="LOCACD" GPCD="*SELECT IFNULL(LOCANM, LOCACD), LOCACD FROM MSTLOCA_EQMPARTS ORDER BY LOCACD" LabelWidth="90" InputWidth="180" MarginLeft="30" MarginTop="15" />
+        <Its:combo runat="server" Label="등급" ID="cmb_S_GRADE" Field="GRADE" GPCD="*GRADE_EQMPARTS" LabelWidth="50" InputWidth="110" MarginLeft="30" MarginTop="15" />
+        <Its:combo runat="server" Label="로케이션" ID="cmb_S_LOCACD" Field="LOCACD" GPCD="*LOCACD_EQMPARTS" LabelWidth="90" InputWidth="180" MarginLeft="30" MarginTop="15" />
         <Its:newline runat="server" />
         <Its:button runat="server" Label="설비부품 재고조회" ID="btn_SEARCH" BackColor="CommonButton" MarginTop="10" MarginLeft="20" MarginBottom="10" Width="220" Height="50" />
         <Its:button runat="server" Label="로케이션 지정·해제" ID="btn_LOCA" BackColor="CustomButton2" MarginTop="10" MarginLeft="20" MarginBottom="10" Width="220" Height="50" />
@@ -85,7 +85,7 @@
             <Its:text runat="server" Label="현재 로케이션" ID="pop_txt_CURLOCANM" LabelWidth="120" InputWidth="250" ReadOnly="true" MarginTop="10" />
             <Its:button runat="server" Label="해 제" ID="btn_CLEAR_LOCA" BackColor="CustomButton3" MarginTop="10" MarginLeft="10" Width="130" Height="40" />
             <Its:newline runat="server" />
-            <Its:combo runat="server" Label="로케이션" ID="pop_cmb_LOCACD" Field="LOCACD" GPCD="@SELECT IFNULL(LOCANM, LOCACD), LOCACD FROM MSTLOCA_EQMPARTS ORDER BY LOCACD" LabelWidth="120" InputWidth="331" MarginTop="10" MarginBottom="10" />
+            <Its:combo runat="server" Label="로케이션" ID="pop_cmb_LOCACD" Field="LOCACD" GPCD="@LOCACD_EQMPARTS" LabelWidth="120" InputWidth="331" MarginTop="10" MarginBottom="10" />
             <Its:text runat="server" Label="품목ID" ID="pop_txt_LOCA_ITEMID" Field="ITEMID" Hidden="true" />
         </Its:div>
     </Its:pop>

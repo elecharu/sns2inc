@@ -5,6 +5,10 @@ PROCEDURE MES_SNS2.PRD1001_R01(
 -- Create: 2026-09-23 신정수 
 -- Modify: 2026-11-30 신정수 LIST_MONTHPLAN(미저장 월) UPH: MSTITEM_FACTORY.UPH → 생산기준정보(MSTEQM_STD) 라인별 3600 / CT / (EFFI / 100) 의 합계
 --           (조회월에 적용 중인 줄, 설비마다 가장 최근 시작일 줄, CT·EFFI 가 0보다 큰 줄만, 합계는 반올림해 정수). 파라미터 변경 없음
+-- Modify: 2026-12-09 신정수 LIST_MONTHPLAN(미저장 월) 생산라인수(COUNT_LINE): 생산기준정보 전체 설비 수 → UPH 와 같은 조건의 설비 수
+--           (조회 공장, 조회월에 적용 중, CT·EFFI 가 0보다 큰 줄). 끝난 설비·다른 공장 줄까지 세던 것 수정. 파라미터 변경 없음
+-- Modify: 2026-12-09 신정수 LIST_MONTHPLAN(미저장 월) UPH 식: 3600 / CT / (효율 / 100) → 3600 / CT * (효율 / 100)
+--           효율로 나눠 효율이 낮을수록 UPH 가 커지던 것 수정 (주간생산계획 PRD1001_R02 와 같은 식). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),      -- 조회년월
   IN $FACTORYCD VARCHAR(20),   -- 공장코드
@@ -173,17 +177,25 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
                         SELECT
                             MSTEQM_STD.ITEMID
                           , COUNT(DISTINCT MSTEQM_STD.EQMCD) AS COUNT_LINE
-                        FROM MSTEQM_STD     
+                        FROM MSTEQM_STD
+                        -- 2026-12-09 아래 ITEM_UPH 와 같은 조건 (UPH 를 더한 설비 = 라인수)
+                        WHERE MSTEQM_STD.FACTORYCD = $FACTORYCD
+                          AND MSTEQM_STD.CT > 0
+                          AND MSTEQM_STD.EFFI > 0
+                          AND IFNULL(MSTEQM_STD.SDT, '') <> ''
+                          AND MSTEQM_STD.SDT <= CONCAT(LAST_DAY(CONCAT($SMONTH, '-01')), ' 23:59:59')
+                          AND (IFNULL(MSTEQM_STD.EDT, '') = '' OR MSTEQM_STD.EDT >= CONCAT($SMONTH, '-01'))
                         GROUP BY MSTEQM_STD.ITEMID
                       ) AS ITEMLINE -- 제품별 생산라인수
               ON ITEMLINE.ITEMID = SALODRD.ITEMID
             LEFT JOIN (
-                        -- 2026-11-30 제품별 UPH = 라인(설비)별 3600 / CT / (EFFI / 100) 의 합계
+                        -- 2026-11-30 제품별 UPH = 라인(설비)별 UPH 의 합계
+                        -- 2026-12-09 설비 UPH = 3600 / CT * (효율 / 100)  (예전: / (효율 / 100) 로 나눔)
                         --   조회월에 적용 중인 줄(SDT ≤ 월말, EDT 없음 또는 ≥ 월초) 중 설비마다 가장 최근 시작일 줄 1개
                         --   CT·EFFI 가 0 이하이거나 시작일이 빈 줄은 제외 (0 으로 나누기 방지, 시작일 없는 예전 수신 줄 제외)
                         SELECT
                             STD.ITEMID
-                          , ROUND(SUM(3600 / STD.CT / (STD.EFFI / 100)), 0) AS UPH   -- 합계를 반올림해 소수점 없음 (CAPA 도 이 값으로)
+                          , ROUND(SUM(3600 / STD.CT * (STD.EFFI / 100)), 0) AS UPH   -- 합계를 반올림해 소수점 없음 (CAPA 도 이 값으로)
                         FROM MSTEQM_STD AS STD
                         INNER JOIN (
                                      SELECT

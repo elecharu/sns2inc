@@ -1,5 +1,4 @@
-CREATE DEFINER = 'root'@'%'
-PROCEDURE MES_SNS2.DC_COMBO(
+CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`DC_COMBO`(
 -- *****************************************************************************
 -- Comment: COMBOBOX
 -- Create: 2016-11-10 14:45: 
@@ -86,17 +85,7 @@ PROC: BEGIN
 
     SELECT CONCAT(LEFT(SALOUTTIME, 4), '년') AS Label, LEFT(SALOUTTIME, 4) AS Value FROM SALOUT GROUP BY LEFT(SALOUTTIME, 4);
 
--- *****************************************************************************
-  ELSEIF $GPCD = 'INOUT_GUBUN_FAC2' THEN  -- 2026-12-09 신정수 재고 입출고 조회(SAL3002_S03) 구분. Value = 프로시저 SORTNO (순서 같게)
-
-    SELECT '사업장간이동' AS Label, '1' AS Value
-    UNION SELECT '구매' AS Label, '2' AS Value
-    UNION SELECT '외주반출' AS Label, '3' AS Value
-    UNION SELECT '외주간이동' AS Label, '4' AS Value
-    UNION SELECT '외주입고' AS Label, '5' AS Value
-    UNION SELECT '출하이동' AS Label, '6' AS Value;
-
--- *****************************************************************************
+-- *****************************************************************************  
   ELSEIF $GPCD = 'WEEKTYPE' THEN
 
     SELECT '1주차' AS Label, '01' AS Value
@@ -1683,7 +1672,34 @@ PROC: BEGIN
       ORDER BY IF(TPNM >= '가', 0, 1), TPNM;
 
 -- *****************************************************************************
+ -- 2026-12-09 한성수 설비부품 중요도등급 (TAL0001_R09 설비부품 출고 재고 조회와 같은 품목)
+  ELSEIF $GPCD = 'GRADE_EQMPARTS' THEN
 
+    SELECT DISTINCT
+      COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') AS Label,
+      COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') AS Value
+      FROM MSTITEM
+      INNER JOIN MSTITEM_FACTORY
+        ON MSTITEM_FACTORY.ITEMID = MSTITEM.ITEMID
+       AND MSTITEM_FACTORY.FACTORYCD = '07'
+      LEFT JOIN MSTITEM_EQMPARTS
+        ON MSTITEM_EQMPARTS.ITEMID = MSTITEM.ITEMID
+       AND MSTITEM_EQMPARTS.FACTORYCD = '07'
+      WHERE MSTITEM.COMPANYCD = '60'
+        AND MSTITEM.ITEMCG IN ('DM100700', 'DM100750', 'DM100760')
+        AND MSTITEM.ENDYN = 'N'
+        AND COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') <> ''
+      ORDER BY Value;
+
+-- *****************************************************************************  
+    -- 2026-12-09 한성수 설비부품 로케이션 (TAL0001_R09 설비부품 출고)
+  ELSEIF $GPCD = 'LOCACD_EQMPARTS' THEN
+
+    SELECT IFNULL(LOCANM, LOCACD) AS Label, LOCACD AS Value
+      FROM MSTLOCA_EQMPARTS
+      ORDER BY LOCACD;
+
+-- *****************************************************************************  
   ELSE -- 쿼리문 바로 실행
   
     SET @CALLPROC = $GPCD;

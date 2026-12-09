@@ -21,7 +21,6 @@ PROCEDURE `MES_SNS2`.`TAL0001_R09`(
   IN $INOUTKEY        VARCHAR(100),
   IN $LOCACD          VARCHAR(100),
   IN $GRADE           VARCHAR(100),
-
 -- *****************************************************************************
   IN $CALLTYPE        VARCHAR(50),
   IN $KEYWORD         VARCHAR(1000)

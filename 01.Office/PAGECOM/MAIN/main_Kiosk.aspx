@@ -41,6 +41,10 @@
 
     <div class="main_right">
         <div class="main_right_adminmenu">
+            <%-- 2026-12-09 메뉴얼: 지금 탭 화면의 Manual/<화면코드>.png 를 화면 위 팝업으로 (main_Kiosk.js openManual) --%>
+            <div class="manualBtn" onclick="openManual()">
+                <span>메뉴얼</span>
+            </div>
             <div class="fullScreen" onclick="fullScreen()">
                 <span>전체화면</span>
             </div>
@@ -138,6 +142,19 @@
                     <div class="infoLayer_bottom_depth">    
                     </div>
                 </a>
+            </div>
+        </div>
+    </div>
+    <%-- 2026-12-09 메뉴얼 팝업 (openManual / closeManual) --%>
+    <div id="manualLayer">
+        <div class="manualLayer_box">
+            <div class="manualLayer_head">
+                <span id="manualLayer_title"></span>
+                <div class="manualLayer_close" onclick="closeManual()">닫기</div>
+            </div>
+            <div class="manualLayer_body">
+                <img id="manualLayer_img" src="" alt="메뉴얼" />
+                <div id="manualLayer_msg"></div>
             </div>
         </div>
     </div>

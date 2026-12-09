@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.LOT1002_R02(
 -- Comment: 재고 기타출고 등록
 -- Create: 2026-09-02 : 11:47 : 김영철
 -- Modify: 2026-11-19: 출고구분을 ETCTP 공통코드로 변경 (파라미터 $ETCTP 추가, OUTTP 는 IO_ETC_OUT 에서 99 고정)
+-- Modify: 2026-12-09 김영철 로트리스트에 창고(WARECD·WARENM) 추가, 기타출고 때 로트별 창고($WARECDLIST)를 넘김 (같은 로트가 두 창고에 있으면 오류나던 것 수정)
 -- *****************************************************************************
   IN $WARECD       VARCHAR(20),
   IN $ITEMCG       VARCHAR(20),
@@ -16,6 +17,7 @@ PROCEDURE MES_SNS2.LOT1002_R02(
   
   IN $LOTKEYLIST   MEDIUMTEXT,
   IN $OUTQTYLIST   MEDIUMTEXT,
+  IN $WARECDLIST   MEDIUMTEXT,   -- 로트별 출고창고
 
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -52,6 +54,8 @@ WHEN 'LIST_COMLOT_LOTLIST' THEN
   -- 품목별 로트리스트 조회 
    SELECT                                        -- 생산일자 부분 정확한 컬럼 필요
     LOTKEY,                         -- 로트번호
+    COMLOT.WARECD,                  -- 창고코드
+    GPCD('WARECD', COMLOT.WARECD) AS WARENM,   -- 창고명
     LOTQTY                          -- 로트수량    
   FROM COMLOT 
   WHERE ITEMID = $ITEMID
@@ -61,7 +65,7 @@ WHEN 'LIST_COMLOT_LOTLIST' THEN
 -- * ***************************************************************************
 WHEN 'ETC_OUT' THEN  
 
-  CALL IO_ETC_OUT($ITEMID, $OUTDATE, $ETCTP, $EMPCD, $REMARK, $LOTKEYLIST, $OUTQTYLIST);   
+  CALL IO_ETC_OUT($ITEMID, $OUTDATE, $ETCTP, $EMPCD, $REMARK, $LOTKEYLIST, $OUTQTYLIST, $WARECDLIST);   
 
 -- * ***************************************************************************
 END CASE;  END

@@ -428,6 +428,129 @@ namespace TMLMAIN
             // this.Topmost = false;
         }
 
+        // 2026-12-09 [메뉴얼] 지금 화면의 메뉴얼(웹서버 Manual/<화면코드>.png, 웹·태블릿과 같은 파일)을 팝업 창으로 보여준다
+        //   웹서버 주소 = 공통코드 GLOBAL / MANUALURL 의 REF01 (예: http://mes.optisco.com:8024/Manual/)
+        private void ICON_MANUAL_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) return;
+            e.Handled = true;   // 제목줄 끌기(TITLE_BAR_MouseLeftButtonDown)로 넘어가지 않게
+
+            // 화면코드는 제목 "[TML5000_R01] 출하등록" 의 [ ] 안
+            TextBlock title = LABEL_TITLE.Content as TextBlock;
+            string text = title == null ? "" : title.Text;
+            int s = text.IndexOf('[');
+            int t = text.IndexOf(']');
+            if (PANEL_HOME.Visibility == Visibility.Visible || s < 0 || t <= s)
+            {
+                ShowMessageBox("", "메뉴얼을 볼 화면을 먼저 여세요.");
+                return;
+            }
+            string prgcd = text.Substring(s + 1, t - s - 1).Trim();
+
+            DataSet ds = ItsMaria.Query("SELECT REF01 FROM COMTYPE WHERE GPCD = 'GLOBAL' AND TPCD = 'MANUALURL';");
+            string baseUrl = ds == null || ds.Tables.Count == 0 ? "" : ItsData.GetText(ds.Tables[0], 0, "REF01").Trim();
+            if (baseUrl == "")
+            {
+                ShowMessageBox("", "메뉴얼 주소가 등록되어 있지 않습니다.\n공통코드 GLOBAL / MANUALURL 의 참조1 에 웹서버 Manual 주소를 넣어주세요.");
+                return;
+            }
+            if (!baseUrl.EndsWith("/")) baseUrl += "/";
+
+            BitmapImage img = new BitmapImage();
+            try
+            {
+                byte[] data;
+                using (System.Net.WebClient wc = new System.Net.WebClient())
+                {
+                    data = wc.DownloadData(baseUrl + prgcd + ".png?v=" + DateTime.Now.Ticks);   // 메뉴얼을 바꾸면 바로 보이게 캐시 안 씀
+                }
+                img.BeginInit();
+                img.CacheOption = BitmapCacheOption.OnLoad;
+                img.StreamSource = new MemoryStream(data);
+                img.EndInit();
+                img.Freeze();
+            }
+            catch (System.Net.WebException ex)
+            {
+                System.Net.HttpWebResponse res = ex.Response as System.Net.HttpWebResponse;
+                if (res != null && res.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    ShowMessageBox("", "이 화면의 메뉴얼이 아직 없습니다. (" + prgcd + ")");
+                else
+                    ShowMessageBox("", "메뉴얼을 불러오지 못했습니다. 네트워크를 확인해주세요.\n" + ex.Message);
+                return;
+            }
+            catch (Exception ex)
+            {
+                ShowMessageBox("", "메뉴얼을 불러오지 못했습니다.\n" + ex.Message);
+                return;
+            }
+
+            ShowManualWindow(prgcd, text.Substring(t + 1).Trim(), img);
+        }
+
+        // 메뉴얼 팝업 창: 위 제목줄(화면코드·이름 + 큰 닫기 버튼) + 아래 이미지(창 크기에 맞춤, 넘치면 스크롤)
+        private void ShowManualWindow(string prgcd, string prgnm, BitmapImage img)
+        {
+            Window win = new Window();
+            win.Owner = this;
+            win.WindowStyle = WindowStyle.None;
+            win.ResizeMode = ResizeMode.NoResize;
+            win.ShowInTaskbar = false;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            win.Width = SystemParameters.WorkArea.Width * 0.92;
+            win.Height = SystemParameters.WorkArea.Height * 0.92;
+            win.Background = Brushes.White;
+            win.BorderBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x16, 0x22));
+            win.BorderThickness = new Thickness(2);
+
+            DockPanel root = new DockPanel();
+
+            DockPanel head = new DockPanel();
+            head.Background = new SolidColorBrush(Color.FromRgb(0x14, 0x16, 0x22));
+            DockPanel.SetDock(head, Dock.Top);
+
+            System.Windows.Controls.Button btnClose = new System.Windows.Controls.Button();
+            btnClose.Content = "닫 기";
+            btnClose.FontSize = 22;
+            btnClose.FontWeight = FontWeights.Bold;
+            btnClose.Foreground = Brushes.White;
+            btnClose.Background = new SolidColorBrush(Color.FromRgb(0xE2, 0x4B, 0x4A));
+            btnClose.BorderThickness = new Thickness(0);
+            btnClose.Width = 140;
+            btnClose.Height = 50;
+            btnClose.Margin = new Thickness(8);
+            btnClose.Click += (o, a) => win.Close();
+            DockPanel.SetDock(btnClose, Dock.Right);
+            head.Children.Add(btnClose);
+
+            TextBlock lbl = new TextBlock();
+            lbl.Text = "메뉴얼 · [" + prgcd + "] " + prgnm;
+            lbl.FontSize = 22;
+            lbl.FontWeight = FontWeights.Bold;
+            lbl.Foreground = Brushes.White;
+            lbl.VerticalAlignment = VerticalAlignment.Center;
+            lbl.Margin = new Thickness(16, 0, 0, 0);
+            head.Children.Add(lbl);
+
+            root.Children.Add(head);
+
+            ScrollViewer sv = new ScrollViewer();
+            sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            sv.Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
+            System.Windows.Controls.Image image = new System.Windows.Controls.Image();
+            image.Source = img;
+            image.Stretch = Stretch.Uniform;
+            image.StretchDirection = StretchDirection.DownOnly;   // 작은 이미지는 키우지 않음
+            sv.Content = image;
+            sv.SizeChanged += (o, a) => { image.MaxWidth = sv.ViewportWidth; image.MaxHeight = sv.ViewportHeight; };
+            root.Children.Add(sv);
+
+            win.Content = root;
+            win.KeyDown += (o, a) => { if (a.Key == Key.Escape) win.Close(); };
+            win.ShowDialog();
+        }
+
         // 2026-12-02 [□] 창 모드 ↔ 최대화
         private void ICON_MAX_MouseDown(object sender, MouseButtonEventArgs e)
         {

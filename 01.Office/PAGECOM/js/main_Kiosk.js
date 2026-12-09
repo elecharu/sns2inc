@@ -457,6 +457,45 @@ function SetRelation(data, key, parentCode) {
 }
 
 
+/* 2026-12-09 메뉴얼: 지금 열려 있는 탭 화면의 Manual/<화면코드>.png 를 화면 위 팝업으로 보여준다 (웹 물음표 ItsButton.EventHelp 와 같은 파일) */
+function openManual() {
+    var tab = main_right_tabmenu.tabs[main_right_tabmenu.selectedIndex];
+    var prgcd = tab ? tab.header.dataset.prgcd : '';
+    var prgnm = tab ? tab.header.dataset.prgnm : '';
+
+    // 2026-12-09 안내는 구석 알림(toastr) 대신 팝업 안에 크게 (태블릿에서 알림이 안 보였음)
+    if (prgcd == undefined || prgcd == '' || prgcd == 'SYS0000_R01') {
+        showManualMsg('메뉴얼', '메뉴얼을 볼 화면을 먼저 여세요.');
+        return;
+    }
+
+    var title = '메뉴얼 · ' + prgcd + ' ' + (prgnm || '');
+    var url = '../../Manual/' + prgcd + '.png?v=' + new Date().getTime();   // 메뉴얼을 바꾸면 바로 보이게 캐시 안 씀
+    var img = new Image();
+    img.onload = function () {
+        $('#manualLayer_title').text(title);
+        $('#manualLayer_msg').hide();
+        $('#manualLayer_img').attr('src', url).show();
+        $('#manualLayer').css('display', 'flex');
+    };
+    img.onerror = function () {   // 파일이 없으면 404 (콘솔에 빨간 줄이 찍히는 것은 정상)
+        showManualMsg(title, '이 화면의 메뉴얼이 아직 등록되지 않았습니다.');
+    };
+    img.src = url;
+}
+
+function showManualMsg(title, msg) {
+    $('#manualLayer_title').text(title);
+    $('#manualLayer_img').attr('src', '').hide();
+    $('#manualLayer_msg').text(msg).show();
+    $('#manualLayer').css('display', 'flex');
+}
+
+function closeManual() {
+    $('#manualLayer').hide();
+    $('#manualLayer_img').attr('src', '');
+}
+
 /* 전제화면 */
 function fullScreen() {
     let doc = document.documentElement;

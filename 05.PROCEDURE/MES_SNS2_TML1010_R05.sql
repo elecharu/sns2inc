@@ -7,7 +7,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R05`(
 --          2026-11-18                한성수  출고취소, 출고 라인·설비 저장, 로케이션 관리 및 등급·로케이션 조건 추가
 --          2026-11-25                한성수  출고 팝업 작업장→라인→설비 연동 선택 추가
 --          2026-12-08                한성수  재고 규격 표시 및 재고미관리 자동출고(OUT_99) 제외
---          2026-12-09                한성수  재고·등급 품목 기준을 MST3001_R03(2공장 설비·소모·준공구) 기준으로 통일
+--          2026-12-09                한성수  재고·등급 품목 기준을 MST3001_R03(2공장 설비·소모·준공구) 기준으로 통일, 출고자 확인 출고 분기로 이동
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -42,14 +42,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   IF $CALLTYPE IN ('OUT_EQMPARTS', 'LIST_OUT_EQMPARTS', 'LABEL_REPRINT', 'SET_LOCA', 'CLEAR_LOCA') THEN
     IF IFNULL($ITEMID, '') = '' THEN
       CALL COMERR('부품을 선택해주세요.');
-      LEAVE PROC;
-    END IF;
-  END IF;
-
-  -- 출고자 입력 확인
-  IF $CALLTYPE = 'OUT_EQMPARTS' THEN
-    IF IFNULL(TRIM($EMPCD), '') = '' THEN
-      CALL COMERR('출고자를 선택해주세요.');
       LEAVE PROC;
     END IF;
   END IF;
@@ -133,6 +125,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
 
   WHEN 'OUT_EQMPARTS' THEN -- 설비부품 출고등록
+
+    IF IFNULL(TRIM($EMPCD), '') = '' THEN
+      CALL COMERR('출고자를 선택해주세요.');
+      LEAVE PROC;
+    END IF;
 
     IF IFNULL($OUTDATE, '') = '' THEN
       CALL COMERR('출고일자를 입력하십시오.');

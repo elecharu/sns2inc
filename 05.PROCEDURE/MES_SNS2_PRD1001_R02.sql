@@ -10,6 +10,8 @@ PROCEDURE MES_SNS2.PRD1001_R02(
 --                    - 월생산계획·월생산수량·추가수주·추가생산계획·대상 제품은 기준월
 --                    - 저장은 기준월 일자만 (조회기간 ∩ 기준월 을 SAVE_PRDPLA_W 에 넘김)
 --                    - 대상 제품의 월생산계획수량을 PRDPLAN_M 에서 월 조건 없이 붙여 여러 달 계획이 합쳐지던 결함 수정 (기준월·확정만)
+--         2026-12-09 신정수 LIST_WEEKPLAN: CT·효율·UPH 기준 줄(EQMSTD_LAST)을 조회기간에 적용 중인 줄 중 가장 최근 시작일 줄로
+--                    (시작일 ≤ 조회종료일, 종료일 없음 또는 ≥ 조회시작일. 월간 PRD1001_R01 과 같은 기준). 끝난 줄이 뽑히던 것 수정. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),
   IN $EDATE VARCHAR(10),
@@ -584,6 +586,10 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                                 ON MSTPRC.PRCCD = MSTEQM_STD.PRCCD  
                               WHERE MSTEQM_STD.FACTORYCD = $FACTORYCD
                                 AND MSTPRC.USEYN = 'Y'
+                                -- 2026-12-09 조회기간에 적용 중인 줄만 (월간 PRD1001_R01 과 같은 기준)
+                                AND IFNULL(MSTEQM_STD.SDT, '') <> ''
+                                AND MSTEQM_STD.SDT <= CONCAT($EDATE, ' 23:59:59')
+                                AND (IFNULL(MSTEQM_STD.EDT, '') = '' OR MSTEQM_STD.EDT >= $SDATE)
                               GROUP BY MSTEQM_STD.FACTORYCD
                                      , MSTEQM_STD.ITEMID
                                      , MSTEQM_STD.LINECD

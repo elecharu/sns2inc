@@ -15,6 +15,8 @@ ItsPage.Load = function () {
     ]);
 
     ItsGrid.Create('grid2', { isCheckBoxGrid: true, isSubTotalGrid: true }, [
+        column.create('창고코드', 'WARECD', { width: 100, hidden: true }),
+        column.create('창고명', 'WARENM', { width: 100, align: 'center' }),   // 2026-12-09 같은 로트가 여러 창고에 있을 수 있어 로트별 창고 표시
         column.create('로트번호', 'LOTKEY', { width: 120, align: 'center' }),
         column.create('로트수량', 'LOTQTY', { width: 100, columnType: enumColumnTypes.number, groupType: enumGrouping.sum }),
         column.create('출고수량', 'OUTQTY', { width: 100, columnType: enumColumnTypes.number, readOnly: false }),
@@ -96,6 +98,7 @@ ItsButton.Event('btn_OUT_ETC').onClick = function () {
                     }
                     maria.AddList('LOTKEYLIST', ItsGrid.GetValue('grid2', i, 'LOTKEY'));
                     maria.AddList('OUTQTYLIST', ItsGrid.GetValue('grid2', i, 'OUTQTY'));
+                    maria.AddList('WARECDLIST', ItsGrid.GetValue('grid2', i, 'WARECD'));   // 로트별 출고창고
                     cnt++;
                 }
             }

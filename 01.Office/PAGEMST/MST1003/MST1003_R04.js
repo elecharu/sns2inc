@@ -101,6 +101,11 @@ ItsPage.Load = function () {
     ]);
 
     ItsCombo.SetValue('cmb_FACTORYCD', '07');
+
+    // 2026-12-09 품목코드, 품명(*) 칸에서 엔터 → 조회
+    ItsText.Event('sdiv1_txt_ITEMTEXT').onKeyEnter = function (value, oldValue) {
+        ItsButton.EventSearch();
+    };
 };
 /************************************************************************************************************************************************************/
 /* 조회 */

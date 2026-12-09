@@ -374,6 +374,77 @@ li {
     cursor: pointer;
     height: 70px;
 }
+/* 2026-12-09 메뉴얼 버튼 + 팝업 */
+.main_right_adminmenu > .manualBtn {
+    width: 110px;
+    height: 70px;
+    display: inline-grid;
+    align-content: center;
+}
+.main_right_adminmenu > .manualBtn span {
+    margin-left: 18px;
+    color: #FFFFFF;
+    font-family: Roboto;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 35.16px;
+}
+#manualLayer {
+    display: none;
+    position: fixed;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 100000;
+    align-items: center;
+    justify-content: center;
+}
+#manualLayer .manualLayer_box {
+    width: 94%;
+    height: 92%;
+    background: #FFFFFF;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#manualLayer .manualLayer_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid #DDDDDD;
+}
+#manualLayer #manualLayer_title {
+    font-size: 20px;
+    font-weight: 700;
+}
+#manualLayer .manualLayer_close {
+    padding: 10px 28px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: #E24B4A;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#manualLayer .manualLayer_body {
+    flex: 1;
+    overflow: auto;
+    text-align: center;
+    background: #F3F3F3;
+}
+#manualLayer #manualLayer_img {
+    max-width: 100%;
+}
+/* 2026-12-09 메뉴얼이 없을 때 팝업 안 안내 */
+#manualLayer #manualLayer_msg {
+    display: none;
+    padding-top: 120px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #444444;
+}
+
 .main_right_adminmenu > .fullScreen {
     width: 110px;
     height: 70px;

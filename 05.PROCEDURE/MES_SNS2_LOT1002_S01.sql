@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.LOT1002_S01(
 -- Comment: 기타 입출고 이력 조회·삭제
 -- Modify: 2026-11-19: 기타출고 이력의 출고구분을 COMOUTLOT.ETCTP(공통코드 ETCTP)로 조회 (COMOUT.OUTTP 는 99 고정)
 -- Modify: 2026-12-09 김영철 기타입고 이력의 입고구분을 COMIN.ETCTP(공통코드 LE900)로 조회 (COMIN.INTP 는 99 고정)
+-- Modify: 2026-12-09 김영철 기타출고 이력 조회를 COMOUT.OUTTP = '99' 로 직접 조회 (공통코드 OUTTP REF01 조회 제거), 기타출고 메뉴(LOT1002_R02, COMOUT.RPRG)에서 등록한 것만 조회 (부적합판정 등록·확정이 자동으로 만든 불량폐기 출고 제외) (사용자 지시)
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -74,7 +75,8 @@ WHEN 'LIST_OUT_ETC' THEN
     INNER JOIN MSTITEM
             ON MSTITEM.ITEMID = COMOUT.ITEMID
     WHERE COMOUT.OUTDATE BETWEEN $SDATE AND $EDATE
-      AND COMOUT.OUTTP IN (SELECT TPCD FROM COMTYPE WHERE COMTYPE.GPCD = 'OUTTP' AND COMTYPE.REF01 = 'Y')
+      AND COMOUT.OUTTP = '99'
+      AND COMOUT.RPRG = 'LOT1002_R02'   -- 기타출고 메뉴(LOT1002_R02)에서 등록한 것만 (부적합판정 등 다른 화면이 만든 출고 제외)
       AND COMOUT.WARECD LIKE CONCAT ('%', $WARECD, '%')
       AND COMOUT.REMARK != ''
       AND COMOUT.ITEMID LIKE CONCAT ($ITEMID,'%')
