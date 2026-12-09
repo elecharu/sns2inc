@@ -319,6 +319,11 @@ ItsGrid.Event('grid2').onKeydownEnter = function (rowIndex, field) {
             ItsGrid.CheckRow('grid2', rowIndex);
         });
     } else if (field == 'BADCD') {
+        // 2026-12-09 판정유형이 불량일 때만 불량코드를 고른다 (양품전환 등에 불량코드가 같이 등록되는 것 방지)
+        if (ItsGrid.GetValue('grid2', rowIndex, 'JUDGETP') != 'BAD') {
+            ItsMsg.Alert('판정유형이 불량일 때만 불량코드를 선택합니다.');
+            return;
+        }
         // 발생내용: 대분류(QM210)가 폐기(QM210I210N)인 불량코드만
         ItsPop.OpenFindCOM({ gpcd: 'BADCD', ref01: '07', ref02: 'QM210I210N', keyword: ItsGrid.GetValue('grid2', rowIndex, field) }, function (res) {
             ItsGrid.SetValue('grid2', rowIndex, 'BADCD', res['CODE']);
@@ -338,8 +343,24 @@ ItsGrid.Event('grid2').onKeydownEnter = function (rowIndex, field) {
     }
 };
 
+/* 2026-12-09 불량코드 칸은 판정유형이 불량일 때만 입력할 수 있다 (편집을 시작하지 못하게 막는다) */
+ItsGrid.Event('grid2').onBeginningEdit = function (rowIndex, field) {
+    if (field == 'BADCD' && ItsGrid.GetValue('grid2', rowIndex, 'JUDGETP') != 'BAD') {
+        throw '';
+    }
+};
+
 /* 판정자코드·발생내용코드·외주처코드를 지우면 이름도 지움, 불량구분이 외주가 아니게 되면 외주처를 지움 */
 ItsGrid.Event('grid2').onChanged = function (rowIndex, field, newValue) {
+    // 2026-12-09 판정유형이 불량이 아니게 되면 불량코드를 지운다
+    if (field == 'JUDGETP') {
+        if (newValue != 'BAD') {
+            ItsGrid.SetValue('grid2', rowIndex, 'BADCD', '');
+            ItsGrid.SetValue('grid2', rowIndex, 'BADNM', '');
+        }
+        return;
+    }
+
     if (field == 'JUDGEBADTP') {
         if (newValue != 'OSC') {
             ItsGrid.SetValue('grid2', rowIndex, 'OSCCUSTCD', '');

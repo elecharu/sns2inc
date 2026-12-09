@@ -113,7 +113,143 @@ namespace ITSIF_INTERFACE
                     AddLog("ERR", "IF_ERR_LOG", ex.Message);
                 }
 
+                // 설비 정기점검 미실시 알림 (매월 1일 08:30 이후 전월 분) - IF 실행 여부와 관계없이 확인한다
+                try
+                {
+                    CheckEqmChkNotice();
+                }
+                catch (Exception ex)
+                {
+                    err_log(ex.ToString());
+                    AddLog("ERR", "정기점검알림", ex.Message);
+                }
+
                 Thread.Sleep(LOOP_SLEEP);
+            }
+        }
+
+        // 정기점검 미실시 알림 확인 주기(초)와 발송 시각
+        private const int NOTICE_CYCLE = 60;
+        private const int NOTICE_HOUR = 8;
+        private const int NOTICE_MINUTE = 30;
+
+        private DateTime _lastNoticeCheck = DateTime.MinValue;
+        private string _noticeDoneYm = "";   // 이번 실행 중 발송을 끝냈거나 보낼 것이 없다고 확인한 계획월
+
+        // 매월 1일 08:30 이후, 전월 계획 중 미실시 설비를 계획 점검자에게 두레이 메신저로 보낸다.
+        // 대상 조회와 '발송 완료' 기록은 IF_EQMCHK_NOTICE 프로시저가 한다 (같은 계획월은 한 번만).
+        // 조회·토큰 오류는 다음 확인 때 다시 시도하고, 발송까지 갔으면 일부 실패가 있어도 완료로 기록한다.
+        // (프로그램을 다시 켜도 완료 기록 때문에 같은 달에 두 번 보내지 않는다.)
+        private void CheckEqmChkNotice()
+        {
+            DateTime now = DateTime.Now;
+            if ((now - _lastNoticeCheck).TotalSeconds < NOTICE_CYCLE) return;
+            _lastNoticeCheck = now;
+
+            if (now.Day != 1) return;
+            if (now.Hour < NOTICE_HOUR || (now.Hour == NOTICE_HOUR && now.Minute < NOTICE_MINUTE)) return;
+
+            string planYm = now.AddMonths(-1).ToString("yyyy-MM");
+            if (_noticeDoneYm == planYm) return;
+
+            DataSet ds;
+            string errMsg = null;
+            lock (DbLock)
+            {
+                ItsMaria.Set("IF_EQMCHK_NOTICE", "LIST");
+                ItsMaria.AddOne("PLANYM", planYm);
+                ds = ItsMaria.Call();
+                if (ItsMaria.IsError) errMsg = ItsMaria.ErrMessage;
+            }
+            if (errMsg != null)
+            {
+                AddLog("ERR", "정기점검알림", errMsg);
+                return;
+            }
+
+            DataTable targets = ds.Tables[0];
+            if (targets.Rows.Count == 0)
+            {
+                _noticeDoneYm = planYm;   // 미실시 설비가 없거나 이미 보냈다
+                return;
+            }
+
+            string token = ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0 ? ds.Tables[1].Rows[0]["TOKEN"].ToString() : "";
+            if (token == "")
+            {
+                AddLog("ERR", "정기점검알림", "두레이 API 토큰이 없습니다. (공통코드 DOORAY / APIKEY REF01)");
+                return;
+            }
+
+            // 점검자별로 설비 목록을 묶어 1통씩
+            int sent = 0;
+            int failed = 0;
+            List<string> empList = new List<string>();
+            foreach (DataRow r in targets.Rows)
+            {
+                string empcd = r["EMPCD"].ToString();
+                if (!empList.Contains(empcd)) empList.Add(empcd);
+            }
+
+            foreach (string empcd in empList)
+            {
+                DataRow[] rows = targets.Select("EMPCD = '" + empcd.Replace("'", "''") + "'");
+                string empNm = rows[0]["EMPNM"].ToString();
+                string email = rows[0]["EMAIL"].ToString();
+
+                try
+                {
+                    if (email == "")
+                    {
+                        AddLog("ERR", "정기점검알림", empNm + " 님은 사원정보에 이메일이 없어 알림을 보내지 못했습니다.");
+                        failed++;
+                        continue;
+                    }
+
+                    string memberId = DoorayMessenger.FindMemberId(token, email);
+                    if (memberId == "")
+                    {
+                        AddLog("ERR", "정기점검알림", empNm + " 님의 두레이 계정을 찾지 못했습니다. (" + email + ")");
+                        failed++;
+                        continue;
+                    }
+
+                    StringBuilder sb = new StringBuilder();
+                    sb.Append("[설비 정기점검 미실시]");
+                    sb.Append("\n계획월 : " + planYm);
+                    sb.Append("\n점검자 : " + empNm);
+                    sb.Append("\n미실시 설비 : " + rows.Length + "대");
+                    foreach (DataRow r in rows)
+                    {
+                        string line = r["LINENM"].ToString();
+                        sb.Append("\n- " + r["EQMNM"] + " (" + r["EQMCD"] + ")" + (line == "" ? "" : " / " + line));
+                    }
+
+                    DoorayMessenger.SendDirect(token, memberId, sb.ToString());
+                    sent++;
+                }
+                catch (Exception ex)
+                {
+                    AddLog("ERR", "정기점검알림", empNm + " 발송 실패: " + ex.Message);
+                    failed++;
+                }
+            }
+
+            AddLog(failed == 0 ? "OK" : "NG", "정기점검알림", planYm + " 계획 미실시 알림 " + sent + "명 발송" + (failed > 0 ? ", " + failed + "명 실패(이메일·두레이 계정 확인 필요)" : ""));
+
+            // 한 번 시도했으면 완료로 기록한다 (실패한 사람 때문에 이미 받은 사람에게 매분 다시 보내지 않도록)
+            _noticeDoneYm = planYm;
+            lock (DbLock)
+            {
+                ItsMaria.Set("IF_EQMCHK_NOTICE", "DONE");
+                ItsMaria.AddOne("PLANYM", planYm);
+                ItsMaria.AddOne("SENDCNT", sent);
+                ItsMaria.Call();
+                if (ItsMaria.IsError) errMsg = ItsMaria.ErrMessage;
+            }
+            if (errMsg != null)
+            {
+                AddLog("ERR", "정기점검알림", "발송 완료 기록 실패: " + errMsg);
             }
         }
 
@@ -201,7 +337,7 @@ namespace ITSIF_INTERFACE
                 if (!_erpConfigWarned)
                 {
                     _erpConfigWarned = true;
-                    AddLog("ERR", "", "ERP 접속설정(IfConfig.txt)이 없습니다. [설정] 에서 저장하세요.");
+                    AddLog("ERR", "", "ERP 접속설정(IfConfig.txt)이 없습니다. [■ 중지] 후 [설정] 에서 저장하세요.");
                 }
                 return;
             }

@@ -76,6 +76,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DbCheckForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DbCheckForm.Designer.cs">
+      <DependentUpon>DbCheckForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DoorayMessenger.cs" />
     <Compile Include="IfConfig.cs" />
     <Compile Include="ItsMaria.cs" />
     <Compile Include="ItsMssql.cs" />

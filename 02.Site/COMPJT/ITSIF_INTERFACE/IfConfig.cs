@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Common;
+using System.Data.SqlClient;
 using System.IO;
 using System.Text;
+using MySql.Data.MySqlClient;
+using Oracle.ManagedDataAccess.Client;
 
 namespace ITSIF_INTERFACE
 {
@@ -76,6 +80,25 @@ namespace ITSIF_INTERFACE
             sb.AppendLine("--autorun=" + (AutoRun ? "Y" : "N"));
 
             File.WriteAllText(FILE, sb.ToString(), new UTF8Encoding(false));
+        }
+
+        // 설정화면 연결 테스트·DB 점검용 접속 (5초 안에 안 되면 실패)
+        public static string MariaConnString(string host, string port, string user, string pass, string db)
+        {
+            return String.Format("server={0};port={1};uid={2};pwd={3};database={4};Connection Timeout=5", host, port, user, pass, db);
+        }
+
+        public static DbConnection CreateErpConnection(string type, string host, string port, string db, string user, string pass)
+        {
+            if (type == DB_ORACLE)
+            {
+                return new OracleConnection(String.Format("Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={0})(PORT={1})))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME={2})));User ID={3};Password={4};Connection Timeout=5;", host, port, db, user, pass));
+            }
+            if (type == DB_MARIADB || type == DB_MYSQL)
+            {
+                return new MySqlConnection(MariaConnString(host, port, user, pass, db));
+            }
+            return new SqlConnection(String.Format("Data Source={0},{1};Initial Catalog={2};User ID={3};Password={4};Connect Timeout=5;", host, port, db, user, pass));
         }
 
         // ERP 조회/갱신 - 설정한 DB 종류의 라이브러리로 접속한다

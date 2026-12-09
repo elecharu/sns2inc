@@ -8,6 +8,8 @@ ItsPage.Load = function () {
         column.create('발주일자', 'MTRODRDATE', { width: 90, align: 'center' }),
         column.create('발주번호', 'MTRODRKEY', { width: 100, align: 'center' }),
         column.create('발주상태', 'MTRODRSTT', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'MM110' }),
+        // 2026-12-09 입고상태(미납·분납·완납, MES 입고이력 기준) 추가
+        column.create('입고상태', 'INSTTNM', { width: 70, align: 'center' }),
         column.create('거래처코드', 'CUSTCD', { width: 100, align: 'center', hidden: true }),
         column.create('거래처명', 'CUSTNM', { width: 150, align: 'center' }),
         column.create('납기일자', 'EXPDATE', { width: 100, align: 'center' }),
@@ -26,6 +28,8 @@ ItsPage.Load = function () {
         column.create('규격', 'ITEMSPEC', { width: 200, align: 'center' }),
         column.create('납기일자', 'EXPDATE', { width: 100, align: 'center' }),
         column.create('발주수량', 'ODRQTY', { width: 80, columnType: enumColumnTypes.number }),
+        // 2026-12-09 입고수량(MES 입고이력 합, 입고상태 판정 근거) 추가
+        column.create('입고수량', 'MESINQTY', { width: 80, columnType: enumColumnTypes.number }),
         column.create('구매단가', 'MTRODRPRICE', { width: 80, columnType: enumColumnTypes.number }),
         column.create('구매금액', 'MTRODRAMT', { width: 80, columnType: enumColumnTypes.number }),
         column.create('발주단가', 'MTRODRFPRICE', { width: 80, columnType: enumColumnTypes.number }),

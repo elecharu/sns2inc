@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using System.Data.Common;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
-using Oracle.ManagedDataAccess.Client;
 
 namespace ITSIF_INTERFACE
 {
@@ -77,16 +76,11 @@ namespace ITSIF_INTERFACE
             lblErpDb.Text = ERP_TYPES[index] == IfConfig.DB_ORACLE ? "서비스명" : "DB명";
         }
 
-        private string MariaConnString(string host, string port, string user, string pass, string db)
-        {
-            return String.Format("server={0};port={1};uid={2};pwd={3};database={4};Connection Timeout=5", host, port, user, pass, db);
-        }
-
         private void btnMariaTest_Click(object sender, EventArgs e)
         {
             TestConnection("수신 DB", () =>
             {
-                using (MySqlConnection conn = new MySqlConnection(MariaConnString(txtMariaHost.Text.Trim(), txtMariaPort.Text.Trim(), txtMariaUser.Text.Trim(), txtMariaPass.Text, txtMariaDb.Text.Trim())))
+                using (MySqlConnection conn = new MySqlConnection(IfConfig.MariaConnString(txtMariaHost.Text.Trim(), txtMariaPort.Text.Trim(), txtMariaUser.Text.Trim(), txtMariaPass.Text, txtMariaDb.Text.Trim())))
                 {
                     conn.Open();
                 }
@@ -95,39 +89,33 @@ namespace ITSIF_INTERFACE
 
         private void btnErpTest_Click(object sender, EventArgs e)
         {
-            string host = txtErpHost.Text.Trim();
-            string port = txtErpPort.Text.Trim();
-            string db = txtErpDb.Text.Trim();
-            string user = txtErpUser.Text.Trim();
-            string pass = txtErpPass.Text;
-            string type = ERP_TYPES[cboErpType.SelectedIndex];
-
             TestConnection("송신 DB", () =>
             {
-                if (type == IfConfig.DB_ORACLE)
+                using (DbConnection conn = IfConfig.CreateErpConnection(ERP_TYPES[cboErpType.SelectedIndex], txtErpHost.Text.Trim(), txtErpPort.Text.Trim(), txtErpDb.Text.Trim(), txtErpUser.Text.Trim(), txtErpPass.Text))
                 {
-                    string connString = String.Format("Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST={0})(PORT={1})))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME={2})));User ID={3};Password={4};Connection Timeout=5;", host, port, db, user, pass);
-                    using (OracleConnection conn = new OracleConnection(connString))
-                    {
-                        conn.Open();
-                    }
-                }
-                else if (type == IfConfig.DB_MARIADB)
-                {
-                    using (MySqlConnection conn = new MySqlConnection(MariaConnString(host, port, user, pass, db)))
-                    {
-                        conn.Open();
-                    }
-                }
-                else
-                {
-                    string connString = String.Format("Data Source={0},{1};Initial Catalog={2};User ID={3};Password={4};Connect Timeout=5;", host, port, db, user, pass);
-                    using (SqlConnection conn = new SqlConnection(connString))
-                    {
-                        conn.Open();
-                    }
+                    conn.Open();
                 }
             });
+        }
+
+        // 화면에 입력된 값으로 DB 점검 (저장 전에도 확인할 수 있다)
+        private void btnDbCheck_Click(object sender, EventArgs e)
+        {
+            using (DbCheckForm f = new DbCheckForm())
+            {
+                f.MesHost = txtMariaHost.Text.Trim();
+                f.MesPort = txtMariaPort.Text.Trim();
+                f.MesDb = txtMariaDb.Text.Trim();
+                f.MesUser = txtMariaUser.Text.Trim();
+                f.MesPass = txtMariaPass.Text;
+                f.ErpType = ERP_TYPES[cboErpType.SelectedIndex];
+                f.ErpHost = txtErpHost.Text.Trim();
+                f.ErpPort = txtErpPort.Text.Trim();
+                f.ErpDb = txtErpDb.Text.Trim();
+                f.ErpUser = txtErpUser.Text.Trim();
+                f.ErpPass = txtErpPass.Text;
+                f.ShowDialog(this);
+            }
         }
 
         private void TestConnection(string title, Action open)

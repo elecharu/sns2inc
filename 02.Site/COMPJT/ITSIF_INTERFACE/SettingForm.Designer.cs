@@ -48,6 +48,7 @@
             this.lblErpPass = new System.Windows.Forms.Label();
             this.txtErpPass = new System.Windows.Forms.TextBox();
             this.chkAutoRun = new System.Windows.Forms.CheckBox();
+            this.btnDbCheck = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.SuspendLayout();
@@ -331,6 +332,21 @@
             this.chkAutoRun.Text = "프로그램 시작 시 바로 수집 실행";
             this.chkAutoRun.UseVisualStyleBackColor = true;
             //
+            // btnDbCheck
+            //
+            this.btnDbCheck.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.btnDbCheck.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDbCheck.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnDbCheck.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDbCheck.Font = new System.Drawing.Font("맑은 고딕", 9.75F);
+            this.btnDbCheck.Location = new System.Drawing.Point(24, 638);
+            this.btnDbCheck.Name = "btnDbCheck";
+            this.btnDbCheck.Size = new System.Drawing.Size(104, 36);
+            this.btnDbCheck.TabIndex = 21;
+            this.btnDbCheck.Text = "DB 점검";
+            this.btnDbCheck.UseVisualStyleBackColor = false;
+            this.btnDbCheck.Click += new System.EventHandler(this.btnDbCheck_Click);
+            //
             // btnSave
             //
             this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
@@ -402,6 +418,7 @@
             this.Controls.Add(this.lblErpPass);
             this.Controls.Add(this.txtErpPass);
             this.Controls.Add(this.chkAutoRun);
+            this.Controls.Add(this.btnDbCheck);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.btnCancel);
             this.Font = new System.Drawing.Font("맑은 고딕", 9F);
@@ -451,6 +468,7 @@
         private System.Windows.Forms.Label lblErpPass;
         private System.Windows.Forms.TextBox txtErpPass;
         private System.Windows.Forms.CheckBox chkAutoRun;
+        private System.Windows.Forms.Button btnDbCheck;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnCancel;
     }

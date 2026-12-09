@@ -46,8 +46,8 @@ namespace ITSIF_INTERFACE
             MainLoop.This.IFDescChanged += MainLoop_IFDescChanged;
         }
 
-        // 그리드 공통 스타일
-        private void SetGridStyle(DataGridView grid)
+        // 그리드 공통 스타일 (DB 점검 화면도 같이 쓴다)
+        public static void SetGridStyle(DataGridView grid)
         {
             grid.BorderStyle = BorderStyle.None;
             grid.BackgroundColor = Color.White;
@@ -232,6 +232,13 @@ namespace ITSIF_INTERFACE
         // DB 접속 설정
         private void btnSetting_Click(object sender, EventArgs e)
         {
+            // 수집 중에 접속정보가 바뀌지 않도록 실행 중에는 열지 않는다
+            if (MainLoop.This.IFTaskFlag)
+            {
+                MessageBox.Show("수집이 실행 중입니다.\n\n[■ 중지] 한 뒤 설정할 수 있습니다.", "설정", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             using (SettingForm f = new SettingForm())
             {
                 if (f.ShowDialog(this) == DialogResult.OK)
@@ -356,6 +363,12 @@ namespace ITSIF_INTERFACE
                 lblStatus.BackColor = COLOR_IDLE;
                 notifyIcon1.Text = "IF_MONITOR - 중지됨";
             }
+
+            // 실행 중에는 [설정] 을 흐리게 보이고 안내만 띄운다
+            // (Enabled = false 로 하면 툴팁이 안 떠서 모양만 바꾸고 클릭은 btnSetting_Click 에서 막는다)
+            btnSetting.ForeColor = run ? Color.FromArgb(100, 116, 139) : Color.White;
+            btnSetting.Cursor = run ? Cursors.No : Cursors.Hand;
+            toolTip1.SetToolTip(btnSetting, run ? "수집을 중지한 뒤 설정할 수 있습니다." : "DB 접속 설정");
         }
 
         // 루프 스레드에서 올라오므로 화면 스레드로 넘긴다
