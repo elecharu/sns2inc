@@ -25,7 +25,7 @@ ItsPage.Load = function () {
         column.create('승인자', 'APRVEMPNM', { width: 80, align: 'center' }),
         column.create('승인일시', 'APRVTIME', { width: 120, align: 'center' }),
         column.create('출하계획키', 'SALOUTPLANKEY', { width: 80, hidden: true }),
-        column.create('품목ID', 'ITEMID', { width: 80, hidden: true }),
+        column.create('거래처코드', 'CUSTCD', { width: 80, hidden: true }),   // 이원정공 성적서 양식 선택용        column.create('품목ID', 'ITEMID', { width: 80, hidden: true }),
         column.create('검사키', 'TQMRSTKEY', { width: 80, hidden: true }),
         column.split()
     ]);
@@ -181,31 +181,75 @@ ItsButton.Event('btn_APPROVE_CANCEL').onClick = function () {
 
 /* 성적서 출력: 체크한 출하계획 중 검사한 것만 검사 1건에 1장 (리포트 TQM1002.exe R01). SALOUTPLANKEYS = 출하계획키 쉼표 구분 */
 ItsButton.Event('btn_PRINT_RST').onClick = function () {
-    var keys = GET_PRINT_KEYS();
-    if (keys.length == 0) return;
-
-    var rpt = new ItsXtraRpt('TQM1002_R01');
-    rpt.AddParam('SALOUTPLANKEYS', keys.join(','));
-    rpt.CallPop();
-    if (rpt.isError) {
-        ItsMsg.Alert(rpt.errMessage);
-    }
+    START_PRINT('PDF');
 };
 
 /* 성적서 엑셀: 출력과 같은 성적서를 엑셀 파일로 받는다 (검사 1건 = 시트 1장). 리포트 TQM1002.exe 가 fileType xlsx 로 만든다 */
 ItsButton.Event('btn_PRINT_XLS').onClick = function () {
+    START_PRINT('XLS');
+};
+
+/* 2026-12-08 이원정공(양식이 둘)이 체크돼 있으면 양식을 고르는 팝업을 먼저 띄운다. 거래처코드는 리포트(ReportFactory)의 것과 같다 */
+var EWJ_CUSTCD = '6218114635';
+var PRINT_MODE = '';   // PDF / XLS (양식 팝업을 거쳐 출력할 때 기억)
+
+function START_PRINT(mode) {
     var keys = GET_PRINT_KEYS();
     if (keys.length == 0) return;
 
-    var rpt = new ItsXtraRpt('TQM1002_R01');
-    rpt.AddParam('SALOUTPLANKEYS', keys.join(','));
-    rpt.CallExcel('none');   // 뷰어 없이 파일만 만든다 (rpt.path = 엑셀 주소)
-    if (rpt.isError) {
-        ItsMsg.Alert(rpt.errMessage);
+    var hasEwj = false;
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i) && ItsGrid.GetValue('grid1', i, 'TQMRSTKEY') != '' && ItsGrid.GetValue('grid1', i, 'CUSTCD') == EWJ_CUSTCD) {
+            hasEwj = true;
+            break;
+        }
+    }
+
+    if (hasEwj) {
+        PRINT_MODE = mode;
+        ItsCombo.SetValue('pop_cmb_EWJFORM', '');   // 매번 새로 고르게 한다
+        ItsPop.Open('pop_EWJFORM');
         return;
     }
-    location.href = rpt.path;
+    RUN_PRINT(mode, keys, '');
+}
+
+/* 이원정공 양식 팝업의 [출력]: 양식을 고르지 않으면 출력하지 않는다 */
+ItsButton.Event('btn_EWJFORM_PRINT').onClick = function () {
+    var form = ItsHelper.ToString(ItsCombo.GetValue('pop_cmb_EWJFORM')).trim();
+    if (form == '') {
+        ItsMsg.Alert('이원정공 성적서 양식을 선택하세요.');
+        return;
+    }
+
+    var keys = GET_PRINT_KEYS();
+    if (keys.length == 0) return;
+
+    ItsPop.Close('pop_EWJFORM');
+    RUN_PRINT(PRINT_MODE, keys, form);
 };
+
+/* 성적서 만들기: ewjForm = 이원정공 양식 (R03 현대·기아 / R01 경창산업, 이원정공이 없으면 '') */
+function RUN_PRINT(mode, keys, ewjForm) {
+    var rpt = new ItsXtraRpt('TQM1002_R01');
+    rpt.AddParam('SALOUTPLANKEYS', keys.join(','));
+    rpt.AddParam('EWJFORM', ewjForm);
+
+    if (mode == 'XLS') {
+        rpt.CallExcel('none');   // 뷰어 없이 파일만 만든다 (rpt.path = 엑셀 주소)
+        if (rpt.isError) {
+            ItsMsg.Alert(rpt.errMessage);
+            return;
+        }
+        location.href = rpt.path;
+        return;
+    }
+
+    rpt.CallPop();
+    if (rpt.isError) {
+        ItsMsg.Alert(rpt.errMessage);
+    }
+}
 
 /* 체크한 출하계획 중 검사한 것의 출하계획키 (없으면 안내 후 빈 배열) */
 function GET_PRINT_KEYS() {

@@ -26,6 +26,7 @@ PROCEDURE MES_SNS2.TQM1002_R01(
 --         2026-11-26 김영철 APPROVE 종합판정이 불합격(FINALJUDGE = 'N')이면 승인 차단. LIST·LIST_STD·PRINT 에 적용 리비전(REVNUM, 개정일) 추가 (사용자 지시)
 --         2026-11-26 김영철 PRINT 에 거래처·고객·출하일자 추가 (고객사별 양식용이었으나 양식 기능은 2026-11-27 제거. 컬럼은 그대로 둠)
 --         2026-11-27 김영철 출하성적서 고객사별 엑셀 양식 기능 제거 (사용자 지시): LIST_FORM·SAVE_FORM·DELETE_FORM·SET_PLANFORM·FORM_INFO 삭제, LIST 의 양식·거래처코드·고객코드 컬럼과 파라미터($FORMKEY 등) 삭제
+--         2026-12-08 김영철 출하성적서 양식을 거래처코드로 고르도록 PRINT 에 CUSTCD·ENDCUSTCD 추가, LIST 에 CUSTCD 추가 (이원정공 양식 선택용) (사용자 지시)
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),              -- 출하일자 시작 (LIST)
   IN $EDATE VARCHAR(10),              -- 출하일자 끝
@@ -129,6 +130,7 @@ WHEN 'LIST' THEN  -- 주간출하계획 + 검사상태 (grid1)
     , SALOUTPLAN_W.OUTDATE
     , IFNULL(MSTCUST1.CUSTNM, '') AS CUSTNM
     , IFNULL(MSTCUST2.CUSTNM, '') AS ENDCUSTNM
+    , IFNULL(SALOUTPLAN_W.CUSTCD, '') AS CUSTCD   -- 이원정공 성적서 양식 선택용
     , CAST(SALOUTPLAN_W.ITEMID AS CHAR) AS ITEMID
     , IFNULL(MSTITEM.ITEMCD, '') AS ITEMCD
     , IFNULL(MSTITEM.ITEMNM, '') AS ITEMNM
@@ -574,6 +576,8 @@ WHEN 'PRINT' THEN  -- 검사성적서(갑지) 출력 (리포트 TQM1002.exe R01,
     , IFNULL((SELECT CONCAT('Rev.', MSTRPTREV_HEADER.REVNUM) FROM MSTRPTREV_HEADER WHERE MSTRPTREV_HEADER.REVCD = TQMRST.REVCD), '') AS REVNUM_TXT   -- 적용 리비전 (그 검사의 리비전)
     , IFNULL(PC1.CUSTNM, '') AS CUSTNM         -- 거래처 (엑셀 양식 표시어 {거래처})
     , IFNULL(PC2.CUSTNM, '') AS ENDCUSTNM      -- 고객 ({고객})
+    , IFNULL(SALOUTPLAN_W.CUSTCD, '') AS CUSTCD         -- 거래처코드 (리포트가 양식을 고르는 기준)
+    , IFNULL(SALOUTPLAN_W.ENDCUSTCD, '') AS ENDCUSTCD   -- 고객코드
     , IFNULL(SALOUTPLAN_W.OUTDATE, '') AS OUTDATE   -- 출하계획일자 ({출하일자})
   FROM TQMRST
   LEFT JOIN SALOUTPLAN_W

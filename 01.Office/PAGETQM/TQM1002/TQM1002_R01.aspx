@@ -67,4 +67,11 @@
 
 <%-- POP --%>
 <asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
+    <%-- 2026-12-08 이원정공 성적서는 양식이 둘(현대·기아 / 경창산업)이라, 체크한 계획에 이원정공이 있을 때만 출력 전에 양식을 반드시 고르게 한다 --%>
+    <Its:pop runat="server" Type="common" ID="pop_EWJFORM" Title="이원정공 성적서 양식 선택" Width="460" Height="140">
+        <Its:div runat="server" Type="SplitSingle" ID="pdiv_EWJFORM">
+            <Its:combo runat="server" Label="양식" ID="pop_cmb_EWJFORM" GPCD="SELECT '현대·기아(HMC)' AS Label, 'R03' AS Value UNION ALL SELECT '경창산업', 'R01'" LabelWidth="50" InputWidth="150" />
+            <Its:button runat="server" Label="출력" ID="btn_EWJFORM_PRINT" Width="80" BackColor="CustomButton2" MarginLeft="20" />
+        </Its:div>
+    </Its:pop>
 </asp:Content>
