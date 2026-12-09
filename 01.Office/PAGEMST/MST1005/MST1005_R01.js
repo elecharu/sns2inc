@@ -95,6 +95,9 @@ ItsPage.Load = function () {
 
     // 2026-12-07 조회일자 기본값 1주일
     ItsDateRange.SetInitValueFrom('date_SEARCH', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
+
+    // 2026-12-09 페이지 접속시 설비목록 조회
+    ItsButton.EventSearch();
 };
 
 // 2026-11-05 [조회] 조회조건(작업장·공정·라인)의 설비목록 조회

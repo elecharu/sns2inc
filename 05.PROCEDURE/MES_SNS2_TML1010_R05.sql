@@ -3,12 +3,11 @@ PROCEDURE `MES_SNS2`.`TML1010_R05`(
 -- *****************************************************************************
 -- Comment: 현장터미널 설비부품 출고등록
 -- Create:  2025-10-27  생성          신정수
--- Modify:  2026-10-16                한성수  발주 조회 중복 조인 제거, 재고조회 미등록 품목 필터링 및 쿼리 최적화
---          2026-10-19                한성수  INC 2공장(07) 고정, 파라미터 15건 최적화, ENDYN 표준화, 라벨 반환데이터 통일
---          2026-11-17                한성수  설비부품 출고등록 전용 전환 (입고 기능 TML1010_R08 분리 및 미사용 파라미터 제거)
---          2026-11-18                한성수  출고 이력 출고취소 추가 (이력 삭제 및 재고 복원), 출고 라인·설비 저장 및 라인별 설비 목록 추가, 출고 이력 라인·설비 표시, 설비부품 로케이션 지정·해제 추가, 재고 조회 중요도등급·로케이션 조건 추가, 출고 이력 설비부품코드 표시, 불필요 JOIN·NULL 처리·중복 조회 정리
---          2026-11-25                한성수  출고 팝업 작업장 → 라인 → 설비 선택 (작업장별 라인 목록 추가, 설비 목록 작업장 조건)
---          2026-12-08                한성수  재고 조회 규격 표시 (품명 검색 후보 구분), 출고 이력·출고취소 재고미관리 자동출고(OUT_99) 제외
+-- Modify:  2026-11-17                한성수  설비부품 출고등록 전용 전환 (입고 TML1010_R08 분리)
+--          2026-11-18                한성수  출고취소, 출고 라인·설비 저장, 로케이션 관리 및 등급·로케이션 조건 추가
+--          2026-11-25                한성수  출고 팝업 작업장→라인→설비 연동 선택 추가
+--          2026-12-08                한성수  재고 규격 표시 및 재고미관리 자동출고(OUT_99) 제외
+--          2026-12-09                한성수  재고·등급 품목 기준을 MST3001_R03(2공장 설비·소모·준공구) 기준으로 통일
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -58,41 +57,52 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   CASE $CALLTYPE
 -- *****************************************************************************
 
-  WHEN 'LIST_EQMPARTS' THEN -- INC 2공장 설비부품 재고 조회
+  WHEN 'LIST_EQMPARTS' THEN -- INC 2공장 설비부품 재고 조회 (설비부품정보와 같은 품목, 종료 제외)
 
     SELECT CAST(MSTITEM.ITEMID AS CHAR) AS ITEMID,
-           MSTITEM.ITEMCD, MSTITEM.ITEMNM, MSTITEM.ITEMSPEC, MSTITEM.ITEMUNIT,
-           MSTITEM_EQMPARTS.GRADE, MSTITEM_EQMPARTS.LOCACD,
-           IFNULL(MSTLOCA_EQMPARTS.LOCANM, MSTITEM_EQMPARTS.LOCACD) AS LOCANM,
-           CAST(MSTITEM_EQMPARTS.SAFEQTY AS DOUBLE) AS SAFEQTY,
-           CAST(MSTITEM_EQMPARTS.LOTQTY AS DOUBLE) AS LOTQTY,
-           IF(MSTITEM_EQMPARTS.LOTQTY < MSTITEM_EQMPARTS.SAFEQTY, 'PINK', '') AS BACKGROUND
+           MSTITEM.ITEMCD,
+           MSTITEM.ITEMNM,
+           MSTITEM.ITEMSPEC,
+           MSTITEM.ITEMUNIT,
+           COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') AS GRADE,
+           COALESCE(MSTITEM_EQMPARTS.LOCACD, '') AS LOCACD,
+           COALESCE(MSTLOCA_EQMPARTS.LOCANM, MSTITEM_EQMPARTS.LOCACD, '') AS LOCANM,
+           CAST(COALESCE(MSTITEM_EQMPARTS.SAFEQTY, 0) AS DOUBLE) AS SAFEQTY,
+           CAST(COALESCE(MSTITEM_EQMPARTS.LOTQTY, 0) AS DOUBLE) AS LOTQTY,
+           IF(COALESCE(MSTITEM_EQMPARTS.LOTQTY, 0) < COALESCE(MSTITEM_EQMPARTS.SAFEQTY, 0), 'PINK', '') AS BACKGROUND
     FROM MSTITEM
-    INNER JOIN MSTITEM_EQMPARTS
+    INNER JOIN MSTITEM_FACTORY
+      ON MSTITEM_FACTORY.ITEMID = MSTITEM.ITEMID
+     AND MSTITEM_FACTORY.FACTORYCD = '07'
+    LEFT JOIN MSTITEM_EQMPARTS
       ON MSTITEM_EQMPARTS.ITEMID = MSTITEM.ITEMID
      AND MSTITEM_EQMPARTS.FACTORYCD = '07'
     LEFT JOIN MSTLOCA_EQMPARTS
       ON MSTLOCA_EQMPARTS.LOCACD = MSTITEM_EQMPARTS.LOCACD
     WHERE MSTITEM.COMPANYCD = '60'
-      AND MSTITEM.ITEMCG = 'DM100700'
+      AND MSTITEM.ITEMCG IN ('DM100700', 'DM100750', 'DM100760')
       AND MSTITEM.ENDYN = 'N'
-      AND ($GRADE = '' OR MSTITEM_EQMPARTS.GRADE = $GRADE)
+      AND ($GRADE = '' OR COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') = $GRADE)
       AND ($LOCACD = '' OR MSTITEM_EQMPARTS.LOCACD = $LOCACD)
     ORDER BY MSTITEM.ITEMCD, MSTITEM.ITEMID;
 
 -- *****************************************************************************
 
-  WHEN 'LIST_GRADE' THEN -- 조회 조건 중요도등급 목록
+  WHEN 'LIST_GRADE' THEN -- 조회 조건 중요도등급 목록 (재고 조회와 같은 품목)
 
-    SELECT DISTINCT MSTITEM_EQMPARTS.GRADE AS Label, MSTITEM_EQMPARTS.GRADE AS Value
+    SELECT DISTINCT COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') AS Label,
+           COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') AS Value
     FROM MSTITEM
-    INNER JOIN MSTITEM_EQMPARTS
+    INNER JOIN MSTITEM_FACTORY
+      ON MSTITEM_FACTORY.ITEMID = MSTITEM.ITEMID
+     AND MSTITEM_FACTORY.FACTORYCD = '07'
+    LEFT JOIN MSTITEM_EQMPARTS
       ON MSTITEM_EQMPARTS.ITEMID = MSTITEM.ITEMID
      AND MSTITEM_EQMPARTS.FACTORYCD = '07'
     WHERE MSTITEM.COMPANYCD = '60'
-      AND MSTITEM.ITEMCG = 'DM100700'
+      AND MSTITEM.ITEMCG IN ('DM100700', 'DM100750', 'DM100760')
       AND MSTITEM.ENDYN = 'N'
-      AND MSTITEM_EQMPARTS.GRADE <> ''
+      AND COALESCE(MSTITEM_EQMPARTS.GRADE, MSTITEM.GRADE, '') <> ''
     ORDER BY Value;
 
 -- *****************************************************************************
@@ -238,6 +248,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF NOT EXISTS (SELECT 1 FROM MSTLOCA_EQMPARTS WHERE LOCACD = $LOCACD LIMIT 1) THEN
       CALL COMERR('로케이션을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 재고 정보 없는 품목 확인 (재고 정보는 설비부품정보 저장에서 생성)
+    IF NOT EXISTS (SELECT 1 FROM MSTITEM_EQMPARTS WHERE ITEMID = $ITEMID AND FACTORYCD = '07' LIMIT 1) THEN
+      CALL COMERR('설비부품 재고 정보가 없습니다. 설비부품정보에서 먼저 저장해주세요.');
       LEAVE PROC;
     END IF;
 

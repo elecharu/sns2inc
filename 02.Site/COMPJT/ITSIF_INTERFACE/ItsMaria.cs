@@ -18,35 +18,16 @@ public static class ItsMaria
     {
         get
         {
-            string[] connList = System.IO.File.ReadAllLines("MariaConfig.txt");
-            foreach (string conn in connList)
+            // DB 접속정보는 ITS_CONFIG.exe 로 만든 ITS_CONFIG_MARIA.xml(암호화) 하나로만 관리한다
+            if (!ITSIF_INTERFACE.Config.UseMariaXml)
             {
-                if (conn.IndexOf("--host=") > -1)
-                {
-                    Addr = conn.Replace("--host=", "").Trim();
-                }
-                else if (conn.IndexOf("--port=") > -1)
-                {
-                    Port = conn.Replace("--port=", "").Trim();
-                }
-                else if (conn.IndexOf("--user=") > -1)
-                {
-                    User = conn.Replace("--user=", "").Trim();
-                }
-                else if (conn.IndexOf("--password=") > -1)
-                {
-                    Pass = conn.Replace("--password=", "").Trim();
-                }
-                else if (conn.IndexOf("--dbname=") > -1)
-                {
-                    DbName = conn.Replace("--dbname=", "").Trim();
-                }
+                throw new System.IO.FileNotFoundException(ITSIF_INTERFACE.Config.MARIA_XML + " 이 없습니다. ITS_CONFIG.exe 로 MariaDB 접속정보를 저장하세요.");
             }
 
+            ITSIF_INTERFACE.Config.ReadMariaXml(out Addr, out Port, out User, out Pass, out DbName);
             return String.Format("server={0};port={1};uid={2};pwd={3};database={4}", Addr, Port, User, Pass, DbName);
         }
     }
-
     private static string _ProcName = "";
     private static string _CallType = "";
     private static Dictionary<string, string> _OneParams = null;

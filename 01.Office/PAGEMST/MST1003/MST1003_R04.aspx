@@ -14,6 +14,8 @@
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
         <Its:combo runat="server" Label="품목유형" ID="sdiv1_combo_ITEMCG" Field="ITEMCG" GPCD="*DM100" Value="DM100100"/>
         <Its:find runat="server" Label="품목" ID="sdiv1_find_ITEMID" Field="ITEMID" GPCD="ITEMID" />
+        <%-- 2026-12-09 품목코드, 품명(*) : 품목코드나 품목명에 이 글자가 들어 있는 품목 --%>
+        <Its:text runat="server" Label="품목코드, 품명(*)" LabelWidth="110" ID="sdiv1_txt_ITEMTEXT" Field="ITEMTEXT" />
         <Its:check runat="server" Label="종료 여부" ID="sdiv1_check_ENDYN" Field="ENDYN" Value="N"/>
     </Its:div>
 </asp:Content>

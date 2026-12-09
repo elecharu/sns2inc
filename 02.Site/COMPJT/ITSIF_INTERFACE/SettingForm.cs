@@ -8,62 +8,58 @@ using MySql.Data.MySqlClient;
 
 namespace ITSIF_INTERFACE
 {
-    // DB 접속 설정 - 수신 DB(MariaConfig.txt), 송신 DB·DB종류·자동실행(IfConfig.txt)
+    // 설정 화면 - DB 접속정보는 보기만(ITS_CONFIG.exe 로 변경), 자동실행·정기점검 알림은 Config.txt 에 저장
     public partial class SettingForm : Form
     {
-        // 콤보 순서와 IfConfig 의 DB 종류 코드를 맞춘다
-        private static readonly string[] MES_TYPES = { IfConfig.DB_MARIADB, IfConfig.DB_MYSQL };
-        private static readonly string[] MES_TYPE_NAMES = { "MariaDB", "MySQL" };
-        private static readonly string[] ERP_TYPES = { IfConfig.DB_MSSQL, IfConfig.DB_ORACLE, IfConfig.DB_MARIADB };
-        private static readonly string[] ERP_TYPE_NAMES = { "MSSQL", "Oracle", "MariaDB / MySQL" };
-        private static readonly string[] ERP_DEFAULT_PORTS = { "1433", "1521", "3306" };
+        // 콤보 순서와 Config 의 DB 종류 코드를 맞춘다
+        private static readonly string[] ERP_TYPES = { Config.DB_MSSQL };
+        private static readonly string[] ERP_TYPE_NAMES = { "MSSQL" };
+        private static readonly string[] ERP_DEFAULT_PORTS = { "1433" };
 
         public SettingForm()
         {
             InitializeComponent();
 
-            cboMesType.Items.AddRange(MES_TYPE_NAMES);
             cboErpType.Items.AddRange(ERP_TYPE_NAMES);
         }
 
         private void SettingForm_Load(object sender, EventArgs e)
         {
-            // MariaConfig.txt : --host= / --port= / --user= / --password= / --dbname= 형식
-            if (File.Exists(IfConfig.MARIA_FILE))
+            // MES(수신) 접속정보는 ITS_CONFIG_MARIA.xml 값을 보여주기만 한다 (ITS_CONFIG.exe 로 변경)
+            if (Config.UseMariaXml)
             {
-                foreach (string line in File.ReadAllLines(IfConfig.MARIA_FILE))
-                {
-                    if (line.StartsWith("--host=")) txtMariaHost.Text = line.Substring(7).Trim();
-                    else if (line.StartsWith("--port=")) txtMariaPort.Text = line.Substring(7).Trim();
-                    else if (line.StartsWith("--user=")) txtMariaUser.Text = line.Substring(7).Trim();
-                    else if (line.StartsWith("--password=")) txtMariaPass.Text = line.Substring(11).Trim();
-                    else if (line.StartsWith("--dbname=")) txtMariaDb.Text = line.Substring(9).Trim();
-                }
+                string host, port, user, pass, db;
+                Config.ReadMariaXml(out host, out port, out user, out pass, out db);
+                txtMariaHost.Text = host;
+                txtMariaPort.Text = port;
+                txtMariaUser.Text = user;
+                txtMariaPass.Text = pass;
+                txtMariaDb.Text = db;
+                lblMariaTitle.Text += "  (" + Config.MARIA_XML + " 사용 - ITS_CONFIG.exe 로 변경)";
             }
             else
             {
-                txtMariaPort.Text = "3306";
+                lblMariaTitle.Text += "  (" + Config.MARIA_XML + " 없음 - ITS_CONFIG.exe 로 설정)";
             }
+            txtMariaHost.ReadOnly = txtMariaPort.ReadOnly = txtMariaUser.ReadOnly = txtMariaPass.ReadOnly = txtMariaDb.ReadOnly = true;
+            lblMesType.Visible = false;   // MES 는 MariaDB 하나라 종류 선택은 쓰지 않는다
+            cboMesType.Visible = false;
+            cboErpType.SelectedIndex = 0;   // ERP 는 MSSQL 하나
+            cboErpType.Enabled = false;
 
-            int mesIndex = Array.IndexOf(MES_TYPES, IfConfig.MesDbType);
-            cboMesType.SelectedIndex = mesIndex < 0 ? 0 : mesIndex;
+            txtErpHost.Text = Config.ErpHost;
+            if (Config.ErpPort != "") txtErpPort.Text = Config.ErpPort;
+            txtErpDb.Text = Config.ErpDbName;
+            txtErpUser.Text = Config.ErpUser;
+            txtErpPass.Text = Config.ErpPass;
 
-            // MYSQL 은 MARIADB 와 같은 접속 방식이라 ERP 콤보에서는 하나로 보여준다
-            string erpType = IfConfig.ErpDbType == IfConfig.DB_MYSQL ? IfConfig.DB_MARIADB : IfConfig.ErpDbType;
-            int erpIndex = Array.IndexOf(ERP_TYPES, erpType);
-            cboErpType.SelectedIndex = erpIndex < 0 ? 0 : erpIndex;
+            ApplyErpLock();
 
-            txtErpHost.Text = IfConfig.ErpHost;
-            if (IfConfig.ErpPort != "") txtErpPort.Text = IfConfig.ErpPort;
-            txtErpDb.Text = IfConfig.ErpDbName;
-            txtErpUser.Text = IfConfig.ErpUser;
-            txtErpPass.Text = IfConfig.ErpPass;
+            chkAutoRun.Checked = Config.AutoRun;
 
-            chkAutoRun.Checked = IfConfig.AutoRun;
-
-            chkNotice.Checked = IfConfig.NoticeOn;
-            nudNoticeDay.Value = IfConfig.NoticeDay;
-            dtpNoticeTime.Value = DateTime.Today.AddHours(IfConfig.NoticeHour).AddMinutes(IfConfig.NoticeMinute);
+            chkNotice.Checked = Config.NoticeOn;
+            nudNoticeDay.Value = Config.NoticeDay;
+            dtpNoticeTime.Value = DateTime.Today.AddHours(Config.NoticeHour).AddMinutes(Config.NoticeMinute);
             chkNotice_CheckedChanged(null, null);
         }
 
@@ -85,14 +81,27 @@ namespace ITSIF_INTERFACE
                 txtErpPort.Text = ERP_DEFAULT_PORTS[index];
             }
 
-            lblErpDb.Text = ERP_TYPES[index] == IfConfig.DB_ORACLE ? "서비스명" : "DB명";
+            lblErpDb.Text = ERP_TYPES[index] == Config.DB_ORACLE ? "서비스명" : "DB명";
+            ApplyErpLock();
+        }
+
+        // ERP(MSSQL) 접속정보는 ITS_CONFIG.exe 의 MS-SQL 탭(ITS_CONFIG_MSSQL.xml)으로만 바꾼다 (여기서는 값만 보여준다)
+        private string erpTitleBase = null;
+        private void ApplyErpLock()
+        {
+            if (erpTitleBase == null) erpTitleBase = lblErpTitle.Text;
+
+            txtErpHost.ReadOnly = txtErpPort.ReadOnly = txtErpDb.ReadOnly = txtErpUser.ReadOnly = txtErpPass.ReadOnly = true;
+            lblErpTitle.Text = erpTitleBase + (File.Exists(Config.MssqlXmlPath)
+                ? "  (" + Config.MSSQL_XML + " 사용 - ITS_CONFIG.exe 로 변경)"
+                : "  (" + Config.MSSQL_XML + " 없음 - ITS_CONFIG.exe 로 설정)");
         }
 
         private void btnMariaTest_Click(object sender, EventArgs e)
         {
             TestConnection("수신 DB", () =>
             {
-                using (MySqlConnection conn = new MySqlConnection(IfConfig.MariaConnString(txtMariaHost.Text.Trim(), txtMariaPort.Text.Trim(), txtMariaUser.Text.Trim(), txtMariaPass.Text, txtMariaDb.Text.Trim())))
+                using (MySqlConnection conn = new MySqlConnection(Config.MariaConnString(txtMariaHost.Text.Trim(), txtMariaPort.Text.Trim(), txtMariaUser.Text.Trim(), txtMariaPass.Text, txtMariaDb.Text.Trim())))
                 {
                     conn.Open();
                 }
@@ -103,7 +112,7 @@ namespace ITSIF_INTERFACE
         {
             TestConnection("송신 DB", () =>
             {
-                using (DbConnection conn = IfConfig.CreateErpConnection(ERP_TYPES[cboErpType.SelectedIndex], txtErpHost.Text.Trim(), txtErpPort.Text.Trim(), txtErpDb.Text.Trim(), txtErpUser.Text.Trim(), txtErpPass.Text))
+                using (DbConnection conn = Config.CreateErpConnection(ERP_TYPES[cboErpType.SelectedIndex], txtErpHost.Text.Trim(), txtErpPort.Text.Trim(), txtErpDb.Text.Trim(), txtErpUser.Text.Trim(), txtErpPass.Text))
                 {
                     conn.Open();
                 }
@@ -153,35 +162,18 @@ namespace ITSIF_INTERFACE
             if (txtMariaHost.Text.Trim() == "" || txtMariaPort.Text.Trim() == "" || txtMariaDb.Text.Trim() == "" || txtMariaUser.Text.Trim() == ""
                 || txtErpHost.Text.Trim() == "" || txtErpPort.Text.Trim() == "" || txtErpDb.Text.Trim() == "" || txtErpUser.Text.Trim() == "")
             {
-                MessageBox.Show("송신 DB 와 수신 DB 의 주소, 포트, DB명, 계정을 모두 입력하세요.", "설정", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("송신 DB 와 수신 DB 의 주소, 포트, DB명, 계정이 모두 있어야 합니다.\nERP(MSSQL) 접속정보는 ITS_CONFIG.exe 의 MS-SQL 탭에서 설정하세요.", "설정", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            StringBuilder maria = new StringBuilder();
-            maria.AppendLine("--host=" + txtMariaHost.Text.Trim());
-            maria.AppendLine("--port=" + txtMariaPort.Text.Trim());
-            maria.AppendLine("--user=" + txtMariaUser.Text.Trim());
-            maria.AppendLine("--password=" + txtMariaPass.Text);
-            maria.AppendLine("--dbname=" + txtMariaDb.Text.Trim());
-
             // 수집 루프가 읽는 중에 바뀌지 않도록 잠그고 기록한다
             lock (MainLoop.This.DbLock)
-            {
-                File.WriteAllText(IfConfig.MARIA_FILE, maria.ToString(), new UTF8Encoding(false));
-
-                IfConfig.MesDbType = MES_TYPES[cboMesType.SelectedIndex];
-                IfConfig.ErpDbType = ERP_TYPES[cboErpType.SelectedIndex];
-                IfConfig.ErpHost = txtErpHost.Text.Trim();
-                IfConfig.ErpPort = txtErpPort.Text.Trim();
-                IfConfig.ErpDbName = txtErpDb.Text.Trim();
-                IfConfig.ErpUser = txtErpUser.Text.Trim();
-                IfConfig.ErpPass = txtErpPass.Text;
-                IfConfig.AutoRun = chkAutoRun.Checked;
-                IfConfig.NoticeOn = chkNotice.Checked;
-                IfConfig.NoticeDay = (int)nudNoticeDay.Value;
-                IfConfig.NoticeHour = dtpNoticeTime.Value.Hour;
-                IfConfig.NoticeMinute = dtpNoticeTime.Value.Minute;
-                IfConfig.Save();
+            {                Config.AutoRun = chkAutoRun.Checked;
+                Config.NoticeOn = chkNotice.Checked;
+                Config.NoticeDay = (int)nudNoticeDay.Value;
+                Config.NoticeHour = dtpNoticeTime.Value.Hour;
+                Config.NoticeMinute = dtpNoticeTime.Value.Minute;
+                Config.Save();
             }
 
             this.DialogResult = DialogResult.OK;

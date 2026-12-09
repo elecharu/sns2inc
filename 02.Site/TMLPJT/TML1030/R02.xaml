@@ -6,13 +6,14 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:TML1030"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="580">
+      Width="1176" Height="576">
+    <!-- 2026-12-09 화면 980×580 → 1176×576 (불출증 목록·상세, 불출 팝업 넓힘) -->
 
     <Canvas Background="WhiteSmoke">
 
         <!-- 상단 조회 패널 -->
         <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
-            <its:WrapContent Width="980" Height="40" x:Name="PANEL_S1">
+            <its:WrapContent Width="1176" Height="40" x:Name="PANEL_S1">
                 <its:Date Label="불출일자" LabelWidth="70" Width="200" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="12" />
@@ -28,7 +29,7 @@
 
         <!-- 좌측: 불출증 헤더 -->
         <UserControl Canvas.Left="0" Canvas.Top="40" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G1" Width="430" Height="540">
+            <its:Grid x:Name="GRID_G1" Width="510" Height="536" AutoBestFit="True">
                 <its:Grid.Columns>
                     <its:Column Width="95" FieldName="RELEASEDATE" Header="불출일자" ALGIN="Center" />
                     <its:Column Width="130" FieldName="EQMNM" Header="불출라인" />
@@ -41,8 +42,8 @@
         </UserControl>
 
         <!-- 우측: 불출증 상세 -->
-        <UserControl Canvas.Left="430" Canvas.Top="40" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G2" Width="550" Height="540">
+        <UserControl Canvas.Left="510" Canvas.Top="40" Style="{DynamicResource TML_GRID}">
+            <its:Grid x:Name="GRID_G2" Width="666" Height="536" AutoBestFit="True">
                 <its:Grid.Columns>
                     <its:Column Width="70" FieldName="ITEMID" Header="소모품ID" ALGIN="Center" />
                     <its:Column Width="100" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
@@ -55,8 +56,8 @@
         </UserControl>
 
         <!-- 불출 팝업: 불출일자·라인·불출자 + 소모품 필터 → 불출 소모품 리스트 → 불출증 생성·출력 -->
-        <UserControl x:Name="POP_RELEASE" Canvas.Left="10" Canvas.Top="10" Style="{DynamicResource TML_POP}" Width="960" Height="560" Visibility="Collapsed">
-            <Grid Width="954" Height="525" Background="WhiteSmoke">
+        <UserControl x:Name="POP_RELEASE" Canvas.Left="10" Canvas.Top="10" Style="{DynamicResource TML_POP}" Width="1156" Height="560" Visibility="Collapsed">
+            <Grid Width="1150" Height="525" Background="WhiteSmoke">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="92" />
                     <RowDefinition Height="*" />
@@ -68,7 +69,7 @@
                     <its:Combo Label="불출라인" LabelWidth="60" Width="300" GPCD="@OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
                     <UserControl Width="10" />
                     <its:Pop Label="불출자" LabelWidth="50" Width="300" GPCD="EMPCD" Value="{Binding EMPCD_RELEASE}" ShowKeyPad="True" />
-                    <UserControl Width="930" Height="8" />
+                    <UserControl Width="1126" Height="8" />
                     <its:Combo Label="제품" LabelWidth="60" Width="300" GPCD="*OSCCONSUM_TML_ITEMID_PRD" Value="{Binding ITEMID_PRD}" />
                     <UserControl Width="10" />
                     <its:Combo Label="세부공정" LabelWidth="60" Width="220" GPCD="*OSCCONSUM_TML_PRCDETAIL" Value="{Binding PRCDETAIL}" />
@@ -85,7 +86,7 @@
                     </Grid.ColumnDefinitions>
                     <!-- 소모품 목록 (불출라인에 분류등록된 소모품) -->
                     <Border BorderBrush="Black" BorderThickness="1" Background="White">
-                        <its:Grid x:Name="GRID_G3" Width="482" Height="368">
+                        <its:Grid x:Name="GRID_G3" Width="582" Height="368" AutoBestFit="True">
                             <its:Grid.Columns>
                                 <its:Column Width="55" Header="추가" CellType="Button" ButtonText="▶" CommandName="ADD_POP_ITEM" />
                                 <its:Column Width="95" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
@@ -97,7 +98,7 @@
                     </Border>
                     <!-- 불출 소모품 리스트 -->
                     <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1" Background="White">
-                        <its:Grid x:Name="GRID_G4" Width="444" Height="368">
+                        <its:Grid x:Name="GRID_G4" Width="538" Height="368" AutoBestFit="True">
                             <its:Grid.Columns>
                                 <its:Column Width="120" FieldName="ITEMNM" Header="소모품명" />
                                 <its:Column Width="180" FieldName="ITEMSPEC" Header="규격" />

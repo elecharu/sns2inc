@@ -7,9 +7,10 @@ PROCEDURE MES_SNS2.IO_ETC_IN(
 -- Modify: 2026-11-11: ERP 인터페이스(ETC_IN) 송신 추가
 -- Modify: 2026-11-30: 신정수 신규 로트(GETLOTKEY_PRD) 채번 실패(빈 로트번호)면 막음 (이미 있는 번호면 같은 창고 수량 가산 그대로)
 -- Modify: 2026-12-03: 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME). 파라미터 변경 없음
+-- Modify: 2026-12-09 김영철 입고구분을 ETCTP(공통코드 LE900)로 받아 COMIN·COMINLOT.ETCTP 에 저장, INTP 는 99 고정 (기타출고 IO_ETC_OUT 과 같은 방식). 파라미터 $INTP → $ETCTP
 -- *****************************************************************************
   IN $INDATE      VARCHAR(10),
-  IN $INTP        VARCHAR(20),
+  IN $ETCTP       VARCHAR(20),   -- 입고구분 (공통코드 LE900, INTP 는 99 고정)
   IN $EMPCD       VARCHAR(20),
   IN $REMARK      VARCHAR(100),
   IN $LOTKEYLIST  MEDIUMTEXT,
@@ -45,8 +46,13 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
-  IF IFNULL($INTP, '') = '' THEN
+  IF IFNULL($ETCTP, '') = '' THEN
     CALL COMERR('입고구분이 없습니다. (IO_ETC_IN)');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM COMTYPE WHERE COMTYPE.GPCD = 'LE900' AND COMTYPE.TPCD = $ETCTP AND COMTYPE.USEYN = 'Y' AND COMTYPE.REF11 = '1') THEN
+    CALL COMERR(CONCAT('사용할 수 없는 입고구분입니다. [', $ETCTP, '] (IO_ETC_IN)'));
     LEAVE PROC;
   END IF;
 
@@ -195,20 +201,20 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
     -- 1_2. COMINLOT 생성
     INSERT INTO COMINLOT (
-      INKEY, LOTKEY, WARECD, INTP, INDATE, INQTY, ITEMID,
+      INKEY, LOTKEY, WARECD, INTP, ETCTP, INDATE, INQTY, ITEMID,
       RTIME, REMP, RPRG
     ) VALUES (
-      _$INKEY, _$LOTKEY, _$WARECD, $INTP, $INDATE, _$INQTY_N, _$ITEMID,
+      _$INKEY, _$LOTKEY, _$WARECD, '99', $ETCTP, $INDATE, _$INQTY_N, _$ITEMID,   -- INTP 99 고정 (기타입고)
       CALLTIME(), CALLEMP(), CALLPRG()
     );
 
     -- 1_3. COMIN 생성
     INSERT INTO COMIN (
-      INKEY, WARECD, INTP, INDATE,
+      INKEY, WARECD, INTP, ETCTP, INDATE,
       INQTY, ITEMID, EMPCD, REMARK,
       RTIME, REMP, RPRG
     ) VALUES (
-      _$INKEY, _$WARECD, $INTP, $INDATE,
+      _$INKEY, _$WARECD, '99', $ETCTP, $INDATE,
       _$INQTY_N, _$ITEMID, $EMPCD, $REMARK,
       CALLTIME(), CALLEMP(), CALLPRG()
     );

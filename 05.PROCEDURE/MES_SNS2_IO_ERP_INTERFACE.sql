@@ -1,4 +1,4 @@
-CREATE DEFINER = 'root'@'%'
+﻿CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- *****************************************************************************
 -- Comment: ERP INTERFACE IO (2공장)  - 1공장 MES_SNS.IO_ERP_INTERFACE 와 같은 방식, 송신 테이블은 IF_MES_SNS_FAC2.FAC2_ERP_IF_*
@@ -20,6 +20,7 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- Modify: 2026-11-24 : 마감 확인 누락 보완 - DLV_INV(납품일자), CSM_RETURN(반출일자)
 -- Modify: 2026-11-27 김영철 DLV·DLV_INV 의 FACTORYCD 를 거래처코드(외주처)에서 공장코드 '07' 로 수정 (외주처는 CUSTCD 칸에 이미 송신)
 -- Modify: 2026-11-27 김영철 창고이동·외주간이동 삭제 시 D 송신 추가 (WORK_DEL : 송신한 I 행을 D 로 다시 송신)
+-- Modify: 2026-12-09 김영철 기타입고(ETC_IN) 송신 시 기타 입출고 구분을 COMIN.ETCTP 로 송신 (기타출고 ETC_OUT 과 같은 방식, 실사 입고는 LE900701, ETCTP 가 빈 기존 99 건은 LE900701)
 -- Modify: 2026-12-02 김영철 기타입고(ETC_IN) 송신 시 MES 입고구분 99(기타입고)는 ERP 기타 입출고 구분 LE900701 로 변환해 송신 (MES 이력은 99 그대로)
 -- Modify: 2026-12-02 김영철 WORK_DEL - @ERP_WORK_LOTKEY 가 있으면 그 LOT 의 I 행만 D 로 송신 (LOT 단위 이동 삭제 IO_MOVELOT_WARE_DEL_LOT·IO_MOVELOT_OSC_DEL_LOT), 이미 보낸 D 확인도 LOT 별로
 -- Modify: 2026-12-01 김영철 생산실적(PRDRST)·외주 생산실적(OSCRST) 송신 시 실적키를 1&2공장 구분을 위해 앞에 2MES 를 붙여 송신
@@ -826,7 +827,7 @@ WHEN $INTERFACENAME = 'ETC_IN' THEN -- 기타입고 송신 (KEY = 입고번호 I
     ROW_NUMBER() OVER (ORDER BY COMINLOT.LOTKEY), COMIN.INDATE,
     IFNULL(NULLIF(MSTWARE.FACTORYCD, ''), '07'), COMIN.WARECD, COMIN.ITEMID, COMINLOT.LOTKEY,
     IFNULL(COMLOT.HEATNO, ''), IFNULL(MSTITEM.ITEMUNIT, ''), COMINLOT.INQTY,
-    IF(IFNULL(COMIN.CHKKEY, '') <> '' OR COMIN.INTP = '99', 'LE900701', COMIN.INTP),   -- 기타 입출고 구분 : 재고실사 입고·기타입고(99)는 LE900701, 그 외는 입고구분(INTP)
+    IF(IFNULL(COMIN.CHKKEY, '') <> '', 'LE900701', IF(IFNULL(COMIN.ETCTP, '') <> '', COMIN.ETCTP, IF(COMIN.INTP = '99', 'LE900701', COMIN.INTP))),   -- 기타 입출고 구분 : 재고실사 입고는 LE900701, 기타입고는 입고구분(ETCTP, INTP 는 99 고정), ETCTP 가 빈 기존 건은 LE900701
     IFNULL(MSTEMP.DEPTCD, ''), IFNULL((SELECT EMPX.EMPID FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = COMIN.EMPCD LIMIT 1), ''), '',
     LEFT(IFNULL(COMIN.REMARK, ''), 255), IFNULL((SELECT EMPX.EMPID FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = COMINLOT.REMP LIMIT 1), ''), IFNULL(COMINLOT.RTIME, ''), IFNULL(COMINLOT.RPRG, ''),
     IFNULL((SELECT EMPX.EMPID FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = COMINLOT.MEMP LIMIT 1), ''), IFNULL(COMINLOT.MTIME, ''), IFNULL(COMINLOT.MPRG, ''),

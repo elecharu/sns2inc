@@ -47,8 +47,9 @@ namespace ITSLIB
             view.ShowGroupPanel = false;
             view.IndicatorWidth = 30;
             view.AllowCellMerge = false;
-            view.AllowSorting = true;
-            view.AllowColumnFiltering = true;
+            // 2026-12-09 현장 그리드는 머리글 정렬·필터 기본 끔 (필요한 그리드만 xaml 에 HeaderSortFilter="True")
+            view.AllowSorting = false;
+            view.AllowColumnFiltering = false;
             view.AllowBestFit = true;
             view.EnableImmediatePosting = true;
             view.ImmediateUpdateRowPosition = true;
@@ -155,6 +156,67 @@ namespace ITSLIB
         {
             TableView view = this.View as TableView;
             view.BestFitColumns();
+        }
+
+        // 2026-12-09 AutoBestFit="True" : 그리드 내용이 바뀌면(줄 들어옴·빠짐·값 수정) 자동 너비최적화. 기본 꺼짐 (켠 그리드만 동작)
+        private bool autoBestFit = false;
+        public bool AutoBestFit
+        {
+            get { return autoBestFit; }
+            set
+            {
+                if (autoBestFit == value) return;
+                autoBestFit = value;
+                if (value)
+                {
+                    this.ItemsSourceChanged += Grid_AutoBestFitSource;   // ItsModelGrid 가 ItemsSource 를 다시 걸 때 (AddRow·삭제 등)
+                }
+                else
+                {
+                    this.ItemsSourceChanged -= Grid_AutoBestFitSource;
+                }
+                WatchItemsSource(value ? this.ItemsSource as IBindingList : null);
+            }
+        }
+
+        // 데이터(DataView)의 줄 추가·삭제·값 변경을 받는다 (SetData 는 ItemsSource 를 다시 걸지 않고 줄만 넣으므로)
+        private IBindingList watchedList = null;
+        private void WatchItemsSource(IBindingList list)
+        {
+            if (watchedList != null) watchedList.ListChanged -= Grid_AutoBestFit;
+            watchedList = list;
+            if (watchedList != null) watchedList.ListChanged += Grid_AutoBestFit;
+        }
+
+        private void Grid_AutoBestFitSource(object sender, EventArgs e)
+        {
+            WatchItemsSource(this.ItemsSource as IBindingList);
+            Grid_AutoBestFit(sender, e);
+        }
+
+        private bool bestFitQueued = false;
+        private void Grid_AutoBestFit(object sender, EventArgs e)
+        {
+            if (bestFitQueued) return;
+            bestFitQueued = true;
+            // 줄이 화면에 그려진 뒤에 맞춰야 정확하다
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                bestFitQueued = false;
+                if (this.VisibleRowCount <= 0) return;   // 빈 그리드는 xaml 기본 너비 그대로
+                vv.BestFitColumns();
+            }), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        // 2026-12-09 HeaderSortFilter : 머리글 정렬·필터. 기본 꺼짐 (켜려면 xaml 에 HeaderSortFilter="True")
+        public bool HeaderSortFilter
+        {
+            get { return vv.AllowSorting || vv.AllowColumnFiltering; }
+            set
+            {
+                vv.AllowSorting = value;
+                vv.AllowColumnFiltering = value;
+            }
         }
 
         private void Grid_SelectedItemChanged(object sender, EventArgs e)

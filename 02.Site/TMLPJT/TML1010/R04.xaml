@@ -6,15 +6,16 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:TML1010"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="480">
+      Width="1176" Height="576">
+    <!-- 2026-12-09 화면 980×480 → 1176×576 (그리드·버튼칸 넓힘, 높이 +96) -->
     <!-- 2026-11-12 외주간이동 : ERP POP 화면 기준 (이동일자 / 출고창고 / 입고창고 / 바코드 스캔 → 이동량 수정 → 등록, 취소) -->
-    <TabControl x:Name="TAB_MAIN" Width="980" Height="480" Padding="0" BorderThickness="0" Background="WhiteSmoke">
+    <TabControl x:Name="TAB_MAIN" Width="1176" Height="576" Padding="0" BorderThickness="0" Background="WhiteSmoke">
     <TabItem Height="25">
     <TabItem.Header><TextBlock Text="  등 록  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
     <Canvas Background="WhiteSmoke">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S1" Width="980" Height="62">
+            <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="62">
                 <its:Pop GPCD="CUSTCD_OSC" Width="250" Label="거래처" Value="{Binding CUSTCD}" ReadOnly="True" x:Name="cb_CUSTCD" ShowKeyPad="True" Visibility="Collapsed"/>
                 <its:Date Label="이동일자" LabelWidth="70" Width="230" Value="{Binding MOVEDATE}" Foreground="Green" FontWeight="Bold"/>
                 <UserControl Width="30"/>
@@ -27,7 +28,7 @@
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="62">
-            <its:Grid x:Name="GRID_G1" Width="860" Height="393">
+            <its:Grid x:Name="GRID_G1" Width="1056" Height="489" AutoBestFit="True" HeaderSortFilter="False">
                 <its:Grid.Columns>
                     <its:Column Width="55" Header="삭제" CellType="Button" ButtonText="삭제" CommandName="DEL_ROW"/>
                     <its:Column Width="105" Header="품목코드" FieldName="ITEMCD"/>
@@ -48,7 +49,7 @@
         </UserControl>
 
         <!-- 오른쪽 버튼 영역 (ERP POP 과 같이 등록 / 취소) -->
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="62" Width="120" Height="393">
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="62" Width="120" Height="489">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="등 록" Width="100" Height="55" FontWeight="Bold" CommandName="MOVE_LOT" BackColor="Green"/>
                 <UserControl Height="10"/>
@@ -63,19 +64,22 @@
     <Canvas Background="WhiteSmoke">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S2" Width="980" Height="58">
+            <its:WrapContent x:Name="PANEL_S2" Width="1176" Height="58">
                 <its:Date Label="이동일자" LabelWidth="70" Width="230" Value="{Binding SDATE}"/>
                 <its:Date HidenLabel="Y" Width="160" Value="{Binding EDATE}"/>
+                <UserControl Width="20"/>
+                <its:Pop GPCD="CUSTCD_OSC" Width="300" LabelWidth="60" Label="출고처" Value="{Binding CUSTCD}" x:Name="pop_CUSTCD_S2" ShowKeyPad="True"/>
                 <UserControl Width="20"/>
                 <its:Button Label="조 회" Width="120" Height="45" FontWeight="Bold" CommandName="SEARCH_INVOICE" BackColor="SteelBlue"/>
             </its:WrapContent>
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="58">
-            <its:Grid x:Name="GRID_G3" Width="860" Height="397">
+            <its:Grid x:Name="GRID_G3" Width="1056" Height="493" AutoBestFit="True" HeaderSortFilter="False">
                 <its:Grid.Columns>
                     <its:Column Width="95" Header="이동일자" FieldName="MOVEDATE" ALGIN="Center"/>
                     <its:Column Width="130" Header="거래명세번호" FieldName="INVOICEKEY" ALGIN="Center"/>
+                    <its:Column Width="150" Header="출고처" FieldName="OUTCUSTNM"/>
                     <its:Column Width="150" Header="입고처" FieldName="INNM"/>
                     <its:Column Width="60" Header="LOT수" FieldName="LOTCNT" DecimalPoint="0"/>
                     <its:Column Width="85" Header="이동량" FieldName="TOTQTY" DecimalPoint="0"/>
@@ -87,7 +91,7 @@
             </its:Grid>
         </UserControl>
 
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="58" Width="120" Height="397">
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="58" Width="120" Height="493">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="거래명세서 발행" Width="100" Height="55" FontWeight="Bold" CommandName="PRINT_INVOICE_TAB" BackColor="Green"/>
             </StackPanel>
@@ -100,20 +104,23 @@
     <Canvas Background="WhiteSmoke">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S3" Width="980" Height="58">
+            <its:WrapContent x:Name="PANEL_S3" Width="1176" Height="58">
                 <its:Date Label="이동일자" LabelWidth="70" Width="230" Value="{Binding SDATE}"/>
                 <its:Date HidenLabel="Y" Width="160" Value="{Binding EDATE}"/>
+                <UserControl Width="20"/>
+                <its:Pop GPCD="CUSTCD_OSC" Width="300" LabelWidth="60" Label="출고처" Value="{Binding CUSTCD}" x:Name="pop_CUSTCD_S3" ShowKeyPad="True"/>
                 <UserControl Width="20"/>
                 <its:Button Label="조 회" Width="120" Height="45" FontWeight="Bold" CommandName="SEARCH_INVOICE" BackColor="SteelBlue"/>
             </its:WrapContent>
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="58">
-            <its:Grid x:Name="GRID_G4" Width="860" Height="165">
+            <its:Grid x:Name="GRID_G4" Width="1056" Height="165" AutoBestFit="True" HeaderSortFilter="False">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="95" Header="이동일자" FieldName="MOVEDATE" ALGIN="Center"/>
                     <its:Column Width="130" Header="거래명세번호" FieldName="INVOICEKEY" ALGIN="Center"/>
+                    <its:Column Width="150" Header="출고처" FieldName="OUTCUSTNM"/>
                     <its:Column Width="150" Header="입고처" FieldName="INNM"/>
                     <its:Column Width="60" Header="LOT수" FieldName="LOTCNT" DecimalPoint="0"/>
                     <its:Column Width="85" Header="이동량" FieldName="TOTQTY" DecimalPoint="0"/>
@@ -127,7 +134,7 @@
 
         <!-- 2026-12-02 위: 거래명세서 목록 / 아래: 고른 거래명세서의 LOT 목록 (체크한 LOT 만 [LOT 삭제]) -->
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="223">
-            <its:Grid x:Name="GRID_G5" Width="860" Height="232">
+            <its:Grid x:Name="GRID_G5" Width="1056" Height="328" AutoBestFit="True" HeaderSortFilter="False">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="140" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
@@ -141,7 +148,7 @@
             </its:Grid>
         </UserControl>
 
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="58" Width="120" Height="397">
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="58" Width="120" Height="493">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="LOT 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_INVOICE_LOT" BackColor="Chocolate"/>
                 <UserControl Height="10"/>

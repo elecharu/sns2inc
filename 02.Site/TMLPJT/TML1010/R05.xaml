@@ -1,4 +1,4 @@
-<its:ItsPageTml xmlns:c1="http://schemas.componentone.com/winfx/2006/xaml"  
+﻿<its:ItsPageTml xmlns:c1="http://schemas.componentone.com/winfx/2006/xaml"  
                 x:Class="TML1010.R05"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,7 +6,8 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:TML1010"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="580">
+      Width="1176" Height="576">
+    <!-- 2026-12-09 화면 980×580 → 1176×576 (현재고 그리드·출고 이력 팝업 넓힘, 나머지 팝업은 가운데로) -->
     <its:ItsPageTml.Resources>
     <Style x:Key="GRID_BUTTON" TargetType="{x:Type Button}">
         <Setter Property="Foreground" Value="Black" />
@@ -26,8 +27,8 @@
 
         <!-- 상단 조회 패널 -->
         <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
-            <its:WrapContent x:Name="PANEL_S1" Width="980" Height="45">
-                <Grid Width="980" Height="45">
+            <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="45">
+                <Grid Width="1176" Height="45">
                     <Grid.Resources>
                         <ScaleTransform x:Key="HEADER_SCALE" ScaleX="1.36" ScaleY="1.36" />
                     </Grid.Resources>
@@ -55,7 +56,7 @@
 
         <!-- 메인 설비부품 현재고 그리드 -->
         <UserControl Canvas.Left="0" Canvas.Top="45" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G1" Width="980" Height="530">
+            <its:Grid x:Name="GRID_G1" Width="1176" Height="531" AutoBestFit="True">
                 <its:Grid.Columns>
                     <its:Column Width="110" FieldName="ITEMCD" Header="설비부품코드" ALGIN="Center" />
                     <its:Column Width="250" FieldName="ITEMNM" Header="설비부품명" />
@@ -72,7 +73,7 @@
         </UserControl>
 
         <!-- 출고 등록 팝업 -->
-        <UserControl x:Name="POP_OUT" Canvas.Left="170" Canvas.Top="30"
+        <UserControl x:Name="POP_OUT" Canvas.Left="268" Canvas.Top="30"
                      Style="{DynamicResource TML_POP}" Width="640" Height="522" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A3" Background="WhiteSmoke" Width="604" Margin="18">
                 <Grid Width="604">
@@ -134,7 +135,7 @@
         </UserControl>
 
         <!-- 품명 검색 설비부품 선택 팝업 -->
-        <UserControl x:Name="POP_FIND" Canvas.Left="110" Canvas.Top="60"
+        <UserControl x:Name="POP_FIND" Canvas.Left="208" Canvas.Top="60"
                      Style="{DynamicResource TML_POP}" Width="760" Height="460" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A5" Background="WhiteSmoke" Width="724" Margin="18">
                 <Grid Width="724">
@@ -144,7 +145,7 @@
                         <RowDefinition Height="56" />
                     </Grid.RowDefinitions>
 
-                    <its:Grid Grid.Row="0" x:Name="GRID_G3" Width="724" Height="330">
+                    <its:Grid Grid.Row="0" x:Name="GRID_G3" Width="724" Height="330" AutoBestFit="True">
                         <its:Grid.Columns>
                             <its:Column Width="60" Header="선택" CellType="Button" ButtonText="▶" CommandName="SEL_FIND" />
                             <its:Column Width="115" FieldName="ITEMCD" Header="설비부품코드" ALGIN="Center" />
@@ -162,7 +163,7 @@
         </UserControl>
 
         <!-- 로케이션 지정·해제 팝업 -->
-        <UserControl x:Name="POP_LOCA" Canvas.Left="210" Canvas.Top="120"
+        <UserControl x:Name="POP_LOCA" Canvas.Left="308" Canvas.Top="120"
                      Style="{DynamicResource TML_POP}" Width="560" Height="300" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A4" Background="WhiteSmoke" Width="524" Margin="18">
                 <Grid Width="524">
@@ -203,13 +204,13 @@
         </UserControl>
 
         <!-- 출고 이력 팝업 -->
-        <UserControl x:Name="POP_OUT_HIS" Canvas.Left="15" Canvas.Top="35" Style="{DynamicResource TML_POP}" Width="950" Height="510" Visibility="Collapsed">
-            <its:WrapContent x:Name="PANEL_A1" Background="WhiteSmoke" Width="944" Height="475">
+        <UserControl x:Name="POP_OUT_HIS" Canvas.Left="15" Canvas.Top="35" Style="{DynamicResource TML_POP}" Width="1146" Height="510" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A1" Background="WhiteSmoke" Width="1140" Height="475">
                 <its:Date Label="조회일자" LabelWidth="60" Width="184" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="20" />
                 <its:Button Width="160" Height="32" Label="출고 이력조회" CommandName="SEARCH_OUT_EQMPARTS" BackColor="SeaGreen" SetFontSize="16" />
-                <its:Grid x:Name="GRID_G2" Width="940" Height="430" Margin="2,5,2,0">
+                <its:Grid x:Name="GRID_G2" Width="1136" Height="430" Margin="2,5,2,0" AutoBestFit="True">
                     <its:Grid.Columns>
                         <its:Column Width="100" FieldName="INOUTDATE" Header="발생일자" ALGIN="Center" />
                         <its:Column Width="100" FieldName="INOUTTPNM" Header="출고유형" ALGIN="Center" />

@@ -43,6 +43,10 @@ namespace XtraRpt
             maria.AddParam("SDATE", param["SDATE"]);
             maria.AddParam("EDATE", param["EDATE"]);
             maria.AddParam("PRINTCOLS", cols);
+            // 2026-12-09 화면 조회조건 구분·품목·LOT번호 (없으면 전체)
+            maria.AddParam("GUBUN", param.ContainsKey("GUBUN") ? param["GUBUN"] : "");
+            maria.AddParam("ITEMID", param.ContainsKey("ITEMID") ? param["ITEMID"] : "");
+            maria.AddParam("LOTKEY", param.ContainsKey("LOTKEY") ? param["LOTKEY"] : "");
             DataSet ds = maria.CallProc();
             if (maria.IsError)
             {

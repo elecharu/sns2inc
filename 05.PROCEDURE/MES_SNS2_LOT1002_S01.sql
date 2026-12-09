@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.LOT1002_S01(
 -- *****************************************************************************
 -- Comment: 기타 입출고 이력 조회·삭제
 -- Modify: 2026-11-19: 기타출고 이력의 출고구분을 COMOUTLOT.ETCTP(공통코드 ETCTP)로 조회 (COMOUT.OUTTP 는 99 고정)
+-- Modify: 2026-12-09 김영철 기타입고 이력의 입고구분을 COMIN.ETCTP(공통코드 LE900)로 조회 (COMIN.INTP 는 99 고정)
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -27,7 +28,7 @@ WHEN 'LIST_IN_ETC' THEN
       COMIN.RTIME,  -- 등록일시
       COMIN.WARECD, -- 창고코드
       GPCD('WARECD', COMIN.WARECD) AS WARENM, -- 창고명
-      COMIN.INTP, -- 입고구분
+      COMIN.ETCTP, -- 입고구분 (공통코드 LE900)
       GPCD('EMPCD', COMIN.EMPCD) AS EMPNM, -- 사원
       COMIN.REMARK, -- 사유
       MSTITEM.ITEMCG, -- 품목유형
@@ -42,12 +43,12 @@ WHEN 'LIST_IN_ETC' THEN
     INNER JOIN MSTITEM
             ON MSTITEM.ITEMID = COMIN.ITEMID
     WHERE COMIN.INDATE BETWEEN $SDATE AND $EDATE
-      AND COMIN.INTP IN (SELECT TPCD FROM COMTYPE WHERE COMTYPE.GPCD = 'INTP')
+      AND COMIN.INTP = '99'
       AND COMIN.WARECD LIKE CONCAT ('%', $WARECD, '%')
       AND COMIN.REMARK != ''
       AND COMIN.ITEMID LIKE CONCAT ($ITEMID,'%')
       AND MSTITEM.ITEMCG    LIKE CONCAT($ITEMCG, '%')
-    ORDER BY COMIN.INDATE, COMIN.INTP, COMIN.EMPCD, COMIN.REMARK, MSTITEM.ITEMCG, COMINLOT.LOTKEY;
+    ORDER BY COMIN.INDATE, COMIN.ETCTP, COMIN.EMPCD, COMIN.REMARK, MSTITEM.ITEMCG, COMINLOT.LOTKEY;
 
 -- * ***************************************************************************
 WHEN 'LIST_OUT_ETC' THEN

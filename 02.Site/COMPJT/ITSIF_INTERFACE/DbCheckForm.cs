@@ -107,7 +107,7 @@ namespace ITSIF_INTERFACE
             procParams = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             string target = MesHost + ":" + MesPort + " / " + MesDb;
 
-            using (MySqlConnection conn = new MySqlConnection(IfConfig.MariaConnString(MesHost, MesPort, MesUser, MesPass, MesDb)))
+            using (MySqlConnection conn = new MySqlConnection(Config.MariaConnString(MesHost, MesPort, MesUser, MesPass, MesDb)))
             {
                 try
                 {
@@ -261,7 +261,7 @@ namespace ITSIF_INTERFACE
                 return;
             }
 
-            using (DbConnection conn = IfConfig.CreateErpConnection(ErpType, ErpHost, ErpPort, ErpDb, ErpUser, ErpPass))
+            using (DbConnection conn = Config.CreateErpConnection(ErpType, ErpHost, ErpPort, ErpDb, ErpUser, ErpPass))
             {
                 try
                 {
@@ -278,8 +278,8 @@ namespace ITSIF_INTERFACE
 
                 // 송신 DB 의 테이블별 컬럼 (순서대로)
                 string sql;
-                if (ErpType == IfConfig.DB_ORACLE) sql = "SELECT TABLE_NAME, COLUMN_NAME FROM USER_TAB_COLUMNS ORDER BY TABLE_NAME, COLUMN_ID";
-                else if (ErpType == IfConfig.DB_MSSQL) sql = "SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS ORDER BY TABLE_NAME, ORDINAL_POSITION";
+                if (ErpType == Config.DB_ORACLE) sql = "SELECT TABLE_NAME, COLUMN_NAME FROM USER_TAB_COLUMNS ORDER BY TABLE_NAME, COLUMN_ID";
+                else if (ErpType == Config.DB_MSSQL) sql = "SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS ORDER BY TABLE_NAME, ORDINAL_POSITION";
                 else sql = "SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION";
 
                 Dictionary<string, List<string>> erpColumns = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);

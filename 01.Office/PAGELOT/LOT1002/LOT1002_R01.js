@@ -119,7 +119,7 @@ ItsButton.Event('btn_IN_ETC').onClick = function () {
 
             maria.AddParam('INDATE', ItsDate.GetValue('date_INDATE'));
             maria.AddParam('WARECD', ItsFind.GetValue('find_WARECD'));
-            maria.AddParam('INTP', ItsCombo.GetValue('cmb_INTP'));
+            maria.AddParam('ETCTP', ItsCombo.GetValue('cmb_ETCTP'));   // 입고구분(ETCTP). INTP 는 IO_ETC_IN 에서 99 고정
             maria.AddParam('EMPCD', ItsFind.GetValue('find_EMPCD'));
             maria.AddParam('REMARK', ItsText.GetValue('txt_REMARK'));
 

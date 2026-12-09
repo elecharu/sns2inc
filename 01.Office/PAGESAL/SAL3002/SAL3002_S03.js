@@ -169,6 +169,10 @@ ItsButton.Event('btn_PRINT_GO').onClick = function () {
     rpt.AddParam('SDATE', ItsDateRange.GetValueFrom('dr_DATE'));
     rpt.AddParam('EDATE', ItsDateRange.GetValueTo('dr_DATE'));
     rpt.AddParam('PRINTCOLS', GetPrintCols() || 'NONE');   // 하나도 안 고르면 NONE (빈값이면 프로시저·리포트가 기본 항목으로 봄)
+    // 2026-12-09 조회조건 구분·품목·LOT번호도 인쇄에 같이 적용
+    rpt.AddParam('GUBUN', ItsCombo.GetValue('cmb_GUBUN'));
+    rpt.AddParam('ITEMID', ItsFind.GetValue('find_ITEMID'));
+    rpt.AddParam('LOTKEY', $.trim(ItsText.GetValue('txt_LOTKEY')));
     rpt.CallPop();
     if (rpt.isError) {
         ItsMsg.Alert(rpt.errMessage);

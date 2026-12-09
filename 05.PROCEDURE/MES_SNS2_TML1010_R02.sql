@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1010_R02(
 -- *****************************************************************************
 -- Comment: 무상사급 납품등록
 -- Create: 2026-10-01 김영철
+-- Modify: 2026-12-09 신정수 LIST_INVOICE - 출고처($CUSTCD)가 비어 있으면 전체 출고처 조회, 출고처명(OUTCUSTNM) 추가
 -- Modify: 2026-12-02 김영철 [이동내역삭제] 탭 LOT 단위 삭제 - LIST_INVOICE_LOT(거래명세서 LOT 목록), DEL_INVOICE_LOT(체크한 LOT 만 삭제)
 -- Modify: 2026-12-01 김영철 MOVE_LOT 결과셋 2 추가 - 시편 공정이동표(TMLPRINT.MTR_3) 출력 데이터 (시편수량이 있는 LOT, 시편 LOT 는 전량). 외주입고에서 외주이동으로 출력 시점 이동
 -- Modify: 2026-11-12: 외주이동 시 재고가 움직이지 않도록 변경 - 재고 조회에서 입고 전 거래명세서에 올라간 LOT 제외
@@ -204,6 +205,7 @@ WHEN 'LIST_INVOICE' THEN -- 이동 거래명세서 조회 (이동일자 기간, 
 
   SELECT H.INVOICEKEY
        , H.INVOICEDATE AS MOVEDATE
+       , GPCD('CUSTCD', H.CUSTCD_GIVER) AS OUTCUSTNM   -- 2026-12-09 출고처
        , IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = H.INWARE), '') AS INNM
        , COUNT(D.LOTKEY) AS LOTCNT
        , SUM(D.LOTQTY) AS TOTQTY
@@ -214,9 +216,9 @@ WHEN 'LIST_INVOICE' THEN -- 이동 거래명세서 조회 (이동일자 기간, 
     FROM MTRCUST_INVOICE_HEADER AS H
    INNER JOIN MTRCUST_INVOICE_DETAIL AS D ON D.INVOICEKEY = H.INVOICEKEY
    WHERE H.INVOICETP = '03'
-     AND H.CUSTCD_GIVER = $CUSTCD
+     AND (IFNULL($CUSTCD, '') = '' OR H.CUSTCD_GIVER = $CUSTCD)   -- 2026-12-09 출고처가 비어 있으면 전체
      AND LEFT(H.INVOICEDATE, 10) BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
-   GROUP BY H.INVOICEKEY, H.INVOICEDATE, H.INWARE, H.CUSTCD_RECIEVER, H.EMPCD, H.RTIME
+   GROUP BY H.INVOICEKEY, H.INVOICEDATE, H.CUSTCD_GIVER, H.INWARE, H.CUSTCD_RECIEVER, H.EMPCD, H.RTIME
    ORDER BY H.RTIME DESC;
 
 -- ****************************************************************************

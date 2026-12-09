@@ -86,7 +86,17 @@ PROC: BEGIN
 
     SELECT CONCAT(LEFT(SALOUTTIME, 4), '년') AS Label, LEFT(SALOUTTIME, 4) AS Value FROM SALOUT GROUP BY LEFT(SALOUTTIME, 4);
 
--- *****************************************************************************  
+-- *****************************************************************************
+  ELSEIF $GPCD = 'INOUT_GUBUN_FAC2' THEN  -- 2026-12-09 신정수 재고 입출고 조회(SAL3002_S03) 구분. Value = 프로시저 SORTNO (순서 같게)
+
+    SELECT '사업장간이동' AS Label, '1' AS Value
+    UNION SELECT '구매' AS Label, '2' AS Value
+    UNION SELECT '외주반출' AS Label, '3' AS Value
+    UNION SELECT '외주간이동' AS Label, '4' AS Value
+    UNION SELECT '외주입고' AS Label, '5' AS Value
+    UNION SELECT '출하이동' AS Label, '6' AS Value;
+
+-- *****************************************************************************
   ELSEIF $GPCD = 'WEEKTYPE' THEN
 
     SELECT '1주차' AS Label, '01' AS Value
@@ -1157,6 +1167,19 @@ PROC: BEGIN
         WHERE MSTEQM.EQMCD LIKE CONCAT('%', $REF01, '%')
           AND MSTEQM.PRCCD = 'OQC01'
         ORDER BY MSTEQM.EQMNO;
+
+-- *****************************************************************************
+  ELSEIF $GPCD = 'ETCINTP' THEN -- 기타입고 입고구분 (2026-12-09, COMIN.ETCTP)
+
+    SELECT 
+      COMTYPE.TPNM AS Label, 
+      COMTYPE.TPCD AS Value,
+      COMTYPE.TPNM AS Tag
+      FROM COMTYPE
+      WHERE COMTYPE.GPCD = 'LE900'
+        AND USEYN = 'Y'
+        AND REF11 = '1'
+      ORDER BY COMTYPE.TPCD;
 
 -- *****************************************************************************
   ELSEIF $GPCD = 'ETCTP' THEN -- 출고구분

@@ -18,6 +18,37 @@
 
 ## 🕒 2026-12-09 (수) 작업 내역
 
+### 14. TML1010_R05·TAL0001_R09 프로시저 상단 수정 이력 주석 간소화
+- **수정 파일**: [05.Procedure/MES_SNS2_TML1010_R05.sql](05.Procedure/MES_SNS2_TML1010_R05.sql), [05.Procedure/MES_SNS2_TAL0001_R09.sql](05.Procedure/MES_SNS2_TAL0001_R09.sql)
+- **요청**: `TML1010_R05` L5~12, `TAL0001_R09` L5~10 상단 이력 주석 간결하게 최적화
+- **작업 내용**: 이전·사소 이력(`TML1010_R05` 10-16·10-19, `TAL0001_R09` 11-23) 제외 및 주요 기능 위주 1행 요약·정렬 통일 (`R05` 8행 → 6행, `R09` 6행 → 5행, 본문 변경 없음)
+- **검증**: 2개 `.sql` UTF-8 무BOM + CRLF, `WORK_HISTORY.md` 단일 UTF-8 with BOM + CRLF 확인, SVN r1319 업데이트 확인
+
+### 13. MST3001_S03 설비부품 사용이력 조회 신규 (생산기술보전팀 > 설비부품)
+- **요청**: 왼쪽 날짜별 설비부품, 선택하면 오른쪽에 그 날 그 부품이 어디에 사용됐는지 표시. 구성안 3개(목업) 중 A안(왼쪽 일자·부품별 집계, 오른쪽 사용처 출고 건별) 선택
+- **신규 파일 (svn add)**: [01.Office/PAGEMST/MST3001/MST3001_S03.aspx](01.Office/PAGEMST/MST3001/MST3001_S03.aspx), [MST3001_S03.aspx.cs](01.Office/PAGEMST/MST3001/MST3001_S03.aspx.cs), [MST3001_S03.js](01.Office/PAGEMST/MST3001/MST3001_S03.js) (BOM + CRLF)
+- **신규 프로시저 (SVN 미반영, BOM 없음 + CRLF)**: [05.Procedure/MES_SNS2_MST3001_S03.sql](05.Procedure/MES_SNS2_MST3001_S03.sql), [_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_MST3001_S03_SYSTEM_PARAMETERS.sql)(6건), [_MENU_INSERT.sql](05.Procedure/MES_SNS2_MST3001_S03_MENU_INSERT.sql)(EQM/20/정렬 3)
+  - `LIST_DAY`: 설비부품 출고이력(`INOUT_EQMPARTS` OUT, 재고미관리 자동출고 OUT_99 제외) 출고일자·품목별 건수·수량, 출고일자 내림차순
+  - `LIST_USE`: 선택 일자·품목의 출고 건별 라인·설비(빈 값은 '미지정')·수량·출고자·공무작업일지 고장유형·고장부위 코드(`EQMREP_PART` 출고 연결, 없으면 공백)
+- **화면**: 조회조건 출고일자(기본 1주일)·품목, 접속시 자동 조회, 왼쪽 행마다 출고일자 표시(사용자 요청으로 셀 병합 제거), 오른쪽 수량 합계 행
+- **변경 (사용자 요청)**: 오른쪽 '공무작업일지'(고장현상 글, 연결 없으면 '미연결') 칸을 목업 3안(단가·금액 / 고장유형·고장부위 / 출고시간·출고 후 재고) 중 2안으로 교체 — 프로시저 `FAILTP`·`FAILPART` 코드 반환(연결 없으면 공백), js 고장유형(FM307)·고장부위(FM303) 콤보 컬럼. 실DB SELECT로 12-02 연결 출고 '전기'·'각종 패킹', 나머지 공백 확인, 로컬 화면 콤보 표시 같음. 파라미터 변경 없음(6건 그대로)
+- **추가 (사용자 선택)**: 추천 목록 중 사용처 작업장·공정, 품목유형 표시·조회조건
+  - 프로시저: `$ITEMCG` 파라미터 추가(4번째, 7건 → SYSTEM_PARAMETERS 재실행 필요), `LIST_DAY` 품목유형(`MSTITEM.ITEMCG`) 반환·품목별 집계 후 품목유형 조건(`'*'`·공백 전체), `LIST_USE` 설비 작업장(`LINECD`)·공정(`EQMTP`) 반환(설비 미지정이면 공백)
+  - 화면: 조회조건 품목유형 콤보(전체·설비자재·소모자재·준공구, MST3001_R03과 같은 목록, 사용자 요청으로 품목 앞에 배치하고 '품목' 라벨을 '품목코드'로 변경), 왼쪽 품목유형(DM100) 컬럼, 오른쪽 작업장(LINECD)·공정(FM100) 컬럼
+  - 검증: 실DB SELECT — 전체·설비자재 4행, 소모자재 0행, NULL 전체 처리. 로컬 화면 — 조회 파라미터에 ITEMCG `*` 전달, 품목유형 '설비자재'·작업장 'M3'·공정 '열전' 표시, 소모자재 선택 0행
+- **삭제 SQL**: 옛 테스트 출고 8건(10-16·10-19, 수량 17,041) 삭제용 [output/DELETE_OLD_TEST_OUT_EQMPARTS.sql](output/DELETE_OLD_TEST_OUT_EQMPARTS.sql) 작성 (재고는 그대로, 사용자 실행)
+- **검증**: SVN r1301 업데이트 후 작업. 실DB SELECT(프로시저 본문 그대로) — 왼쪽 8행(출고 12건)·오른쪽 건별 합계 일치(10-19 skid rail 4건 17,000), 36ms·44ms. 로컬 화면에 같은 결과를 넣어 1600×800에서 좌우 그리드·합계 행·선택 조회 확인, `node --check` 통과. 메뉴 등록은 실DB에 이미 반영됨(15:00, 스크립트와 같은 값). 미확인: 실DB 프로시저 저장 후 실제 호출
+
+### 12. MST1005_R01 페이지 접속시 설비목록 자동 조회
+- **수정 파일**: [01.Office/PAGEMST/MST1005/MST1005_R01.js](01.Office/PAGEMST/MST1005/MST1005_R01.js)
+- **작업 내용**: `ItsPage.Load` 끝(조회일자 기본값 1주일 지정 뒤)에 `ItsButton.EventSearch()` 호출 추가 (MST0001_R02 등 기존 화면과 같은 방식)
+
+### 11. 레포트 ITS_CONFIG_MARIA.xml SVN 덮어쓰기 재발 수정 (1줄 1항목 5행 정규화)
+- **수정 파일**: [01.Office/Reports/ITS_CONFIG_MARIA.xml](01.Office/Reports/ITS_CONFIG_MARIA.xml), [04.Report/bin/ITS_CONFIG_MARIA.xml](04.Report/bin/ITS_CONFIG_MARIA.xml)
+- **원인**: 11:39:10 SVN 업데이트/되돌리기 시 SVN에 남아 있던 깨진 1줄 합침 형식(`--addr:... --port:... --user:... --password:...`)이 두 파일을 덮어써 `Unable to connect to any of the specified MySQL hosts.` 재발
+- **작업 내용**: 두 파일을 깔끔한 1줄 1항목 5행(`--addr`, `--port`, `--user`, `--password`, `--dbname`)으로 수정 (기존 BOM·CRLF 유지)
+- **검증**: `01.Office/Reports/MTR0001.exe`(Reports·CONTROLLER 기준)·`04.Report/bin/MTR0001.exe` 3건 모두 오류 없이 PDF(178,898B) 생성 확인 후 시험 PDF 삭제, SVN r1276 확인
+
 ### 10. MTR0001_R04 상단 조회조건 입고상태·품목 추가 후 삭제 (최종 변경 없음)
 - **요청**: 추천 조회조건 중 입고상태(공통코드 없는 프로시저 계산값, `ItsCombo.SetListByArr` 콤보)·품목(`$KEYWORD`) 검색을 추가했다가, 사용자가 불필요하다고 판단해 전부 삭제
 - **삭제 내용**: aspx 입고상태 콤보·품목 입력칸, js 콤보 목록 지정, 프로시저 `$INSTT` 파라미터·`$KEYWORD` TRIM·품목 IN 조건·입고상태 HAVING·헤더 이력 문구, 신규 `05.Procedure/MES_SNS2_MTR0001_R04_SYSTEM_PARAMETERS.sql`(SVN 미반영 파일) 삭제

@@ -83,8 +83,9 @@
       <DependentUpon>DbCheckForm.cs</DependentUpon>
     </Compile>
     <Compile Include="DoorayMessenger.cs" />
-    <Compile Include="IfConfig.cs" />
+    <Compile Include="Config.cs" />
     <Compile Include="ItsMaria.cs" />
+    <Compile Include="ItsSecurity.cs" />
     <Compile Include="ItsMssql.cs" />
     <Compile Include="ItsOracle.cs" />
     <Compile Include="MainForm.cs">

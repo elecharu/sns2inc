@@ -32,10 +32,15 @@ PROCEDURE MES_SNS2.SAL3002_S03(
 --         2026-12-02 신정수 정렬 순서: 사업장간이동, 구매, 외주반출, 외주간이동, 외주입고, 출하이동 (사용자 지시)
 --         2026-12-02 신정수 PRINT: 화면 [인쇄] 팝업에서 고른 항목($PRINTCOLS)만 기준으로 묶고 수량·시편수량 합계 (사용자 지시)
 --                    로트번호를 고르면 로트별, 빼면 품목별. LOTKEY 열 추가. $PRINTCOLS 파라미터 추가 → SYSTEM_PARAMETERS 갱신 필요
+--         2026-12-09 신정수 조회조건 구분($GUBUN = SORTNO), 품목($ITEMID), LOT번호($LOTKEY, 글자 포함 검색) 추가 - LIST·PRINT 모두 적용 (사용자 지시)
+--                    파라미터 추가 → SYSTEM_PARAMETERS 갱신 필요
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),              -- 조회 시작일
   IN $EDATE VARCHAR(10),              -- 조회 종료일
   IN $PRINTCOLS VARCHAR(500),         -- 인쇄 항목 (쉼표 구분: IODATE,CUSTNM,DOCNO,ITEMCD,ITEMNM,ITEMSPEC,LOTKEY,TESTQTY. 비면 로트번호 뺀 전부, NONE 이면 구분만)
+  IN $GUBUN VARCHAR(10),              -- 구분 (SORTNO 1~6, DC_COMBO INOUT_GUBUN_FAC2. 비면 전체)
+  IN $ITEMID VARCHAR(20),             -- 품목ID (비면 전체)
+  IN $LOTKEY VARCHAR(100),            -- LOT번호 (이 글자가 들어 있는 LOT. 비면 전체)
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -154,6 +159,12 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
      WHERE COMIN.INDATE BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
        AND (COMIN.INTP IN ('82', '01', '011')
          OR (COMIN.INTP = '03' AND MSTWARE.FACTORYCD = '07'));
+
+  -- 2026-12-09 조회조건 (구분·품목·LOT번호). 비어 있으면 전체. 화면 목록과 인쇄 모두 적용
+  DELETE FROM TEMP_INOUT
+   WHERE (IFNULL($GUBUN, '') <> '' AND TEMP_INOUT.SORTNO <> $GUBUN)
+      OR (IFNULL($ITEMID, '') <> '' AND TEMP_INOUT.ITEMID <> $ITEMID)
+      OR (IFNULL($LOTKEY, '') <> '' AND TEMP_INOUT.LOTKEY NOT LIKE CONCAT('%', TRIM($LOTKEY), '%'));
 
 -- *****************************************************************************
 CASE $CALLTYPE

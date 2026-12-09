@@ -3,7 +3,7 @@ PROCEDURE MES_SNS2.LOT1002_R01(
 -- *****************************************************************************
 -- Comment: 재고 기타입고 등록
 -- Create: 2026-09-02 : 11:46 : 김영철
--- Modify: 
+-- Modify: 2026-12-09 김영철 입고구분 파라미터 $INTP → $ETCTP (IO_ETC_IN 이 INTP 99 고정, ETCTP 저장)
 -- *****************************************************************************
   IN $FACTORYCD    VARCHAR(20),
   IN $COMPANYCD    VARCHAR(20),
@@ -11,7 +11,7 @@ PROCEDURE MES_SNS2.LOT1002_R01(
   IN $ITEMID       VARCHAR(50),
   IN $INDATE      VARCHAR(10),
   IN $WARECD      VARCHAR(100),   -- 입고창고
-  IN $INTP        VARCHAR(20),
+  IN $ETCTP       VARCHAR(20),   -- 입고구분 (공통코드 LE900)
   IN $EMPCD        VARCHAR(20),
   IN $REMARK       VARCHAR(100), 
   
@@ -82,7 +82,7 @@ WHEN 'ETC_IN' THEN
     LEAVE PROC;
   END IF;
 
-  CALL IO_ETC_IN($INDATE, $INTP, $EMPCD, $REMARK, $LOTKEYLIST, $INQTYLIST, $ITEMID_LIST, $WARECD);
+  CALL IO_ETC_IN($INDATE, $ETCTP, $EMPCD, $REMARK, $LOTKEYLIST, $INQTYLIST, $ITEMID_LIST, $WARECD);
 
 -- ****************************************************************************
 WHEN 'INFO_ITEM' THEN -- 사용자가 입력한 품번의 품목코드, 품명 리턴 

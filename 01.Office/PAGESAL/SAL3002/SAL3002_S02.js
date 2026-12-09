@@ -36,10 +36,10 @@ ItsPage.Load = function () {
     ]);
 
     // 4. 판매계획 대비 실적: 조정 판매계획 = 판매계획(A) + 조정대상 사유(공통코드 OUTCHGTP REF01 = Y)의 차액(B)
+    // 2026-12-09 리포트와 같게: 조정대상 사유 칸을 빼고, (B) 칸 머리글을 조회한 사유 이름으로 바꿈 (SetPlanHeader)
     ItsGrid.Create('grid_PLAN', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
         column.create('판매계획(A)', 'PLANAMT', { width: 115, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
-        column.create('조정대상 사유', 'ADJNM', { width: 120, align: 'center' }),
-        column.create('조정대상 차액(B)', 'ADJAMT', { width: 115, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.create('조정대상(B)', 'ADJAMT', { width: 170, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('판매계획(A+B)', 'ADJPLANAMT', { width: 115, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('출하실적', 'RSTAMT', { width: 115, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
         column.create('달성율(%)', 'RATE', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
@@ -122,10 +122,24 @@ ItsButton.EventSearch = function () {
     ItsGrid.SetStore('grid_CUST', maria.storeExtend1);
     ItsGrid.SetStore('grid_REASON', maria.storeExtend2);
     ItsGrid.SetStore('grid_PLAN', maria.storeExtend3);
+    SetPlanHeader();
     ItsGrid.SetStore('grid_DETAIL', maria.storeExtend4);
 
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.storeExtend4.Length()));
 };
+
+/* 2026-12-09 4번 그리드 (B) 칸 머리글 = 조정대상 사유 이름 + '(B)' (리포트 H4_ADJAMT 와 같음). 사유가 없으면 '조정대상(B)' */
+function PlanAdjHeader() {
+    var adjnm = ItsGrid.Length('grid_PLAN') > 0 ? $.trim(ItsGrid.GetRowData('grid_PLAN', 0).ADJNM || '') : '';
+    return (adjnm == '' ? '조정대상' : adjnm) + '(B)';
+}
+
+function SetPlanHeader() {
+    var flex = wijmo.Control.getControl('#grid_PLAN');
+    if (flex == null) return;
+    var col = flex.columns.getColumn('ADJAMT');
+    if (col != null) col.header = PlanAdjHeader();
+}
 
 /* 인쇄: 조회년월로 리포트(SAL3002.exe S02, 엑셀 양식처럼 메인 + 세부내역)를 출력 (뷰어 팝업 없이 CallPop) */
 ItsButton.EventPrint = function () {
@@ -315,9 +329,8 @@ ItsButton.Event('btn_EXPORT').onClick = function () {
     blankRow(mainSheet);
 
     addTitle(mainSheet, '4. 판매계획 대비 실적', 11, 5);
-    writeTable(mainSheet, 'grid_PLAN', oneHead(['판매계획(A)', '조정대상 사유', '조정대상 차액(B)', '판매계획(A+B)', '출하실적', '달성율(%)']), [
+    writeTable(mainSheet, 'grid_PLAN', oneHead(['판매계획(A)', PlanAdjHeader(), '판매계획(A+B)', '출하실적', '달성율(%)']), [   // 2026-12-09 화면 4번 그리드와 같은 칸
         { field: 'PLANAMT', type: 'amt' },
-        { field: 'ADJNM', type: 'text', align: 'center' },
         { field: 'ADJAMT', type: 'diff' },
         { field: 'ADJPLANAMT', type: 'diff' },
         { field: 'RSTAMT', type: 'amt' },

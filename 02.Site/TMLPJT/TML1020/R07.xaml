@@ -7,16 +7,17 @@
       xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
       xmlns:local="clr-namespace:TML1020"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="480">
+      Width="1176" Height="576">
+    <!-- 2026-12-09 화면 980×480 → 1176×576 (그리드·버튼칸 넓힘, 높이 +96) -->
     <!-- 2026-11-12 유상사급 자재입고확인 (R01 입고확인처리 기반, 유상사급 납품(01) 거래명세서만): 거래명세서번호 또는 LOT번호 바코드 스캔 → [등록] 하면 입고일자로 사내창고 입고(INTP 011, 2026-11-19 납품등록에서 이동) 후 자재투입창고로 이동 -->
     <!-- 2026-12-02 [입고삭제] 탭 추가: 입고확인 내역을 조회해 체크한 거래명세서의 입고확인을 삭제 -->
-    <TabControl x:Name="TAB_MAIN" Width="980" Height="480" Padding="0" BorderThickness="0" Background="Silver">
+    <TabControl x:Name="TAB_MAIN" Width="1176" Height="576" Padding="0" BorderThickness="0" Background="Silver">
     <TabItem Height="25">
     <TabItem.Header><TextBlock Text="  등 록  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
     <Canvas Background="Silver">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S1" Width="980" Height="36">
+            <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="36">
                 <its:Date Label="입고일자" Width="220" Value="{Binding MTRINDATE}" Foreground="Green" FontWeight="Bold"/>
                 <UserControl Width="60"/>
                 <its:Text x:Name="txt_BARCODE" Label="바코드 스캔" LabelWidth="90" Width="420" Value="{Binding BARCODE}" KeyDown="Text_KeyDown"/>
@@ -24,7 +25,7 @@
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="36">
-            <its:Grid x:Name="GRID_G1" Width="860" Height="419">
+            <its:Grid x:Name="GRID_G1" Width="1056" Height="515">
                 <its:Grid.Columns>
                     <its:Column Width="100" Header="거래명세서번호" FieldName="INVOICEKEY" ALGIN="Center"/>
                     <its:Column Width="100" Header="출고처" FieldName="OUTCUSTNM" ALGIN="Center"/>
@@ -42,7 +43,7 @@
         </UserControl>
 
         <!-- 오른쪽 버튼 영역: 위 조회 패널과 같은 배경 -->
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="36" Width="120" Height="419">
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="36" Width="120" Height="515">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="등 록" Width="100" Height="55" FontWeight="Bold" CommandName="ADD_MTRIN" BackColor="Green"/>
                 <UserControl Height="10"/>
@@ -57,7 +58,7 @@
     <Canvas Background="Silver">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
-            <its:WrapContent x:Name="PANEL_S2" Width="980" Height="50">
+            <its:WrapContent x:Name="PANEL_S2" Width="1176" Height="50">
                 <its:Date Label="입고일자" LabelWidth="70" Width="230" Value="{Binding SDATE}"/>
                 <its:Date HidenLabel="Y" Width="160" Value="{Binding EDATE}"/>
                 <UserControl Width="20"/>
@@ -66,7 +67,7 @@
         </UserControl>
 
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="50">
-            <its:Grid x:Name="GRID_G2" Width="860" Height="405">
+            <its:Grid x:Name="GRID_G2" Width="1056" Height="501">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True"/>
                     <its:Column Width="95" Header="입고일자" FieldName="INDATE" ALGIN="Center"/>
@@ -84,7 +85,7 @@
             </its:Grid>
         </UserControl>
 
-        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="860" Canvas.Top="50" Width="120" Height="405">
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="1056" Canvas.Top="50" Width="120" Height="501">
             <StackPanel Width="100" VerticalAlignment="Bottom" Margin="0,0,0,10">
                 <its:Button Label="입고 삭제" Width="100" Height="55" FontWeight="Bold" CommandName="DEL_IN" BackColor="IndianRed"/>
             </StackPanel>

@@ -36,6 +36,8 @@ namespace ITSLIB
         {
             this.Loaded -= Column_Loaded;
 
+            SetHeaderMinWidth();
+
             //this.HeaderStyle = (Style)FindResource("COL_HEADER");
 
             if (this.CellType == ItsEnums.CellTypes.ImageView)
@@ -122,6 +124,41 @@ namespace ITSLIB
             {
                 this.Style = (Style)FindResource("STD_COLUMN");
             }
+        }
+
+        // 2026-12-09 머리글이 '...' 로 잘리지 않게 칸의 최소 너비 = 머리글 글자 폭 + 여백 + (쓰는 경우만) 정렬 표시·필터 버튼 자리
+        // (DevExpress 너비최적화(BestFitColumns)가 정렬·필터 버튼 자리를 빼고 계산해서 머리글이 잘림)
+        private const double HEADER_PAD_WIDTH = 12d;      // 머리글 좌우 여백
+        private const double HEADER_SORT_WIDTH = 10d;     // 정렬 표시(▲▼)
+        private const double HEADER_FILTER_WIDTH = 14d;   // 필터 버튼
+        private void SetHeaderMinWidth()
+        {
+            if (!this.Visible) return;
+
+            string header = this.Header == null ? "" : this.Header.ToString().Trim();
+            if (header == "") return;
+
+            FontFamily fontFamily = SystemFonts.MessageFontFamily;
+            double fontSize = SystemFonts.MessageFontSize;
+            if (this.View != null && this.View.DataControl != null)
+            {
+                fontFamily = this.View.DataControl.FontFamily;
+                fontSize = this.View.DataControl.FontSize;
+            }
+
+            FormattedText text = new FormattedText(header, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                                                   new Typeface(fontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), fontSize, Brushes.Black);
+
+            // 정렬·필터를 쓰는지: 칸에 따로 정했으면 그 값, 아니면 그리드(View) 값
+            TableView tableView = this.View as TableView;
+            bool useSort = this.AllowSorting == DevExpress.Utils.DefaultBoolean.True
+                        || (this.AllowSorting == DevExpress.Utils.DefaultBoolean.Default && (tableView == null || tableView.AllowSorting));
+            bool useFilter = this.AllowColumnFiltering == DevExpress.Utils.DefaultBoolean.True
+                          || (this.AllowColumnFiltering == DevExpress.Utils.DefaultBoolean.Default && (tableView == null || tableView.AllowColumnFiltering));
+
+            double minWidth = Math.Ceiling(text.WidthIncludingTrailingWhitespace) + HEADER_PAD_WIDTH
+                            + (useSort ? HEADER_SORT_WIDTH : 0d) + (useFilter ? HEADER_FILTER_WIDTH : 0d);
+            if (this.MinWidth < minWidth) this.MinWidth = minWidth;
         }
 
         private string _ShowKeyPad = "N";

@@ -6,20 +6,21 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:TML1030"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
-      Width="980" Height="580">
+      Width="1176" Height="576">
+    <!-- 2026-12-09 화면 980×580 → 1176×576 (불출증 목록·상세 넓힘, 수령 팝업은 가운데로) -->
 
     <Canvas Background="WhiteSmoke">
 
         <!-- 상단 조회 패널 -->
         <UserControl Canvas.Left="0" Canvas.Top="0" Style="{DynamicResource TML_PANEL}">
-            <its:WrapContent Width="980" Height="84" x:Name="PANEL_S1">
+            <its:WrapContent Width="1176" Height="84" x:Name="PANEL_S1">
                 <its:Date Label="불출일자" LabelWidth="70" Width="200" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="12" />
                 <its:Combo Label="라인" LabelWidth="40" Width="260" GPCD="*OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
                 <UserControl Width="12" />
                 <its:Button Width="140" Height="36" CommandName="SEARCH_RELEASE" Label="불출증 조회" SetFontSize="16" BackColor="SteelBlue" />
-                <UserControl Width="980" Height="4" />
+                <UserControl Width="1176" Height="4" />
                 <its:Button Width="110" Height="36" CommandName="POP_RECEIVE" Label="수령" SetFontSize="18" BackColor="Green" />
                 <UserControl Width="10" />
                 <its:Button Width="110" Height="36" CommandName="SAVE_RECQTY" Label="저장" SetFontSize="16" BackColor="Orange" />
@@ -32,7 +33,7 @@
 
         <!-- 좌측: 불출증 헤더 (체크 = 수령삭제 대상) -->
         <UserControl Canvas.Left="0" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G1" Width="470" Height="496">
+            <its:Grid x:Name="GRID_G1" Width="564" Height="492" AutoBestFit="True">
                 <its:Grid.Columns>
                     <its:Column Width="45" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True" />
                     <its:Column Width="90" FieldName="RELEASEDATE" Header="불출일자" ALGIN="Center" />
@@ -46,8 +47,8 @@
         </UserControl>
 
         <!-- 우측: 불출증 상세 (수령수량 수정 후 [저장]) -->
-        <UserControl Canvas.Left="470" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
-            <its:Grid x:Name="GRID_G2" Width="510" Height="496">
+        <UserControl Canvas.Left="564" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
+            <its:Grid x:Name="GRID_G2" Width="612" Height="492" AutoBestFit="True">
                 <its:Grid.Columns>
                     <its:Column Width="65" FieldName="ITEMID" Header="소모품ID" ALGIN="Center" />
                     <its:Column Width="95" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
@@ -60,7 +61,7 @@
         </UserControl>
 
         <!-- 수령 팝업: 불출증 스캔 → 내용 확인 → 수령일자·수령자·수령수량 → 수령 -->
-        <UserControl x:Name="POP_RECEIVE" Canvas.Left="60" Canvas.Top="20" Style="{DynamicResource TML_POP}" Width="860" Height="540" Visibility="Collapsed">
+        <UserControl x:Name="POP_RECEIVE" Canvas.Left="158" Canvas.Top="20" Style="{DynamicResource TML_POP}" Width="860" Height="540" Visibility="Collapsed">
             <Grid Width="854" Height="505" Background="WhiteSmoke">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="132" />
@@ -82,7 +83,7 @@
                     <its:Text Value="{Binding RELEASEKEY}" Visibility="Collapsed" />
                 </its:WrapContent>
                 <Border Grid.Row="1" Margin="10,0,10,0" BorderBrush="Black" BorderThickness="1" Background="White">
-                    <its:Grid x:Name="GRID_G3" Width="832" Height="306">
+                    <its:Grid x:Name="GRID_G3" Width="832" Height="306" AutoBestFit="True">
                         <its:Grid.Columns>
                             <its:Column Width="130" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
                             <its:Column Width="220" FieldName="ITEMNM" Header="소모품명" />

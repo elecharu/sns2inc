@@ -88,7 +88,7 @@ namespace ITSIF_INTERFACE
         private void MainForm_Load(object sender, EventArgs e)
         {
             // 접속설정이 없을 때만 설정화면을 띄운다 (저장해 두면 다음부터는 바로 시작)
-            if (!IfConfig.IsConfigured())
+            if (!Config.IsConfigured())
             {
                 using (SettingForm f = new SettingForm())
                 {
@@ -99,11 +99,11 @@ namespace ITSIF_INTERFACE
             LoadIFList();
 
             // 설정돼 있고 자동실행이면 바로 수집 시작
-            bool autoRun = IfConfig.IsConfigured() && IfConfig.AutoRun;
+            bool autoRun = Config.IsConfigured() && Config.AutoRun;
             SetRunState(autoRun);
             if (autoRun)
             {
-                AddLogRow("OK", "", "자동 실행 - 수집을 시작합니다. (ERP: " + IfConfig.ErpDbType + " " + IfConfig.ErpHost + ")");
+                AddLogRow("OK", "", "자동 실행 - 수집을 시작합니다. (ERP: " + Config.ErpDbType + " " + Config.ErpHost + ")");
             }
 
             Workspace.This.MainStart();

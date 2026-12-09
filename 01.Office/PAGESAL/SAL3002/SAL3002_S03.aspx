@@ -12,6 +12,10 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <Its:dateRange runat="server" Label="조회기간" ID="dr_DATE" FieldFrom="SDATE" FieldTo="EDATE" />
+        <%-- 2026-12-09 조회조건 구분·품목·LOT번호 (LOT번호는 글자가 들어 있는 LOT 모두) --%>
+        <Its:combo runat="server" Label="구분" ID="cmb_GUBUN" Field="GUBUN" GPCD="*INOUT_GUBUN_FAC2" />
+        <Its:find runat="server" Label="품목" ID="find_ITEMID" Field="ITEMID" GPCD="ITEMID" REF03="07" NameWidth="150" />
+        <Its:text runat="server" Label="LOT번호(*)" ID="txt_LOTKEY" Field="LOTKEY" />
     </Its:div>
 </asp:Content>
 

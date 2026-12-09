@@ -16,8 +16,11 @@ namespace ITSIF_INTERFACE
             // 시작프로그램 등으로 실행돼도 LOG, MariaConfig.txt 를 실행파일 위치에서 찾도록 고정
             Environment.CurrentDirectory = Application.StartupPath;
 
-            // 저장해 둔 설정(IfConfig.txt) 읽기
-            IfConfig.Load();
+            // 예전 평문 비밀번호가 남아 있으면 암호화해서 다시 저장
+            try { Config.MigrateSecrets(); } catch { }
+
+            // 저장해 둔 설정(Config.txt) 읽기
+            Config.Load();
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

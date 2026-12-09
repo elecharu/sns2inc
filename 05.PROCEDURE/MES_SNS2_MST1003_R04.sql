@@ -1,9 +1,10 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.MST1003_R04(
 -- *****************************************************************************
 -- Comment: 품목마스터관리
 -- Create: 2024-02-22 13:50: 김영철
--- Modify: 
+-- Modify: 2026-12-09 신정수 SEL_ITEM 조회조건 품목(*)($ITEMTEXT) 추가 - 품목코드나 품목명에 이 글자가 들어 있는 품목 (사용자 지시)
+--                    파라미터 추가 → SYSTEM_PARAMETERS 갱신 필요
 -- *****************************************************************************
   IN $COMPANYCD VARCHAR(100),
   IN $FACTORYCD VARCHAR(100),
@@ -14,6 +15,7 @@ PROCEDURE MES_SNS2.MST1003_R04(
   IN $ITEMID_LIST MEDIUMTEXT,
   IN $PRCTEST_YN_LIST MEDIUMTEXT,
   IN $OUTTEST_YN_LIST MEDIUMTEXT,
+  IN $ITEMTEXT VARCHAR(200),          -- 2026-12-09 품목(*) : 품목코드나 품목명에 들어 있는 글자 (비면 전체)
   -- *****************************************************************************
   IN $KEYWORD VARCHAR(1000)
   )
@@ -75,6 +77,10 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       AND MSTITEM.ENDYN = $ENDYN
       AND (   MSTITEM.ITEMID LIKE CONCAT('%', $ITEMID, '%')
            OR MSTITEM.ITEMCD LIKE CONCAT('%', $ITEMID, '%')
+          )
+      AND (   IFNULL($ITEMTEXT, '') = ''   -- 2026-12-09 품목(*)
+           OR MSTITEM.ITEMCD LIKE CONCAT('%', TRIM($ITEMTEXT), '%')
+           OR MSTITEM.ITEMNM LIKE CONCAT('%', TRIM($ITEMTEXT), '%')
           )
     ORDER BY MSTITEM.COMPANYCD, MSTITEM_FACTORY.FACTORYCD, MSTITEM.ITEMCG, MSTITEM.ITEMCD
     ;

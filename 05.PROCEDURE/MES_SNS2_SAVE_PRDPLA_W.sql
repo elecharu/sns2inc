@@ -12,6 +12,7 @@ PROC: BEGIN
 
   -- 주간생산계획 저장 프로시저
   -- 2026-11-30 신정수 지난 일자(오늘 이전)는 저장하지 않음 (이미 저장된 지난 계획도 그대로 둠, 오늘은 저장)
+  -- 2026-12-09 신정수 0 은 빈칸으로 처리(줄 삭제), 숫자가 아닌 값은 오류 (수량 0·계획정지 N 줄이 쌓이던 문제). 파라미터 변경 없음
 
   DECLARE _$PMONTH VARCHAR(7);
   DECLARE _$PLANQTY_DAY DECIMAL(20, 8);
@@ -23,6 +24,31 @@ PROC: BEGIN
 
   IF $PDATE BETWEEN $SDATE AND $EDATE
      AND $PDATE >= GETDATE() THEN   -- 2026-11-30 지난 일자 제외 (주석이던 조건을 살림)
+
+    -- 2026-12-09 칸 값 정리: 앞뒤 공백·쉼표 제거, 0 → 빈칸, 숫자가 아니면 오류 (오류면 COMCALLC 가 저장 전체를 되돌림)
+    SET $PLAN_DAY = REPLACE(TRIM(IFNULL($PLAN_DAY, '')), ',', '');
+    SET $PLAN_NIGHT = REPLACE(TRIM(IFNULL($PLAN_NIGHT, '')), ',', '');
+
+    IF ($PLAN_DAY != '' AND $PLAN_DAY != '계획정지' AND $PLAN_DAY NOT REGEXP '^[0-9]+(\\.[0-9]+)?$')
+       OR ($PLAN_NIGHT != '' AND $PLAN_NIGHT != '계획정지' AND $PLAN_NIGHT NOT REGEXP '^[0-9]+(\\.[0-9]+)?$') THEN
+      CALL COMERR(CONCAT('주간계획 수량은 숫자 또는 계획정지만 입력할 수 있습니다.'
+                        , '\n- 품목코드: ', IFNULL((SELECT ITEMCD FROM MSTITEM WHERE ITEMID = $ITEMID), $ITEMID)
+                        , '\n- 라인: ', $EQMCD
+                        , '\n- 일자: ', $PDATE
+                        , '\n- 입력값: 주간 [', $PLAN_DAY, '] / 야간 [', $PLAN_NIGHT, ']'
+                        )
+                );
+      LEAVE PROC;
+    END IF;
+
+    IF $PLAN_DAY != '' AND $PLAN_DAY != '계획정지' AND CAST($PLAN_DAY AS DECIMAL(20, 8)) = 0 THEN
+      SET $PLAN_DAY = '';
+    END IF;
+
+    IF $PLAN_NIGHT != '' AND $PLAN_NIGHT != '계획정지' AND CAST($PLAN_NIGHT AS DECIMAL(20, 8)) = 0 THEN
+      SET $PLAN_NIGHT = '';
+    END IF;
+
     -- 주간
     IF $PLAN_DAY != '' THEN
       IF $PLAN_DAY = '계획정지' THEN

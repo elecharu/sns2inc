@@ -17,7 +17,7 @@ namespace ITSIF_INTERFACE
             get { return _this; }
         }
 
-        // ERP 인터페이스 DB 접속정보·종류는 설정화면에서 저장한 IfConfig.txt 를 쓴다 (IfConfig.ErpQuery)
+        // ERP 인터페이스 DB 접속정보·종류는 설정화면에서 저장한 Config.txt 를 쓴다 (Config.ErpQuery)
 
         // 루프 대기시간(ms)
         private const int LOOP_SLEEP = 1000;
@@ -144,10 +144,10 @@ namespace ITSIF_INTERFACE
             if ((now - _lastNoticeCheck).TotalSeconds < NOTICE_CYCLE) return;
             _lastNoticeCheck = now;
 
-            // 발송 여부·발송일·시각은 설정 화면(IfConfig.txt)에서 정한다
-            if (!IfConfig.NoticeOn) return;
-            if (now.Day != IfConfig.NoticeDay) return;
-            if (now.Hour < IfConfig.NoticeHour || (now.Hour == IfConfig.NoticeHour && now.Minute < IfConfig.NoticeMinute)) return;
+            // 발송 여부·발송일·시각은 설정 화면(Config.txt)에서 정한다
+            if (!Config.NoticeOn) return;
+            if (now.Day != Config.NoticeDay) return;
+            if (now.Hour < Config.NoticeHour || (now.Hour == Config.NoticeHour && now.Minute < Config.NoticeMinute)) return;
 
             string planYm = now.AddMonths(-1).ToString("yyyy-MM");
             if (_noticeDoneYm == planYm) return;
@@ -331,12 +331,12 @@ namespace ITSIF_INTERFACE
             }
 
             // ERP 접속설정이 없으면 한 번만 알리고 대기
-            if (IfConfig.ErpHost == "")
+            if (Config.ErpHost == "")
             {
                 if (!_erpConfigWarned)
                 {
                     _erpConfigWarned = true;
-                    AddLog("ERR", "", "ERP 접속설정(IfConfig.txt)이 없습니다. [■ 중지] 후 [설정] 에서 저장하세요.");
+                    AddLog("ERR", "", "ERP 접속설정(Config.txt)이 없습니다. [■ 중지] 후 [설정] 에서 저장하세요.");
                 }
                 return;
             }
@@ -384,7 +384,7 @@ namespace ITSIF_INTERFACE
             string query = "SELECT * FROM " + name + " WHERE IF_YN = 'N' OR IF_YN = 'E';";
 
             string erpErr;
-            DataSet list_IF = IfConfig.ErpQuery(query, out erpErr);
+            DataSet list_IF = Config.ErpQuery(query, out erpErr);
             if (erpErr != null)
             {
                 ItsDB_Error_log(path, name, "ERP_Sel", erpErr);
@@ -460,7 +460,7 @@ namespace ITSIF_INTERFACE
             File.AppendAllText(file, "\r\n" + "[" + DateTime.Now.ToString("MM/dd/yyyy HH:mm:ss") + "] OK\t" + list);
 
             query = "UPDATE " + name + " SET IF_YN = 'Y', IF_READTIME = '" + now + "' WHERE IF_KEY IN (" + list + " ";
-            IfConfig.ErpQuery(query, out erpErr);
+            Config.ErpQuery(query, out erpErr);
             if (erpErr != null)
             {
                 ItsDB_Error_log(path, name, "ERP_Update", erpErr);
@@ -478,7 +478,7 @@ namespace ITSIF_INTERFACE
                 File.AppendAllText(file, "\r\n" + "[" + DateTime.Now.ToString("MM/dd/yyyy HH:mm:ss") + "] NG\t" + err_list);
 
                 query = "UPDATE " + name + " SET IF_YN = 'E', IF_READTIME = '" + now + "' WHERE IF_KEY IN (" + err_list + " ";
-                IfConfig.ErpQuery(query, out erpErr);
+                Config.ErpQuery(query, out erpErr);
                 if (erpErr != null)
                 {
                     ItsDB_Error_log(path, name, "ERP_Update", erpErr);

@@ -83,6 +83,11 @@ namespace TML1010
             MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S3.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S3.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+
+            // 2026-12-09 [거래명세서 발행]·[이동내역삭제] 탭 출고처: 로그인 계정에 거래처가 있으면 그 거래처로 고정(수정 불가), 없으면 선택 (비우면 전체 출고처)
+            InitSearchCust(pop_CUSTCD_S2);
+            InitSearchCust(pop_CUSTCD_S3);
+
             MODEL_S1.SetValue("SCANLOT", "");
 
             txt_BARCODE.Focus();
@@ -116,10 +121,39 @@ namespace TML1010
         }
 
         // ===== [거래명세서 발행]·[이동내역삭제] 탭 : 이동 거래명세서 조회 / 발행 / 삭제 (프로시저 TML1010_R02 LIST_INVOICE, DEL_MOVE_LOT) =====
+        // 2026-12-09 발행·삭제 탭 출고처 기본값. Pop 은 탭을 처음 열 때 Loaded 되므로 그 뒤에 값을 넣는다 (먼저 넣으면 'SetPopInfo GPCD is empty')
+        private void InitSearchCust(Pop pop)
+        {
+            if (ItsLocalInfo.TMLCUSTCD == "")
+            {
+                pop.ReadOnly = false;
+                return;
+            }
+
+            pop.ReadOnly = true;
+            if (pop.FieldName != "")
+            {
+                SetSearchCust(pop, null);
+            }
+            else
+            {
+                pop.Loaded += SetSearchCust;
+            }
+        }
+
+        private void SetSearchCust(object sender, RoutedEventArgs e)
+        {
+            Pop pop = sender as Pop;
+            pop.Loaded -= SetSearchCust;
+
+            ItsModelPanel modelS = pop == pop_CUSTCD_S2 ? MODEL_S2 : MODEL_S3;
+            modelS.SetValue("CUSTCD", ItsLocalInfo.TMLCUSTCD.ToString());
+        }
+
         private void SearchInvoice(ItsModelPanel modelS, ItsModelGrid modelG)
         {
             ItsMaria.Set("TML1010_R02", "LIST_INVOICE");
-            ItsMaria.AddOne("CUSTCD", MODEL_S1.GetText("CUSTCD"));
+            ItsMaria.AddOne("CUSTCD", modelS.GetText("CUSTCD"));   // 2026-12-09 탭의 출고처 (비우면 전체)
             ItsMaria.AddOne("SDATE", modelS.GetText("SDATE"));
             ItsMaria.AddOne("EDATE", modelS.GetText("EDATE"));
             DataSet ds = ItsMaria.Call();
@@ -389,19 +423,7 @@ namespace TML1010
                 // 등록 직후 거래명세서 출력
                 PrintInvoice(invoiceKey);
 
-                // 2026-12-01 시편 공정이동표 출력 (시편수량이 있는 LOT 만, 결과셋 2). 양품 공정이동표는 외주실적등록에서 출력
-                try
-                {
-                    if (ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0)
-                    {
-                        TMLPRINT.MTR_3 rptTest = new TMLPRINT.MTR_3(ds.Tables[1]);
-                        rptTest.PrintDirect(ItsPrinter.BarcodePrintName);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ShowMessageBox("", "납품은 등록되었으나 시편 공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-                }
+                // 2026-12-09 시편 공정이동표 출력 없앰 (사용자 요청). 거래명세서만 출력
             }
         }
 
