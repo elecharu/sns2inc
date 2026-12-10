@@ -44,6 +44,7 @@ public partial class DoorayNotice : BasePage
                     + "\n등록자 : " + row["REGEMPNM"] + " (" + row["RTIME"] + ")"
                     + "\n설비점검 이력(EQM1001_S04)에서 승인해주세요.";
 
+        string step = "계정 조회";
         try
         {
             string token = row["TOKEN"].ToString();
@@ -53,13 +54,28 @@ public partial class DoorayNotice : BasePage
                 Response.Write("ERROR:두레이 계정을 찾지 못했습니다. (" + row["EMPNM"] + ")");
                 return;
             }
+            step = "메시지 전송";
             DoorayMessenger.SendDirect(token, memberId, text);
             Response.Write("OK");
         }
         catch (Exception ex)
         {
-            SqlGuard.LogEvent("DOORAY", "두레이 승인 요청 알림 실패", chkrstkey + " " + ex.Message);
-            Response.Write("ERROR:두레이 전송 실패");
+            // 두레이 오류 응답 본문(resultMessage)까지 남긴다
+            string detail = ex.Message;
+            System.Net.WebException wex = ex as System.Net.WebException;
+            if (wex != null && wex.Response != null)
+            {
+                try
+                {
+                    using (System.IO.StreamReader sr = new System.IO.StreamReader(wex.Response.GetResponseStream(), System.Text.Encoding.UTF8))
+                    {
+                        detail += " " + sr.ReadToEnd();
+                    }
+                }
+                catch { }
+            }
+            SqlGuard.LogEvent("DOORAY", "두레이 승인 요청 알림 실패", chkrstkey + " " + step + " " + detail);
+            Response.Write("ERROR:두레이 " + step + " 실패 - " + detail);
         }
     }
 }
