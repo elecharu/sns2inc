@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,15 +110,47 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">2공장 설비부품(설비자재 · 소모자재 · 준공구)의 품목 정보와 <b>현재고 · 최신단가 · 총금액</b>을 한 번에 보는 화면입니다.<br>부품마다 <b>중요도등급 · 재고관리 · 안전재고</b>를 정해 저장합니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>품목유형 · 품목 · 종료 여부로 볼 부품을 고릅니다.</td><td class="s">품목유형 · 품목 · 종료 여부</td></tr>
-      <tr><td class="k">설비부품 목록</td><td>부품의 품목 정보, 재고, 단가를 보여줍니다. 현재고가 안전재고보다 적은 부품은 분홍색입니다.</td><td class="s">법인 · 품목유형 · 분류 · 품목코드 · 품명 · 규격 · 평가된 리비전 · 현재고 · 최신단가 · 총금액 · 로케이션 등</td></tr>
-      <tr><td class="k">수정 · 저장</td><td>목록에서 세 칸을 바로 고쳐 저장합니다.</td><td class="s">중요도등급 · 재고관리 · 안전재고</td></tr>
+      <tr><td class="k">부품 찾기</td><td>품목유형 · 품목 · 종료 여부 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">목록 칸 뜻 보기</td><td>현재고 · 최신단가 · 총금액 등</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">중요도등급 · 재고관리 · 안전재고 정하기</td><td>목록에서 세 칸 고치기 → 화면 위 <span class="ico ico-저장"></span>[저장] 버튼</td><td class="s">5쪽</td></tr>
+      <tr><td class="k">재고 부족 부품 찾기</td><td>현재고가 안전재고보다 적은 행은 분홍색</td><td class="s">5쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비부품은 이렇게 들어오고 쓰입니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 부품 정보</h3><p>부품마다 중요도등급 · 재고관리 · 안전재고를 정하고 현재고를 봅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 발주 · 입고</h3><p>생산기술보전팀 발주를 보고, 입고는 <b>현장터미널 입고등록</b>에서 합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 출고</h3><p><b>현장터미널 · 태블릿 출고등록</b>에서 부품을 어느 설비에 쓰는지 골라 출고합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 사용 조회</h3><p>설비별로, 또는 날짜 · 부품별로 출고(사용) 내역을 봅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 공무작업일지</h3><p>[부품 선택]에 수리 기간 그 설비로 출고한 부품이 나옵니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비부품 정보조회 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>부품 목록 · 현재고 · 단가를 보고 중요도등급 · 안전재고를 저장합니다.</td><td>출고 · 재고 관리 기준</td></tr>
+      <tr><td class="k">설비부품 발주조회</td><td>발주별 입고 상태를 보고 발주서를 인쇄합니다.</td><td>현장터미널 입고등록</td></tr>
+      <tr><td class="k">설비별 사용부품 조회</td><td>설비 하나에 출고된 부품을 기간별로 합쳐 봅니다.</td><td>설비 이력카드와 함께 보기</td></tr>
+      <tr><td class="k">설비부품 사용이력 조회</td><td>날짜별 출고와 그 부품을 쓴 설비(사용처)를 봅니다.</td><td>-</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:520px; width:1200px;">설비별 사용부품 조회 · 사용이력 조회의 사용처 · 공무작업일지 [부품 선택]은 모두 <b>출고할 때 고른 설비</b>를 기준으로 합니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 화면 구성 · 조회 : FHD 캡처 x 232~1920 전체 → 774×495 (0.4585배) -->
@@ -132,7 +166,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">조회</span> : 2공장에 등록된 설비부품을 품목코드 순서로 보여주고 건수를 알려줍니다.</div></div>
     <div class="step"><div class="num">5</div><div class="tx"><span class="y">설비부품 목록</span> : 품목 정보 · 재고 · 단가입니다. 칸 설명은 다음 쪽에 있습니다.</div></div>
     <div class="step"><div class="num">6</div><div class="tx"><span class="y">중요도등급 · 재고관리 · 안전재고</span> : 이 세 칸만 목록에서 바로 고칠 수 있습니다.</div></div>
-    <div class="step"><div class="num">7</div><div class="tx"><span class="y">저장</span> : 고친 행과 체크한 행을 저장합니다. (4쪽)</div></div>
+    <div class="step"><div class="num">7</div><div class="tx"><span class="y">저장</span> : 고친 행과 체크한 행을 저장합니다. (5쪽)</div></div>
   </div>
 
   <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
@@ -152,7 +186,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:904px; top:434px;">6</span>
   <div class="co" style="left:530px; top:116px; width:19px; height:26px;"></div>
   <span class="badge" style="left:528px; top:86px;">7</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 1075~1511 y 181~268 → 1.146배 -->
+  <div class="ztag" style="left:700px; top:428px;">확대 ⑥ 중요도등급 · 재고관리 · 안전재고</div>
+  <div class="zoom" style="left:700px; top:450px; width:506px; height:106px;">
+    <img src="img/MST3001_R03_조회.png" style="width:2200.8px; height:1238px; left:-1232.5px; top:-207.5px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 목록 칸 설명 -->
@@ -180,7 +219,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <tbody>
       <tr><td class="k">중요도등급 <span class="y">✎</span></td><td>부품의 중요도 등급입니다. 직접 입력합니다.</td></tr>
       <tr><td class="k">평가된 리비전</td><td>이 부품을 가장 최근에 출고한 설비의, 가장 최근 <b>승인된</b> 설비등급 평가에 쓴 평가기준 리비전입니다.</td></tr>
-      <tr><td class="k">재고관리 <span class="y">✎</span></td><td>체크(기본)하면 재고를 관리하는 부품입니다. (4쪽)</td></tr>
+      <tr><td class="k">재고관리 <span class="y">✎</span></td><td>체크(기본)하면 재고를 관리하는 부품입니다. (5쪽)</td></tr>
       <tr><td class="k">안전재고 <span class="y">✎</span></td><td>유지해야 할 최소 수량입니다.</td></tr>
       <tr><td class="k">현재고</td><td>2공장 설비부품 현재 재고 수량입니다.</td></tr>
       <tr><td class="k">최신단가</td><td>2공장 발주 중 가장 최근 발주의 구매단가입니다. 취소 · 반려된 발주와 0원은 빼고 찾습니다.</td></tr>
@@ -190,7 +229,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   </table>
 
   <div class="note" style="position:absolute; left:40px; top:498px; width:1200px;"><b>✎</b> 표시 칸은 목록에서 바로 고쳐 저장할 수 있습니다.<br><b>분홍색 행</b>은 현재고가 안전재고보다 적은 부품입니다. 조회할 때 정해지므로, 안전재고를 고친 뒤에는 저장해야 색이 바뀝니다.</div>
-  <div class="pno">3</div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 수정 · 저장 : FHD 캡처 x 233~1410, y 181~335 → 774×101 (0.6576배) -->
@@ -228,7 +267,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     </tbody>
   </table>
   <div class="note" style="position:absolute; left:466px; top:448px; width:774px;">저장은 2공장 설비부품 정보에만 들어갑니다. 품명 · 규격 같은 품목 기준정보는 바뀌지 않습니다.</div>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 이럴 때는 -->
@@ -253,7 +292,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">품명 · 규격이 틀립니다.</td><td class="c2">품목 기준정보 값이 그대로 보입니다.</td><td class="c3">품목 기준정보에서 고치세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 </body>

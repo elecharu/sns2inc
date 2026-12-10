@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,15 +110,60 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">주기관리에서 점검자를 배정한 달마다 <b>정기점검 결과</b>를 등록하는 화면입니다.<br>설비별 1~12월 점검 상태를 한눈에 보고, <b>점검필요</b>를 눌러 등록하고 <b>점검완료</b>를 눌러 고치거나 지웁니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>조회년도와 작업장 · 공정 · 라인 · 설비 · 점검자로 좁힙니다.</td><td class="s">조회년도 · 작업장 · 공정 · 라인 · 설비 · 점검자</td></tr>
-      <tr><td class="k">연간 점검 현황</td><td>설비마다 1~12월 점검필요 · 점검완료를 보여줍니다.</td><td class="s">작업장 · 공정 · 라인 · 설비코드 · 설비명 · 설비등급 · 점검주기 · 년도 · 1~12월</td></tr>
-      <tr><td class="k">정기점검 등록 · 수정 (창)</td><td>점검일자 · 점검자 · 문제점 · 조치사항과 항목별 점검값을 입력합니다.</td><td class="s">설비코드 · 점검일자 · 점검자 · 문제점 · 조치사항 · 점검항목 · 점검값 · 특이사항</td></tr>
+      <tr><td class="k">올해 점검 상태 보기</td><td>조회년도 · 조건 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼 → 월 칸 글자 · 줄 바탕색 읽기</td><td class="s">3 · 4쪽</td></tr>
+      <tr><td class="k">정기점검 등록</td><td><span class="swt" style="color:#FF0000;">점검필요</span> 클릭 → 점검일자 · 점검자 · 점검값 입력 → [저장]</td><td class="s">5쪽</td></tr>
+      <tr><td class="k">등록한 점검 고치기 · 지우기</td><td><span class="swt" style="color:#2E7D32;">점검완료</span> 클릭 → 고쳐 [저장] 또는 [점검삭제]</td><td class="s">6쪽</td></tr>
     </tbody>
   </table>
+  <div class="key" data-rev style="left:60px; top:501px; width:1160px;"><b>리비전(REV)</b> = 기준을 고칠 때마다 붙는 판 번호입니다. 가장 최근 판으로 일하고, 예전 판은 보기만 됩니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 정기점검은 이렇게 진행됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 등록</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 점검항목</h3><p>무엇을 어떻게 볼지(점검방법 · 값 종류) 항목을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 점검계획</h3><p>설비그룹 · 설비에 항목을 붙여 계획(REV)을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 주기 배정</h3><p>설비마다 점검할 달에 점검자를 넣습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 점검 등록</h3><p>배정된 달에 정기점검을, 필요할 때 예방보전 점검을 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 승인</h3><p>점검 이력을 승인하고 점검시트를 뽑고, 월별 완료율을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:256px;">설비 정기점검 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:284px; width:720px;">
+    <thead><tr><th style="width:200px">화면</th><th>하는 일</th><th style="width:170px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 점검항목 등록</td><td>점검항목을 등록 · 수정합니다.</td><td>점검계획</td></tr>
+      <tr><td class="k">설비 정기점검 계획등록</td><td>점검계획(REV)과 월별 점검자를 정합니다.</td><td>정기점검 등록의 점검필요</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비 정기점검 등록 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>배정된 달의 정기점검 결과를 등록합니다.</td><td>정기점검 조회 · 현황조회</td></tr>
+      <tr><td class="k">설비 예방보전 점검등록</td><td>배정 없이 필요할 때 한 점검을 등록합니다.</td><td>정기점검 조회</td></tr>
+      <tr><td class="k">설비 정기점검 조회</td><td>점검 이력 조회 · 승인 · 점검시트 출력</td><td>-</td></tr>
+      <tr><td class="k">설비 정기점검 현황조회</td><td>월별 계획 · 완료 대수와 미점검 설비</td><td>-</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:790px; top:256px;">정기점검과 예방보전은 이렇게 다릅니다</div>
+  <table class="tb" style="left:790px; top:284px; width:450px;">
+    <thead><tr><th style="width:90px"></th><th>정기점검</th><th>예방보전</th></tr></thead>
+    <tbody>
+      <tr><td class="k">언제</td><td>주기관리에서 배정한 달</td><td>필요할 때 아무 날</td></tr>
+      <tr><td class="k">설비</td><td>점검계획 · 배정이 있는 설비</td><td>아무 설비 (같은 설비 하루 1건)</td></tr>
+      <tr><td class="k">등록 화면</td><td>설비 정기점검 등록</td><td>설비 예방보전 점검등록</td></tr>
+      <tr><td class="k">완료율</td><td>현황조회 완료로 셈</td><td>세지 않음</td></tr>
+      <tr><td class="k">승인 · 출력</td><td colspan="2">둘 다 설비 정기점검 조회에서</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 연간 현황 조회 : FHD 전체 → 0.4585배 -->
@@ -129,8 +176,8 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 조회년도(기본 올해) · 작업장 · 공정 · 라인 · 설비 · 점검자. 점검자를 넣으면 그 사람이 배정되었거나 점검한 설비만 나옵니다.</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span> : 점검계획 · 점검자 배정 · 점검 실적 중 하나라도 있는 설비가 라인 순으로 나옵니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">점검주기</span> : 설비등급의 점검주기입니다. (예: 년 1회 점검 · 2년/1회)</div></div>
-    <div class="step"><div class="num">4</div><div class="tx"><span class="y">월 칸</span> : 점검필요 글자를 클릭(또는 칸 더블클릭)하면 정기점검 등록 창이 열립니다. (4쪽)
-      <ul><li>점검완료를 누르면 수정 창이 열립니다. (5쪽)</li><li>빈 칸은 배정되지 않은 달이라 열리지 않습니다.</li></ul></div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">월 칸</span> : 점검필요 글자를 클릭(또는 칸 더블클릭)하면 정기점검 등록 창이 열립니다. (5쪽)
+      <ul><li>점검완료를 누르면 수정 창이 열립니다. (6쪽)</li><li>빈 칸은 배정되지 않은 달이라 열리지 않습니다.</li></ul></div></div>
     <div class="note">점검자 배정은 <b>설비 정기점검 계획등록 › 정기점검 주기관리</b>에서 합니다. 이 화면에서는 배정을 바꿀 수 없습니다.</div>
   </div>
 
@@ -145,7 +192,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:803px; top:506px;">3</span>
   <div class="co" style="left:1019px; top:254px; width:48px; height:16px;"></div>
   <span class="badge" style="left:1072px; top:251px;">4</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 1178~1897 y 270~358 → 0.778배 -->
+  <div class="ztag" style="left:670px; top:498px;">확대 ④ 점검필요 (괄호 = 배정 점검자)</div>
+  <div class="zoom" style="left:670px; top:520px; width:566px; height:74px;">
+    <img src="img/EQM1001_R04_조회.png" style="width:1493.9px; height:840.3px; left:-916.4px; top:-210.4px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 색 · 표기 읽는 법 : FHD 전체(스크롤 52~84행) → 0.4585배 -->
@@ -154,13 +206,23 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 등록</div>
 
   <div class="left">
-    <div class="lead">글자색은 그 달의 상태, 줄 바탕색은 그 설비의 올해 진행 상태입니다.</div>
-    <div class="step"><div class="num">1</div><div class="tx"><span class="y">점검필요 (빨강)</span> : 점검자가 배정됐지만 아직 실적이 없습니다. 괄호 안은 배정 점검자입니다. 줄 바탕 연빨강 = 올해 실적 없음.</div></div>
-    <div class="step"><div class="num">2</div><div class="tx"><span class="y">연노랑 줄</span> : 배정된 달 중 일부만 점검했습니다.</div></div>
-    <div class="step"><div class="num">3</div><div class="tx"><span class="y">점검완료 (녹색)</span> : 실적이 있습니다. 괄호 안은 실제 점검자입니다. 줄 바탕 연녹색 = 배정된 달을 모두 점검.</div></div>
-    <div class="step"><div class="num">4</div><div class="tx"><span class="y">다른 달에 점검했을 때</span> : 점검완료는 <b>실제 점검한 달</b>에 나오고, 그 점검이 채운 배정 달은 칸이 비워집니다.
-      <ul><li>채우는 달 : 점검일 이전의 가장 가까운 미점검 배정 달, 없으면 이후의 가장 가까운 배정 달</li></ul></div></div>
-    <div class="note">②④ 줄(I2A-001N)은 8월 · 10월 배정, 12월 7일 점검입니다. 12월 점검이 10월 배정을 채워 10월 칸은 비고, 8월은 아직 점검필요입니다.</div>
+    <div class="lead">칸 글자는 그 달의 상태, 줄 바탕색은 그 설비의 올해 진행 상태입니다.</div>
+    <table class="tb" style="position:relative; width:412px;">
+      <thead><tr><th style="width:150px">칸 글자</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td><span class="swt" style="color:#FF0000;">점검필요</span></td><td>배정됐지만 아직 점검 실적이 없습니다. 괄호 = 배정 점검자</td></tr>
+        <tr><td><span class="swt" style="color:#2E7D3B;">점검완료</span></td><td>점검했습니다. 괄호 = 실제 점검자</td></tr>
+      </tbody>
+    </table>
+    <table class="tb" style="position:relative; width:412px; margin-top:10px;">
+      <thead><tr><th style="width:150px">줄 바탕색</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:#FFE1E1;"></span>연빨강</td><td>올해 실적이 하나도 없습니다.</td></tr>
+        <tr><td><span class="sw" style="background:#FFF5C2;"></span>연노랑</td><td>배정된 달 중 일부만 점검했습니다.</td></tr>
+        <tr><td><span class="sw" style="background:#E3F6E3;"></span>연녹색</td><td>배정된 달을 모두 점검했습니다.</td></tr>
+      </tbody>
+    </table>
+    <div class="key" style="position:relative; margin-top:12px;"><b>다른 달에 점검하면</b> 점검완료는 실제 점검한 달에 나오고, 그 점검이 채운 배정 달은 칸이 비워집니다. (채우는 달 = 점검일 이전의 가장 가까운 미점검 배정 달, 없으면 이후의 가장 가까운 배정 달)</div>
   </div>
 
   <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
@@ -172,9 +234,19 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:950px; top:268px;">2</span>
   <div class="co" style="left:994px; top:457px; width:48px; height:16px;"></div>
   <span class="badge" style="left:1047px; top:454px;">3</span>
-  <div class="co" style="left:1187px; top:293px; width:48px; height:16px;"></div>
-  <span class="badge" style="left:1198px; top:268px;">4</span>
-  <div class="pno">3</div>
+
+  <!-- 확대 : ② 줄(I2A-001N) 7~12월, FHD x 1278~1908 y 388~436 → 1.2배 -->
+  <div class="ztag" style="left:472px; top:494px;">확대 ② I2A-001N : 8월 · 10월 배정, 12월 7일 점검</div>
+  <div style="position:absolute; left:472px; top:518px; width:762px; height:20px; line-height:20px; display:flex; z-index:5; background:#1d4a87; border-radius:3px 3px 0 0;">
+    <div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">7월</div><div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">8월</div><div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">9월</div><div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">10월</div><div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">11월</div><div style="flex:1; text-align:center; font-size:12px; font-weight:700; color:#fff;">12월</div>
+  </div>
+  <div class="zoom" style="left:472px; top:538px; width:756px; height:58px;">
+    <img src="img/EQM1001_R04_현황.png" style="width:2304px; height:1296px; left:-1534px; top:-466px;" alt="">
+  </div>
+  <div style="position:absolute; left:472px; top:599px; width:762px; height:22px; line-height:22px; display:flex; z-index:5; font-size:12px; font-weight:700; color:#ffd54f; background:#1d4a87; border-radius:0 0 3px 3px;">
+    <div style="flex:1;"></div><div style="flex:1; text-align:center;">아직 점검필요</div><div style="flex:1;"></div><div style="flex:1; text-align:center;">12월 점검이 채워 빈칸</div><div style="flex:1;"></div><div style="flex:1; text-align:center;">실제 점검한 달</div>
+  </div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 정기점검 등록 팝업 : 팝업 x 520~1620, y 330~795 (0.7036배) -->
@@ -222,7 +294,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">점검주기 횟수</td><td>설비등급 점검주기 횟수를 넘으면 '…등급(…)은 …회까지 점검할 수 있습니다.'</td></tr>
     </tbody>
   </table>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 수정 · 삭제 : 팝업 x 520~1620, y 330~795 (0.7036배) -->
@@ -247,7 +319,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:470px; top:262px;">2</span>
   <div class="co" style="left:802px; top:411px; width:50px; height:21px;"></div>
   <span class="badge" style="left:774px; top:410px;">3</span>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 <!-- 6. 이럴 때는 -->
@@ -267,11 +339,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">점검값을 넣었는데 지워집니다.</td><td class="c2">OK/NG 항목에 다른 글자를, 숫자 항목에 숫자가 아닌 값을 넣었습니다.</td><td class="c3">점검값구분에 맞게 넣으세요.</td></tr>
       <tr><td class="c1">'조회한 점검계획이 변경되었습니다. 등록 창을 다시 열어주세요.'</td><td class="c2">창을 연 뒤 다른 사람이 점검계획(REV)을 바꿨습니다.</td><td class="c3">창을 닫고 다시 여세요.</td></tr>
       <tr><td class="c1">'승인된 정기점검 실적은 수정·삭제할 수 없습니다.'</td><td class="c2">설비 정기점검 조회에서 승인된 실적입니다.</td><td class="c3">설비 정기점검 조회에서 [승인취소] 후 처리하세요.</td></tr>
-      <tr><td class="c1">점검한 달이 아니라 다른 달 칸이 비었습니다.</td><td class="c2">배정 달과 다른 달에 점검하면, 그 점검이 가장 가까운 배정 달을 채우고 그 칸은 비워집니다.</td><td class="c3">정상입니다. 3쪽을 참고하세요.</td></tr>
+      <tr><td class="c1">점검한 달이 아니라 다른 달 칸이 비었습니다.</td><td class="c2">배정 달과 다른 달에 점검하면, 그 점검이 가장 가까운 배정 달을 채우고 그 칸은 비워집니다.</td><td class="c3">정상입니다. 4쪽을 참고하세요.</td></tr>
       <tr><td class="c1">'주기관리 점검자(…)를 사원 목록에서 하나로 찾지 못했습니다.'</td><td class="c2">배정 점검자를 사원 목록에서 찾지 못했습니다.</td><td class="c3">점검자 칸에서 직접 고르세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">6</div>
+  <div class="pno">7</div>
 </section>
 
 </body>

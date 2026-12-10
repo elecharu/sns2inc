@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,17 +110,48 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">목표년도마다 INC 2공장 <b>라인별 목표</b>(목표 점유율 · 년 목표 비가동시간)와 <b>설비별 목표</b>(목표 점유율)를 입력하는 화면입니다.<br>입력한 목표는 <b>설비고장율 현황</b> 차트의 목표 막대와 목표선으로 쓰입니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>목표년도와 라인 범위(작업장 · 공정 · 라인)를 정합니다.</td><td class="s">목표년도(기본 올해) · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">라인별 목표</td><td>사용 설비가 있는 라인마다 목표를 입력합니다.</td><td class="s">작업장 · 공정 · 라인 · 목표 점유율(%) · 년 목표 비가동시간(hr)</td></tr>
-      <tr><td class="k">설비별 목표</td><td>고른 라인의 설비마다 목표 점유율을 입력합니다.</td><td class="s">설비코드 · 설비명 · 목표 점유율(%)</td></tr>
-      <tr><td class="k">일괄등록 (창 2개)</td><td>조회된 라인 · 설비 여러 개에 같은 목표를 한 번에 넣습니다.</td><td class="s">라인 일괄등록 · 설비 일괄등록</td></tr>
+      <tr><td class="k">목표 보기</td><td>목표년도 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼 → 라인 행 클릭하면 설비별 목표</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">목표 입력</td><td>라인 · 설비 목표 칸 입력 → [저장]</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">여러 라인 · 설비에 한 번에</td><td>라인 일괄등록 · 설비 일괄등록 → 값 입력 → [저장]</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">목표가 쓰이는 곳 보기</td><td>설비고장율 현황의 목표 막대 · 목표선</td><td class="s">5쪽</td></tr>
     </tbody>
   </table>
   <div class="note" style="position:absolute; left:60px; top:560px; width:1160px;"><b>목표 점유율(%)</b> = 비가동(고장)시간 ÷ 가동시간 × 100 의 목표입니다. 예) 0.5 는 가동시간의 0.5%까지 고장으로 멈추는 것을 목표로 한다는 뜻입니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 기준정보는 이렇게 이어집니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비고장율 목표관리</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 설비정보</h3><p>설비의 분류 · 작업장 · 공정 · 라인과 구매 · 관리 정보 (조회 전용)</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비등급 기준</h3><p>평가항목 · 점수 기준 · 등급 기준을 정하고 <b>사용중</b> 기준을 고릅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 설비등급 평가</h3><p>사용중 기준으로 설비를 평가하고 <b>승인</b>하면 설비등급이 바뀝니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 등급별 조회</h3><p>등급(A~E)마다 설비가 몇 대인지, 어떤 설비인지 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비정보 조회</td><td>설비의 분류 · 등급 · 상태 · 구매 정보를 봅니다.</td><td>모든 화면의 작업장 · 공정 · 라인 기준</td></tr>
+      <tr><td class="k">설비등급기준 관리</td><td>평가 기준을 리비전(판)별로 관리합니다.</td><td>설비등급 평가등록</td></tr>
+      <tr><td class="k">설비등급 평가등록</td><td>설비를 평가 · 승인해 등급을 정합니다.</td><td>설비정보의 등급, 등급별 설비 조회</td></tr>
+      <tr><td class="k">설비등급별 설비 조회</td><td>등급별 설비 대수와 목록을 봅니다.</td><td>-</td></tr>
+      <tr><td class="k">설비별 호출사원 정보</td><td>현장 호출을 받을 생산기술보전팀 사원을 등록합니다.</td><td>현장 단말기(태블릿) 생산기술팀 호출</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비고장율 목표관리 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>라인 · 설비별 고장 목표를 해마다 입력합니다.</td><td>설비고장율 현황의 목표 막대 · 목표선</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:590px; width:1200px;">다른 화면의 <b>작업장 · 공정 · 라인</b>은 설비정보의 작업장 · 설비구분 · 설비대분류입니다. 설비정보에서 이 값이 바뀌면 그 설비는 바뀐 라인의 고장율 목표를 따릅니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 화면 구성 · 조회 · 저장 : FHD 캡처 x 232~1920 → 774×495 (0.4585배) -->
@@ -162,7 +195,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k" style="width:150px;">비우고 저장하면</td><td>라인은 목표 점유율 · 년 목표 비가동시간을 <b>둘 다</b> 비우면 목표 삭제, 설비는 목표 점유율을 비우면 목표 삭제입니다.</td></tr>
     </tbody>
   </table>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 233~1064 y 203~312 → 0.674배 -->
+  <div class="ztag" style="left:470px; top:478px;">확대 ③ 라인별 목표</div>
+  <div class="zoom" style="left:470px; top:500px; width:566px; height:79px;">
+    <img src="img/MST1006_R01_조회.png" style="width:1293.9px; height:727.8px; left:-157.3px; top:-136.7px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 일괄등록 : 왼쪽 FHD 팝업 x 710~1430, y 280~800 (0.8배) / 오른쪽 x 660~1480, y 230~850 (0.7배) -->
@@ -206,7 +244,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">6</div><div class="tx" style="font-size:13px;">목표 점유율을 꼭 입력합니다. <span class="num" style="display:inline-flex; width:18px; height:18px; font-size:11px; vertical-align:-3px;">7</span> 체크한 설비에 같은 값이 들어갑니다.</div></div>
     <div class="step"><div class="num">8</div><div class="tx" style="font-size:13px;">저장 → 확인 창에서 예. 창이 닫히고 다시 조회됩니다.</div></div>
   </div>
-  <div class="pno">3</div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 목표가 쓰이는 곳 -->
@@ -217,7 +255,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="flow" style="top:100px;">
     <div class="fbox"><h3>이 화면</h3><p>목표년도별 라인 목표 · 설비 목표 입력</p></div>
     <div class="farr">›</div>
-    <div class="fbox" style="flex:2.3;"><h3>설비고장율 현황 (생산기술보전팀 › 설비고장/수리)</h3><p>조회하는 기간의 <b>시작일 연도</b> 목표를 가져와 차트에 목표 막대 · 목표선으로 그립니다. 점유율이 목표를 넘으면 빨간 글씨, 목표 이하면 파란 글씨로 표시합니다.</p></div>
+    <div class="fbox" style="flex:2.3;"><h3>설비고장율 현황 (생산기술보전팀 › 설비고장/수리)</h3><p>조회하는 기간의 <b>시작일 연도</b> 목표를 가져와 차트에 목표 막대 · 목표선으로 그립니다. 점유율이 목표를 넘으면 <span class="swt" style="color:red;">빨간 글씨</span>, 목표 이하면 <span class="swt" style="color:blue;">파란 글씨</span>로 표시합니다.</p></div>
   </div>
 
   <table class="tb" style="left:40px; top:236px; width:1200px;">
@@ -227,10 +265,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">설비별 고장현황</td><td>'총 라인 고장 시간' 막대 → 라인 목표 점유율<br>설비 막대 → 설비 목표 점유율</td><td>설비 목표가 없으면 라인 목표, 라인 목표도 없으면 0.75%</td></tr>
       <tr><td class="k">월별 라인 고장현황</td><td>라인마다 라인 목표 점유율</td><td>0.75%</td></tr>
       <tr><td class="k">설비별 부품별 현황</td><td>목표를 쓰지 않습니다.</td><td>-</td></tr>
+      <tr style="background:rgba(246,201,69,.10);"><td class="k">년 설비고장율 현황<br><span style="font-weight:400; font-size:12px;">(다른 화면)</span></td><td>이 화면의 목표를 쓰지 않습니다. 목표선은 <b>0.75% 고정</b>입니다.</td><td>-</td></tr>
     </tbody>
   </table>
-  <div class="note" style="position:absolute; left:40px; top:466px; width:1200px;">라인 목표는 <b>작업장 · 공정 · 라인</b>이 모두 같은 라인에 연결됩니다. 설비정보의 작업장 · 설비구분(공정) · 설비대분류(라인)가 바뀌면 그 설비는 바뀐 라인의 목표를 따릅니다.<br>년 목표 비가동시간은 라인에만 있습니다. 설비는 목표 점유율만 입력합니다.</div>
-  <div class="pno">4</div>
+  <div class="note" style="position:absolute; left:40px; top:530px; width:1200px;">라인 목표는 <b>작업장 · 공정 · 라인</b>이 모두 같은 라인에 연결됩니다. 설비정보의 작업장 · 설비구분(공정) · 설비대분류(라인)가 바뀌면 그 설비는 바뀐 라인의 목표를 따릅니다.<br>년 목표 비가동시간은 라인에만 있습니다. 설비는 목표 점유율만 입력합니다.</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 이럴 때는 -->
@@ -242,21 +281,24 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><th style="width:370px">이럴 때 (안내 문구)</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
     </thead>
     <tbody>
+      <tr class="grp"><td colspan="3">조회할 때</td></tr>
       <tr><td class="c1">화면을 열었는데 목록이 비어 있습니다.</td><td class="c2">화면을 열 때는 자동으로 조회하지 않습니다.</td><td class="c3">목표년도를 고르고 조회하세요.</td></tr>
       <tr><td class="c1">설비별 목표가 비어 있습니다.</td><td class="c2">라인 행을 고르지 않았습니다.</td><td class="c3">왼쪽 라인 행을 누르세요.</td></tr>
       <tr><td class="c1">찾는 라인이 목록에 없습니다.</td><td class="c2">INC 2공장 사용 설비 중 작업장 · 공정 · 라인이 모두 입력된 조합만 나옵니다.</td><td class="c3">설비정보에서 그 설비의 작업장 · 설비구분 · 설비대분류를 확인하세요.</td></tr>
+      <tr class="grp"><td colspan="3">입력 · 저장할 때</td></tr>
       <tr><td class="c1">'저장할 행을 체크하세요.'</td><td class="c2">라인 · 설비 목록에 체크한 행이 없습니다.</td><td class="c3">값을 고치면 자동 체크됩니다. 체크하고 저장하세요.</td></tr>
       <tr><td class="c1">'목표 점유율은 0 이상 숫자로 입력하세요.'</td><td class="c2">음수나 숫자가 아닌 값입니다.</td><td class="c3">0 이상 숫자로 고치세요.</td></tr>
       <tr><td class="c1">'년 목표 비가동시간은 0 이상 정수로 입력하세요.'</td><td class="c2">소수나 음수를 입력했습니다.</td><td class="c3">시간 단위 정수로 입력하세요.</td></tr>
+      <tr><td class="c1">목표를 지우고 싶습니다.</td><td class="c2">일괄등록은 비운 칸을 기존 값 그대로 둡니다.</td><td class="c3">목록에서 칸을 비우고 저장하세요(라인은 두 칸 모두).</td></tr>
+      <tr><td class="c1">내년 목표를 미리 넣고 싶습니다.</td><td class="c2">목표년도는 내년까지 고를 수 있습니다.</td><td class="c3">목표년도를 내년으로 바꿔 조회한 뒤 입력하세요.</td></tr>
+      <tr class="grp"><td colspan="3">일괄등록할 때</td></tr>
       <tr><td class="c1">'라인별 목표를 먼저 조회하세요.'</td><td class="c2">일괄등록은 조회된 라인이 대상입니다.</td><td class="c3">조회한 뒤 일괄등록 버튼을 누르세요.</td></tr>
       <tr><td class="c1">'목표 점유율 또는 년 목표 비가동시간을 입력하세요.'</td><td class="c2">라인 일괄등록에 넣을 값이 없습니다.</td><td class="c3">둘 중 하나 이상 입력하세요.</td></tr>
       <tr><td class="c1">'목표 점유율을 입력하세요.'</td><td class="c2">설비 일괄등록에 목표 점유율이 비었습니다.</td><td class="c3">목표 점유율을 입력하세요.</td></tr>
       <tr><td class="c1">'일괄등록할 대상을 체크하세요.'</td><td class="c2">일괄등록 창에서 체크한 행이 없습니다.</td><td class="c3">대상을 체크하세요. 맨 위 체크박스로 전체 선택됩니다.</td></tr>
-      <tr><td class="c1">목표를 지우고 싶습니다.</td><td class="c2">일괄등록은 비운 칸을 기존 값 그대로 둡니다.</td><td class="c3">목록에서 칸을 비우고 저장하세요(라인은 두 칸 모두).</td></tr>
-      <tr><td class="c1">내년 목표를 미리 넣고 싶습니다.</td><td class="c2">목표년도는 내년까지 고를 수 있습니다.</td><td class="c3">목표년도를 내년으로 바꿔 조회한 뒤 입력하세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 </body>

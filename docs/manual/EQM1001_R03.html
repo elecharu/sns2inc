@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,15 +110,63 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc"><b>무엇을 점검할지</b>(설비그룹 · 설비별 점검항목)와 <b>언제 누가 점검할지</b>(월별 점검자)를 정하는 화면입니다.<br>설비 하나를 점검할 때는 <b>그 설비가 속한 설비그룹의 항목 + 그 설비에만 붙인 항목</b>을 함께 점검합니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">탭</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">설비그룹 점검계획</td><td>설비그룹(CNC · BROACH 등) 공통 점검항목과 그 개정 이력(REV)을 관리합니다.</td><td class="s">설비그룹 목록 · 개정 이력 · 정기점검 항목 · 계획서 출력</td></tr>
-      <tr><td class="k">설비별 점검계획</td><td>설비 하나에만 더 점검할 항목과 그 개정 이력(REV)을 관리합니다.</td><td class="s">설비 목록 · 개정 이력 · 정기점검 항목 · 계획서 출력</td></tr>
-      <tr><td class="k">정기점검 주기관리</td><td>설비마다 몇 월에 누가 점검할지 정합니다. 설비등급의 점검주기를 넘게 배정할 수 없습니다.</td><td class="s">1~12월 점검자 · 일괄 주기설정 · 저장 · 삭제 · 레포트 출력</td></tr>
+      <tr><td class="k">설비그룹 공통 항목 정하기</td><td>설비그룹 점검계획 탭 → 그룹 고르기 → [추가] · [복사] · [저장] · [삭제]</td><td class="s">3 · 5쪽</td></tr>
+      <tr><td class="k">설비 하나에만 항목 더하기</td><td>설비별 점검계획 탭 → 설비 고르기 → [추가]</td><td class="s">6쪽</td></tr>
+      <tr><td class="k">점검한 계획 고치기</td><td>[리비전 갱신]으로 새 REV를 만든 뒤 항목 고치기</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">달마다 점검자 넣기</td><td>주기관리 탭 → 점검자 고르기 → 월 칸 더블클릭 → [저장]</td><td class="s">7쪽</td></tr>
+      <tr><td class="k">여러 설비 한 번에 배정</td><td>설비 체크 → 점검자 고르기 → [일괄 주기설정] → 달 체크 → [등록]</td><td class="s">8쪽</td></tr>
+      <tr><td class="k">계획서 · 월별 점검계획 출력</td><td>[계획서 출력] · [레포트 출력]</td><td class="s">9쪽</td></tr>
     </tbody>
   </table>
+  <div class="key" data-rev style="left:60px; top:636px; width:1160px;"><b>리비전(REV)</b> = 기준을 고칠 때마다 붙는 판 번호입니다. 가장 최근 판으로 일하고, 예전 판은 보기만 됩니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 정기점검은 이렇게 진행됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 점검항목</h3><p>무엇을 어떻게 볼지(점검방법 · 값 종류) 항목을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 점검계획</h3><p>설비그룹 · 설비에 항목을 붙여 계획(REV)을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 주기 배정</h3><p>설비마다 점검할 달에 점검자를 넣습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 점검 등록</h3><p>배정된 달에 정기점검을, 필요할 때 예방보전 점검을 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 승인</h3><p>점검 이력을 승인하고 점검시트를 뽑고, 월별 완료율을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:256px;">설비 정기점검 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:284px; width:720px;">
+    <thead><tr><th style="width:200px">화면</th><th>하는 일</th><th style="width:170px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 점검항목 등록</td><td>점검항목을 등록 · 수정합니다.</td><td>점검계획</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비 정기점검 계획등록 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>점검계획(REV)과 월별 점검자를 정합니다.</td><td>정기점검 등록의 점검필요</td></tr>
+      <tr><td class="k">설비 정기점검 등록</td><td>배정된 달의 정기점검 결과를 등록합니다.</td><td>정기점검 조회 · 현황조회</td></tr>
+      <tr><td class="k">설비 예방보전 점검등록</td><td>배정 없이 필요할 때 한 점검을 등록합니다.</td><td>정기점검 조회</td></tr>
+      <tr><td class="k">설비 정기점검 조회</td><td>점검 이력 조회 · 승인 · 점검시트 출력</td><td>-</td></tr>
+      <tr><td class="k">설비 정기점검 현황조회</td><td>월별 계획 · 완료 대수와 미점검 설비</td><td>-</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:790px; top:256px;">정기점검과 예방보전은 이렇게 다릅니다</div>
+  <table class="tb" style="left:790px; top:284px; width:450px;">
+    <thead><tr><th style="width:90px"></th><th>정기점검</th><th>예방보전</th></tr></thead>
+    <tbody>
+      <tr><td class="k">언제</td><td>주기관리에서 배정한 달</td><td>필요할 때 아무 날</td></tr>
+      <tr><td class="k">설비</td><td>점검계획 · 배정이 있는 설비</td><td>아무 설비 (같은 설비 하루 1건)</td></tr>
+      <tr><td class="k">등록 화면</td><td>설비 정기점검 등록</td><td>설비 예방보전 점검등록</td></tr>
+      <tr><td class="k">완료율</td><td>현황조회 완료로 셈</td><td>세지 않음</td></tr>
+      <tr><td class="k">승인 · 출력</td><td colspan="2">둘 다 설비 정기점검 조회에서</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 설비그룹 점검계획 : FHD 전체 → 0.4585배 -->
@@ -130,10 +180,10 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">설비그룹</span> : 전체 또는 한 그룹을 고르고 상단 [조회]를 누릅니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">설비그룹 목록</span> : REV는 그 그룹의 최신 리비전입니다. 빈칸이면 아직 계획이 없습니다.</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">개정 이력</span> : 맨 위 REV가 지금 쓰는 계획입니다. 개정내용 칸만 입력할 수 있습니다.</div></div>
-    <div class="step"><div class="num">5</div><div class="tx"><span class="y">개정내용 저장 · 리비전 갱신 · 삭제</span> : 3쪽</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">개정내용 저장 · 리비전 갱신 · 삭제</span> : 4쪽</div></div>
     <div class="step"><div class="num">6</div><div class="tx"><span class="y">정기점검</span> : 고른 REV의 점검항목입니다. 정렬순서만 고칠 수 있습니다.</div></div>
-    <div class="step"><div class="num">7</div><div class="tx"><span class="y">복사 · 추가 · 저장 · 삭제</span> : 최신 REV를 볼 때만 보입니다. (4쪽)</div></div>
-    <div class="step"><div class="num">8</div><div class="tx"><span class="y">계획서 출력</span> : 고른 그룹의 최신 계획을 출력합니다. (8쪽)</div></div>
+    <div class="step"><div class="num">7</div><div class="tx"><span class="y">복사 · 추가 · 저장 · 삭제</span> : 최신 REV를 볼 때만 보입니다. (5쪽)</div></div>
+    <div class="step"><div class="num">8</div><div class="tx"><span class="y">계획서 출력</span> : 고른 그룹의 최신 계획을 출력합니다. (9쪽)</div></div>
   </div>
 
   <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
@@ -155,7 +205,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:814px; top:365px;">7</span>
   <div class="co" style="left:1183px; top:196px; width:48px; height:12px;"></div>
   <span class="badge" style="left:1153px; top:191px;">8</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 678~1398 y 563~685 → 0.778배 -->
+  <div class="ztag" style="left:675px; top:418px;">확대 ⑥⑦ 정기점검 항목과 버튼</div>
+  <div class="zoom" style="left:675px; top:440px; width:566px; height:101px;">
+    <img src="img/EQM1001_R03_그룹.png" style="width:1493.9px; height:840.3px; left:-527.8px; top:-437.8px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 개정 이력(REV) : FHD 전체 → 0.4585배, 이전 REV(REV.6) 클릭 -->
@@ -183,7 +238,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:814px; top:364px;">2</span>
   <div class="co" style="left:736px; top:208px; width:121px; height:13px;"></div>
   <span class="badge" style="left:708px; top:204px;">3</span>
-  <div class="pno">3</div>
+  <!-- 확대(자동) : FHD x 678~1487 y 203~312 → 0.692배 -->
+  <div class="ztag" style="left:675px; top:438px;">확대 ③① REV 버튼과 이전 REV 줄</div>
+  <div class="zoom" style="left:675px; top:460px; width:566px; height:81px;">
+    <img src="img/EQM1001_R03_이전REV.png" style="width:1328.8px; height:747.4px; left:-469.4px; top:-140.4px;" alt="">
+  </div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 점검항목 추가 · 복사 · 저장 · 삭제 : 팝업 x 620~1520, y 291~790 (0.86배) -->
@@ -214,7 +274,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">삭제</td><td>체크한 항목을 최신 REV에서 뺍니다. 이전 REV에는 그대로 남습니다.</td></tr>
     </tbody>
   </table>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 설비별 점검계획 : FHD 전체 → 0.4585배 -->
@@ -226,8 +286,8 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="lead">설비 하나에만 더 점검할 항목을 붙입니다. 쓰는 방법은 설비그룹 탭과 같습니다.</div>
     <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 작업장 · 공정 · 라인 · 설비그룹 · 설비로 좁혀 [조회]합니다. 작업장을 바꾸면 공정 · 라인 목록이 그 작업장 것으로 바뀝니다.</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">설비 목록</span> : 설비그룹 칸은 설비 정보에 등록된 설비그룹입니다. 이 그룹의 항목이 그 설비 점검에 함께 들어갑니다. REV는 이 설비 전용 계획의 최신 리비전입니다.</div></div>
-    <div class="step"><div class="num">3</div><div class="tx"><span class="y">개정 이력</span> : 이 설비 전용 계획의 REV입니다. (3쪽과 같은 방법)</div></div>
-    <div class="step"><div class="num">4</div><div class="tx"><span class="y">정기점검</span> : 이 설비에만 붙인 항목입니다. 복사 · 추가 · 저장 · 삭제는 4쪽과 같습니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">개정 이력</span> : 이 설비 전용 계획의 REV입니다. (4쪽과 같은 방법)</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">정기점검</span> : 이 설비에만 붙인 항목입니다. 복사 · 추가 · 저장 · 삭제는 5쪽과 같습니다.</div></div>
     <div class="note">위 화면은 CNC선반(M2라인) I2C-003N(설비그룹 CNC)입니다. 점검할 때는 CNC 그룹 항목(004 · 005 · 006)과 이 설비 항목(999 · 004 · 005 · 006)이 함께 나옵니다.</div>
   </div>
 
@@ -242,7 +302,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1000px; top:258px;">3</span>
   <div class="co" style="left:731px; top:383px; width:502px; height:53px;"></div>
   <span class="badge" style="left:1000px; top:441px;">4</span>
-  <div class="pno">5</div>
+  <!-- 확대(자동) : FHD x 809~1529 y 209~310 → 0.695배 -->
+  <div class="ztag" style="left:733px; top:240px;">확대 ③ 이 설비 전용 계획의 개정 이력</div>
+  <div class="zoom" style="left:733px; top:262px; width:506px; height:76px;">
+    <img src="img/EQM1001_R03_설비별.png" style="width:1333.8px; height:750.3px; left:-562.1px; top:-145.5px;" alt="">
+  </div>
+  <div class="pno">6</div>
 </section>
 
 <!-- 6. 정기점검 주기관리 : FHD 전체 → 0.4585배 -->
@@ -252,31 +317,42 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
 
   <div class="left">
     <div class="lead">설비마다 점검할 달에 점검자를 넣습니다. 여기서 배정한 달이 정기점검 등록의 '점검필요'가 됩니다.</div>
-    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 조회년도(기본 올해) · 작업장 · 공정 · 라인 · 설비 · 점검자. 점검자를 넣으면 그 사람이 배정되었거나 점검한 설비만 나옵니다.</div></div>
-    <div class="step"><div class="num">2</div><div class="tx"><span class="y">점검자</span> : 월 칸에 넣을 사람을 먼저 고릅니다.</div></div>
-    <div class="step"><div class="num">3</div><div class="tx"><span class="y">일괄 주기설정</span> : 체크한 여러 설비에 같은 달 · 같은 점검자를 한 번에 넣고 바로 저장합니다. (7쪽)</div></div>
-    <div class="step"><div class="num">4</div><div class="tx"><span class="y">저장 · 삭제</span> : 체크한 설비의 그 해 배정을 저장합니다. [삭제]는 그 해 배정을 모두 지웁니다.</div></div>
-    <div class="step"><div class="num">5</div><div class="tx"><span class="y">레포트 출력</span> : 월별 점검계획을 출력합니다. (8쪽)</div></div>
-    <div class="step"><div class="num">6</div><div class="tx"><span class="y">월 칸</span> : 더블클릭 또는 Enter로 점검자를 넣습니다. 같은 점검자면 빠집니다. Delete로도 지웁니다. 바꾼 줄은 자동으로 체크됩니다.
-      <ul><li>글자색 : 빨강 = 점검 전, 녹색 = 점검 완료</li><li>줄 바탕 : 연빨강 = 실적 없음, 연노랑 = 일부 완료, 연녹색 = 모두 완료</li></ul></div></div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">점검자</span> : 월 칸에 넣을 사람을 먼저 고릅니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">월 칸 더블클릭</span> : 그 달에 점검자가 들어갑니다. 바꾼 줄은 자동으로 체크됩니다.
+      <ul><li>같은 점검자로 다시 더블클릭하거나 Delete를 누르면 빠집니다.</li></ul></div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">저장</span> : 체크한 설비의 그 해 배정을 저장합니다.</div></div>
+    <table class="tb" style="position:relative; width:412px; margin-top:6px;">
+      <thead><tr><th style="width:120px">그 밖의 버튼</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><td class="k">조회조건</td><td>점검자를 넣으면 그 사람이 배정됐거나 점검한 설비만 나옵니다.</td></tr>
+        <tr><td class="k">일괄 주기설정</td><td>체크한 여러 설비에 같은 달 · 점검자를 한 번에 넣고 저장 (8쪽)</td></tr>
+        <tr><td class="k">삭제</td><td>체크한 설비의 그 해 배정을 모두 지웁니다.</td></tr>
+        <tr><td class="k">레포트 출력</td><td>월별 점검계획을 출력합니다. (9쪽)</td></tr>
+      </tbody>
+    </table>
   </div>
 
   <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
     <img src="img/EQM1001_R03_주기관리.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
   </div>
-  <div class="co" style="left:470px; top:196px; width:524px; height:13px;"></div>
-  <span class="badge" style="left:760px; top:176px;">1</span>
   <div class="co" style="left:894px; top:195px; width:99px; height:15px;"></div>
-  <span class="badge" style="left:930px; top:176px;">2</span>
-  <div class="co" style="left:995px; top:196px; width:48px; height:13px;"></div>
-  <span class="badge" style="left:1007px; top:176px;">3</span>
+  <span class="badge" style="left:930px; top:176px;">1</span>
   <div class="co" style="left:1046px; top:196px; width:43px; height:13px;"></div>
-  <span class="badge" style="left:1055px; top:176px;">4</span>
-  <div class="co" style="left:1183px; top:196px; width:48px; height:13px;"></div>
-  <span class="badge" style="left:1195px; top:176px;">5</span>
-  <div class="co" style="left:915px; top:229px; width:38px; height:12px;"></div>
-  <span class="badge" style="left:958px; top:225px;">6</span>
-  <div class="pno">6</div>
+  <span class="badge" style="left:1055px; top:176px;">3</span>
+
+  <!-- 확대 : 월 칸 1~8월, FHD x 1132~1772 y 213~323 → 1.15배 -->
+  <div class="zsrc" style="left:879px; top:209px; width:294px; height:51px;"></div>
+  <div class="ztag" style="left:480px; top:428px;">확대 ② 월 칸 : 더블클릭하면 고른 점검자가 들어갑니다</div>
+  <div class="zoom" style="left:480px; top:452px; width:736px; height:126px;">
+    <img src="img/EQM1001_R03_주기관리.png" style="width:2208px; height:1242px; left:-1302px; top:-245px;" alt="">
+  </div>
+  <span class="badge" style="left:1200px; top:428px; z-index:6;">2</span>
+
+  <div style="position:absolute; left:466px; top:620px; width:774px; font-size:13px; color:#e6ecf5; line-height:24px;">
+    <b style="color:#ffd54f;">글자</b>&nbsp; <span class="swt" style="color:#FF0000;">이름</span>점검 전 &nbsp; <span class="swt" style="color:#2E7D32;">이름</span>점검 완료
+    &nbsp;&nbsp;&nbsp;<b style="color:#ffd54f;">줄 바탕</b>&nbsp; <span class="sw" style="background:#FFE1E1;"></span>실적 없음 &nbsp; <span class="sw" style="background:#FFF5C2;"></span>일부 완료 &nbsp; <span class="sw" style="background:#E3F6E3;"></span>모두 완료
+  </div>
+  <div class="pno">7</div>
 </section>
 
 <!-- 7. 일괄 주기설정 : 팝업 x 683~1457, y 355~725 (1배) -->
@@ -317,7 +393,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">간격 안내</td><td>년 2회 이상인 설비에서 배정 달 간격이 좁으면 알려줍니다. (막지는 않음)</td></tr>
     </tbody>
   </table>
-  <div class="pno">7</div>
+  <div class="pno">8</div>
 </section>
 
 <!-- 8. 출력물 : 리포트 PDF 첫 장 (1400px 렌더) -->
@@ -346,7 +422,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="shot" style="left:862px; top:122px; width:376px; height:440px;">
     <img src="img/EQM1001_R03_월별계획.png" style="width:398px; height:563px; left:-11px; top:0;" alt="">
   </div>
-  <div class="pno">8</div>
+  <div class="pno">9</div>
 </section>
 
 <!-- 9. 이럴 때는 -->
@@ -359,20 +435,22 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><th style="width:380px">이럴 때</th><th style="width:410px">이유</th><th>이렇게 하세요</th></tr>
     </thead>
     <tbody>
+      <tr class="grp"><td colspan="3">점검계획 (설비그룹별 · 설비별)</td></tr>
       <tr><td class="c1">복사 · 추가 · 저장 · 삭제 버튼이 안 보입니다.</td><td class="c2">개정 이력에서 이전 REV를 보고 있습니다.</td><td class="c3">개정 이력 맨 위 REV를 클릭하세요.</td></tr>
       <tr><td class="c1">'REV.n에 점검 실적이 있어 항목을 변경할 수 없습니다.'가 뜹니다.</td><td class="c2">그 REV로 이미 점검했습니다. 점검 기록과 계획을 맞추기 위해 막습니다.</td><td class="c3">[리비전 갱신]으로 새 REV를 만든 뒤 항목을 바꾸세요.</td></tr>
       <tr><td class="c1">'점검계획이 변경되었습니다. 최신 REV를 다시 조회해주세요.'가 뜹니다.</td><td class="c2">조회한 뒤 다른 사람이 리비전을 갱신 · 삭제했습니다.</td><td class="c3">[조회] 후 다시 하세요.</td></tr>
       <tr><td class="c1">'해당 리비전으로 등록한 점검 실적이 있어서 삭제할 수 없습니다.'</td><td class="c2">그 REV로 점검한 기록이 있습니다.</td><td class="c3">점검 기록이 있는 REV는 지울 수 없습니다.</td></tr>
       <tr><td class="c1">[복사] 후 원래 있던 항목이 사라졌습니다.</td><td class="c2">복사는 지금 항목을 원본 항목으로 통째로 바꿉니다.</td><td class="c3">필요한 항목을 [추가]로 다시 넣으세요.</td></tr>
       <tr><td class="c1">[추가] 목록에 원하는 항목이 없습니다.</td><td class="c2">이미 들어 있거나, 점검항목 등록에서 사용여부가 해제된 항목입니다.</td><td class="c3">설비 점검항목 등록에서 사용여부를 확인하세요.</td></tr>
+      <tr><td class="c1">설비그룹 칸에 이름 대신 코드(예: FM116I2200)가 나옵니다.</td><td class="c2">설비 정보의 설비그룹 값이 설비그룹 목록에 없는 코드입니다. 이런 설비에는 설비그룹 항목이 붙지 않습니다.</td><td class="c3">설비 정보에서 설비그룹을 바르게 고르세요.</td></tr>
+      <tr class="grp"><td colspan="3">주기관리 (월별 점검자)</td></tr>
       <tr><td class="c1">월 칸에 점검자가 들어가지 않습니다. ('…회까지 점검자를 배정할 수 있습니다.')</td><td class="c2">설비등급의 점검주기 횟수를 이미 채웠습니다.</td><td class="c3">배정된 달을 먼저 지우고 새 달에 넣으세요.</td></tr>
       <tr><td class="c1">'…은 정기점검 실적이 있어 점검자를 변경·삭제할 수 없습니다.'</td><td class="c2">그 달에 정기점검 실적이 있습니다.</td><td class="c3">설비 정기점검 등록에서 그 달 실적을 먼저 삭제하세요.</td></tr>
       <tr><td class="c1">월 칸을 더블클릭하니 '점검자를 선택해주세요.'가 뜹니다.</td><td class="c2">위쪽 점검자 칸이 비어 있습니다.</td><td class="c3">점검자를 먼저 고르세요.</td></tr>
       <tr><td class="c1">저장 후 점검자 조건이 비었습니다.</td><td class="c2">저장 후 다시 조회할 때 그 점검자로만 걸러지지 않게 비웁니다.</td><td class="c3">필요하면 점검자를 다시 고르세요.</td></tr>
-      <tr><td class="c1">설비그룹 칸에 이름 대신 코드(예: FM116I2200)가 나옵니다.</td><td class="c2">설비 정보의 설비그룹 값이 설비그룹 목록에 없는 코드입니다. 이런 설비에는 설비그룹 항목이 붙지 않습니다.</td><td class="c3">설비 정보에서 설비그룹을 바르게 고르세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">9</div>
+  <div class="pno">10</div>
 </section>
 
 </body>

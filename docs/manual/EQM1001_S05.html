@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,13 +110,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">라인별 <b>설비 고장시간</b>(호출 수리 시간)과 <b>점유율</b>을 그래프로 보고 목표와 비교하는 화면입니다. (조회 전용)</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:230px">탭</th><th style="width:520px">보는 것</th><th>조회조건</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">연간 고장 목표대비 달성</td><td>한 라인의 1~12월 고장시간 · 점유율과 목표</td><td class="s">조회년도 · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">설비별 고장현황</td><td>한 라인의 설비별 고장시간 · 점유율</td><td class="s">조회기간 · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">설비별 부품별 현황</td><td>한 라인의 설비별 고장부위 비중 (원 그래프)</td><td class="s">조회기간 · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">월별 라인 고장현황</td><td>한 달 동안 2공장 모든 라인의 고장시간 · 점유율</td><td class="s">조회년월</td></tr>
+      <tr><td class="k">라인의 한 해 고장 · 목표 보기</td><td>연간 고장 목표대비 달성 탭 → 조회년도 · 작업장 · 공정 · 라인 → [조회]</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">고장 많은 설비 · 부위 찾기</td><td>설비별 고장현황 · 설비별 부품별 현황 탭 → 조회기간 · 라인 → [조회]</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">한 달 모든 라인 비교</td><td>월별 라인 고장현황 탭 → 조회년월 → 막대 클릭하면 그 라인의 설비별로</td><td class="s">5쪽</td></tr>
+      <tr><td class="k">그래프 값 뜻 보기</td><td>고장시간 · 점유율 · 목표 계산</td><td class="s">6쪽</td></tr>
+      <tr><td class="k">원인까지 따라가기 · 인쇄</td><td>라인 → 설비 → 부위 → 수리 이력 순서, 화면 위 <span class="ico ico-인쇄"></span>[인쇄] 버튼</td><td class="s">7쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
@@ -128,9 +131,9 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="flow" style="top:96px;">
     <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>현장 단말기(태블릿)의 <b>생산기술팀 호출</b> 화면에서 보전팀을 부르고 호출 이유를 고릅니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 같은 화면에서 수리 시작 · 종료를 누릅니다. 호출 없이 바로 시작하면 <b>직접 수리</b>입니다.</p></div>
     <div class="farr">›</div>
     <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
     <div class="farr">›</div>
@@ -149,7 +152,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
     </tbody>
   </table>
-  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="sub" style="left:40px; top:548px;">'고장시간'은 화면마다 세는 기준이 다릅니다</div>
+  <table class="tb" style="left:40px; top:576px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:300px">설비고장율 현황</td><td><b>호출</b>로 시작해 마친 수리의 수리시간 (직접 수리 · 끝나지 않은 수리 제외)</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>비가동 이력 중 대분류 <b>TO</b> 비가동 (근무시간에 걸친 만큼). 호출건수는 호출 · 직접 수리 모두</td></tr>
+      <tr><td class="k">MTBF/MTTR · 설비 이력카드</td><td><b>마친 수리</b> 모두의 수리시간 (호출 · 직접 수리 모두)</td></tr>
+    </tbody>
+  </table>
   <div class="pno">2</div>
 </section>
 
@@ -181,6 +191,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1150px; top:388px;">4</span>
   <div class="co" style="left:983px; top:228px; width:221px; height:14px;"></div>
   <span class="badge" style="left:1209px; top:222px;">5</span>
+  <!-- 확대(자동) : FHD x 1359~1850 y 244~292 → 0.937배 -->
+  <div class="ztag" style="left:600px; top:248px;">확대 ⑤ 범례</div>
+  <div class="zoom" style="left:600px; top:270px; width:466px; height:51px;">
+    <img src="img/EQM1001_S05_연간.png" style="width:1799.8px; height:1012.4px; left:-1273.7px; top:-229px;" alt="">
+  </div>
   <div class="pno">3</div>
 </section>
 
@@ -247,6 +262,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:577px; top:247px;">3</span>
   <div class="co" style="left:585px; top:116px; width:20px; height:26px;"></div>
   <span class="badge" style="left:610px; top:116px;">4</span>
+  <!-- 확대(자동) : FHD x 288~1117 y 990~1051 → 0.784배 -->
+  <div class="ztag" style="left:560px; top:278px;">확대 ② 막대 아래 글자 : 작업장 / 공정 라인 / (고장건수)</div>
+  <div class="zoom" style="left:560px; top:300px; width:656px; height:54px;">
+    <img src="img/EQM1001_S05_월별라인.png" style="width:1505.8px; height:847px; left:-225.8px; top:-776.6px;" alt="">
+  </div>
   <div class="pno">5</div>
 </section>
 

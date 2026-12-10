@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,15 +110,61 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">정기점검 일정과 별도로, 필요할 때 설비를 점검한 <b>예방보전 점검</b> 결과를 등록하는 화면입니다.<br>점검자 배정 없이 <b>아무 설비나, 아무 날이나</b> 등록할 수 있습니다. (같은 설비는 하루 1건)</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">설비 목록</td><td>INC 2공장의 사용 중인 설비입니다. 점검할 설비를 고릅니다.</td><td class="s">작업장 · 공정 · 라인 · 설비번호 · 설비명</td></tr>
-      <tr><td class="k">예방보전 이력</td><td>고른 설비의 점검일자 기간 안 이력입니다. 등록 · 수정 · 삭제합니다.</td><td class="s">점검일자 · 점검자 · 문제점 · 조치사항 · 승인자 · 승인일시 · 등록일시</td></tr>
-      <tr><td class="k">점검항목 결과</td><td>고른 이력의 항목별 점검값입니다.</td><td class="s">구분 · 적용 REV · 점검코드 · 점검명 · 점검항목 · 점검방법 · 점검값구분 · 점검값 · 특이사항</td></tr>
+      <tr><td class="k">설비 고르기</td><td>조건 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼 → 왼쪽 설비 줄 클릭 → 오른쪽에 예방보전 이력</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">점검 등록 (계획 있는 설비)</td><td>[점검 등록] → 점검값 입력 (전체 항목 OK로 한 번에) → [저장]</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">점검 등록 (계획 없는 설비)</td><td>[점검 등록] → 점검할 항목 체크 · 점검값 입력 → [저장]</td><td class="s">5쪽</td></tr>
+      <tr><td class="k">고치기 · 지우기</td><td>이력 줄 고르기 → [수정] 또는 [삭제] (승인된 이력은 안 됨)</td><td class="s">6쪽</td></tr>
     </tbody>
   </table>
+  <div class="key" data-rev style="left:60px; top:546px; width:1160px;"><b>리비전(REV)</b> = 기준을 고칠 때마다 붙는 판 번호입니다. 가장 최근 판으로 일하고, 예전 판은 보기만 됩니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 정기점검은 이렇게 진행됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 예방보전 점검등록</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 점검항목</h3><p>무엇을 어떻게 볼지(점검방법 · 값 종류) 항목을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 점검계획</h3><p>설비그룹 · 설비에 항목을 붙여 계획(REV)을 만듭니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 주기 배정</h3><p>설비마다 점검할 달에 점검자를 넣습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 점검 등록</h3><p>배정된 달에 정기점검을, 필요할 때 예방보전 점검을 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 승인</h3><p>점검 이력을 승인하고 점검시트를 뽑고, 월별 완료율을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:256px;">설비 정기점검 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:284px; width:720px;">
+    <thead><tr><th style="width:200px">화면</th><th>하는 일</th><th style="width:170px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 점검항목 등록</td><td>점검항목을 등록 · 수정합니다.</td><td>점검계획</td></tr>
+      <tr><td class="k">설비 정기점검 계획등록</td><td>점검계획(REV)과 월별 점검자를 정합니다.</td><td>정기점검 등록의 점검필요</td></tr>
+      <tr><td class="k">설비 정기점검 등록</td><td>배정된 달의 정기점검 결과를 등록합니다.</td><td>정기점검 조회 · 현황조회</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비 예방보전 점검등록 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>배정 없이 필요할 때 한 점검을 등록합니다.</td><td>정기점검 조회</td></tr>
+      <tr><td class="k">설비 정기점검 조회</td><td>점검 이력 조회 · 승인 · 점검시트 출력</td><td>-</td></tr>
+      <tr><td class="k">설비 정기점검 현황조회</td><td>월별 계획 · 완료 대수와 미점검 설비</td><td>-</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:790px; top:256px;">정기점검과 예방보전은 이렇게 다릅니다</div>
+  <table class="tb" style="left:790px; top:284px; width:450px;">
+    <thead><tr><th style="width:90px"></th><th>정기점검</th><th>예방보전</th></tr></thead>
+    <tbody>
+      <tr><td class="k">언제</td><td>주기관리에서 배정한 달</td><td>필요할 때 아무 날</td></tr>
+      <tr><td class="k">설비</td><td>점검계획 · 배정이 있는 설비</td><td>아무 설비 (같은 설비 하루 1건)</td></tr>
+      <tr><td class="k">등록 화면</td><td>설비 정기점검 등록</td><td>설비 예방보전 점검등록</td></tr>
+      <tr><td class="k">완료율</td><td>현황조회 완료로 셈</td><td>세지 않음</td></tr>
+      <tr><td class="k">승인 · 출력</td><td colspan="2">둘 다 설비 정기점검 조회에서</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 조회 : FHD 전체 → 0.4585배 -->
@@ -130,7 +178,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span> : 조건에 맞는 설비 목록이 나옵니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">설비 목록</span> : 줄을 누르면 오른쪽 이력 제목에 설비번호 · 설비명이 나옵니다.</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">예방보전 이력</span> : 최근 점검일자부터 나옵니다. 승인자 · 승인일시가 있으면 승인된 이력입니다.</div></div>
-    <div class="step"><div class="num">5</div><div class="tx"><span class="y">점검 등록 · 수정 · 삭제</span> : 3~5쪽</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">점검 등록 · 수정 · 삭제</span> : 4~6쪽</div></div>
     <div class="step"><div class="num">6</div><div class="tx"><span class="y">점검항목 결과</span> : 고른 이력의 항목별 점검값입니다. 구분은 설비그룹 항목(그룹) · 설비 전용 항목(설비)입니다. <b>NG</b>인 줄은 분홍색입니다.</div></div>
   </div>
 
@@ -149,7 +197,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1122px; top:191px;">5</span>
   <div class="co" style="left:792px; top:415px; width:277px; height:61px;"></div>
   <span class="badge" style="left:1074px; top:434px;">6</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 942~1597 y 198~277 → 0.672배 -->
+  <div class="ztag" style="left:795px; top:240px;">확대 ④ 예방보전 이력</div>
+  <div class="zoom" style="left:795px; top:262px; width:446px; height:59px;">
+    <img src="img/EQM1001_R07_조회.png" style="width:1291.1px; height:726.3px; left:-633.6px; top:-133.5px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 점검 등록 (계획 있는 설비) : 팝업 x 520~1620, y 270~855 (0.7036배) -->
@@ -188,7 +241,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:774px; top:495px;">7</span>
 
   <div class="note" style="position:absolute; left:466px; top:540px; width:774px;">위 화면은 I2COM-01N(점검계획 REV.0, 5개 항목)에 값을 넣는 모습입니다. 저장하지 않은 화면입니다.</div>
-  <div class="pno">3</div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 계획 없는 설비 (점검항목 선택) : 팝업 x 520~1620, y 270~855 (0.7036배) -->
@@ -218,7 +271,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:888px; top:306px;">4</span>
 
   <div class="note" style="position:absolute; left:466px; top:540px; width:774px;">위 화면은 계획이 없는 I2AOC-01N에서 5개 중 004 · 999 두 항목을 골라 OK를 넣은 모습입니다. 저장하지 않은 화면입니다.</div>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 수정 · 삭제 · 승인 : 영역 x 943~1905, y 178~280 (0.8046배) -->
@@ -228,7 +281,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
 
   <div class="left">
     <div class="lead">이력 줄을 고른 뒤 [수정] · [삭제]를 누릅니다.</div>
-    <div class="step"><div class="num">1</div><div class="tx"><span class="y">점검 등록</span> : 새 이력을 등록합니다. (3 · 4쪽)</div></div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">점검 등록</span> : 새 이력을 등록합니다. (4 · 5쪽)</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">수정</span> : 등록 때 항목 그대로 수정 창이 열립니다. 이력 줄을 더블클릭해도 열립니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">삭제</span> : '[설비] 날짜 예방보전 이력을 삭제하시겠습니까?'에서 [확인]하면 지웁니다.</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">승인된 이력</span> : 승인자 · 승인일시가 있는 줄은 고치거나 지울 수 없습니다.</div></div>
@@ -260,7 +313,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">승인된 이력</td><td>'승인된 예방보전 이력은 수정할 수 없습니다. 설비점검 이력에서 승인취소 후 처리해주세요.'</td></tr>
     </tbody>
   </table>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 <!-- 6. 이럴 때는 -->
@@ -281,7 +334,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">점검값을 넣었는데 지워집니다.</td><td class="c2">OK/NG 항목에 다른 글자를, 숫자 항목에 숫자가 아닌 값을 넣었습니다.</td><td class="c3">점검값구분에 맞게 넣으세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">6</div>
+  <div class="pno">7</div>
 </section>
 
 </body>

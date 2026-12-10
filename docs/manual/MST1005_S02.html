@@ -81,6 +81,8 @@ table.qa td.c2 { color: #b9c6dc; }
 table.qa td.c3 { color: #fff; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -107,15 +109,47 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">INC 2공장의 <b>사용 중인 설비</b>가 설비등급(A~E)별로 몇 대인지 보고, 등급을 고르면 그 등급의 설비 목록을 조회하는 화면입니다.<br>등급 기준은 <b>설비등급기준 관리</b>의 사용중 리비전, 설비의 등급은 <b>설비등급 평가등록</b>에서 승인한 결과입니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:420px">무엇을 보나</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>공장(INC 2공장 고정)과 작업장 · 공정 · 라인으로 설비 범위를 좁힙니다.</td><td class="s">공장 · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">설비등급</td><td>등급별 기준과 설비 대수. 설비가 없는 등급도 0대로 보이고, 맨 아래 <b>총</b> 행에 전체 대수가 나옵니다.</td><td class="s">설비등급 · 점수기준 · 관리구분 · 점검주기 · 설비대수</td></tr>
-      <tr><td class="k">설비목록</td><td>고른 등급의 설비. 위아래로 값이 같은 작업장~설비그룹 칸은 한 칸으로 합쳐 보입니다.</td><td class="s">작업장 · 공정 · 라인 · 설비그룹 · 설비코드 · 설비명 · 설비상태 · 설치일자</td></tr>
+      <tr><td class="k">등급별 설비 대수 보기</td><td>화면 위 <span class="ico ico-조회"></span>[조회] 버튼 (화면을 열 때는 자동 조회 안 됨)</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">그 등급의 설비 보기</td><td>등급 행 클릭 → 오른쪽에 설비목록</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">라인 범위로 좁히기</td><td>작업장 → 공정 → 라인 고르기 → [조회]</td><td class="s">4쪽</td></tr>
     </tbody>
   </table>
+  <div class="key" data-rev style="left:60px; top:501px; width:1160px;"><b>리비전(REV)</b> = 기준을 고칠 때마다 붙는 판 번호입니다. 가장 최근 판으로 일하고, 예전 판은 보기만 됩니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 기준정보는 이렇게 이어집니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급별 설비 조회</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 설비정보</h3><p>설비의 분류 · 작업장 · 공정 · 라인과 구매 · 관리 정보 (조회 전용)</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비등급 기준</h3><p>평가항목 · 점수 기준 · 등급 기준을 정하고 <b>사용중</b> 기준을 고릅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 설비등급 평가</h3><p>사용중 기준으로 설비를 평가하고 <b>승인</b>하면 설비등급이 바뀝니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 등급별 조회</h3><p>등급(A~E)마다 설비가 몇 대인지, 어떤 설비인지 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비정보 조회</td><td>설비의 분류 · 등급 · 상태 · 구매 정보를 봅니다.</td><td>모든 화면의 작업장 · 공정 · 라인 기준</td></tr>
+      <tr><td class="k">설비등급기준 관리</td><td>평가 기준을 리비전(판)별로 관리합니다.</td><td>설비등급 평가등록</td></tr>
+      <tr><td class="k">설비등급 평가등록</td><td>설비를 평가 · 승인해 등급을 정합니다.</td><td>설비정보의 등급, 등급별 설비 조회</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비등급별 설비 조회 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>등급별 설비 대수와 목록을 봅니다.</td><td>-</td></tr>
+      <tr><td class="k">설비별 호출사원 정보</td><td>현장 호출을 받을 생산기술보전팀 사원을 등록합니다.</td><td>현장 단말기(태블릿) 생산기술팀 호출</td></tr>
+      <tr><td class="k">설비고장율 목표관리</td><td>라인 · 설비별 고장 목표를 해마다 입력합니다.</td><td>설비고장율 현황의 목표 막대 · 목표선</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:590px; width:1200px;">다른 화면의 <b>작업장 · 공정 · 라인</b>은 설비정보의 작업장 · 설비구분 · 설비대분류입니다. 설비정보에서 이 값이 바뀌면 그 설비는 바뀐 라인의 고장율 목표를 따릅니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 조회 방법 : FHD 캡처 x 232~1920, y 0~1080 → 774×495 (0.4585배) -->
@@ -155,7 +189,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <!-- ⑤ 설비목록 -->
   <div class="co" style="left:776px; top:206px; width:461px; height:400px;"></div>
   <span class="badge" style="left:1222px; top:194px;">5</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 231~667 y 205~390 → 0.688배 -->
+  <div class="ztag" style="left:470px; top:298px;">확대 ③ 설비등급별 대수</div>
+  <div class="zoom" style="left:470px; top:320px; width:306px; height:134px;">
+    <img src="img/MST1005_S02_조회.png" style="width:1320.5px; height:742.8px; left:-159px; top:-141px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 조건으로 좁혀 보기 : FHD 캡처 x 232~1780, y 100~420 → 1200×248 (0.775배) -->
@@ -198,7 +237,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     </tbody>
   </table>
   <div class="note" style="position:absolute; left:680px; top:508px; width:560px;">조건을 바꾼 뒤에는 <b>조회 버튼을 다시</b> 누르세요.<br>조회하지 않고 등급만 누르면 목록은 바뀐 조건으로 나오지만 설비대수는 이전 조건 그대로라서 서로 맞지 않습니다.<br>위 조건을 바꾸면 아래 조건 선택이 풀리므로 <b>작업장 → 공정 → 라인</b> 순서로 고르세요.</div>
-  <div class="pno">3</div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 이럴 때는 -->
@@ -221,7 +260,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">미사용 설비가 나오지 않습니다.</td><td class="c2">사용여부가 '사용'인 설비만 집계합니다.</td><td class="c3">미사용 설비는 설비정보 조회에서 사용여부 체크를 풀고 조회하세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 </body>

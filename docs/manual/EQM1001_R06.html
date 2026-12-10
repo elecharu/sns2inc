@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,11 +110,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">2공장 전체 설비의 <b>고장율 · 호출건수</b>를 지난 5년 평균과 달마다 비교하고,<br>그 달 고장이 많았던 설비를 <b>TOP ISSUE</b>로 정리하는 화면입니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">탭</th><th style="width:520px">보는 것</th><th>할 수 있는 일</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">고장율 · 호출건수</td><td>위 : 설비 비가동시간 · 점유율 / 아래 : 설비 호출건수 · 평균수리시간</td><td class="s">막대 클릭 → TOP ISSUE, 더블클릭 → 설비 비가동 조회</td></tr>
-      <tr><td class="k">월별 TOP ISSUE</td><td>그 달 수리시간이 긴 설비 5개와 원인 · 예방 · 사진</td><td class="s">원인 · 예방 적기, 사진 올리기</td></tr>
+      <tr><td class="k">올해 고장율 · 호출건수 보기</td><td>조회년월 고르기 (바로 다시 조회됨)</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">그래프 값 뜻 보기</td><td>비가동시간 · 점유율 · 목표 0.75% · 호출건수 · 평균수리시간</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">그 달 TOP ISSUE 보기</td><td>달 막대 클릭 또는 TOP ISSUE 탭 → 설비 표 클릭해 펼치기</td><td class="s">5쪽</td></tr>
+      <tr><td class="k">원인 · 예방 · 사진 남기기</td><td>펼친 표 → [수정] → 원인 · 예방 입력 → [저장], 사진은 [선택]</td><td class="s">6쪽</td></tr>
+      <tr><td class="k">인쇄</td><td>화면 위 <span class="ico ico-인쇄"></span>[인쇄] 버튼 → 출력물</td><td class="s">5 · 7쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
@@ -126,9 +131,9 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="flow" style="top:96px;">
     <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>현장 단말기(태블릿)의 <b>생산기술팀 호출</b> 화면에서 보전팀을 부르고 호출 이유를 고릅니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 같은 화면에서 수리 시작 · 종료를 누릅니다. 호출 없이 바로 시작하면 <b>직접 수리</b>입니다.</p></div>
     <div class="farr">›</div>
     <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
     <div class="farr">›</div>
@@ -147,7 +152,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
     </tbody>
   </table>
-  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="sub" style="left:40px; top:548px;">'고장시간'은 화면마다 세는 기준이 다릅니다</div>
+  <table class="tb" style="left:40px; top:576px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:300px">설비고장율 현황</td><td><b>호출</b>로 시작해 마친 수리의 수리시간 (직접 수리 · 끝나지 않은 수리 제외)</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>비가동 이력 중 대분류 <b>TO</b> 비가동 (근무시간에 걸친 만큼). 호출건수는 호출 · 직접 수리 모두</td></tr>
+      <tr><td class="k">MTBF/MTTR · 설비 이력카드</td><td><b>마친 수리</b> 모두의 수리시간 (호출 · 직접 수리 모두)</td></tr>
+    </tbody>
+  </table>
   <div class="pno">2</div>
 </section>
 
@@ -161,7 +173,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회년월</span> : 바꾸면 바로 다시 조회됩니다. (처음엔 이번 달)</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">앞쪽 막대</span> = 지난 5년 연 평균과 올해 기간 평균</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">달 막대</span>
-      <ul><li>한 번 클릭 → 그 달 TOP ISSUE 탭 (3쪽)</li><li>빠르게 두 번 클릭 → 설비 비가동 조회에서 그 막대의 근거 자료</li></ul></div></div>
+      <ul><li>한 번 클릭 → 그 달 TOP ISSUE 탭 (4쪽)</li><li>빠르게 두 번 클릭 → 설비 비가동 조회에서 그 막대의 근거 자료</li></ul></div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">설비 고장율</span> : 막대 = 비가동시간(시간), 빨강 = 점유율, 파랑 = 목표 0.75%</div></div>
     <div class="step"><div class="num">5</div><div class="tx"><span class="y">호출건수</span> : 막대 = 설비 호출건수, 빨강 = 평균수리시간(분)</div></div>
     <div class="note">고장율의 비가동시간은 비가동 이력 중 <b>대분류가 TO</b>인 비가동입니다. 호출건수는 설비 수리 기록 수입니다.</div>
@@ -180,6 +192,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1209px; top:204px;">4</span>
   <div class="co" style="left:1073px; top:412px; width:131px; height:14px;"></div>
   <span class="badge" style="left:1209px; top:406px;">5</span>
+  <!-- 확대(자동) : FHD x 1359~1850 y 205~249 → 0.897배 -->
+  <div class="ztag" style="left:620px; top:228px;">확대 ④ 범례</div>
+  <div class="zoom" style="left:620px; top:250px; width:446px; height:45px;">
+    <img src="img/EQM1001_R06_그래프.png" style="width:1721.5px; height:968.4px; left:-1218.3px; top:-183.8px;" alt="">
+  </div>
   <div class="pno">3</div>
 </section>
 
@@ -245,6 +262,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1031px; top:299px;">4</span>
   <div class="co" style="left:585px; top:116px; width:20px; height:26px;"></div>
   <span class="badge" style="left:610px; top:116px;">5</span>
+  <!-- 확대(자동) : FHD x 251~1167 y 281~410 → 0.655배 -->
+  <div class="ztag" style="left:480px; top:483px;">확대 ② TOP ISSUE 표</div>
+  <div class="zoom" style="left:480px; top:505px; width:606px; height:90px;">
+    <img src="img/EQM1001_R06_TOPISSUE.png" style="width:1257.6px; height:707.4px; left:-164.3px; top:-184.3px;" alt="">
+  </div>
   <div class="pno">5</div>
 </section>
 

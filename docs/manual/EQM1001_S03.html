@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,11 +110,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">기간을 정해 설비 <b>비가동 이력</b>과 설비 <b>수리 이력</b>을 찾아보는 화면입니다. (조회 전용)</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">탭</th><th style="width:520px">하는 일</th><th>나오는 항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">비가동 이력 조회</td><td>현장에서 등록한 비가동을 봅니다.</td><td class="s">비가동일자 · 작업장 · 공정 · 라인 · 비가동 대분류 · 비가동유형 · 고장여부 · 시작/종료 · 비가동시간 · 근무 중 비가동</td></tr>
-      <tr><td class="k">설비 수리 이력 조회</td><td>태블릿 호출로 시작해 수리를 마친 기록을 봅니다.</td><td class="s">설비코드 · 설비명 · 수리시작/종료 · 수리시간 · 작업구분 · 고장유형 · 고장부위 · 고장현상 · 처리내용</td></tr>
+      <tr><td class="k">비가동 보기</td><td>비가동일자 · 대분류 · 작업장 · 공정 · 라인 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">설비 수리 기록 보기</td><td>설비 수리 이력 탭 → 필요하면 설비코드 → [조회]</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">조건 · 항목 뜻 보기</td><td>조회조건 · 항목 자세히</td><td class="s">5쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
@@ -126,9 +129,9 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="flow" style="top:96px;">
     <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>현장 단말기(태블릿)의 <b>생산기술팀 호출</b> 화면에서 보전팀을 부르고 호출 이유를 고릅니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 같은 화면에서 수리 시작 · 종료를 누릅니다. 호출 없이 바로 시작하면 <b>직접 수리</b>입니다.</p></div>
     <div class="farr">›</div>
     <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
     <div class="farr">›</div>
@@ -147,7 +150,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
     </tbody>
   </table>
-  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="sub" style="left:40px; top:548px;">'고장시간'은 화면마다 세는 기준이 다릅니다</div>
+  <table class="tb" style="left:40px; top:576px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:300px">설비고장율 현황</td><td><b>호출</b>로 시작해 마친 수리의 수리시간 (직접 수리 · 끝나지 않은 수리 제외)</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>비가동 이력 중 대분류 <b>TO</b> 비가동 (근무시간에 걸친 만큼). 호출건수는 호출 · 직접 수리 모두</td></tr>
+      <tr><td class="k">MTBF/MTTR · 설비 이력카드</td><td><b>마친 수리</b> 모두의 수리시간 (호출 · 직접 수리 모두)</td></tr>
+    </tbody>
+  </table>
   <div class="pno">2</div>
 </section>
 
@@ -160,7 +170,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="lead">기간을 넣고 [조회]하면 그 기간의 비가동이 나옵니다.</div>
     <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 비가동일자(처음엔 최근 7일) · 비가동 대분류 · 작업장 · 공정 · 라인</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span>를 누릅니다.</div></div>
-    <div class="step"><div class="num">3</div><div class="tx"><span class="y">탭</span> : 비가동 이력 / 설비 수리 이력을 골라 봅니다. (3쪽)</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">탭</span> : 비가동 이력 / 설비 수리 이력을 골라 봅니다. (4쪽)</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">시간</span>
       <ul><li>비가동시간(분) : 시작 ~ 종료</li><li>근무 중 비가동(분) : 그중 근무시간(주간 · 야간)에 걸친 시간</li><li>맨 아래 '총' 줄은 합계</li></ul></div></div>
     <div class="note">종료시간이 비어 있는 비가동(아직 진행 중)은 <b>0분</b>으로 나옵니다.</div>
@@ -177,6 +187,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:577px; top:190px;">3</span>
   <div class="co" style="left:802px; top:220px; width:92px; height:233px;"></div>
   <span class="badge" style="left:899px; top:325px;">4</span>
+  <!-- 확대(자동) : FHD x 742~1178 y 225~323 → 0.963배 -->
+  <div class="ztag" style="left:812px; top:478px;">확대 ④ 시간 칸</div>
+  <div class="zoom" style="left:812px; top:500px; width:426px; height:100px;">
+    <img src="img/EQM1001_S03_비가동이력.png" style="width:1848.7px; height:1039.9px; left:-714px; top:-216.3px;" alt="">
+  </div>
   <div class="pno">3</div>
 </section>
 
@@ -202,6 +217,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:728px; top:518px;">2</span>
   <div class="co" style="left:815px; top:220px; width:162px; height:293px;"></div>
   <span class="badge" style="left:884px; top:518px;">3</span>
+  <!-- 확대(자동) : FHD x 674~1328 y 225~323 → 0.856배 -->
+  <div class="ztag" style="left:470px; top:488px;">확대 ②③ 수리시간 · 작업구분 칸</div>
+  <div class="zoom" style="left:470px; top:510px; width:566px; height:90px;">
+    <img src="img/EQM1001_S03_수리이력.png" style="width:1643.3px; height:924.3px; left:-576.8px; top:-192.3px;" alt="">
+  </div>
   <div class="pno">4</div>
 </section>
 

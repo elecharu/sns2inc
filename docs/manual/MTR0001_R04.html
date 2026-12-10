@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,16 +110,46 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc"><b>생산기술보전팀</b>이 낸 2공장 발주를 조회하고, 품목별로 얼마나 입고되었는지 확인하는 화면입니다.<br>선택한 발주의 <b>발주서</b>를 인쇄할 수 있습니다. 발주를 등록 · 수정하는 화면은 아닙니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>발주일자 기간과 거래처로 발주를 찾습니다.</td><td class="s">발주일자 · 거래처</td></tr>
-      <tr><td class="k">발주 목록 (왼쪽)</td><td>발주 1건이 한 줄입니다. 입고가 끝났는지 입고상태로 보여줍니다.</td><td class="s">발주일자 · 발주번호 · 발주상태 · 입고상태 · 거래처명 · 납기일자 · 구매담당자 · 총금액</td></tr>
-      <tr><td class="k">발주 상세 (오른쪽)</td><td>클릭한 발주의 품목입니다. 덜 들어온 품목은 빨간 행입니다.</td><td class="s">발주상태 · 품목 · 납기일자 · 발주수량 · 입고수량 · 단가 · 금액 · 합계</td></tr>
-      <tr><td class="k">발주서 출력</td><td>선택한 발주의 발주서를 인쇄합니다.</td><td class="s">거래처 · 발주 정보 · 담당자 · 품목 · 업체 요청 사항</td></tr>
+      <tr><td class="k">발주 찾기</td><td>발주일자 · 거래처 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">입고 확인</td><td>발주 클릭 → 오른쪽 품목의 입고수량, 덜 들어온 품목은 <span class="sw" style="background:#FFC7CE;"></span>빨간 행</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">발주서 인쇄</td><td>발주 클릭 → [발주서 출력]</td><td class="s">5쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비부품은 이렇게 들어오고 쓰입니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 발주조회</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 부품 정보</h3><p>부품마다 중요도등급 · 재고관리 · 안전재고를 정하고 현재고를 봅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 발주 · 입고</h3><p>생산기술보전팀 발주를 보고, 입고는 <b>현장터미널 입고등록</b>에서 합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 출고</h3><p><b>현장터미널 · 태블릿 출고등록</b>에서 부품을 어느 설비에 쓰는지 골라 출고합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 사용 조회</h3><p>설비별로, 또는 날짜 · 부품별로 출고(사용) 내역을 봅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 공무작업일지</h3><p>[부품 선택]에 수리 기간 그 설비로 출고한 부품이 나옵니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비부품 정보조회</td><td>부품 목록 · 현재고 · 단가를 보고 중요도등급 · 안전재고를 저장합니다.</td><td>출고 · 재고 관리 기준</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비부품 발주조회 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>발주별 입고 상태를 보고 발주서를 인쇄합니다.</td><td>현장터미널 입고등록</td></tr>
+      <tr><td class="k">설비별 사용부품 조회</td><td>설비 하나에 출고된 부품을 기간별로 합쳐 봅니다.</td><td>설비 이력카드와 함께 보기</td></tr>
+      <tr><td class="k">설비부품 사용이력 조회</td><td>날짜별 출고와 그 부품을 쓴 설비(사용처)를 봅니다.</td><td>-</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:520px; width:1200px;">설비별 사용부품 조회 · 사용이력 조회의 사용처 · 공무작업일지 [부품 선택]은 모두 <b>출고할 때 고른 설비</b>를 기준으로 합니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 화면 구성 · 조회 : FHD 캡처 x 232~1920 전체 → 774×495 (0.4585배) -->
@@ -132,7 +164,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">조회</span> : 생산기술보전팀이 낸 2공장 발주를 발주일자 최신순으로 보여줍니다.</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">발주 목록</span> : 입고상태(완납 · 분납 · 미납)와 총금액(구매금액 합)을 봅니다.</div></div>
     <div class="step"><div class="num">5</div><div class="tx"><span class="y">발주 상세</span> : 발주를 클릭하면 품목이 나옵니다. 맨 아래 행은 수량 · 금액 합계입니다.</div></div>
-    <div class="step"><div class="num">6</div><div class="tx"><span class="y">발주서 출력</span> : 클릭해 둔 발주의 발주서를 인쇄합니다. (4쪽)</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">발주서 출력</span> : 클릭해 둔 발주의 발주서를 인쇄합니다. (5쪽)</div></div>
     <div class="note" style="margin-top:12px;">위 화면은 발주일자를 2026-01-01부터로 넓혀 조회하고, 1행 발주(20품목)를 클릭한 모습입니다.</div>
   </div>
 
@@ -151,7 +183,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1188px; top:300px;">5</span>
   <div class="co" style="left:1187px; top:182px; width:44px; height:11px;"></div>
   <span class="badge" style="left:1197px; top:154px;">6</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 233~838 y 181~273 → 1.026배 -->
+  <div class="ztag" style="left:470px; top:483px;">확대 ④ 발주 목록 : 입고상태 · 총금액</div>
+  <div class="zoom" style="left:470px; top:505px; width:626px; height:100px;">
+    <img src="img/MTR0001_R04_조회.png" style="width:1970.4px; height:1108.3px; left:-239.5px; top:-185.8px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 입고상태 · 입고 부족 행 : 발주 목록 x 233~838, y 180~270 (1배) / 발주 상세 x 850~1730, y 180~248 (0.85배) -->
@@ -190,7 +227,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <table class="tb" style="left:40px; top:412px; width:1200px;">
     <thead><tr><th style="width:200px">칸</th><th>내용</th></tr></thead>
     <tbody>
-      <tr><td class="k">빨간 행</td><td>발주수량보다 입고수량이 적은 품목입니다. 취소 · 강제완결된 품목은 빨갛게 표시하지 않습니다.</td></tr>
+      <tr><td class="k"><span class="sw" style="background:#FFC7CE;"></span>빨간 행</td><td>발주수량보다 입고수량이 적은 품목입니다. 취소 · 강제완결된 품목은 빨갛게 표시하지 않습니다.</td></tr>
       <tr><td class="k">입고수량</td><td>현장 단말기에서 이 발주로 설비부품 입고를 등록한 수량의 합입니다.</td></tr>
       <tr><td class="k">발주상태 · 품목유형</td><td>품목마다의 발주 진행 상태와 품목유형(설비자재 등)입니다.</td></tr>
       <tr><td class="k">구매단가 · 구매금액</td><td>발주 품목의 구매단가와 금액입니다. 발주 목록의 총금액은 구매금액의 합입니다.</td></tr>
@@ -198,7 +235,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">합계 행</td><td>발주수량 · 입고수량 · 구매금액 · 발주금액의 합입니다.</td></tr>
     </tbody>
   </table>
-  <div class="pno">3</div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 발주서 출력 : 발주서 PDF(1400px 폭) x 70~1330, y 50~1740 → 454×608 (0.36배) -->
@@ -233,7 +270,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:752px; top:600px;">5</span>
   <div class="co" style="left:782px; top:630px; width:445px; height:73px;"></div>
   <span class="badge" style="left:752px; top:655px;">6</span>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 이럴 때는 -->
@@ -257,7 +294,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">'출력할 발주를 선택해주세요.'</td><td class="c2">발주를 클릭하지 않고 발주서 출력을 눌렀습니다.</td><td class="c3">발주를 클릭한 다음 다시 누르세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 </body>

@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -108,17 +110,48 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">INC 2공장 설비를 <b>설비등급기준 관리</b>의 사용중 기준으로 평가해 점수와 등급을 매기고, <b>승인</b>하면 그 등급이 설비의 등급이 되는 화면입니다.<br>고장건수 · 수리시간 · 사용개월은 평가일자 기준으로 자동 계산되고, 나머지 항목은 평가자가 점수를 고릅니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:190px">영역</th><th style="width:500px">하는 일</th><th>항목</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">조회조건</td><td>평가이력을 볼 기간과 설비 범위(작업장 · 공정 · 라인)를 정합니다.</td><td class="s">조회일자(기본 최근 1주일) · 작업장 · 공정 · 라인</td></tr>
-      <tr><td class="k">설비목록</td><td>INC 2공장 사용 설비와 현재 설비등급. 설비를 고르면 오른쪽에 평가이력이 나옵니다.</td><td class="s">작업장 · 공정 · 라인 · 설비그룹 · 설비코드 · 설비명 · 설비등급</td></tr>
-      <tr><td class="k">평가이력</td><td>고른 설비의 평가 기록. 신규평가 · 승인 · 삭제 · 평가표 출력을 합니다.</td><td class="s">기준 리비전 · 평가일자 · 평가등급 · 합계점수 · 평가자 · 승인자 · 승인일시</td></tr>
-      <tr><td class="k">설비등급 평가 (창)</td><td>항목별 산출값과 점수, 합계점수와 평가등급을 보고 저장합니다.</td><td class="s">평가항목 · 점수별 평가기준 · 설비등급 기준</td></tr>
-      <tr><td class="k">평가 승인 (창)</td><td>승인자 · 승인일자를 넣고 승인합니다. 승인하면 설비등급이 바뀝니다.</td><td class="s">승인자 · 승인일자 · 비고</td></tr>
+      <tr><td class="k">평가이력 보기</td><td>조회일자 → 설비 클릭 → 오른쪽에 평가이력</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">새로 평가하기</td><td>설비 고르기 → [신규평가] → 점수 고르기 → [저장]</td><td class="s">5 · 6쪽</td></tr>
+      <tr><td class="k">등급 확정 (승인)</td><td>승인 대기 평가 고르기 → [승인] → 승인자 · 승인일자 확인 → 승인</td><td class="s">7쪽</td></tr>
+      <tr><td class="k">평가 지우기 · 평가표 출력</td><td>승인 대기 평가 체크 → [삭제] / [평가표출력] · [선택 출력]</td><td class="s">7쪽</td></tr>
     </tbody>
   </table>
+  <div class="key" data-rev style="left:60px; top:546px; width:1160px;"><b>리비전(REV)</b> = 기준을 고칠 때마다 붙는 판 번호입니다. 가장 최근 판으로 일하고, 예전 판은 보기만 됩니다.</div>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 기준정보는 이렇게 이어집니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급 평가등록</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 설비정보</h3><p>설비의 분류 · 작업장 · 공정 · 라인과 구매 · 관리 정보 (조회 전용)</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비등급 기준</h3><p>평가항목 · 점수 기준 · 등급 기준을 정하고 <b>사용중</b> 기준을 고릅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 설비등급 평가</h3><p>사용중 기준으로 설비를 평가하고 <b>승인</b>하면 설비등급이 바뀝니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 등급별 조회</h3><p>등급(A~E)마다 설비가 몇 대인지, 어떤 설비인지 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비정보 조회</td><td>설비의 분류 · 등급 · 상태 · 구매 정보를 봅니다.</td><td>모든 화면의 작업장 · 공정 · 라인 기준</td></tr>
+      <tr><td class="k">설비등급기준 관리</td><td>평가 기준을 리비전(판)별로 관리합니다.</td><td>설비등급 평가등록</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비등급 평가등록 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>설비를 평가 · 승인해 등급을 정합니다.</td><td>설비정보의 등급, 등급별 설비 조회</td></tr>
+      <tr><td class="k">설비등급별 설비 조회</td><td>등급별 설비 대수와 목록을 봅니다.</td><td>-</td></tr>
+      <tr><td class="k">설비별 호출사원 정보</td><td>현장 호출을 받을 생산기술보전팀 사원을 등록합니다.</td><td>현장 단말기(태블릿) 생산기술팀 호출</td></tr>
+      <tr><td class="k">설비고장율 목표관리</td><td>라인 · 설비별 고장 목표를 해마다 입력합니다.</td><td>설비고장율 현황의 목표 막대 · 목표선</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:590px; width:1200px;">다른 화면의 <b>작업장 · 공정 · 라인</b>은 설비정보의 작업장 · 설비구분 · 설비대분류입니다. 설비정보에서 이 값이 바뀌면 그 설비는 바뀐 라인의 고장율 목표를 따릅니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 평가 흐름 -->
@@ -135,7 +168,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="farr">›</div>
     <div class="fbox"><h3>④ 저장</h3><p>평가이력에 <b>승인 대기</b>로 저장됩니다. 승인 전에는 상세조회로 고치거나 삭제할 수 있습니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>⑤ 승인</h3><p>승인하면 설비목록의 <b>설비등급이 평가등급으로</b> 바뀌고, 그 평가는 더 이상 고치거나 지울 수 없습니다.</p></div>
+    <div class="fbox" style="border-color:#f6c945; background:rgba(246,201,69,.14);"><h3>⑤ 승인</h3><p>승인하면 설비목록의 <b>설비등급이 평가등급으로</b> 바뀌고, 그 평가는 더 이상 고치거나 지울 수 없습니다.</p></div>
   </div>
 
   <div class="sub" style="left:40px; top:262px;">평가이력의 상태</div>
@@ -158,7 +191,8 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">평가이력 순서</td><td>기준 리비전 최신순, 같은 리비전은 평가일자 최신순입니다.</td></tr>
     </tbody>
   </table>
-  <div class="pno">2</div>
+  <div class="key" style="left:40px; top:616px; width:1200px; font-size:15px;"><b>저장만 하면 설비등급은 그대로입니다.</b> ⑤ 승인해야 설비목록 · 설비정보의 설비등급이 평가등급으로 바뀝니다.</div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 화면 구성과 조회 : FHD 캡처 x 232~1920 → 774×495 (0.4585배) -->
@@ -194,7 +228,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1144px; top:304px;">6</span>
   <div class="co" style="left:1197px; top:194px; width:33px; height:13px;"></div>
   <span class="badge" style="left:1170px; top:168px;">7</span>
-  <div class="pno">3</div>
+  <!-- 확대(자동) : FHD x 992~1581 y 177~308 → 0.713배 -->
+  <div class="ztag" style="left:817px; top:298px;">확대 ④⑤ 평가이력과 버튼</div>
+  <div class="zoom" style="left:817px; top:320px; width:426px; height:99px;">
+    <img src="img/MST1005_R01_조회.png" style="width:1369.4px; height:770.3px; left:-707.8px; top:-126px;" alt="">
+  </div>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 신규평가 팝업 : FHD 캡처 팝업 x 420~1720, y 190~935 → 780×447 (0.6배) -->
@@ -207,7 +246,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">1</div><div class="tx"><span class="y">평가일자</span> : 기본 오늘입니다. 바꾸면 산출값과 자동 점수를 다시 계산합니다(직접 고른 점수는 그대로).</div></div>
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">평가자</span> : 기본 로그인 사원입니다. 돋보기로 바꿀 수 있습니다. 비고도 입력할 수 있습니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">합계점수 · 평가등급</span> : 점수를 고를 때마다 바로 바뀝니다. 점수가 빈 항목이 있으면 평가등급은 비어 있습니다.</div></div>
-    <div class="step"><div class="num">4</div><div class="tx"><span class="y">평가항목</span> : 계산구분이 있는 항목은 산출값과 점수가 자동으로 들어갑니다(점수 칸 회색).</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">평가항목</span> : 계산구분이 있는 항목은 산출값과 점수가 자동으로 들어갑니다(점수 칸 <span class="sw" style="background:#EEEEEE;"></span>회색).</div></div>
     <div class="step"><div class="num">5</div><div class="tx"><span class="y">점수별 평가기준</span> : 왼쪽에서 고른 항목의 기준입니다. 지금 점수 행이 선택되어 보입니다.</div></div>
     <div class="step"><div class="num">6</div><div class="tx"><span class="y">설비등급 기준</span> : 합계점수로 등급을 찾는 기준표입니다(참고용).</div></div>
     <div class="step"><div class="num">7</div><div class="tx"><span class="y">저장</span> : 승인 대기 평가로 저장됩니다. 자동 점수와 등급은 저장할 때 서버에서 한 번 더 계산합니다.</div></div>
@@ -232,7 +271,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:898px; top:520px;">7</span>
 
   <div class="note" style="position:absolute; left:460px; top:566px; width:780px;">위 화면 : 탭핑센터(I2T-025N)를 2026-12-10에 평가. 고장건수 8건 → 3점, 수리시간 50분 → 2점, 사용개월 32개월 → 5점, 선택 항목 1 · 1점, 테스트1 1점 → <b>합계 13점 → C 등급</b>(10점 이상 15점 미만).</div>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 <!-- 5. 점수 정하기 : 위 FHD x 425~1715, y 292~482 (0.93배) / 아래 x 520~1620, y 290~550 (0.56배) -->
@@ -263,7 +302,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="left" style="top:508px; width:616px;">
     <div class="step"><div class="num">1</div><div class="tx" style="font-size:13px;">창의 안내 문구대로, 계산구분이 없는 항목만 직접 고릅니다.</div></div>
     <div class="step"><div class="num">2</div><div class="tx" style="font-size:13px;">점수를 고를 항목 행을 누르면 <span class="num" style="display:inline-flex; width:18px; height:18px; font-size:11px; vertical-align:-3px;">3</span> 에 그 항목의 기준이 나옵니다. 더블클릭한 점수 · 평가기준이 항목에 들어갑니다.</div></div>
-    <div class="step"><div class="num">4</div><div class="tx" style="font-size:13px;">회색 점수 칸(계산구분 항목)은 산출값으로 정해져 바꿀 수 없습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx" style="font-size:13px;"><span class="sw" style="background:#EEEEEE;"></span>회색 점수 칸(계산구분 항목)은 산출값으로 정해져 바꿀 수 없습니다.</div></div>
     <div class="step"><div class="num">5</div><div class="tx" style="font-size:13px;">수리시간(분) 합계 593분 ÷ 12 = 49.4 → 올림 <b>50분</b>이 수리시간 산출값입니다.</div></div>
   </div>
 
@@ -277,7 +316,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     </tbody>
   </table>
   <div class="note" style="position:absolute; left:680px; top:500px; width:560px;"><b>최근 1년</b> = 평가일자 1년 전 다음날 ~ 평가일자, 수리 시작 기준입니다. 호출 수리와 직접 수리를 모두 셉니다.<br>산출값이 들어가는 구간(최소값 이상 ~ 최대값 미만, 최소 = 최대면 그 값)의 점수가 자동으로 들어갑니다. 맞는 구간이 없으면 점수가 비고 저장되지 않습니다.<br>설치일자가 없는 설비는 사용개월을 계산할 수 없습니다.</div>
-  <div class="pno">5</div>
+  <div class="pno">6</div>
 </section>
 
 <!-- 6. 저장 · 승인 · 삭제 · 출력 : FHD x 800~1910, y 180~660 → 688×298 (0.62배) -->
@@ -320,33 +359,36 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">출력</td><td>평가표출력은 그 행 1건, 선택 출력은 체크한 평가가 있을 때.</td><td>설비등급 평가표(항목별 기준 · 선택 점수 · 등급 기준) 미리보기.</td></tr>
     </tbody>
   </table>
-  <div class="pno">6</div>
+  <div class="pno">7</div>
 </section>
 
 <!-- 7. 이럴 때는 -->
 <section class="slide">
   <div class="stitle"><h2>이럴 때는</h2></div>
   <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급 평가등록</div>
-  <table class="qa dense">
+  <table class="qa dense tight">
     <thead>
       <tr><th style="width:370px">이럴 때 (안내 문구)</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
     </thead>
     <tbody>
+      <tr class="grp"><td colspan="3">조회 · 결과 확인</td></tr>
+      <tr><td class="c1">평가이력이 안 보입니다.</td><td class="c2">조회일자(기본 최근 1주일) 밖의 평가입니다.</td><td class="c3">조회일자를 넓히고 설비를 다시 누르세요.</td></tr>
+      <tr><td class="c1">평가했는데 설비등급이 그대로입니다.</td><td class="c2">설비등급은 승인해야 바뀝니다.</td><td class="c3">평가를 승인하세요.</td></tr>
+      <tr class="grp"><td colspan="3">평가 입력 · 저장</td></tr>
       <tr><td class="c1">신규평가 시 '승인 대기중인 평가이력(평가일자 …)이 있습니다.'</td><td class="c2">설비마다 승인 대기 평가는 1건만 둡니다.</td><td class="c3">조회일자를 넓혀 그 평가를 찾아 승인하거나 삭제한 뒤 신규평가 하세요.</td></tr>
       <tr><td class="c1">'사용중인 설비등급기준이 없습니다.'</td><td class="c2">설비등급기준 관리에 사용중 리비전이 없습니다.</td><td class="c3">설비등급기준 관리에서 리비전을 확인하세요.</td></tr>
       <tr><td class="c1">'…의 점수를 선택하세요.'</td><td class="c2">계산구분이 없는 항목에 점수가 없습니다.</td><td class="c3">그 항목을 고르고 점수별 평가기준을 더블클릭하세요.</td></tr>
       <tr><td class="c1">'…의 산출값에 맞는 점수별 평가기준이 없습니다.'</td><td class="c2">산출값이 어느 구간에도 들지 않거나, 설치일자가 없어 사용개월을 못 구했습니다.</td><td class="c3">설비등급기준 관리의 구간과 설비정보의 설치일자를 확인하세요.</td></tr>
       <tr><td class="c1">'합계점수(N점)에 맞는 설비등급 기준이 없습니다.'</td><td class="c2">합계점수가 어느 등급 구간에도 들지 않습니다.</td><td class="c3">설비등급기준 관리의 설비등급 기준 구간을 확인하세요.</td></tr>
       <tr><td class="c1">'평가일자는 오늘 이후로…' / '최종 승인 평가일자(…) 이전 날짜로…'</td><td class="c2">평가는 날짜 순서대로만 쌓입니다.</td><td class="c3">오늘 이전, 최종 승인 평가일자 이후(같은 날 가능)로 고르세요.</td></tr>
+      <tr><td class="c1">'계산구분이 있는 평가항목은 산출값으로 점수가 정해집니다.'</td><td class="c2">고장건수 · 수리시간 · 사용개월 항목은 직접 고를 수 없습니다.</td><td class="c3">수리이력이나 설치일자가 다르면 설비 수리 · 설비정보를 바로잡으세요.</td></tr>
+      <tr class="grp"><td colspan="3">승인 · 삭제</td></tr>
       <tr><td class="c1">'승인일자는 평가일자(…)보다 빠를 수 없습니다.' / '…오늘 이후로…'</td><td class="c2">승인일자는 평가일자 ~ 오늘 사이여야 합니다.</td><td class="c3">승인일자를 고쳐 다시 승인하세요.</td></tr>
       <tr><td class="c1">'평가일자가 더 늦은 승인 이력이 있어 승인할 수 없습니다.'</td><td class="c2">승인하면 설비등급이 예전 평가로 되돌아가기 때문입니다.</td><td class="c3">그 평가는 삭제하고, 필요하면 오늘 날짜로 새로 평가하세요.</td></tr>
       <tr><td class="c1">'승인된 평가이력은 삭제할 수 없습니다.' / 상세조회에 저장 버튼이 없습니다.</td><td class="c2">승인한 평가는 고치거나 지울 수 없습니다.</td><td class="c3">새로 평가해서 승인하세요.</td></tr>
-      <tr><td class="c1">평가이력이 안 보입니다.</td><td class="c2">조회일자(기본 최근 1주일) 밖의 평가입니다.</td><td class="c3">조회일자를 넓히고 설비를 다시 누르세요.</td></tr>
-      <tr><td class="c1">평가했는데 설비등급이 그대로입니다.</td><td class="c2">설비등급은 승인해야 바뀝니다.</td><td class="c3">평가를 승인하세요.</td></tr>
-      <tr><td class="c1">'계산구분이 있는 평가항목은 산출값으로 점수가 정해집니다.'</td><td class="c2">고장건수 · 수리시간 · 사용개월 항목은 직접 고를 수 없습니다.</td><td class="c3">수리이력이나 설치일자가 다르면 설비 수리 · 설비정보를 바로잡으세요.</td></tr>
     </tbody>
   </table>
-  <div class="pno">7</div>
+  <div class="pno">8</div>
 </section>
 
 </body>

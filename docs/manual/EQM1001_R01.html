@@ -82,6 +82,8 @@ table.qa td.c3 { color: #fff; }
 table.qa.dense td { padding: 5px 12px; font-size: 13px; }
 
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -111,10 +113,10 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><th style="width:190px">할 일</th><th style="width:520px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">새 일지 쓰기</td><td>화면 위 <span class="ico ico-추가"></span>[추가] 버튼 → 수리 기록 고르기 → 내용 입력 → [저장]</td><td class="s">3쪽</td></tr>
-      <tr><td class="k">쓴 일지 고치기</td><td>왼쪽 목록에서 고르기 → 오른쪽에서 고치기 → 화면 위 <span class="ico ico-저장"></span>[저장] 버튼</td><td class="s">2쪽</td></tr>
-      <tr><td class="k">사진 · 파일 올리기</td><td>사진 · 첨부파일 탭 → [파일 등록]</td><td class="s">2쪽</td></tr>
-      <tr><td class="k">인쇄 · 삭제</td><td>목록에서 체크 → [공무작업일지 인쇄] 또는 화면 위 <span class="ico ico-삭제"></span>[삭제] 버튼</td><td class="s">2쪽</td></tr>
+      <tr><td class="k">새 일지 쓰기</td><td>화면 위 <span class="ico ico-추가"></span>[추가] 버튼 → 수리 기록 고르기 → 내용 입력 → [저장]</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">쓴 일지 고치기</td><td>왼쪽 목록에서 고르기 → 오른쪽에서 고치기 → 화면 위 <span class="ico ico-저장"></span>[저장] 버튼</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">사진 · 파일 올리기</td><td>사진 · 첨부파일 탭 → [파일 등록]</td><td class="s">6쪽</td></tr>
+      <tr><td class="k">인쇄 · 삭제</td><td>목록에서 체크 → [공무작업일지 인쇄] 또는 화면 위 <span class="ico ico-삭제"></span>[삭제] 버튼</td><td class="s">3 · 6쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
@@ -128,9 +130,9 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <div class="flow" style="top:96px;">
     <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>현장 단말기(태블릿)의 <b>생산기술팀 호출</b> 화면에서 보전팀을 부르고 호출 이유를 고릅니다.</p></div>
     <div class="farr">›</div>
-    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 같은 화면에서 수리 시작 · 종료를 누릅니다. 호출 없이 바로 시작하면 <b>직접 수리</b>입니다.</p></div>
     <div class="farr">›</div>
     <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
     <div class="farr">›</div>
@@ -149,7 +151,14 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
     </tbody>
   </table>
-  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="sub" style="left:40px; top:548px;">'고장시간'은 화면마다 세는 기준이 다릅니다</div>
+  <table class="tb" style="left:40px; top:576px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:300px">설비고장율 현황</td><td><b>호출</b>로 시작해 마친 수리의 수리시간 (직접 수리 · 끝나지 않은 수리 제외)</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>비가동 이력 중 대분류 <b>TO</b> 비가동 (근무시간에 걸친 만큼). 호출건수는 호출 · 직접 수리 모두</td></tr>
+      <tr><td class="k">MTBF/MTTR · 설비 이력카드</td><td><b>마친 수리</b> 모두의 수리시간 (호출 · 직접 수리 모두)</td></tr>
+    </tbody>
+  </table>
   <div class="pno">2</div>
 </section>
 
@@ -164,7 +173,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
     <div class="step"><div class="num">2</div><div class="tx"><span class="y">목록</span> : 일지를 쓴 수리만 나옵니다. 줄을 누르면 오른쪽에 내용이 나옵니다.</div></div>
     <div class="step"><div class="num">3</div><div class="tx"><span class="y">내용</span>을 고친 뒤 화면 위 <span class="ico ico-저장"></span>[저장] 버튼. 수리시작 · 종료 같은 시간 칸은 태블릿 기록이라 고칠 수 없습니다.</div></div>
     <div class="step"><div class="num">4</div><div class="tx"><span class="y">사진 · 첨부파일</span> 탭 : [파일 등록]으로 파일을 고르면 바로 올라갑니다.</div></div>
-    <div class="step"><div class="num">5</div><div class="tx"><span class="y">화면 위 버튼</span> : <span class="ico ico-추가"></span>[추가] 새 일지(3쪽), <span class="ico ico-삭제"></span>[삭제] 체크한 일지 지우기</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">화면 위 버튼</span> : <span class="ico ico-추가"></span>[추가] 새 일지(4쪽), <span class="ico ico-삭제"></span>[삭제] 체크한 일지 지우기</div></div>
     <div class="step"><div class="num">6</div><div class="tx"><span class="y">공무작업일지 인쇄</span> : 목록에서 체크한 일지를 출력합니다.</div></div>
     <div class="note">[삭제]는 <b>일지 내용과 사용 부품만</b> 지웁니다. 태블릿 수리 기록 · 작업자 · 사진은 남고, 그 수리는 다시 [추가] 목록에 나옵니다.</div>
   </div>
@@ -184,6 +193,11 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:582px; top:116px;">5</span>
   <div class="co" style="left:1001px; top:180px; width:52px; height:13px;"></div>
   <span class="badge" style="left:1058px; top:174px;">6</span>
+  <!-- 확대(자동) : FHD x 233~818 y 179~279 → 1.026배 -->
+  <div class="ztag" style="left:472px; top:478px;">확대 ② 공무작업일지 목록</div>
+  <div class="zoom" style="left:472px; top:500px; width:606px; height:109px;">
+    <img src="img/EQM1001_R01_화면.png" style="width:1970.9px; height:1108.6px; left:-239.6px; top:-183.6px;" alt="">
+  </div>
   <div class="pno">3</div>
 </section>
 

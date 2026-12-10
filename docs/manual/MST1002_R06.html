@@ -63,7 +63,22 @@ table.qa td.c1 { color: #f3e6d8; }
 table.qa td.c2 { color: #b9c6dc; }
 table.qa td.c3 { color: #fff; }
 
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
 /*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
 .zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
 .zoom img { position: absolute; display: block; }
 .ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
@@ -90,16 +105,47 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <p class="c-desc">공장·작업장별 설비의 <b>분류 · 등급 · 상태</b>와 제작·구매·관리 정보를 조회하는 화면입니다.</p>
   <table class="ct">
     <thead>
-      <tr><th style="width:170px">구분</th><th style="width:340px">무엇을 보나</th><th>목록 칸</th></tr>
+      <tr><th style="width:250px">할 일</th><th style="width:780px">방법</th><th>쪽</th></tr>
     </thead>
     <tbody>
-      <tr><td class="k">분류</td><td>설비가 속한 공장·작업장과 설비 분류</td><td class="s">공장 · 작업장 · 설비구분 · 설비대분류 · 설비중분류 · 설비소분류 · 설비그룹</td></tr>
-      <tr><td class="k">기본 정보</td><td>설비 코드·이름과 현재 등급·상태</td><td class="s">설비코드 · 설비명 · 설비상세명 · 설비등급구분 · 설비상태구분</td></tr>
-      <tr><td class="k">제작·구매</td><td>설치·제작 이력과 구매·자산 정보</td><td class="s">설치일자 · 폐기일자 · 제작일자 · 제작업체 · 제작일련번호 · 구매국가코드 · 구매통화구분 · 구매금액 · 구매가격_원화 · 고정자산번호 · 설비투자번호</td></tr>
-      <tr><td class="k">관리·점검</td><td>소유·담당, 전력·평가 대상 여부, 점검 기간</td><td class="s">생산정보연계 · 담당부서 · 담당사원 · 소유구분 · 소유업체코드 · 용도 · 전력용량(KW) · 전력비배부대상 · 설비평가대상 · 사용여부 · 비고 · 점검시작일 · 점검종료일</td></tr>
+      <tr><td class="k">설비 찾기</td><td>조건 고르기 → 화면 위 <span class="ico ico-조회"></span>[조회] 버튼</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">미사용 설비 보기</td><td>사용여부 체크 풀기 → [조회]</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">조건 좁혀 고르기</td><td>작업장 → 설비구분 → 설비대분류 순서로 고르기</td><td class="s">4쪽</td></tr>
+      <tr><td class="k">조건 처음으로</td><td>화면 위 <span class="ico ico-초기화"></span>[초기화] 버튼</td><td class="s">3쪽</td></tr>
     </tbody>
   </table>
   <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 기준정보는 이렇게 이어집니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비정보 조회</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 설비정보</h3><p>설비의 분류 · 작업장 · 공정 · 라인과 구매 · 관리 정보 (조회 전용)</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비등급 기준</h3><p>평가항목 · 점수 기준 · 등급 기준을 정하고 <b>사용중</b> 기준을 고릅니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 설비등급 평가</h3><p>사용중 기준으로 설비를 평가하고 <b>승인</b>하면 설비등급이 바뀝니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 등급별 조회</h3><p>등급(A~E)마다 설비가 몇 대인지, 어떤 설비인지 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">같은 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:250px">화면</th><th>하는 일</th><th style="width:330px">이어지는 곳</th></tr></thead>
+    <tbody>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">설비정보 조회 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>설비의 분류 · 등급 · 상태 · 구매 정보를 봅니다.</td><td>모든 화면의 작업장 · 공정 · 라인 기준</td></tr>
+      <tr><td class="k">설비등급기준 관리</td><td>평가 기준을 리비전(판)별로 관리합니다.</td><td>설비등급 평가등록</td></tr>
+      <tr><td class="k">설비등급 평가등록</td><td>설비를 평가 · 승인해 등급을 정합니다.</td><td>설비정보의 등급, 등급별 설비 조회</td></tr>
+      <tr><td class="k">설비등급별 설비 조회</td><td>등급별 설비 대수와 목록을 봅니다.</td><td>-</td></tr>
+      <tr><td class="k">설비별 호출사원 정보</td><td>현장 호출을 받을 생산기술보전팀 사원을 등록합니다.</td><td>현장 단말기(태블릿) 생산기술팀 호출</td></tr>
+      <tr><td class="k">설비고장율 목표관리</td><td>라인 · 설비별 고장 목표를 해마다 입력합니다.</td><td>설비고장율 현황의 목표 막대 · 목표선</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:590px; width:1200px;">다른 화면의 <b>작업장 · 공정 · 라인</b>은 설비정보의 작업장 · 설비구분 · 설비대분류입니다. 설비정보에서 이 값이 바뀌면 그 설비는 바뀐 라인의 고장율 목표를 따릅니다.</div>
+  <div class="pno">2</div>
 </section>
 
 <!-- 2. 조회 방법 : FHD 캡처 x 232~1920, y 0~1080 → 774×495 (0.4585배) -->
@@ -140,7 +186,12 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <!-- ④ 합쳐 보이는 공장~설비그룹 칸 -->
   <div class="co" style="left:479px; top:196px; width:231px; height:300px;"></div>
   <span class="badge" style="left:455px; top:330px;">4</span>
-  <div class="pno">2</div>
+  <!-- 확대(자동) : FHD x 1483~1723 y 131~192 → 1.250배 -->
+  <div class="ztag" style="left:900px; top:488px;">확대 ② 사용여부</div>
+  <div class="zoom" style="left:900px; top:510px; width:306px; height:82px;">
+    <img src="img/MST1002_R06_조회.png" style="width:2400.9px; height:1350.5px; left:-1854.5px; top:-163.6px;" alt="">
+  </div>
+  <div class="pno">3</div>
 </section>
 
 <!-- 3. 조회조건 연동 : FHD 캡처 x 236~1145, y 100~250 → 774×128 (0.8515배) -->
@@ -175,7 +226,16 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
   <span class="badge" style="left:1040px; top:343px;">2</span>
   <!-- 설비대분류 목록 -->
   <div class="co" style="left:1109px; top:390px; width:124px; height:56px;"></div>
-  <div class="pno">3</div>
+    <div class="sub" style="left:466px; top:484px;">다른 화면의 조건 이름은 이렇게 같습니다</div>
+  <table class="tb" style="left:466px; top:512px; width:774px;">
+    <thead><tr><th style="width:250px">다른 화면 (고장 · 점검 · 목표 등)</th><th style="width:60px"></th><th>설비정보 조회</th></tr></thead>
+    <tbody>
+      <tr><td class="k">작업장</td><td style="text-align:center;">=</td><td>작업장</td></tr>
+      <tr><td class="k">공정</td><td style="text-align:center;">=</td><td>설비구분</td></tr>
+      <tr><td class="k">라인</td><td style="text-align:center;">=</td><td>설비대분류</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">4</div>
 </section>
 
 <!-- 4. 이럴 때는 -->
@@ -197,7 +257,7 @@ table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weig
       <tr><td class="c1">설비 정보를 고치고 싶습니다.</td><td class="c2">이 화면은 조회 전용입니다. 설비 정보는 ERP 설비마스터에서 넘어옵니다.</td><td class="c3">ERP에서 수정하세요. MES에 자동 반영됩니다.</td></tr>
     </tbody>
   </table>
-  <div class="pno">4</div>
+  <div class="pno">5</div>
 </section>
 
 </body>

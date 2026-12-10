@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MES 화면 기본 사용법</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+table.qa.tight td { padding: 4px 10px; font-size: 13px; line-height: 1.42; }
+table.qa.tight tr.grp td { padding: 4px 10px; }
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 화면 구성과 화면 위 버튼 : 공무작업일지 등록 FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>MES 화면 기본 사용법 · 화면 구성과 위쪽 버튼</h2></div>
+  <div class="crumb">MES 공통</div>
+
+  <div class="left">
+    <div class="lead">모든 화면은 같은 순서로 씁니다. 조건을 고르고 [조회], 목록에서 고르거나 고친 뒤 [저장].</div>
+    <table class="tb" style="position:relative; width:412px;">
+      <thead><tr><th style="width:110px">화면 위 버튼</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><span class="ico ico-조회"></span>조회</td><td>조회조건에 맞는 목록을 불러옵니다.</td></tr>
+        <tr><td class="k"><span class="ico ico-추가"></span>추가</td><td>새 행을 넣거나 등록 창을 엽니다.</td></tr>
+        <tr><td class="k"><span class="ico ico-저장"></span>저장</td><td>고친 내용을 저장합니다. (보통 체크한 행만)</td></tr>
+        <tr><td class="k"><span class="ico ico-삭제"></span>삭제</td><td>체크한 행을 지웁니다.</td></tr>
+        <tr><td class="k"><span class="ico ico-인쇄"></span>인쇄</td><td>그 화면의 출력물을 엽니다.</td></tr>
+        <tr><td class="k"><span class="ico ico-초기화"></span>초기화</td><td>조회조건을 처음 상태로 되돌립니다.</td></tr>
+        <tr><td class="k"><span class="ico ico-닫기"></span>닫기</td><td>지금 화면을 닫습니다.</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:12px;">회색으로 흐린 버튼은 그 화면에서 쓰지 않는 버튼입니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R01_화면.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:468px; top:113px; width:208px; height:32px;"></div>
+  <span class="badge" style="left:680px; top:116px;">1</span>
+  <div class="co" style="left:466px; top:145px; width:300px; height:11px;"></div>
+  <span class="badge" style="left:770px; top:140px;">2</span>
+  <div class="co" style="left:469px; top:180px; width:530px; height:13px;"></div>
+  <span class="badge" style="left:1003px; top:175px;">3</span>
+  <div class="co" style="left:467px; top:194px; width:268px; height:92px;"></div>
+  <span class="badge" style="left:590px; top:292px;">4</span>
+  <div class="co" style="left:781px; top:196px; width:50px; height:12px;"></div>
+  <span class="badge" style="left:835px; top:190px;">5</span>
+
+  <table class="tb" style="left:466px; top:618px; width:774px;">
+    <tbody>
+      <tr><td class="k" style="width:38px;">①</td><td>화면 위 버튼</td><td class="k" style="width:38px;">②</td><td>화면 탭 : 열어 둔 화면, 눌러서 오가고 ✕로 닫기</td><td class="k" style="width:38px;">③</td><td>조회조건</td></tr>
+      <tr><td class="k">④</td><td>목록 : 맨 앞 칸 체크 = 저장 · 삭제 대상</td><td class="k">⑤</td><td>화면 안 탭 : 눌러서 내용 바꾸기</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 날짜 · 찾기 · 확인 창 : 공통_달력 x300~720 y145~420 (0.9배) · 공통_찾기 x1400~1865 y145~445 (0.85배) · 공통_확인창 x905~1235 y370~560 (1배) -->
+<section class="slide">
+  <div class="stitle"><h2>날짜 · 돋보기 찾기 · 확인 창</h2></div>
+  <div class="crumb">MES 공통</div>
+
+  <div class="sub" style="left:40px; top:96px;">날짜 기간</div>
+  <div class="shot" style="left:40px; top:126px; width:378px; height:248px;">
+    <img src="img/공통_달력.png" style="width:1728px; height:972px; left:-270px; top:-130.5px;" alt="">
+  </div>
+  <ul style="position:absolute; left:40px; top:388px; width:378px; font-size:14px; line-height:1.6; padding-left:18px;">
+    <li>달력 버튼을 누르면 두 달이 나란히 열립니다.</li>
+    <li>시작일 → 종료일 순서로 누릅니다.</li>
+    <li>[오늘]은 오늘 날짜로 바로 갑니다.</li>
+  </ul>
+
+  <div class="sub" style="left:450px; top:96px;">돋보기 찾기</div>
+  <div class="shot" style="left:450px; top:126px; width:395px; height:255px;">
+    <img src="img/공통_찾기.png" style="width:1632px; height:918px; left:-1190px; top:-123.3px;" alt="">
+  </div>
+  <ul style="position:absolute; left:450px; top:388px; width:395px; font-size:14px; line-height:1.6; padding-left:18px;">
+    <li>돋보기를 누르면 고를 수 있는 목록이 열립니다.</li>
+    <li>줄을 누르면 코드와 이름이 칸에 들어갑니다.</li>
+    <li>아래 100건 · 500건 · 1000건 · 전체 = 한 번에 보일 개수</li>
+  </ul>
+
+  <div class="sub" style="left:877px; top:96px;">확인 창</div>
+  <div class="shot" style="left:877px; top:126px; width:330px; height:190px;">
+    <img src="img/공통_확인창.png" style="width:1920px; height:1080px; left:-905px; top:-370px;" alt="">
+  </div>
+  <ul style="position:absolute; left:877px; top:388px; width:363px; font-size:14px; line-height:1.6; padding-left:18px;">
+    <li>저장 · 삭제 전에 한 번 더 묻습니다.</li>
+    <li>[예] = 진행, [아니오] = 아무것도 하지 않음</li>
+    <li>안내 문구는 매뉴얼마다 '이럴 때는' 쪽에 이유와 할 일이 있습니다.</li>
+  </ul>
+
+  <div class="sub" style="left:40px; top:536px;">목록 · 조건 공통 규칙</div>
+  <table class="tb" style="left:40px; top:564px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:200px;">체크</td><td>저장 · 삭제 · 승인 · 출력은 대부분 <b>체크한 행</b>만 처리합니다. 값을 고치면 자동으로 체크되는 화면도 있습니다.</td></tr>
+      <tr><td class="k">조건의 '전체'</td><td>그 조건으로 거르지 않습니다. 작업장 → 공정 → 라인 순서로 고르면 아래 조건 목록이 좁혀집니다.</td></tr>
+      <tr><td class="k">조회 건수</td><td>[조회] 뒤 화면 위쪽에 'N건이 조회되었습니다.'가 나옵니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
+</section>
+
+</body>
+</html>
