@@ -6,6 +6,8 @@ PROCEDURE `MES_SNS2`.`IO_COMCHK_CONFIRM`(
 -- Modify: 	2026-11-11 					한성수	재고실사 승인 처리 마이그레이션 및 차이 로트 처리 최적화
 -- Modify: 	2026-12-01 					김영철	실사 승인 시 ERP 인터페이스 송신 추가 (실사출고 → 기타출고 ETC_OUT, 실사입고 → 기타입고 ETC_IN)
 -- Modify: 2026-12-10 신정수 승인자($EMPCD 추가)를 화면에서 고른 사원으로 저장 (비면 로그인 사원)
+-- Modify: 2026-12-10 김영철 예외처리 보강 - 실사 행 잠금(FOR UPDATE, 동시 승인 시 재고 이중 가감·ERP 이중 송신 방지), 실사창고 확인, 실사창고에 재고 행이 없는 로트 차단,
+--                       재고 행 잠금, 승인 후 재고가 음수가 되면 차단, 재고 가감 영향 행 수 확인
 -- *****************************************************************************
   IN $CHKKEY    VARCHAR(20),
   IN $EMPCD     VARCHAR(20)    -- 승인자 (비면 로그인 사원)
@@ -35,6 +37,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   DECLARE _$CHKGROUPKEY   VARCHAR(20);
   DECLARE _$EMPCD         VARCHAR(100);
+  DECLARE _$APPYN         VARCHAR(10);
 
   SET _$INTP  = '08'; -- 실사 (SNS2 INTP)
   SET _$OUTTP = '08'; -- 실사 (SNS2 OUTTP)
@@ -54,13 +57,21 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
-  IF (SELECT CHKAPPYN FROM COMCHK WHERE CHKKEY = $CHKKEY) = 'Y' THEN
+  -- 2026-12-10 실사 행을 잠그고(현재 읽기) 승인 여부 확인 (같은 실사를 동시에 승인하는 것 방지)
+  SELECT IFNULL(CHKAPPYN, 'N') INTO _$APPYN FROM COMCHK WHERE CHKKEY = $CHKKEY FOR UPDATE;
+
+  IF _$APPYN = 'Y' THEN
     CALL COMERR('이미 승인되었습니다.');
     LEAVE PROC;
   END IF;
 
   SET _$CHKITEMID = (SELECT CHKITEMCD FROM COMCHK WHERE CHKKEY = $CHKKEY);
   SET _$CHKWARECD = (SELECT CHKWARECD FROM COMCHK_GROUP WHERE CHKGROUPKEY = _$CHKGROUPKEY);
+
+  IF IFNULL(_$CHKWARECD, '') = '' THEN
+    CALL COMERR('실사 창고가 없습니다.');
+    LEAVE PROC;
+  END IF;
 
   IF IFNULL($EMPCD, '') <> '' THEN
     SET _$EMPCD = $EMPCD;   -- 화면에서 고른 승인자
@@ -84,7 +95,19 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     CALL COMSPLIT(_$CHKLOTLIST, _$LOTKEY);
     CALL COMSPLIT(_$DIFFQTYLIST, _$DIFFQTY);
 
-    SET _$OLDQTY = (SELECT LOTQTY FROM COMLOT WHERE WARECD = _$CHKWARECD AND LOTKEY = _$LOTKEY);
+    -- 2026-12-10 실사 창고에 재고 행이 없으면 차단 (이력·ERP 만 생기고 재고는 안 바뀌던 문제), 있으면 잠금
+    IF NOT EXISTS (SELECT 1 FROM COMLOT WHERE WARECD = _$CHKWARECD AND LOTKEY = _$LOTKEY) THEN
+      CALL COMERR(CONCAT('실사 창고에 재고가 없는 로트입니다. [', _$LOTKEY, ']'));
+      LEAVE PROC;
+    END IF;
+
+    SELECT LOTQTY INTO _$OLDQTY FROM COMLOT WHERE WARECD = _$CHKWARECD AND LOTKEY = _$LOTKEY FOR UPDATE;
+
+    -- 2026-12-10 실사 후 재고가 바뀌어 승인하면 음수가 되는 경우 차단
+    IF _$OLDQTY + _$DIFFQTY < 0 THEN
+      CALL COMERR(CONCAT('승인하면 재고가 음수가 됩니다. 실사 후 재고가 변동되었는지 확인하세요. [', _$LOTKEY, '] 현재고=', _$OLDQTY, ', 차이=', _$DIFFQTY));
+      LEAVE PROC;
+    END IF;
 
     IF _$DIFFQTY < 0 THEN
       INSERT INTO COMOUTLOT (OUTKEY, LOTKEY, WARECD, OUTTP, OUTDATE, OUTQTY, ITEMID, OLDQTY, RTIME, REMP, RPRG)
@@ -105,6 +128,11 @@ IF IFNULL(@ERRMSG, '') = '' THEN
            MTIME = CALLTIME(), MEMP = CALLEMP(), MPRG = CALLPRG()
      WHERE WARECD = _$CHKWARECD
        AND LOTKEY = _$LOTKEY;
+
+    IF ROW_COUNT() <> 1 THEN
+      CALL COMERR(CONCAT('재고 가감에 실패했습니다. [', _$LOTKEY, ']'));
+      LEAVE PROC;
+    END IF;
   END WHILE;
 
   -- 3. COMIN, COMOUT 생성

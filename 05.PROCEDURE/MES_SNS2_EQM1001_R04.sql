@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.EQM1001_R04(
 -- 			2026-11-25 					한성수	설비등급·점검주기 조회 및 주기 횟수 초과 등록 차단
 -- 			2026-12-01 					한성수	월별 현황 계획 대비 실적 배경색 및 타월 완료 처리 반영
 -- 			2026-12-03 					한성수	월별 현황 점검자(계획·실적 사원코드) 조회 조건 추가
+-- 			2026-12-10 					한성수	정기점검 등록 시 설비 점검담당자 두레이 승인 요청 알림 조회 추가
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -453,6 +454,40 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       CALL COMERR('점검계획의 모든 점검항목을 입력해주세요. 등록 창을 다시 열어주세요.');
       LEAVE PROC;
     END IF;
+
+    -- 두레이 승인 요청 알림(LIST_APRV_NOTICE)에 넘길 실적키
+    SELECT _$CHKRSTKEY AS CHKRSTKEY;
+
+  -- *****************************************************************************
+
+  WHEN 'LIST_APRV_NOTICE' THEN -- 정기점검 승인 요청 알림(두레이). 받는 사람 = 설비 점검담당사번(MSTEQM.EMPCD)의 사원정보 이메일, 두레이 API 토큰 = 공통코드 DOORAY / APIKEY : REF01
+    -- 등록한 본인 요청·미승인 실적만 조회 (점검담당사번이 없거나 이메일이 없으면 행 없음)
+    SELECT CHARGE_EMP.EMPCD,
+           CHARGE_EMP.EMPNM,
+           CHARGE_EMP.EMAIL,
+           DOORAY.REF01 AS TOKEN,
+           IFNULL(MSTLINE.LINENM, MSTEQM.LINECD) AS LINENM,
+           IF(IFNULL(MSTEQM.EQMTP, '') = '', '', GPCD('FM100', MSTEQM.EQMTP)) AS EQMTPNM,
+           IF(IFNULL(MSTEQM.EQMGROUP1, '') = '', '', GPCD('FM113', MSTEQM.EQMGROUP1)) AS EQMGROUP1NM,
+           RST.EQMCD,
+           IFNULL(MSTEQM.EQMNM, '') AS EQMNM,
+           LEFT(RST.BASEDATE, 7) AS YYYYMM,
+           RST.BASEDATE,
+           IFNULL(CHK_EMP.EMPNM, RST.EMPCD) AS CHKEMPNM,
+           IFNULL(REG_EMP.EMPNM, RST.REMP) AS REGEMPNM,
+           LEFT(RST.RTIME, 16) AS RTIME
+    FROM CHKRSTEQM RST
+    INNER JOIN MSTEQM ON MSTEQM.FANO = RST.EQMCD
+    INNER JOIN MSTEMP CHARGE_EMP ON CHARGE_EMP.EMPCD = MSTEQM.EMPCD AND IFNULL(CHARGE_EMP.EMAIL, '') <> ''
+    INNER JOIN COMTYPE DOORAY ON DOORAY.GPCD = 'DOORAY' AND DOORAY.TPCD = 'APIKEY' AND DOORAY.USEYN = 'Y' AND IFNULL(DOORAY.REF01, '') <> ''
+    LEFT JOIN MSTLINE ON MSTLINE.LINECD = MSTEQM.LINECD
+    LEFT JOIN MSTEMP CHK_EMP ON CHK_EMP.EMPCD = RST.EMPCD
+    LEFT JOIN MSTEMP REG_EMP ON REG_EMP.EMPCD = RST.REMP
+    WHERE RST.CHKRSTKEY = $CHKRSTKEY
+      AND RST.CHKTP = '02'
+      AND RST.APRVTIME = ''
+      AND RST.REMP = CALLEMP()
+    LIMIT 1;
 
   -- *****************************************************************************
 

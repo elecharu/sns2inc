@@ -44,6 +44,8 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-03 신정수 PRINT_MOVE 잔량발행(REMAIN): TITLENOTE '잔량' 열 추가 → 공정이동표 제목 '공 정 이 동 표 (잔량)'. 파라미터 변경 없음
 --         2026-12-04 김영철 PRINT_LABEL 일반 라벨 SHIP TO 주소를 영문주소(MSTCUST.CUSTADDR2_EN, 없으면 CUSTADDR2)로. 파라미터 변경 없음
 --         2026-12-04 신정수 PRINT_LABEL 영문주소가 비면 CUSTADDR2 대신 빈칸 (사용자 지시). 파라미터 변경 없음
+--         2026-12-10 김영철 DEL_RST 예외처리 보강 - 작업일이 어제·오늘인 실적만 삭제(LIST_RST 와 같은 기준), 부적합 판정(TQMJUDGE)·재작업(TQMREWORK) 이력이 있는 실적로트 삭제 차단,
+--           실적 행 잠금(FOR UPDATE, 동시 삭제 방지), 투입로트 재고 행이 없으면 복원이 조용히 건너뛰어 재고가 사라지므로 차단. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -105,7 +107,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$PRCDAYED VARCHAR(19);
   DECLARE _$PRCHRS INT;              -- 작업시간 (시간, 최소 1)
   DECLARE _$DONEMSG MEDIUMTEXT;      -- 2026-12-01 작업완료 확인 메시지 (미등록 점검·검사, 진행 중 비가동)
-  DECLARE _$DONEINSKEY VARCHAR(100); -- 2026-12-01 작업완료할 작업조의 작업지시
+  DECLARE _$USEROWS INT;                -- 2026-12-10 실적삭제 투입로트 재고 행 잠금용
+DECLARE _$DONEINSKEY VARCHAR(100); -- 2026-12-01 작업완료할 작업조의 작업지시
   DECLARE _$NOWHM VARCHAR(5);        -- 2026-12-01 자주검사 알림(CHK_DUE): 지금 시각 HH:mm
   DECLARE _$ELAPSED INT;             -- 작업조 시작부터 지난 분
   DECLARE _$SHIFTMIN INT;            -- 작업조 길이 (분)
@@ -2085,8 +2088,24 @@ WHEN 'DEL_RST' THEN  -- 실적삭제 (실적로트 = $LOTKEY). 실적로트(양�
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 실적 행을 잠그고(현재 읽기) 다시 확인 (같은 실적을 동시에 삭제하는 것 방지)
+  SELECT PRDRST.PRDRSTKEY INTO _$PRDRSTKEY FROM PRDRST WHERE PRDRST.PRDRSTKEY = _$PRDRSTKEY FOR UPDATE;
+
   SET _$PRDWORKKEY = (SELECT PRDRST.PRDWORKKEY FROM PRDRST WHERE PRDRST.PRDRSTKEY = _$PRDRSTKEY);
   SET _$PRDINSKEY = (SELECT PRDWORK.PRDINSKEY FROM PRDWORK WHERE PRDWORK.PRDWORKKEY = _$PRDWORKKEY);
+
+  -- 2026-12-10 작업일이 어제·오늘인 실적만 삭제 (LIST_RST 목록과 같은 기준, 화면 밖 호출로 오래된 실적을 지우는 것 방지)
+  IF IFNULL((SELECT PRDWORK.WORKDATE FROM PRDWORK WHERE PRDWORK.PRDWORKKEY = _$PRDWORKKEY), '') < DATE_FORMAT(DATE_SUB(GETDATE(), INTERVAL 1 DAY), '%Y-%m-%d') THEN
+    CALL COMERR(CONCAT('작업일이 어제·오늘인 실적만 삭제할 수 있습니다.', '\n- 실적로트: ', $LOTKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 실적로트(양품·불량)에 부적합 판정·재작업 지정 이력이 있으면 삭제 불가 (판정·재작업이 고아가 됨)
+  IF EXISTS (SELECT 1 FROM TQMJUDGE WHERE TQMJUDGE.LOTKEY = $LOTKEY)
+     OR EXISTS (SELECT 1 FROM TQMREWORK WHERE TQMREWORK.LOTKEY = $LOTKEY) THEN
+    CALL COMERR(CONCAT('부적합 판정 또는 재작업 이력이 있는 실적로트는 삭제할 수 없습니다.', '\n- 실적로트: ', $LOTKEY));
+    LEAVE PROC;
+  END IF;
 
   -- 2026-12-01 작업완료된 작업조의 실적은 삭제 막음
   IF (SELECT PRDINS.WORKSTT FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY) = 'END' THEN
@@ -2117,6 +2136,24 @@ WHEN 'DEL_RST' THEN  -- 실적삭제 (실적로트 = $LOTKEY). 실적로트(양�
     CALL COMERR(CONCAT('실적로트를 이미 사용(이동·투입·출고)하여 삭제할 수 없습니다.', '\n- 실적로트: ', $LOTKEY));
     LEAVE PROC;
   END IF;
+
+  -- 2026-12-10 투입로트 재고 행이 없으면(다른 곳에서 0 정리로 삭제 등) 원복이 조용히 건너뛰어 재고가 사라지므로 먼저 막음. 있으면 잠금
+  IF EXISTS (SELECT 1 FROM PRDRSTUSE
+              WHERE PRDRSTUSE.PRDRSTKEY = _$PRDRSTKEY
+                AND NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = PRDRSTUSE.USELOTKEY AND COMLOT.WARECD = PRDRSTUSE.USEWARECD)) THEN
+    CALL COMERR(CONCAT('투입로트의 재고 행이 없어 삭제할 수 없습니다.', '\n- 투입로트: '
+                      , (SELECT GROUP_CONCAT(PRDRSTUSE.USELOTKEY SEPARATOR ', ')
+                           FROM PRDRSTUSE
+                          WHERE PRDRSTUSE.PRDRSTKEY = _$PRDRSTKEY
+                            AND NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = PRDRSTUSE.USELOTKEY AND COMLOT.WARECD = PRDRSTUSE.USEWARECD))));
+    LEAVE PROC;
+  END IF;
+
+  SELECT COUNT(*) INTO _$USEROWS
+    FROM COMLOT
+   INNER JOIN PRDRSTUSE ON PRDRSTUSE.USELOTKEY = COMLOT.LOTKEY AND PRDRSTUSE.USEWARECD = COMLOT.WARECD
+   WHERE PRDRSTUSE.PRDRSTKEY = _$PRDRSTKEY
+     FOR UPDATE;
 
   -- ERP 삭제 송신 (지우기 전에, 생산실적 → 작업지시 순서)
   CALL IO_ERP_INTERFACE('PRDRST', _$PRDRSTKEY, 'D');

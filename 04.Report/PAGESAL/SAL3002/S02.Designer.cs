@@ -868,7 +868,7 @@
             this.H4_ADJPLANAMT.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
             this.H4_ADJPLANAMT.SizeF = new System.Drawing.SizeF(168F, 36F);
             this.H4_ADJPLANAMT.StylePriority.UseBackColor = false;
-            this.H4_ADJPLANAMT.Text = "판매계획\r\n(A-B)";
+            this.H4_ADJPLANAMT.Text = "판매계획\r\n(A+B)";   // 2026-12-09 계산(프로시저 ADJPLANAMT = A + B)에 맞춤
             this.H4_ADJPLANAMT.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.H4_ADJPLANAMT.WordWrap = false;
             // 

@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.IO_ETC_IN(
 -- Modify: 2026-11-30: 신정수 신규 로트(GETLOTKEY_PRD) 채번 실패(빈 로트번호)면 막음 (이미 있는 번호면 같은 창고 수량 가산 그대로)
 -- Modify: 2026-12-03: 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME). 파라미터 변경 없음
 -- Modify: 2026-12-09 김영철 입고구분을 ETCTP(공통코드 LE900)로 받아 COMIN·COMINLOT.ETCTP 에 저장, INTP 는 99 고정 (기타출고 IO_ETC_OUT 과 같은 방식). 파라미터 $INTP → $ETCTP
+-- Modify: 2026-12-10 김영철 예외처리 보강 - 입고일자 형식·미래일자·LOT 제조일자 이전 차단, 입고창고 필수·사용중 확인, 로트 품목 일치를 전 창고 기준으로 확인
 -- *****************************************************************************
   IN $INDATE      VARCHAR(10),
   IN $ETCTP       VARCHAR(20),   -- 입고구분 (공통코드 LE900, INTP 는 99 고정)
@@ -16,7 +17,7 @@ PROCEDURE MES_SNS2.IO_ETC_IN(
   IN $LOTKEYLIST  MEDIUMTEXT,
   IN $INQTYLIST   MEDIUMTEXT,
   IN $ITEMID_LIST MEDIUMTEXT,
-  IN $WARECD      VARCHAR(100)   -- 입고창고 (빈값이면 기존 로트는 로트의 창고, 신규 로트는 품목유형별 기본창고)
+  IN $WARECD      VARCHAR(100)   -- 입고창고 (필수. 2026-12-10 빈값이면 막음)
 )
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
@@ -43,6 +44,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
   IF IFNULL($INDATE, '') = '' THEN
     CALL COMERR('입고일자가 없습니다. (IO_ETC_IN)');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 입고일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다 (LOT번호·제조일자가 이 일자로 만들어짐)
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($INDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $INDATE THEN
+    CALL COMERR(CONCAT('입고일자 형식이 올바르지 않습니다. [', $INDATE, '] YYYY-MM-DD (IO_ETC_IN)'));
+    LEAVE PROC;
+  END IF;
+
+  IF $INDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('입고일자는 오늘보다 미래일 수 없습니다. [', $INDATE, '] (IO_ETC_IN)'));
     LEAVE PROC;
   END IF;
 
@@ -81,8 +93,14 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
-  IF IFNULL($WARECD, '') <> '' AND NOT EXISTS (SELECT 1 FROM MSTWARE WHERE WARECD = $WARECD) THEN
-    CALL COMERR(CONCAT('존재하지 않는 창고입니다. [', $WARECD, '] (IO_ETC_IN)'));
+  -- 2026-12-10 입고창고 필수 (빈 창고('')로 재고가 만들어지는 것 방지)
+  IF IFNULL($WARECD, '') = '' THEN
+    CALL COMERR('입고창고가 없습니다. (IO_ETC_IN)');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE WARECD = $WARECD AND USEYN = 'Y') THEN
+    CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 창고입니다. [', $WARECD, '] (IO_ETC_IN)'));
     LEAVE PROC;
   END IF;
 
@@ -134,23 +152,28 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     -- 창고 결정
     -- 입고창고($WARECD) 지정 시: 신규/기존 로트 모두 해당 창고
     --   ) 기존 로트가 다른 창고에만 있으면 해당 창고에 같은 로트번호로 새로 생성 (COMLOT PK = LOTKEY + WARECD)
-    -- 미지정 시: 기존 로트는 로트의 창고, 신규 로트는 품목유형별 기본창고
+    -- (2026-12-10 입고창고는 필수라 미지정 경우 없음)
     -- ----------------------------------------------------------------
     SET _$WARECD = $WARECD;
 
         
+    -- 2026-12-10 기존 로트는 어느 창고에 있든 품목이 같아야 하고, 로트 제조일자보다 앞선 일자로 입고할 수 없다
     IF _$LOTKEY <> '' THEN
-      IF EXISTS (SELECT 1 FROM COMLOT WHERE LOTKEY = _$LOTKEY AND WARECD = _$WARECD) THEN
+      IF EXISTS (SELECT 1 FROM COMLOT WHERE LOTKEY = _$LOTKEY) THEN
         SELECT ITEMID
           INTO _$LOT_ITEM
         FROM COMLOT
         WHERE LOTKEY = _$LOTKEY
-          AND WARECD = _$WARECD
         ORDER BY CRTTIME DESC
-        LIMIT 1;  
-  
+        LIMIT 1;
+
         IF IFNULL(_$LOT_ITEM, '') <> '' AND _$LOT_ITEM <> _$ITEMID THEN
           CALL COMERR(CONCAT('로트번호의 품목이 일치하지 않습니다. [', _$LOTKEY, '] (IO_ETC_IN)'));
+          LEAVE PROC;
+        END IF;
+
+        IF EXISTS (SELECT 1 FROM COMLOT WHERE LOTKEY = _$LOTKEY AND PRDDATE <> '' AND PRDDATE > $INDATE) THEN
+          CALL COMERR(CONCAT('로트의 제조일자보다 앞선 일자로 입고할 수 없습니다. [', _$LOTKEY, '] 입고일자=', $INDATE, ' (IO_ETC_IN)'));
           LEAVE PROC;
         END IF;
       END IF;

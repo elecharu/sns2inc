@@ -50,6 +50,8 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    DELETE_JUDGE: 재작업 후 판정을 지우면 종료(E) → 완료(D) 로 되돌림
 --                    LIST_JUDGE: 재작업 후 판정 여부(REWORKYN)
 --                    파라미터 5개 추가 ($REWORKSTT·$REWORKDATE·$REWORKDESC·$REWORKQTY_LIST·$REWORKKEY_LIST, SYSTEM_PARAMETERS 갱신 필요)
+--         2026-12-10 김영철 예외처리 보강 - SAVE_JUDGE 판정일자 형식·미래일자·LOT 생산일자 이전 차단, 판정창고는 불량창고(04S130_N·04S230_N)만, 판정수량이 숫자가 아니면 안내 메시지,
+--                    SAVE_REWORK 지정일자 형식·미래일자, 재작업수량이 숫자가 아니면 안내 메시지. 파라미터 변경 없음
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
@@ -300,6 +302,12 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
     CALL COMSPLIT(_$OSCCUSTCD_LIST, _$OSCCUSTCD);
     CALL COMSPLIT(_$JUDGEQTY_LIST, _$JUDGEQTY_TXT);
     CALL COMSPLIT(_$EMPCD_LIST, _$EMPCD);
+    -- 2026-12-10 판정수량이 숫자가 아니면 DB 오류 대신 안내 (빈값은 아래 '판정수량을 입력하세요' 에서)
+    IF IFNULL(_$JUDGEQTY_TXT, '') <> '' AND _$JUDGEQTY_TXT NOT REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN
+      CALL COMERR(CONCAT('판정수량이 올바르지 않습니다. [', _$JUDGEQTY_TXT, ']'));
+      LEAVE PROC;
+    END IF;
+
     SET _$JUDGEQTY = CAST(IF(IFNULL(_$JUDGEQTY_TXT, '') = '', '0', _$JUDGEQTY_TXT) AS DECIMAL(20, 8));
 
     IF IFNULL(_$LOTKEY, '') = '' OR IFNULL(_$WARECD, '') = '' THEN
@@ -307,8 +315,32 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
       LEAVE PROC;
     END IF;
 
+    -- 2026-12-10 판정은 불량창고(재공 04S130_N, 제품 04S230_N)의 로트만
+    IF _$WARECD NOT IN ('04S130_N', '04S230_N') THEN
+      CALL COMERR(CONCAT('판정은 불량창고(재공불량·제품불량)의 로트만 할 수 있습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 창고: ', _$WARECD));
+      LEAVE PROC;
+    END IF;
+
     IF IFNULL(_$JUDGEDATE, '') = '' THEN
       CALL COMERR('판정일자를 입력하세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-10 판정일자는 YYYY-MM-DD 형식의 실제 날짜, 오늘보다 미래 불가, LOT 생산일자보다 앞설 수 없다 (판정일자가 이동일자·ERP 일자가 됨)
+    IF IFNULL(DATE_FORMAT(STR_TO_DATE(_$JUDGEDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> _$JUDGEDATE THEN
+      CALL COMERR(CONCAT('판정일자 형식이 올바르지 않습니다. [', _$JUDGEDATE, '] YYYY-MM-DD'));
+      LEAVE PROC;
+    END IF;
+
+    IF _$JUDGEDATE > GETDATE() THEN
+      CALL COMERR(CONCAT('판정일자는 오늘보다 미래일 수 없습니다. [', _$JUDGEDATE, ']'));
+      LEAVE PROC;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM COMLOT
+                WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD
+                  AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > _$JUDGEDATE) THEN
+      CALL COMERR(CONCAT('LOT 생산일자보다 앞선 일자로 판정할 수 없습니다. 판정일자=', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
       LEAVE PROC;
     END IF;
 
@@ -808,6 +840,17 @@ WHEN 'SAVE_REWORK' THEN  -- 2026-12-07 재작업 대상 지정 (판정이력은 
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 지정일자는 YYYY-MM-DD 형식의 실제 날짜이고 오늘보다 미래일 수 없다
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($REWORKDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $REWORKDATE THEN
+    CALL COMERR(CONCAT('지정일자 형식이 올바르지 않습니다. [', $REWORKDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
+  IF $REWORKDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('지정일자는 오늘보다 미래일 수 없습니다. [', $REWORKDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
   IF IFNULL($EMPCD, '') = '' THEN
     CALL COMERR('지정자를 선택하세요.');
     LEAVE PROC;
@@ -822,6 +865,12 @@ WHEN 'SAVE_REWORK' THEN  -- 2026-12-07 재작업 대상 지정 (판정이력은 
     CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
     CALL COMSPLIT(_$WARECD_LIST, _$WARECD);
     CALL COMSPLIT(_$REWORKQTY_LIST, _$REWORKQTY_TXT);
+    -- 2026-12-10 재작업수량이 숫자가 아니면 DB 오류 대신 안내 (빈값은 아래 '재작업수량을 입력하세요' 에서)
+    IF IFNULL(_$REWORKQTY_TXT, '') <> '' AND _$REWORKQTY_TXT NOT REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN
+      CALL COMERR(CONCAT('재작업수량이 올바르지 않습니다. [', _$REWORKQTY_TXT, ']'));
+      LEAVE PROC;
+    END IF;
+
     SET _$REWORKQTY = CAST(IF(IFNULL(_$REWORKQTY_TXT, '') = '', '0', _$REWORKQTY_TXT) AS DECIMAL(20, 8));
 
     IF IFNULL(_$LOTKEY, '') = '' OR IFNULL(_$WARECD, '') = '' THEN

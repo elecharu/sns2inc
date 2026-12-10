@@ -21,6 +21,8 @@ PROCEDURE MES_SNS2.TML5000_R01(
 --         2026-12-01 : 신정수 : 유상사급 수주 = 2공장 수주 중 1공장(06)에만 등록된 품목 (사용자 지시)
 --                      출고구분 SALOUTTP 011/01 을 출고창고(04S140_N) 대신 수주 품목으로 수주(상세)마다 정함
 --                      LIST_SALODR·SCAN_LOT 의 매출구분(SALBCNM) = 유상사급 / 고객사 (공통코드 SD310 이름 대신)
+--         2026-12-10 : 김영철 : 예외처리 보강 - ADD_SALOUT 출하일자 형식·미래일자, 출고창고 존재·사용중 확인(SCAN_LOT 도), 출하량 빈값·숫자 아님 오류 메시지,
+--                      수주(상세) 행 잠금(FOR UPDATE)으로 동시 출하 시 수주잔량 초과 방지. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),    -- 납기일자 시작 (LIST_SALOUT : 출하일자 시작)
   IN $EDATE           VARCHAR(10),    -- 납기일자 끝 (LIST_SALOUT : 출하일자 끝)
@@ -45,6 +47,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$ODRSEQ     VARCHAR(20);
   DECLARE _$LOTKEY     VARCHAR(100);
   DECLARE _$OUTQTY     DECIMAL(20, 8);
+  DECLARE _$OUTQTY_S   VARCHAR(50);     -- 2026-12-10 출하량 원문 (빈값·숫자 아님 확인용)
+  DECLARE _$SALQTY     DECIMAL(20, 8);
   DECLARE _$REMARK     VARCHAR(1000);
   DECLARE _$ITEMID     VARCHAR(20);
   DECLARE _$LOTITEMID  VARCHAR(20);
@@ -105,6 +109,12 @@ WHEN 'SCAN_LOT' THEN -- LOT 스캔 : 출고창고 재고 확인 → 선택한 �
 
   IF IFNULL($WARECD, '') = '' THEN
     CALL COMERR('출고창고를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 출고창고는 존재하고 사용 중이어야 한다
+  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $WARECD AND MSTWARE.USEYN = 'Y') THEN
+    CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 출고창고입니다. [', $WARECD, ']'));
     LEAVE PROC;
   END IF;
 
@@ -199,6 +209,23 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 출하일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고 오늘보다 미래일 수 없다
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($OUTDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $OUTDATE THEN
+    CALL COMERR(CONCAT('출하일자 형식이 올바르지 않습니다. [', $OUTDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
+  IF $OUTDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('출하일자는 오늘보다 미래일 수 없습니다. [', $OUTDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
+  -- 출고창고는 존재하고 사용 중이어야 한다
+  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $WARECD AND MSTWARE.USEYN = 'Y') THEN
+    CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 출고창고입니다. [', $WARECD, ']'));
+    LEAVE PROC;
+  END IF;
+
   IF IFNULL($LOTKEY_LIST, '') = '' THEN
     CALL COMERR('출하할 LOT 를 스캔하세요.');
     LEAVE PROC;
@@ -235,10 +262,18 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
     CALL COMSPLIT($SALODRKEY_LIST, _$SALODRKEY);
     CALL COMSPLIT($ODRSEQ_LIST, _$ODRSEQ);
     CALL COMSPLIT($LOTKEY_LIST, _$LOTKEY);
-    CALL COMSPLIT($OUTQTY_LIST, _$OUTQTY);
+    CALL COMSPLIT($OUTQTY_LIST, _$OUTQTY_S);
     CALL COMSPLIT($REMARK_LIST, _$REMARK);
 
     IF IFNULL(_$LOTKEY, '') <> '' THEN
+
+      -- 2026-12-10 출하량이 비었거나 숫자가 아니면 DB 오류 대신 안내 메시지
+      IF IFNULL(_$OUTQTY_S, '') = '' OR _$OUTQTY_S NOT REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN
+        CALL COMERR(CONCAT('출하량이 올바르지 않습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 출하량: ', IFNULL(_$OUTQTY_S, '')));
+        LEAVE PROC;
+      END IF;
+
+      SET _$OUTQTY = CAST(_$OUTQTY_S AS DECIMAL(20, 8));
 
       IF EXISTS (SELECT 1 FROM TEMP_OUT WHERE TEMP_OUT.LOTKEY = _$LOTKEY) THEN
         CALL COMERR(CONCAT('같은 LOT 가 두 번 들어 있습니다.', '\n- 로트번호: ', _$LOTKEY));
@@ -298,7 +333,10 @@ WHEN 'ADD_SALOUT' THEN -- 등록 : 출하 행마다 수주·LOT·출하량·비�
       ORDER BY TEMP_OUT.SEQ
       LIMIT 1;
 
-    SET _$REMQTY = (SELECT SALODRD.SALQTY FROM SALODRD WHERE SALODRD.SALODRKEY = _$SALODRKEY AND SALODRD.ODRSEQ = _$ODRSEQ)
+    -- 2026-12-10 수주(상세) 행을 잠가, 같은 수주를 동시에 출하해도 잔량 확인과 등록 사이에 끼어들지 못하게 함
+    SELECT SALODRD.SALQTY INTO _$SALQTY FROM SALODRD WHERE SALODRD.SALODRKEY = _$SALODRKEY AND SALODRD.ODRSEQ = _$ODRSEQ FOR UPDATE;
+
+    SET _$REMQTY = _$SALQTY
                  - IFNULL((SELECT SUM(SALOUT.OUTQTY) FROM SALOUT WHERE SALOUT.SALODRKEY = _$SALODRKEY AND SALOUT.ODRSEQ = _$ODRSEQ), 0);
 
     SET _$SUMQTY = (SELECT SUM(TEMP_OUT.OUTQTY) FROM TEMP_OUT

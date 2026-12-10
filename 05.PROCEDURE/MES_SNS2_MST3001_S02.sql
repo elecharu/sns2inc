@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.MST3001_S02(
 -- *****************************************************************************
 -- Comment: 외주처 소모품 불출이력 조회 (불출증 OSCCONSUM_RELEASE_FORM 의 불출·수령·확정 이력을 소모품 단위로 한 번에)

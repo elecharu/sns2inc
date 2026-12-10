@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE_CANCEL(
 -- Create: 2026-11-12
 -- Modify: 2026-11-23: 시편수량이 있는 입고도 취소 가능
 -- Modify: 2026-11-27 김영철 무상사급 납품(03) 입고 취소 시 ERP 전송 여부와 상관없이 취소 가능, WORK_21 D 송신 (기존: 미전송 행 삭제, 전송된 입고는 취소 불가)
+-- Modify: 2026-12-10 김영철 같은 거래명세서를 동시에 취소하지 못하게 헤더 행 잠금, 무상사급(03) 외주처 재고 복원 대상 행이 없으면 막음 (조용히 건너뛰어 재고가 사라지는 것 방지)
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50)
 -- *****************************************************************************
@@ -19,10 +20,19 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$MAGAMDT   VARCHAR(10);
   DECLARE _$MTRINKEY  VARCHAR(20);
   DECLARE _$LIST     MEDIUMTEXT;
+  DECLARE _$LOCKKEY  VARCHAR(50);
 
 -- ****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
 -- ****************************************************************************
+
+  -- 2026-12-10 같은 거래명세서를 동시에 취소하지 않도록 헤더 행을 잠그고 처리
+  IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY) THEN
+    CALL COMERR('거래명세서가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  SELECT INVOICEKEY INTO _$LOCKKEY FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY FOR UPDATE;
 
   IF NOT EXISTS (SELECT 1 FROM MTRIN WHERE INVOICEKEY = $INVOICEKEY) THEN
     CALL COMERR('입고이력이 없는 거래명세서입니다.');
@@ -59,6 +69,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     END IF;
 
     -- 외주처 재고 복원 (입고 때 차감한 출고이력 구분 82)
+    --   2026-12-10 복원할 외주처 재고 행이 없으면 UPDATE 가 조용히 건너뛰고 이력만 지워져 재고가 사라지므로 먼저 막는다
+    IF EXISTS (SELECT 1
+                 FROM COMOUTLOT
+                INNER JOIN COMOUT ON COMOUT.OUTKEY = COMOUTLOT.OUTKEY
+                WHERE COMOUT.INVOICEKEY = $INVOICEKEY
+                  AND COMOUT.OUTTP = '82'
+                  AND NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = COMOUTLOT.LOTKEY AND COMLOT.WARECD = COMOUTLOT.WARECD)) THEN
+      CALL COMERR('외주처 재고 행이 없어 입고 취소할 수 없습니다.');
+      LEAVE PROC;
+    END IF;
+
     UPDATE COMLOT
      INNER JOIN COMOUTLOT ON COMOUTLOT.LOTKEY = COMLOT.LOTKEY AND COMOUTLOT.WARECD = COMLOT.WARECD
      INNER JOIN COMOUT ON COMOUT.OUTKEY = COMOUTLOT.OUTKEY

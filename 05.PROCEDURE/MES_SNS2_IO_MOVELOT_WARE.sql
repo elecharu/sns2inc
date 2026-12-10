@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_WARE(
 -- Modify: 2026-11-19: 같은 품목은 COMOUT·COMIN 1건으로 묶고 LOT 상세(COMOUTLOT·COMINLOT)만 LOT 마다 남김 (이전: LOT 마다 COMOUT·COMIN 1건씩)
 -- Modify: 2026-12-03 신정수: 입고창고 LOT 를 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
 -- Modify: 2026-12-03 신정수: 새로 만드는 LOT 생성시간 CRTTIME = 등록 시각(CALLTIME, 이전: 이동일자 + 현재 시각). 파라미터 변경 없음
+-- Modify: 2026-12-10 김영철 예외처리 보강 - 이동일자 형식·미래일자·LOT 제조일자 이전 차단, 출고·입고창고 존재 및 사용중·출고 LOT 행 잠금, 출고 UPDATE 영향 행 확인, 이동된 LOT 가 하나도 없으면 막음
 -- *****************************************************************************
   IN $MOVEDATE      VARCHAR(10),    -- 이동일자 (수불일자)
   IN $OUTWARE       VARCHAR(20),    -- 출고창고
@@ -44,6 +45,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 이동일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($MOVEDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $MOVEDATE THEN
+    CALL COMERR(CONCAT('이동일자 형식이 올바르지 않습니다. [', $MOVEDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
+  IF $MOVEDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('이동일자는 오늘보다 미래일 수 없습니다. [', $MOVEDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
   IF IFNULL($OUTWARE, '') = '' OR IFNULL($INWARE, '') = '' THEN
     CALL COMERR('출고창고와 입고창고를 선택하세요.');
     LEAVE PROC;
@@ -51,6 +63,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
   IF $OUTWARE = $INWARE THEN
     CALL COMERR('출고창고와 입고창고가 같습니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 창고 유효성: 출고창고·입고창고 모두 존재 + 사용 중
+  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $OUTWARE AND MSTWARE.USEYN = 'Y') THEN
+    CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 출고창고입니다. [', $OUTWARE, ']'));
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $INWARE AND MSTWARE.USEYN = 'Y') THEN
+    CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 입고창고입니다. [', $INWARE, ']'));
     LEAVE PROC;
   END IF;
 
@@ -78,11 +101,30 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     IF IFNULL(_$LOTKEY, '') <> '' THEN
 
       SET _$LOTQTY = NULL;
+
+      -- 2026-12-10 LOT 가 없을 때 SELECT INTO 의 NOT FOUND 오류로 빠지지 않고 안내 메시지가 나오게 먼저 확인
+      IF NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = $OUTWARE) THEN
+        CALL COMERR(CONCAT('출고창고에 없는 LOT 입니다.'
+                          , '\n- 창고: ', IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = $OUTWARE), $OUTWARE)
+                          , '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      -- FOR UPDATE: 같은 LOT 를 동시에 이동해 재고가 음수가 되는 것을 막는다 (재고 확인~차감 사이 행 잠금)
       SELECT COMLOT.LOTQTY, COMLOT.ITEMID, COMLOT.PRCCD
         INTO _$LOTQTY, _$ITEMID, _$PRCCD
         FROM COMLOT
         WHERE COMLOT.LOTKEY = _$LOTKEY
-          AND COMLOT.WARECD = $OUTWARE;
+          AND COMLOT.WARECD = $OUTWARE
+          FOR UPDATE;
+
+      -- LOT 제조일자보다 앞선 일자로는 이동할 수 없다
+      IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = $OUTWARE AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > $MOVEDATE) THEN
+        CALL COMERR(CONCAT('LOT 의 제조일자보다 앞선 일자로 이동할 수 없습니다.'
+                          , '\n- 로트번호: ', _$LOTKEY
+                          , '\n- 이동일자: ', $MOVEDATE));
+        LEAVE PROC;
+      END IF;
 
       IF _$LOTQTY IS NULL THEN
         CALL COMERR(CONCAT('출고창고에 없는 LOT 입니다.'
@@ -141,6 +183,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
        WHERE COMLOT.LOTKEY = _$LOTKEY
          AND COMLOT.WARECD = $OUTWARE;
 
+      -- 2026-12-10 재고가 실제로 줄었는지 확인 (0행이면 이력만 남는 것 방지)
+      IF ROW_COUNT() = 0 THEN
+        CALL COMERR(CONCAT('출고창고 재고를 차감하지 못했습니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
       -- 2. 입고 : 입고창고에 같은 LOT 번호로 더함 (없으면 출고 LOT 정보를 복사해 새로 만듦)
       SET _$INQTY = IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = $INWARE), 0);
 
@@ -177,6 +225,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   END WHILE;
 
   DROP TEMPORARY TABLE IF EXISTS TEMP_MOVE_ITEMKEY;
+
+  -- 2026-12-10 이동된 LOT 가 하나도 없으면(LOT 목록이 전부 빈 값) 성공으로 끝나지 않게 막는다
+  IF _$CNT = 0 THEN
+    CALL COMERR('이동할 LOT 가 없습니다.');
+    LEAVE PROC;
+  END IF;
 
   SET @MOVEGROUPKEY = _$GROUPKEY;  -- 호출한 화면이 ERP 인터페이스(WORK_xx) 를 보낼 때 쓰는 이동 GROUPKEY
 

@@ -3,7 +3,8 @@ PROCEDURE MES_SNS2.IO_ETC_IN_DEL(
 -- *****************************************************************************
 -- Comment: 기타입고이력 삭제 프로시저
 -- Create: 2024-11-21: 이대규
--- Modify: 
+-- Modify: 2026-12-10 김영철 예외처리 보강 - 기타입고 화면(LOT1002_R01)에서 등록한 기타입고만 삭제, 입고·재고 행 잠금(FOR UPDATE), 한 입고에 LOT 여러 건이면 차단,
+--                           ERP 에 기타입고 I 를 보낸 건은 삭제 전에 D 송신(ERP 마감 일자면 삭제 불가), 재고 원복 영향 행 수 확인. 파라미터 변경 없음
 -- ***************************************************************************** 
  IN $LOTKEYLIST     MEDIUMTEXT,
  IN $INKEYLIST      MEDIUMTEXT
@@ -20,6 +21,10 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
  DECLARE _$INDATE   VARCHAR(100);    
  DECLARE _$ITEMCG   VARCHAR(100); 
  DECLARE _$SUM_INQTY   DECIMAL(20,8);  
+ DECLARE _$INTP    VARCHAR(100);
+ DECLARE _$RPRG    VARCHAR(100);
+ DECLARE _$CHKKEY  VARCHAR(100);
+ DECLARE _$LOTQTY  DECIMAL(20,8);
 -- ****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
 -- ****************************************************************************
@@ -49,6 +54,28 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       LEAVE PROC;
     END IF;
 
+    -- 2026-12-10 입고 헤더를 잠그고(현재 읽기), 기타입고 화면에서 등록한 기타입고인지 확인 (생산입고·실사입고 등 다른 입고 삭제 방지)
+    IF NOT EXISTS (SELECT 1 FROM COMIN WHERE COMIN.INKEY = _$INKEY) THEN
+      CALL COMERR(CONCAT('입고이력이 없습니다. 다시 조회하세요.\n', _$INKEY));
+      LEAVE PROC;
+    END IF;
+
+    SELECT COMIN.INTP, IFNULL(COMIN.RPRG, ''), IFNULL(COMIN.CHKKEY, '')
+      INTO _$INTP, _$RPRG, _$CHKKEY
+      FROM COMIN
+     WHERE COMIN.INKEY = _$INKEY
+       FOR UPDATE;
+
+    IF _$INTP <> '99' OR _$RPRG <> 'LOT1002_R01' OR _$CHKKEY <> '' THEN
+      CALL COMERR(CONCAT('기타입고로 등록한 이력만 삭제할 수 있습니다.\n', _$INKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF (SELECT COUNT(*) FROM COMINLOT WHERE COMINLOT.INKEY = _$INKEY) > 1 THEN
+      CALL COMERR(CONCAT('한 입고에 LOT 가 여러 건이라 삭제할 수 없습니다. 관리자에게 문의하세요.\n', _$INKEY));
+      LEAVE PROC;
+    END IF;
+
     SET _$WARECD = IFNULL((SELECT COMIN.WARECD FROM COMIN INNER JOIN COMINLOT ON COMIN.INKEY = COMINLOT.INKEY 
                                                           WHERE COMIN.INKEY = _$INKEY AND COMINLOT.LOTKEY = _$LOTKEY), '');
    
@@ -75,10 +102,22 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       LEAVE PROC;
     END IF;
 
-    IF (SELECT LOTQTY FROM COMLOT WHERE WARECD = _$WARECD AND LOTKEY = _$LOTKEY) < _$INQTY  THEN
+    -- 2026-12-10 재고 행 잠금 후 재고 확인 (입고 이후 다른 출고·이동으로 수량이 줄었으면 삭제 불가)
+    SELECT COMLOT.LOTQTY INTO _$LOTQTY FROM COMLOT WHERE COMLOT.WARECD = _$WARECD AND COMLOT.LOTKEY = _$LOTKEY FOR UPDATE;
+
+    IF _$LOTQTY < _$INQTY  THEN
       CALL COMERR(CONCAT('재고수량이 부족합니다.\n', _$WARENM, '\n', _$LOTKEY));
       LEAVE PROC;
     END IF;    
+
+    -- 2026-12-10 ERP D 송신 : 등록 때 ERP 로 I 를 보낸 건만, 이력을 지우기 전에 (ERP 마감 일자면 여기서 막힘)
+    IF EXISTS (SELECT 1 FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_ETC WHERE FLAG = 'IN' AND (MESKEY = _$INKEY OR (MESKEY = '' AND ETCNO = CONCAT('2MES', _$INKEY))) AND IF_TYPE = 'I') THEN
+      CALL IO_ERP_INTERFACE('ETC_IN', _$INKEY, 'D');
+
+      IF IFNULL(@ERRMSG, '') <> '' THEN
+        LEAVE PROC;
+      END IF;
+    END IF;
 
 -- ------------------------------------------------------------------------------------------------------------------------------------------------------------------   
 -- 1-1. COMLOT 원복
@@ -89,6 +128,11 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       , MPRG   = CALLPRG()
     WHERE WARECD = _$WARECD 
       AND LOTKEY = _$LOTKEY;
+
+    IF ROW_COUNT() = 0 THEN
+      CALL COMERR(CONCAT('재고 원복에 실패했습니다.\n', _$WARENM, '\n', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
 
     IF (SELECT LOTQTY FROM COMLOT WHERE WARECD = _$WARECD AND LOTKEY = _$LOTKEY) = 0 THEN
       DELETE FROM COMLOT WHERE LOTKEY = _$LOTKEY AND WARECD = _$WARECD;

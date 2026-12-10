@@ -1,0 +1,1 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="DoorayNotice.aspx.cs" Inherits="DoorayNotice" %>

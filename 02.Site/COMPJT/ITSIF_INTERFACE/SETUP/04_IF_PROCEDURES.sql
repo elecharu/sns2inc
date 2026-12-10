@@ -5405,7 +5405,8 @@ CREATE PROCEDURE `MES_IF_MSTEQM_STD`(
     IN $MAIN_YN_LIST MEDIUMTEXT,         -- 기본발주업체여부
 
     IN $CT_LIST MEDIUMTEXT,              -- 생산시간
-    IN $EFFI_LIST MEDIUMTEXT             -- 효율
+    IN $EFFI_LIST MEDIUMTEXT,            -- 효율
+    IN $EFFI_BC_LIST MEDIUMTEXT          -- 효율구분 (2026-12-10 추가, 공통코드 PP891 : PP891100 단독라인 / PP891200 공용라인)
 )
 PROC: BEGIN
 
@@ -5430,6 +5431,7 @@ PROC: BEGIN
 
   DECLARE _$CT VARCHAR(50);
   DECLARE _$EFFI VARCHAR(50);
+  DECLARE _$EFFI_BC VARCHAR(20);
 
   DECLARE _$SDT VARCHAR(19);
 
@@ -5499,6 +5501,7 @@ PROC: BEGIN
 
       CALL COMSPLIT($CT_LIST, _$CT);
       CALL COMSPLIT($EFFI_LIST, _$EFFI);
+      CALL COMSPLIT($EFFI_BC_LIST, _$EFFI_BC);
 
       -- *************************************************************
       -- 빈문자열('') → NULL (숫자/날짜)
@@ -5507,6 +5510,7 @@ PROC: BEGIN
       SET _$SQ_NO = NULLIF(TRIM(_$SQ_NO), '');
       SET _$CT    = NULLIF(TRIM(_$CT), '');
       SET _$EFFI  = NULLIF(TRIM(_$EFFI), '');
+      SET _$EFFI_BC = IFNULL(TRIM(_$EFFI_BC), '');   -- 효율구분 (PP891100 / PP891200, 빈값 허용)
       SET _$FR_DT = NULLIF(TRIM(_$FR_DT), '');
       SET _$TO_DT = NULLIF(TRIM(_$TO_DT), '');
 
@@ -5547,6 +5551,7 @@ PROC: BEGIN
               MAINYN,
               CT,
               EFFI,
+              EFFI_BC,
               RTIME,
               REMP,
               RPRG
@@ -5564,6 +5569,7 @@ PROC: BEGIN
               _$MAIN_YN,
               IFNULL(CONVERT(_$CT, DECIMAL(18,5)), 0),
               IFNULL(CONVERT(_$EFFI, DECIMAL(18,5)), 0),
+              _$EFFI_BC,
               GETTIME(),
               'ERP',
               'IF'
@@ -5602,6 +5608,7 @@ PROC: BEGIN
               MAINYN,
               CT,
               EFFI,
+              EFFI_BC,
               RTIME,
               REMP,
               RPRG
@@ -5619,6 +5626,7 @@ PROC: BEGIN
               _$MAIN_YN,
               IFNULL(CONVERT(_$CT, DECIMAL(18,5)), 0),
               IFNULL(CONVERT(_$EFFI, DECIMAL(18,5)), 0),
+              _$EFFI_BC,
               GETTIME(),
               'ERP',
               'IF'
@@ -5634,6 +5642,7 @@ PROC: BEGIN
               MAINYN = IF(_$MAIN_YN <> '', _$MAIN_YN, MAINYN),
               CT     = IFNULL(CONVERT(_$CT, DECIMAL(18,5)), 0),
               EFFI   = IFNULL(CONVERT(_$EFFI, DECIMAL(18,5)), 0),
+              EFFI_BC = _$EFFI_BC,
               MTIME  = GETTIME(),
               MEMP   = 'ERP',
               MPRG   = 'IF'

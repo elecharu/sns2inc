@@ -28,6 +28,8 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --         2026-12-02 신정수 한 작업조에서 생산품이 바뀔 수 있음 (사용자): 작업지시 = 작업조 + 품목
 --           작업조의 진행 중(ING) 작업지시를 씀. 진행 중 작업지시가 다른 품목이면 막음 (이전 품목은 작업완료 후 바꿈)
 --           진행 중 작업지시가 없으면(첫 실적, 또는 이전 품목 작업완료 뒤) 새로 만듦 → 작업조에 END 작업지시가 있어도 막지 않음
+--         2026-12-10 김영철 예외처리 보강 - 작업시작·종료 일시 형식·미래·종료<시작 차단, 투입로트 제조일자가 작업종료일보다 늦으면 차단, 사용량 숫자·음수 확인, 같은 투입로트 중복 차단,
+--           투입로트 재고 행 잠금(FOR UPDATE, 동시 등록 시 음수 재고 방지), 재고 차감 UPDATE 영향 행 확인. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -76,6 +78,7 @@ PROC: BEGIN
   DECLARE _$INSNEW CHAR(1) DEFAULT 'N';   -- 2026-12-01 이번에 작업지시를 새로 만들었는지 (ERP 작업지시 송신용)
   DECLARE _$INSITEMID INT;                -- 2026-12-01 기존 작업지시의 품목
   DECLARE _$INSSTT VARCHAR(100);          -- 2026-12-01 기존 작업지시의 상태
+  DECLARE _$SEENLOT MEDIUMTEXT;          -- 2026-12-10 같은 투입로트 중복 확인
 -- *****************************************************************************
 
   -- 0. 입력 확인
@@ -155,9 +158,23 @@ PROC: BEGIN
   WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
     CALL COMSPLIT(_$LOTKEY_LIST, _$LOTKEY);
     CALL COMSPLIT(_$USEQTY_LIST, _$USEQTY_TXT);
+    -- 2026-12-10 사용량은 숫자(빈 값은 0), 음수 불가
+    IF IFNULL(NULLIF(TRIM(_$USEQTY_TXT), ''), '0') NOT REGEXP '^[0-9]+(\\.[0-9]+)?$' THEN
+      CALL COMERR(CONCAT('사용량은 숫자로 입력하세요.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
     SET _$USEQTY = CAST(IF(IFNULL(_$USEQTY_TXT, '') = '', '0', _$USEQTY_TXT) AS DECIMAL(20, 8));
 
     IF _$USEQTY > 0 THEN
+      -- 2026-12-10 같은 투입로트가 두 번 들어 있으면 막음 (각각 재고 확인을 통과해 합계가 재고를 넘는 것 방지)
+      IF LOCATE(CONCAT('»', _$LOTKEY, '»'), IFNULL(_$SEENLOT, '»')) > 0 THEN
+        CALL COMERR(CONCAT('같은 투입로트가 두 번 들어 있습니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      SET _$SEENLOT = CONCAT(IFNULL(_$SEENLOT, '»'), _$LOTKEY, '»');
+
       SET _$WARECD = IFNULL((SELECT PRDLINESCAN.WARECD
                                FROM PRDLINESCAN
                                WHERE PRDLINESCAN.LINECD = $LINECD
@@ -175,7 +192,13 @@ PROC: BEGIN
         LEAVE PROC;
       END IF;
 
-      SET _$LOTQTY = (SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.WARECD = _$WARECD AND COMLOT.LOTKEY = _$LOTKEY);
+      -- 2026-12-10 재고 행 잠금 후 재고 확인 (동시에 같은 LOT 를 쓰는 다른 등록과 겹쳐 음수가 되는 것 방지)
+      SELECT COMLOT.LOTQTY INTO _$LOTQTY FROM COMLOT WHERE COMLOT.WARECD = _$WARECD AND COMLOT.LOTKEY = _$LOTKEY FOR UPDATE;
+
+      IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.WARECD = _$WARECD AND COMLOT.LOTKEY = _$LOTKEY AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > $WORKEDAY) THEN
+        CALL COMERR(CONCAT('투입로트의 제조일자가 작업종료일보다 늦습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 작업종료일: ', $WORKEDAY));
+        LEAVE PROC;
+      END IF;
 
       IF _$LOTQTY = 0 THEN
         CALL COMERR(CONCAT('재고수량이 0 입니다.'
@@ -325,6 +348,27 @@ PROC: BEGIN
   -- 시간은 yyyy-MM-dd HH:mm:ss (화면 시간에 초가 없으면 :00)
   SET _$STIME = CONCAT($WORKSDAY, ' ', LEFT(CONCAT($WORKSTIME, ':00'), 8));
   SET _$ETIME = CONCAT($WORKEDAY, ' ', LEFT(CONCAT($WORKETIME, ':00'), 8));
+
+  -- 2026-12-10 작업 일시 확인 : 형식, 미래 불가, 종료는 시작 이후
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE(_$STIME, '%Y-%m-%d %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), '') <> _$STIME THEN
+    CALL COMERR(CONCAT('작업시작 일시 형식이 올바르지 않습니다. [', _$STIME, ']'));
+    LEAVE PROC;
+  END IF;
+
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE(_$ETIME, '%Y-%m-%d %H:%i:%s'), '%Y-%m-%d %H:%i:%s'), '') <> _$ETIME THEN
+    CALL COMERR(CONCAT('작업종료 일시 형식이 올바르지 않습니다. [', _$ETIME, ']'));
+    LEAVE PROC;
+  END IF;
+
+  IF $WORKEDAY > GETDATE() THEN
+    CALL COMERR(CONCAT('작업종료일은 오늘보다 미래일 수 없습니다. [', $WORKEDAY, ']'));
+    LEAVE PROC;
+  END IF;
+
+  IF _$ETIME < _$STIME THEN
+    CALL COMERR(CONCAT('작업종료 일시가 작업시작 일시보다 빠릅니다.', '\n- 시작: ', _$STIME, '\n- 종료: ', _$ETIME));
+    LEAVE PROC;
+  END IF;
 
   -- 작업시간(시작~종료) 안에 시작한 라인 비가동 중 끝나지 않은 것이 있으면 막음
   IF EXISTS (SELECT PRDRSTNON.PRDNONKEY
@@ -654,6 +698,12 @@ PROC: BEGIN
         , MPRG = CALLPRG()
       WHERE COMLOT.WARECD = _$WARECD
         AND COMLOT.LOTKEY = _$LOTKEY;
+
+      -- 2026-12-10 재고가 실제로 줄었는지 확인 (0행이면 사용 이력만 남는 것 방지)
+      IF ROW_COUNT() = 0 THEN
+        CALL COMERR(CONCAT('투입로트 재고 차감에 실패했습니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
     END IF;
   END WHILE;
 

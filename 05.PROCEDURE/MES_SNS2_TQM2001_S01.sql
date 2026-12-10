@@ -20,6 +20,8 @@ PROCEDURE MES_SNS2.TQM2001_S01(
 --         2026-12-07 김영철 CANCEL_JUDGE(판정삭제) 추가했다가 같은 날 삭제 → 판정삭제는 판정등록(TQM2001_R01) DELETE_JUDGE 로 이동
 --                           (삭제 권한자·사유·삭제 이력·ERP 마감 확인). 파라미터 변경 없음
 --         2026-12-07 김영철 LIST 에 입고창고(INWARENM)·외주처코드(OSCCUSTCD)·거래처명(OSCCUSTNM) 추가. 파라미터 변경 없음
+--         2026-12-10 김영철 예외처리 보강 - LIST 판정일자 형식 확인, CONFIRM 확정일자 형식·미래일자·판정일자 이전 차단, 확정자 존재 확인, 판정 행 잠금(FOR UPDATE)으로 동시 확정·같은 판정 중복 방지,
+--                           CANCEL_CONFIRM 판정 행 잠금, 폐기창고 재고 행이 없으면 확정취소 차단. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),          -- 판정일자 시작
   IN $EDATE VARCHAR(10),          -- 판정일자 종료
@@ -58,6 +60,13 @@ WHEN 'LIST' THEN  -- 부적합 판정이력
 
   IF $SDATE = '' OR $EDATE = '' THEN
     CALL COMERR('판정일자를 입력하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 판정일자 형식 확인
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($SDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $SDATE
+     OR IFNULL(DATE_FORMAT(STR_TO_DATE($EDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $EDATE THEN
+    CALL COMERR(CONCAT('판정일자 형식이 올바르지 않습니다. [', $SDATE, ' ~ ', $EDATE, '] YYYY-MM-DD'));
     LEAVE PROC;
   END IF;
 
@@ -151,8 +160,24 @@ WHEN 'CONFIRM' THEN  -- 외주불량 확정 : 외주불량창고(04U030_N) → �
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 확정일자는 YYYY-MM-DD 형식의 실제 날짜이고 오늘보다 미래일 수 없다 (확정일자가 이동일자·ERP 일자가 됨)
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($CONFIRMDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $CONFIRMDATE THEN
+    CALL COMERR(CONCAT('확정일자 형식이 올바르지 않습니다. [', $CONFIRMDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
+  IF $CONFIRMDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('확정일자는 오늘보다 미래일 수 없습니다. [', $CONFIRMDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
   IF IFNULL($EMPCD_CONFIRM, '') = '' THEN
     CALL COMERR('확정자를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM MSTEMP WHERE MSTEMP.EMPCD = $EMPCD_CONFIRM) THEN
+    CALL COMERR(CONCAT('존재하지 않는 확정자입니다. [', $EMPCD_CONFIRM, ']'));
     LEAVE PROC;
   END IF;
 
@@ -176,8 +201,20 @@ WHEN 'CONFIRM' THEN  -- 외주불량 확정 : 외주불량창고(04U030_N) → �
       LEAVE PROC;
     END IF;
 
-    IF EXISTS (SELECT 1 FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY AND TQMJUDGE.CONFIRMDATE <> '') THEN
+    -- 2026-12-10 판정 행을 잠가(현재 읽기) 같은 판정을 동시에 확정하지 못하게 하고, 잠근 뒤 다시 확정 여부를 확인
+    SELECT TQMJUDGE.CONFIRMDATE, TQMJUDGE.JUDGEDATE
+      INTO _$CONFIRMDATE, _$JUDGEDATE
+      FROM TQMJUDGE
+      WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY
+      FOR UPDATE;
+
+    IF IFNULL(_$CONFIRMDATE, '') <> '' THEN
       CALL COMERR(CONCAT('이미 확정된 판정입니다.', '\n- 판정키: ', _$JUDGEKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF $CONFIRMDATE < _$JUDGEDATE THEN
+      CALL COMERR(CONCAT('확정일자가 판정일자보다 앞설 수 없습니다.', '\n- 판정키: ', _$JUDGEKEY, '\n- 판정일자: ', _$JUDGEDATE, '\n- 확정일자: ', $CONFIRMDATE));
       LEAVE PROC;
     END IF;
 
@@ -202,6 +239,18 @@ WHEN 'CONFIRM' THEN  -- 외주불량 확정 : 외주불량창고(04U030_N) → �
 
   WHILE LENGTH(_$KEY_LIST) > 0 DO
     CALL COMSPLIT(_$KEY_LIST, _$JUDGEKEY);
+
+    -- 2026-12-10 같은 판정이 목록에 두 번 들어 있으면(앞에서 이미 확정됨) 이중 이동하지 않도록 막는다
+    SELECT TQMJUDGE.CONFIRMDATE
+      INTO _$CONFIRMDATE
+      FROM TQMJUDGE
+      WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY
+      FOR UPDATE;
+
+    IF IFNULL(_$CONFIRMDATE, '') <> '' THEN
+      CALL COMERR(CONCAT('같은 판정이 두 번 들어 있거나 이미 확정되었습니다.', '\n- 판정키: ', _$JUDGEKEY));
+      LEAVE PROC;
+    END IF;
 
     SELECT TQMJUDGE.LOTKEY, TQMJUDGE.JUDGEQTY, CAST(TQMJUDGE.ITEMID AS CHAR)
       INTO _$LOTKEY, _$QTY, _$ITEMID
@@ -255,7 +304,15 @@ WHEN 'CANCEL_CONFIRM' THEN  -- 확정취소 : 기타출고(ERP D)·폐기창고 
   WHILE LENGTH(_$KEY_LIST) > 0 DO
     CALL COMSPLIT(_$KEY_LIST, _$JUDGEKEY);
 
-    IF NOT EXISTS (SELECT 1 FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY AND TQMJUDGE.CONFIRMDATE <> '') THEN
+    IF NOT EXISTS (SELECT 1 FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY) THEN
+      CALL COMERR(CONCAT('판정이력이 없습니다. 다시 조회하세요.', '\n- 판정키: ', _$JUDGEKEY));
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-10 판정 행을 잠근 뒤(현재 읽기) 확정 상태를 확인 (동시 확정취소 방지)
+    SELECT TQMJUDGE.CONFIRMDATE INTO _$CONFIRMDATE FROM TQMJUDGE WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY FOR UPDATE;
+
+    IF IFNULL(_$CONFIRMDATE, '') = '' THEN
       CALL COMERR(CONCAT('확정되지 않은 판정입니다.', '\n- 판정키: ', _$JUDGEKEY));
       LEAVE PROC;
     END IF;
@@ -271,6 +328,16 @@ WHEN 'CANCEL_CONFIRM' THEN  -- 확정취소 : 기타출고(ERP D)·폐기창고 
       INTO _$LOTKEY, _$ETCOUTKEY, _$CONFGROUPKEY
       FROM TQMJUDGE
       WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
+
+    -- 2026-12-10 폐기창고 재고를 복원할 행이 없으면(0 정리로 삭제 등) 복원이 조용히 건너뛰어 재고가 사라지므로 먼저 막는다
+    IF IFNULL(_$ETCOUTKEY, '') <> ''
+       AND EXISTS (SELECT 1
+                     FROM COMOUTLOT
+                    WHERE COMOUTLOT.OUTKEY = _$ETCOUTKEY
+                      AND NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = COMOUTLOT.LOTKEY AND COMLOT.WARECD = COMOUTLOT.WARECD)) THEN
+      CALL COMERR(CONCAT('폐기창고 재고 행이 없어 확정취소할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
 
     -- 2-1. ERP 기타출고 취소(D) : 확정 때 I 를 보낸 건만, 출고이력을 지우기 전에 (마감된 일자면 여기서 막힘)
     IF IFNULL(_$ETCOUTKEY, '') <> '' THEN

@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE(
 -- Modify: 2026-11-19: 유상사급 구매(MM100900) 거래명세서 입고구분(INTP) 82 → 011 (구매입고(유상사급)). 입고는 유상사급 자재입고확인(TML1020_R07)에서 호출
 -- Modify: 2026-12-02 김영철 LOT 단위 입고 : 세션변수 @MTRIN_LOTLIST('»' 구분 LOT 목록) 가 있으면 그 LOT 만 입고 (비우면 거래명세서 전체). 자재입고확인(TML1020_R09) 에서 사용
 -- Modify: 2026-12-03 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME), 제조일자 PRDDATE = 입고일자(구매일). 파라미터 변경 없음
+-- Modify: 2026-12-10 김영철 예외처리 보강 - 입고일자 형식·미래일자·납품일자(MTRCUSTLOT.PRDDATE) 이전 차단, 같은 거래명세서 동시 입고 방지(헤더 행 잠금), LOT 단위 입고 목록에 거래명세서에 없는 LOT 가 있으면 막음, 입고창고 존재·사용중 확인, 거래명세서일자보다 앞선 입고일자 차단 (무상사급 포함)
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50),
   IN $MATERWARECD     VARCHAR(20),
@@ -41,6 +42,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   DECLARE _$ITEMID_LIST MEDIUMTEXT;
   DECLARE _$LOTLIST     MEDIUMTEXT;    -- LOT 단위 입고 대상 ('»LOT»LOT»' 형태, '»»' 이면 전체)
+  DECLARE _$LOTCHK      MEDIUMTEXT;    -- LOT 단위 입고 대상 검증용 (하나씩 꺼내 확인)
+  DECLARE _$LOTTOK      VARCHAR(100);
+  DECLARE _$LOCKKEY     VARCHAR(50);
 
 -- ****************************************************************************
 IF IFNULL(@ERRMSG, '') = '' THEN
@@ -89,12 +93,30 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-10 같은 거래명세서를 동시에 입고(더블클릭 등)하면 둘 다 '입고이력 없음'으로 보고 이중 입고되므로, 헤더 행을 잠가 순서대로 처리
+  IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY) THEN
+    CALL COMERR('거래명세서 헤더가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  SELECT INVOICEKEY INTO _$LOCKKEY FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY FOR UPDATE;
+
   IF _$LOTLIST = '»»' THEN
     IF EXISTS (SELECT 1 FROM MTRIN WHERE INVOICEKEY = $INVOICEKEY) THEN
       CALL COMERR('입고이력이 존재하는 거래명세서 입니다.');
       LEAVE PROC;
     END IF;
   ELSE
+    -- 2026-12-10 LOT 단위 입고 : 목록의 LOT 가 모두 이 거래명세서에 있어야 함 (없는 LOT 가 조용히 빠지는 것 방지)
+    SET _$LOTCHK = IFNULL(@MTRIN_LOTLIST, '');
+    WHILE LENGTH(_$LOTCHK) > 0 DO
+      CALL COMSPLIT(_$LOTCHK, _$LOTTOK);
+      IF IFNULL(_$LOTTOK, '') <> '' AND NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL WHERE INVOICEKEY = $INVOICEKEY AND LOTKEY = _$LOTTOK) THEN
+        CALL COMERR(CONCAT('거래명세서에 없는 LOT 입니다. [', _$LOTTOK, ']'));
+        LEAVE PROC;
+      END IF;
+    END WHILE;
+
     -- LOT 단위 입고 : 이미 입고된 LOT 이 있으면 불가
     IF EXISTS (SELECT 1
                  FROM MTRIN
@@ -127,7 +149,41 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   SET _$HDRWARE = IFNULL((SELECT MTRCUST_INVOICE_HEADER.INWARE FROM MTRCUST_INVOICE_HEADER WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = $INVOICEKEY), '');
 
   -- 입고일자 (수불일자). 시간은 등록 시각
+  -- 2026-12-10 입고일자는 비우면 오늘, 넣으면 YYYY-MM-DD 형식의 실제 날짜여야 하고 오늘보다 미래일 수 없다
+  IF IFNULL($INDATE, '') <> '' AND IFNULL(DATE_FORMAT(STR_TO_DATE($INDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $INDATE THEN
+    CALL COMERR(CONCAT('입고일자 형식이 올바르지 않습니다. [', $INDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
   SET _$INDATE = IF(IFNULL($INDATE, '') = '', GETDATE(), LEFT($INDATE, 10));
+
+  IF _$INDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('입고일자는 오늘보다 미래일 수 없습니다. [', _$INDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
+  -- 입고할 LOT 의 납품일자(MTRCUSTLOT.PRDDATE)보다 앞선 일자로는 입고할 수 없다
+  IF EXISTS (SELECT 1
+               FROM MTRCUST_INVOICE_DETAIL AS D
+              INNER JOIN MTRCUSTLOT AS L ON L.LOTKEY = D.LOTKEY
+              WHERE D.INVOICEKEY = $INVOICEKEY
+                AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', D.LOTKEY, '»'), _$LOTLIST) > 0)
+                AND L.PRDDATE <> ''
+                AND L.PRDDATE > _$INDATE) THEN
+    CALL COMERR(CONCAT('납품일자보다 앞선 일자로 입고할 수 없습니다. 입고일자=', _$INDATE));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-10 거래명세서일자(납품·이동 일자)보다 앞선 일자로는 입고할 수 없다 (무상사급처럼 LOT 납품일자가 없는 거래명세서도 확인)
+  IF EXISTS (SELECT 1
+               FROM MTRCUST_INVOICE_HEADER AS H
+              WHERE H.INVOICEKEY = $INVOICEKEY
+                AND IFNULL(H.INVOICEDATE, '') <> ''
+                AND H.INVOICEDATE > _$INDATE) THEN
+    CALL COMERR(CONCAT('거래명세서일자보다 앞선 일자로 입고할 수 없습니다. 입고일자=', _$INDATE
+                      , ', 거래명세서일자=', (SELECT H.INVOICEDATE FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = $INVOICEKEY)));
+    LEAVE PROC;
+  END IF;
   SET _$INTIME = CONCAT(_$INDATE, ' ', RIGHT(GETTIME(), 8));
 
   WHILE LENGTH(IFNULL(_$ITEMID_LIST, '')) > 0 DO
@@ -152,6 +208,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
     IF IFNULL(_$WARECD, '') = '' THEN
       CALL COMERR(CONCAT(_$ITEMID, ' 품목에 해당하는 입고창고가 없습니다.'));
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-10 입고창고는 존재하고 사용 중이어야 한다
+    IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = _$WARECD AND MSTWARE.USEYN = 'Y') THEN
+      CALL COMERR(CONCAT('존재하지 않거나 사용하지 않는 입고창고입니다. [', _$WARECD, '] 품목=', _$ITEMID));
       LEAVE PROC;
     END IF;
 

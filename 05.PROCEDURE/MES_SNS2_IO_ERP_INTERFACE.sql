@@ -14,6 +14,7 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- Modify: 2026-11-12 : 원자재 이동(WORK_10) 송신 추가
 -- Modify: 2026-11-12 : 시편 LOT(LOTTP 02)는 1공장과 같게 입고창고를 시편창고(04S132_N)로 송신 (외주입고 WORK_21, 외주간이동 WORK_30)
 -- Modify: 2026-11-11 : 송신 전 ERP 마감 확인 추가 (MSTMAGAM_PRD 사업장 71 + 일자, 생산실적은 MSTMAGAM_MON PPJ 실적LOT 마감도)
+-- Modify: 2026-12-10 김영철 DLV·PUR 송신을 이 입고(MTRINLOT)에 들어 있는 LOT 만 보내도록 제한 (LOT 단위 입고 때 거래명세서의 같은 품목 전체 LOT 가 중복 송신되던 문제). 납품 순번(DLV_SQ)은 거래명세서 전체 기준 그대로
 -- Modify: 2026-11-18 : ERP 수신 정의서 V1.3 반영 - DLV 에 PO_BC 추가, 무상사급 구매(MM100910) 입고확인은 PUR 로 송신(DLV_INV: 납품등록만 따로 송신),
 --                      유상사급 자재입고확인 CSM(2CM + 이동 GROUPKEY), 유상사급 자재반출 CSM_RETURN 추가. 반출 중 납품 삭제 DLV D 는 송신 안 함(@ERP_SKIP_DLV_D)
 -- Modify: 2026-11-23 : 유상사급 납품등록이 거래명세서를 만들지 않으므로 DLV(입고 때 송신)·CSM·CSM_RETURN 의 납품번호를 자재이동 거래명세서(05) 기준(2MES + 거래명세서번호)으로 변경
@@ -117,6 +118,7 @@ WHEN $INTERFACENAME = 'DLV' THEN -- 외주처 원자재 납품 (KEY = 입고번�
                    FROM MTRCUST_INVOICE_DETAIL AS D
                   WHERE D.INVOICEKEY = _$INVOICEKEY) AS T
              ON T.ITEMID = MTRIN.ITEMID
+     INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY AND MTRINLOT.LOTKEY = T.LOTKEY   -- 2026-12-10 이 입고의 LOT 만
       LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = T.LOTKEY
      WHERE MTRIN.MTRINKEY = $KEY
      ORDER BY T.SQ;
@@ -152,6 +154,7 @@ WHEN $INTERFACENAME = 'DLV' THEN -- 외주처 원자재 납품 (KEY = 입고번�
                  FROM MTRCUST_INVOICE_DETAIL AS D
                 WHERE D.INVOICEKEY = _$INVOICEKEY) AS T
            ON T.ITEMID = MTRIN.ITEMID
+   INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY AND MTRINLOT.LOTKEY = T.LOTKEY   -- 2026-12-10 이 입고의 LOT 만
    INNER JOIN MSTITEM ON MSTITEM.ITEMID = T.ITEMID
     LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = T.LOTKEY
     LEFT JOIN MTRODR ON MTRODR.MTRODRKEY = MTRCUSTLOT.MTRODRKEY
