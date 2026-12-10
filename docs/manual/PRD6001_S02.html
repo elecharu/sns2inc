@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PRD6001_S02 · MTBF/MTTR 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+  <div class="c-label">PRD6001_S02 · 사용설명서</div>
+  <div class="c-title">MTBF/MTTR</div>
+  <p class="c-desc">2공장 라인 설비마다 그 해의 <b>고장건수 · 고장시간</b>과 <b>MTBF · MTTR</b>을 달별로 보는 화면입니다. (조회 전용)</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">항목</th><th style="width:520px">뜻</th><th>좋은 방향</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">MTBF</td><td>고장과 고장 사이에 설비가 평균 몇 분 돌았는지</td><td class="s">클수록 좋음</td></tr>
+      <tr><td class="k">MTTR</td><td>한 번 고치는 데 평균 몇 분 걸렸는지</td><td class="s">작을수록 좋음</td></tr>
+      <tr><td class="k">고장율</td><td>1,000시간 돌릴 때 고장이 몇 건 나는지</td><td class="s">작을수록 좋음</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 고장은 이렇게 처리되고 기록됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 분석</h3><p>쌓인 기록으로 이력카드 · 고장율 · MTBF/MTTR을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">설비고장/수리 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:300px">화면</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 비가동 조회</td><td>기간 안의 비가동 이력과 설비 수리 이력을 목록으로 찾습니다.</td></tr>
+      <tr><td class="k">공무작업일지 등록</td><td>마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</td></tr>
+      <tr><td class="k">설비 이력카드 조회</td><td>설비 하나의 기본 정보와 지금까지의 수리 현황을 카드로 봅니다.</td></tr>
+      <tr><td class="k">설비고장율 현황</td><td>라인 · 설비별 고장시간과 목표 대비 점유율, 고장부위 비중을 봅니다.</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>2공장 전체 고장율 · 호출건수 추이와 달마다 TOP ISSUE를 봅니다.</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">MTBF/MTTR <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="pno">2</div>
+</section>
+
+<!-- 2. 화면 구성 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>화면 구성 · 조회</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+
+  <div class="left">
+    <div class="lead">조회년도를 고르고 [조회]하면 설비마다 6줄이 나옵니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회년도</span> : 처음엔 올해입니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span>를 누릅니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">설비(라인)마다 6줄</span> : 부하시간 · 고장시간 · 고장건수 · 고장율 · MTBF · MTTR. 맨 아래 '종합'은 2공장 전체입니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">합계</span> : 시간 · 건수는 1년 합계, 고장율 · MTBF · MTTR은 1년 합계로 다시 계산한 값입니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx">화면 위 <span class="ico ico-인쇄"></span><span class="y">[인쇄]</span> 버튼 : 조회년도 종합 MTBF/MTTR 현황 (A4 가로 1장)</div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/PRD6001_S02_화면.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:485px; top:180px; width:75px; height:13px;"></div>
+  <span class="badge" style="left:565px; top:174px;">1</span>
+  <div class="co" style="left:475px; top:116px; width:20px; height:26px;"></div>
+  <span class="badge" style="left:473px; top:86px;">2</span>
+  <div class="co" style="left:479px; top:204px; width:116px; height:62px;"></div>
+  <span class="badge" style="left:476px; top:271px;">3</span>
+  <div class="co" style="left:1144px; top:204px; width:47px; height:62px;"></div>
+  <span class="badge" style="left:1196px; top:204px;">4</span>
+  <div class="co" style="left:585px; top:116px; width:20px; height:26px;"></div>
+  <span class="badge" style="left:610px; top:116px;">5</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 3. 항목 읽는 법 -->
+<section class="slide">
+  <div class="stitle"><h2>항목 읽는 법</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+
+  <table class="tb" style="left:40px; top:96px; width:1200px;">
+    <thead><tr><th style="width:190px">항목</th><th style="width:360px">뜻</th><th>계산</th></tr></thead>
+    <tbody>
+      <tr><td class="k">부하시간(분)</td><td>설비를 돌려야 했던 시간</td><td>그 달 일수 × 하루 근무시간(1,200분) − 소재대기 · 측정대기 · 조회/교육 · 계획정지 비가동. 다음 달부터는 0</td></tr>
+      <tr><td class="k">고장시간(분)</td><td>고치는 데 걸린 시간의 합</td><td>수리종료 − 수리시작 (수리를 마친 건만, 수리 시작한 달에 셈)</td></tr>
+      <tr><td class="k">고장건수</td><td>수리 건수</td><td>수리를 마친 건수</td></tr>
+      <tr><td class="k">고장율(건/1,000시간)</td><td>1,000시간 돌릴 때 고장 건수</td><td>고장건수 ÷ 가동시간 × 60,000 &nbsp;(가동시간 = 부하시간 − 고장시간)</td></tr>
+      <tr><td class="k">MTBF(분)</td><td>고장 사이 평균 가동시간</td><td>가동시간 ÷ 고장건수</td></tr>
+      <tr><td class="k">MTTR(분)</td><td>한 번 고치는 평균 시간</td><td>고장시간 ÷ 고장건수</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:40px; top:372px;">예시 (2026년 11월 (M2열전)T1, 실제 화면 값)</div>
+  <div class="flow" style="top:404px;">
+    <div class="fbox"><h3>부하 · 고장</h3><p>부하시간 36,000분<br>고장시간 8,602분 · 고장건수 4</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>가동시간</h3><p>36,000 − 8,602<br>= 27,398분</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>MTBF · MTTR</h3><p>MTBF 27,398 ÷ 4 ≒ <b>6,850분</b><br>MTTR 8,602 ÷ 4 ≒ <b>2,151분</b></p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>고장율</h3><p>4 ÷ 27,398 × 60,000<br>≒ <b>8.76건</b> / 1,000시간</p></div>
+  </div>
+  <div class="pno">4</div>
+</section>
+
+<!-- 인쇄 출력물 · 활용 : 출력물 0.475배 -->
+<section class="slide">
+  <div class="stitle"><h2>인쇄 출력물 · 이렇게 활용하세요</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+
+  <div class="shot" style="left:40px; top:96px; width:760px; height:537px;">
+    <img src="img/PRD6001_S02_인쇄.png" style="width:760px; height:537px; left:0; top:0;" alt="">
+  </div>
+  <div class="co" style="left:58px; top:144px; width:724px; height:38px;"></div>
+  <span class="badge" style="left:787px; top:150px;">1</span>
+  <div class="co" style="left:59px; top:187px; width:358px; height:313px;"></div>
+  <span class="badge" style="left:383px; top:196px;">2</span>
+  <div class="co" style="left:424px; top:187px; width:358px; height:313px;"></div>
+  <span class="badge" style="left:748px; top:196px;">3</span>
+  <div class="co" style="left:58px; top:505px; width:724px; height:94px;"></div>
+  <span class="badge" style="left:787px; top:540px;">4</span>
+
+  <div class="left" style="left:830px; width:410px;">
+    <div class="lead">화면 위 <span class="ico ico-인쇄"></span>[인쇄] 버튼 : 조회년도 2공장 종합 (A4 가로 1장)</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">연간 요약</span> : 1년 MTBF · MTTR · 고장건수 · 고장율</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">MTBF 그래프</span> : 달별 막대 + 연간 값 점선. 막대가 낮은 달 = 고장이 잦았던 달</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">MTTR 그래프</span> : 막대가 높은 달 = 고치는 데 오래 걸린 달</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">표</span> : 화면 맨 아래 '종합' 6줄과 같은 값</div></div>
+    <div class="note">이상한 달이 보이면 <b>설비 비가동 조회</b>(수리 이력)에서 그 달 수리를, <b>년 설비고장율 현황</b> TOP ISSUE에서 오래 걸린 설비를 확인하세요. 화면에서는 설비(라인)별 6줄로 어느 라인인지 찾습니다.</div>
+  </div>
+  <div class="pno">5</div>
+</section>
+
+<!-- 4. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>MTBF/MTTR</div>
+
+  <table class="qa">
+    <thead>
+      <tr><th style="width:370px">이럴 때</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">MTBF · MTTR이 0입니다.</td><td class="c2">고장건수가 0인 달은 나눌 수 없어 0으로 표시합니다.</td><td class="c3">정상입니다. 그 달 고장이 없었다는 뜻입니다.</td></tr>
+      <tr><td class="c1">앞으로 올 달의 부하시간이 0입니다.</td><td class="c2">아직 오지 않은 달은 0이고 1년 합계에도 들어가지 않습니다.</td><td class="c3">정상입니다.</td></tr>
+      <tr><td class="c1">달마다 부하시간이 다릅니다.</td><td class="c2">달마다 일수가 다르고, 대기 · 교육 · 계획정지 비가동을 뺍니다.</td><td class="c3">정상입니다.</td></tr>
+      <tr><td class="c1">수리했는데 고장건수에 잡히지 않습니다.</td><td class="c2">수리를 마치지 않은 건은 세지 않습니다.</td><td class="c3">태블릿에서 수리 종료를 했는지 확인하세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">6</div>
+</section>
+
+</body>
+</html>

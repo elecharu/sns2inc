@@ -13,7 +13,7 @@
         <Its:dateRange runat="server" Label="실사기간" FieldFrom="SDATE" FieldTo="EDATE" ID="dr_DATE" />
         <Its:combo runat="server" Label="창고코드" Field="WARECD" InputWidth="97" GPCD="WARECD"  ID="cmb_WARECD" Required="true"/>
         <Its:combo runat="server" Label="품목유형" GPCD="*DM100" Field="ITEMCG" ID="cmb_ITEMCG" />
-        <Its:find runat="server" Label="승인자" ID="find_EMPCD" Field="EMPCD" GPCD="EMPCD" InputWidth="90" ReadOnly="true" Required="true" />
+        <Its:find runat="server" Label="승인자" ID="find_EMPCD" Field="EMPCD" GPCD="EMPCD" InputWidth="90" Required="true" />
         <Its:button runat="server" Label="승인" ID="btn_CONFIRM_COMCHK" Width="80" Margin_Left="50px" BackColor="Danger" ForeColor="White"/>
         <Its:button runat="server" Label="취소" ID="btn_CANCEL_COMCHK" Width="80" />
     </Its:div>

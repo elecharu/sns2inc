@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_ETC_OUT(
 -- *****************************************************************************
 -- Comment: 기타 출고 프로시저
@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_ETC_OUT(
 -- Modify: 2026-11-11: ERP 인터페이스(ETC_OUT) 송신 추가
 -- Modify: 2026-11-19: 출고구분을 ETCTP 로 받아 COMOUTLOT.ETCTP·COMOUT.ETCTP 에 저장, OUTTP 는 99 고정
 -- Modify: 2026-12-09 김영철 로트별 창고 리스트($WARECDLIST) 추가 - 같은 로트번호가 두 창고에 있으면 창고를 로트번호만으로 찾을 때 'Result consisted of more than one row' 오류. 리스트가 비면 재고(LOTQTY)가 있는 창고로 찾음
+-- Modify: 2026-12-10 신정수 출고수량이 그 로트·창고 재고보다 많으면 오류 (화면에서만 검사하던 것). 창고를 못 찾으면 앞 로트 창고가 남던 것 수정
 -- ***************************************************************************** 
  IN $ITEMID         VARCHAR(50),
  IN $OUTDATE         VARCHAR(10),
@@ -86,6 +87,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     CALL COMSPLIT($OUTQTYLIST, _$OUTQTY);
 
     SET _$WARECD_IN = '';
+    SET _$WARECD    = '';   -- 아래 SELECT INTO 가 못 찾으면 앞 로트의 창고가 남으므로 비움
     IF IFNULL($WARECDLIST, '') <> '' THEN
       CALL COMSPLIT($WARECDLIST, _$WARECD_IN);
     END IF;
@@ -109,7 +111,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     IF _$OUTQTY <= 0 THEN
       CALL COMERR('출고수량을 확인바랍니다. (IO_OUT_ETC)');
       LEAVE PROC;
-    END IF; 
+    END IF;
+
+    -- 1_1_2. 재고 확인 : 출고수량이 그 로트·창고 재고보다 많으면 오류
+    IF CAST(_$OUTQTY AS DECIMAL(20, 8)) > IFNULL((SELECT SUM(COMLOT.LOTQTY)
+                                                   FROM COMLOT
+                                                  WHERE COMLOT.LOTKEY = _$LOTKEY
+                                                    AND COMLOT.ITEMID = $ITEMID
+                                                    AND COMLOT.WARECD = _$WARECD), 0) THEN
+      CALL COMERR(CONCAT('출고수량이 재고보다 많습니다. (로트: ', _$LOTKEY, ', 창고: ', IFNULL(GPCD('WARECD', _$WARECD), _$WARECD), ') (IO_OUT_ETC)'));
+      LEAVE PROC;
+    END IF;
 -- ----------------------------------------------------------------------------------------------------------------------------------------
 -- 1_2. COMOUTLOT 테이블에 출고정보가 INSERT
     INSERT INTO COMOUTLOT

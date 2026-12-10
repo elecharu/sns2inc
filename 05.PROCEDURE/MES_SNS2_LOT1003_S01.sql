@@ -5,6 +5,7 @@ PROCEDURE `MES_SNS2`.`LOT1003_S01`(
 -- Create: 	2024-11-01  	생성 			이대규
 -- Modify: 	2025-02-05 					이대규	실사관리 수량 변동 없는 부분 추가
 -- 			2026-11-11 					한성수	재고실사 이력조회 마이그레이션 (원본 UNION ALL 구조 유지, 실사 INTP·OUTTP 08만 조회, 행위구분 재고정정)
+-- 			2026-12-10 					신정수	품목유형 '전체'여도 품목유형이 NULL 인 품목이 빠지던 것 수정 (세 곳 모두 $ITEMCG = '' 이면 비교 안 함). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -47,7 +48,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHERE COMCHK_GROUP.CHKDATE BETWEEN $SDATE AND $EDATE
       AND COMCHK_GROUP.CHKWARECD = $WARECD
       AND ($ITEMID = '' OR COMCHK.CHKITEMCD = $ITEMID)
-      AND MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%')
+      AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
       AND COMCHKLOT.LOTCHKQTY = COMCHKLOT.LOTOLDQTY
 
     UNION ALL
@@ -69,7 +70,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       AND COMIN.INTP = '08'
       AND COMIN.WARECD = $WARECD
       AND ($ITEMID = '' OR COMIN.ITEMID = $ITEMID)
-      AND MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%')
+      AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
 
     UNION ALL
 
@@ -90,7 +91,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       AND COMOUT.OUTTP = '08'
       AND COMOUT.WARECD = $WARECD
       AND ($ITEMID = '' OR COMOUT.ITEMID = $ITEMID)
-      AND MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%')
+      AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
 
     ORDER BY INOUTDATE, INOUTTP, WARENM, LOTKEY;
 

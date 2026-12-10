@@ -99,7 +99,6 @@
     <Reference Include="System.Printing" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Core" />
@@ -159,7 +158,6 @@
     <Compile Include="00_Class\BarcodeLib\Symbologies\UPCSupplement5.cs" />
     <Compile Include="00_Class\ItsBarCode.cs" />
     <Compile Include="00_Class\ItsData.cs" />
-    <Compile Include="00_Class\ItsDbApiClient.cs" />
     <Compile Include="00_Class\ItsEnums.cs" />
     <Compile Include="00_Class\ItsEqm.cs" />
     <Compile Include="00_Class\ItsEqmConn.cs" />

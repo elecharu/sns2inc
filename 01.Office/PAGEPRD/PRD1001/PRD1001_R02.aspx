@@ -19,7 +19,6 @@
         <Its:month runat="server" Label="기준월" Field="BASEMONTH" ID="month_BASEMONTH" InputWidth="80"/>
         <%--<Its:combo runat="server" Label="법인" InputWidth="130" Field="COMPANYCD" GPCD="COMPANYCD" ID="sdiv1_cmb_COMPANYCD" />--%>
         <Its:combo runat="server" Label="공장" Field="FACTORYCD" GPCD="FACTORYCD" ID="sdiv1_cmb_FACTORYCD" ReadOnly="true" Value="07"/>        
-        <Its:find runat="server" Label="품목코드" Field="ITEMID" GPCD="ITEMID" ID="sdiv1_find_ITEMID" />
         <Its:button runat="server" Label="1S수량 입력" BackColor="CustomButton" ID="btn_INPUT_ONESQTY"/>
         <Its:button runat="server" Label="계획정지 입력" BackColor="CustomButton3" ID="btn_INPUT_PLANSTOP"/>
     </Its:div>

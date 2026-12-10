@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>EQM1001_R06 · 년 설비고장율 현황 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+  <div class="c-label">EQM1001_R06 · 사용설명서</div>
+  <div class="c-title">년 설비고장율 현황</div>
+  <p class="c-desc">2공장 전체 설비의 <b>고장율 · 호출건수</b>를 지난 5년 평균과 달마다 비교하고,<br>그 달 고장이 많았던 설비를 <b>TOP ISSUE</b>로 정리하는 화면입니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">탭</th><th style="width:520px">보는 것</th><th>할 수 있는 일</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">고장율 · 호출건수</td><td>위 : 설비 비가동시간 · 점유율 / 아래 : 설비 호출건수 · 평균수리시간</td><td class="s">막대 클릭 → TOP ISSUE, 더블클릭 → 설비 비가동 조회</td></tr>
+      <tr><td class="k">월별 TOP ISSUE</td><td>그 달 수리시간이 긴 설비 5개와 원인 · 예방 · 사진</td><td class="s">원인 · 예방 적기, 사진 올리기</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 고장은 이렇게 처리되고 기록됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 분석</h3><p>쌓인 기록으로 이력카드 · 고장율 · MTBF/MTTR을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">설비고장/수리 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:300px">화면</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 비가동 조회</td><td>기간 안의 비가동 이력과 설비 수리 이력을 목록으로 찾습니다.</td></tr>
+      <tr><td class="k">공무작업일지 등록</td><td>마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</td></tr>
+      <tr><td class="k">설비 이력카드 조회</td><td>설비 하나의 기본 정보와 지금까지의 수리 현황을 카드로 봅니다.</td></tr>
+      <tr><td class="k">설비고장율 현황</td><td>라인 · 설비별 고장시간과 목표 대비 점유율, 고장부위 비중을 봅니다.</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">년 설비고장율 현황 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>2공장 전체 고장율 · 호출건수 추이와 달마다 TOP ISSUE를 봅니다.</td></tr>
+      <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="pno">2</div>
+</section>
+
+<!-- 2. 고장율 · 호출건수 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>고장율 · 호출건수</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="left">
+    <div class="lead">조회년월을 고르면 그 해 1월부터 그 달까지 나옵니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회년월</span> : 바꾸면 바로 다시 조회됩니다. (처음엔 이번 달)</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">앞쪽 막대</span> = 지난 5년 연 평균과 올해 기간 평균</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">달 막대</span>
+      <ul><li>한 번 클릭 → 그 달 TOP ISSUE 탭 (3쪽)</li><li>빠르게 두 번 클릭 → 설비 비가동 조회에서 그 막대의 근거 자료</li></ul></div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">설비 고장율</span> : 막대 = 비가동시간(시간), 빨강 = 점유율, 파랑 = 목표 0.75%</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">호출건수</span> : 막대 = 설비 호출건수, 빨강 = 평균수리시간(분)</div></div>
+    <div class="note">고장율의 비가동시간은 비가동 이력 중 <b>대분류가 TO</b>인 비가동입니다. 호출건수는 설비 수리 기록 수입니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R06_그래프.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:485px; top:180px; width:75px; height:13px;"></div>
+  <span class="badge" style="left:565px; top:174px;">1</span>
+  <div class="co" style="left:490px; top:385px; width:238px; height:12px;"></div>
+  <span class="badge" style="left:597px; top:357px;">2</span>
+  <div class="co" style="left:1142px; top:244px; width:29px; height:143px;"></div>
+  <span class="badge" style="left:1112px; top:244px;">3</span>
+  <div class="co" style="left:983px; top:210px; width:221px; height:14px;"></div>
+  <span class="badge" style="left:1209px; top:204px;">4</span>
+  <div class="co" style="left:1073px; top:412px; width:131px; height:14px;"></div>
+  <span class="badge" style="left:1209px; top:406px;">5</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 값 계산 기준 -->
+<section class="slide">
+  <div class="stitle"><h2>그래프 값은 이렇게 계산합니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="sub" style="left:40px; top:92px;">설비 고장율 (위 그래프)</div>
+  <table class="tb" style="left:40px; top:120px; width:1200px;">
+    <thead><tr><th style="width:230px">표시</th><th>뜻 · 계산</th></tr></thead>
+    <tbody>
+      <tr><td class="k">막대 (설비 비가동시간)</td><td>2공장 비가동 이력 중 대분류 <b>TO</b>인 비가동, 종료된 것만. 근무시간(주간 · 야간)에 걸친 만큼만 근무일의 달에 더합니다. 단위 hr</td></tr>
+      <tr><td class="k">빨간 점선 (점유율)</td><td>비가동시간 ÷ 가동시간 × 100. 가동시간 = 근무시간(지금 시각까지) × 2공장 사용 설비 수</td></tr>
+      <tr><td class="k">파란 점선 (목표)</td><td>0.75% 이하 관리</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:40px; top:300px;">호출건수 (아래 그래프)</div>
+  <table class="tb" style="left:40px; top:328px; width:1200px;">
+    <thead><tr><th style="width:230px">표시</th><th>뜻 · 계산</th></tr></thead>
+    <tbody>
+      <tr><td class="k">막대 (설비 호출횟수)</td><td>그 달에 시작한 설비 수리 건수 (호출 · 직접 수리 모두)</td></tr>
+      <tr><td class="k">빨간 점선 (평균수리시간)</td><td>그 달 수리 중 마친 건의 (수리종료 − 수리시작) 평균, 단위 분</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:40px; top:470px;">앞쪽 평균 막대</div>
+  <table class="tb" style="left:40px; top:498px; width:1200px;">
+    <tbody>
+      <tr><td class="k" style="width:230px">'21년 ~ '25년 평균</td><td>조회년도 직전 5년의 해마다 월 평균</td></tr>
+      <tr><td class="k">'26년 평균 (기간 평균)</td><td>올해 1월부터 지난달까지의 월 평균 (이번 달은 아직 끝나지 않아 빠짐)</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">4</div>
+</section>
+
+<!-- 3. 월별 TOP ISSUE : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>월별 TOP ISSUE · 인쇄</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="left">
+    <div class="lead">그 달 고장이 컸던 설비 5개와 원인 · 예방을 정리합니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">TOP ISSUE 탭</span> : 그래프에서 달 막대를 누르면 그 달, 탭을 바로 누르면 조회년월의 TOP ISSUE가 나옵니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">표</span> : 수리시간이 긴 설비 순서로 5개 (비가동시간 · 고장횟수 · 고장내용 · 조치내역 · 진행상태)</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">표를 누르면</span> 아래에 TOP ISSUE · 원인 및 예방 · 사진이 펼쳐집니다. 다시 누르면 접힙니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">[수정]</span> : 원인 · 예방을 적고 [저장]. 사진은 고르면 바로 올라갑니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">화면 위 <span class="ico ico-인쇄"></span>[인쇄] 버튼</span>
+      <ul><li>그래프 탭 : 기간 그래프 + 달마다 TOP ISSUE</li><li>TOP ISSUE 탭 : 그 해 그래프 + 그 달 TOP ISSUE</li></ul></div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R06_TOPISSUE.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:515px; top:196px; width:52px; height:13px;"></div>
+  <span class="badge" style="left:572px; top:190px;">1</span>
+  <div class="co" style="left:475px; top:241px; width:752px; height:59px;"></div>
+  <span class="badge" style="left:1000px; top:219px;">2</span>
+  <div class="co" style="left:475px; top:303px; width:752px; height:80px;"></div>
+  <span class="badge" style="left:930px; top:291px;">3</span>
+  <div class="co" style="left:997px; top:305px; width:29px; height:15px;"></div>
+  <span class="badge" style="left:1031px; top:299px;">4</span>
+  <div class="co" style="left:585px; top:116px; width:20px; height:26px;"></div>
+  <span class="badge" style="left:610px; top:116px;">5</span>
+  <div class="pno">5</div>
+</section>
+
+<!-- 원인 및 예방 [수정] 창 : 팝업 부분 0.84배 -->
+<section class="slide">
+  <div class="stitle"><h2>원인 · 예방 적기 · 사진 올리기</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="left" style="width:520px;">
+    <div class="lead">TOP ISSUE 설비마다 그 달의 원인과 예방 대책을 남깁니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx">TOP ISSUE 탭에서 설비 표를 눌러 펼친 뒤 <span class="y">[수정]</span>을 누릅니다. 설비 · 년월은 자동으로 들어갑니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">원인</span> : 고장이 왜 났는지 적습니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">예방</span> : 다시 나지 않게 할 대책을 적습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">사진 [선택]</span> : 사진을 고르면 바로 올라갑니다. 올린 사진은 아래 사진 목록의 ✕로 지웁니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">[저장]</span>하면 펼친 칸의 [원인] · [예방]과 인쇄 세부내용에 나옵니다. <span class="y">[원인·예방 삭제]</span>는 글만 지웁니다.</div></div>
+    <div class="note">원인 · 예방 · 사진은 <b>설비 + 년월</b>마다 하나씩 저장됩니다. 같은 설비라도 다른 달에는 따로 적습니다.</div>
+  </div>
+
+  <div class="shot" style="left:600px; top:100px; width:638px; height:559px;">
+    <img src="img/EQM1001_R06_수정.png" style="width:1613px; height:907px; left:-580px; top:-193px;" alt="">
+  </div>
+  <div class="co" style="left:686px; top:164px; width:521px; height:109px;"></div>
+  <span class="badge" style="left:1212px; top:164px;">2</span>
+  <div class="co" style="left:686px; top:278px; width:521px; height:108px;"></div>
+  <span class="badge" style="left:1212px; top:278px;">3</span>
+  <div class="co" style="left:881px; top:404px; width:80px; height:22px;"></div>
+  <span class="badge" style="left:966px; top:403px;">4</span>
+  <div class="co" style="left:1119px; top:387px; width:104px; height:20px;"></div>
+  <span class="badge" style="left:1210px; top:412px;">5</span>
+  <div class="co" style="left:856px; top:624px; width:125px; height:28px;"></div>
+  <span class="badge" style="left:986px; top:626px;">5</span>
+  <div class="pno">6</div>
+</section>
+
+<!-- 인쇄 출력물 -->
+<section class="slide">
+  <div class="stitle"><h2>인쇄 출력물</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <div class="shot" style="left:40px; top:96px; width:390px; height:276px;">
+    <img src="img/EQM1001_R06_인쇄1.png" style="width:390px; height:276px; left:0; top:0;" alt="">
+  </div>
+  <div class="shot" style="left:445px; top:96px; width:390px; height:276px;">
+    <img src="img/EQM1001_R06_인쇄2.png" style="width:390px; height:276px; left:0; top:0;" alt="">
+  </div>
+  <div class="shot" style="left:850px; top:96px; width:390px; height:276px;">
+    <img src="img/EQM1001_R06_인쇄3.png" style="width:390px; height:276px; left:0; top:0;" alt="">
+  </div>
+  <span class="badge" style="left:30px; top:86px;">1</span>
+  <span class="badge" style="left:435px; top:86px;">2</span>
+  <span class="badge" style="left:840px; top:86px;">3</span>
+
+  <table class="tb" style="left:40px; top:400px; width:1200px;">
+    <thead><tr><th style="width:250px">장</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 설비 고장율 현황</td><td>고장율 · 호출건수 그래프 두 개. 오른쪽 위에 확인란(일자 · 성명 · 서명)이 있습니다.</td></tr>
+      <tr><td class="k">2 설비 고장 TOP ISSUE</td><td>화면의 TOP ISSUE 표 5개 (비가동시간 · 고장횟수 · 고장내용 · 조치내역 · 진행상태)</td></tr>
+      <tr><td class="k">3 TOP ISSUE 세부내용</td><td>설비마다 라인 · 설비 · 발생일 · 문제내용, 원인 및 예방, 사진. 한 장에 2개씩 이어서 나옵니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:590px; width:1200px;">그래프 탭에서 인쇄하면 그래프와 달마다의 TOP ISSUE가, TOP ISSUE 탭에서 인쇄하면 그래프와 <b>보고 있는 달</b>의 TOP ISSUE가 나옵니다. (A4 가로)</div>
+  <div class="pno">7</div>
+</section>
+
+<!-- 4. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>년 설비고장율 현황</div>
+
+  <table class="qa">
+    <thead>
+      <tr><th style="width:370px">이럴 때</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">막대를 눌러도 TOP ISSUE로 넘어가지 않습니다.</td><td class="c2">연 평균 · 기간 평균 막대와 값이 없는 달은 넘어가지 않습니다.</td><td class="c3">값이 있는 달 막대를 누르세요.</td></tr>
+      <tr><td class="c1">두 번 눌렀는데 TOP ISSUE가 열립니다.</td><td class="c2">두 번 사이가 길면 한 번 클릭으로 봅니다.</td><td class="c3">막대를 빠르게 두 번 누르세요.</td></tr>
+      <tr><td class="c1">'○년 ○월 설비 수리 이력이 없습니다.'</td><td class="c2">그 달 설비 수리 기록이 없습니다.</td><td class="c3">다른 달을 고르세요.</td></tr>
+      <tr><td class="c1">[원인·예방 삭제]를 했는데 사진이 남았습니다.</td><td class="c2">원인 · 예방만 지웁니다.</td><td class="c3">사진은 수정 창의 사진 [✕]로 지우세요.</td></tr>
+      <tr><td class="c1">설비고장율 현황의 비가동시간과 값이 다릅니다.</td><td class="c2">이 화면은 비가동 이력(TO) 기준, 설비고장율 현황은 호출 수리 시간 기준입니다.</td><td class="c3">정상입니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">8</div>
+</section>
+
+</body>
+</html>

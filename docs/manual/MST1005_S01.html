@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MST1005_S01 · 설비등급기준 관리 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+  <div class="c-label">MST1005_S01 · 사용설명서</div>
+  <div class="c-title">설비등급기준 관리</div>
+  <p class="c-desc">설비등급 평가에 쓰는 <b>평가항목 · 점수별 평가기준 · 설비등급 기준</b>을 리비전(기준 버전)별로 관리하는 화면입니다.<br>여기서 정한 기준으로 <b>설비등급 평가등록</b> 화면에서 설비를 평가하고, 승인하면 설비의 등급이 정해집니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">영역</th><th style="width:420px">무엇을 관리하나</th><th>목록 칸</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">리비전</td><td>평가 기준의 버전. 기준을 바꿀 때마다 새 리비전을 만들고, 가장 최근 리비전이 <b>사용중</b>이 됩니다.</td><td class="s">사용중 · 리비전 · 비고</td></tr>
+      <tr><td class="k">평가항목</td><td>설비를 평가하는 항목과, 점수를 자동으로 계산할지(계산구분) 여부</td><td class="s">NO · 구분 · 평가항목 · 계산구분 · 기본점수 · 비고</td></tr>
+      <tr><td class="k">점수별 평가기준</td><td>평가항목마다 몇 점을 주는지, 그 점수의 기준과 값 구간</td><td class="s">점수 · 평가기준 · 최소값(이상) · 최대값(미만) · 비고</td></tr>
+      <tr><td class="k">설비등급 기준</td><td>평가항목 점수 합계가 몇 점이면 어느 등급(A~E)인지와 관리 방법</td><td class="s">분류 · 점수 · 최소점수(이상) · 최대점수(미만) · 구분 · 비고(점검주기)</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 등급이 정해지는 방식 -->
+<section class="slide">
+  <div class="stitle"><h2>설비등급이 정해지는 방식</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="flow">
+    <div class="fbox"><h3>① 평가항목</h3><p>사용중 리비전의 평가항목으로 설비를 평가합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 항목별 점수</h3><p>계산구분이 있으면 설비 이력 값이 들어가는 구간의 점수, 없으면 평가자가 고른 점수</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 합계 점수</h3><p>평가항목 점수를 모두 더합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 설비등급</h3><p>합계 점수가 들어가는 설비등급 기준의 분류(A~E)로 판정, 승인하면 설비 등급에 반영</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:236px;">계산구분 : 점수를 자동으로 계산하는 값</div>
+  <table class="tb" style="left:40px; top:264px; width:590px;">
+    <thead><tr><th style="width:110px">계산구분</th><th>평가일자 기준으로 계산하는 값</th></tr></thead>
+    <tbody>
+      <tr><td class="k">고장건수</td><td>최근 1년 동안 그 설비의 고장수리 건수</td></tr>
+      <tr><td class="k">수리시간</td><td>최근 1년 고장수리 시간 합계(분) ÷ 12, 올림<br>= 월 평균 고장수리시간(분)</td></tr>
+      <tr><td class="k">사용개월</td><td>설치일자부터 평가일자까지의 개월 수</td></tr>
+      <tr><td class="k">(빈칸)</td><td>자동 계산 없음. 평가자가 점수를 고릅니다.<br>처음에는 <span class="y">기본점수</span>가 들어가 있습니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:520px; width:590px;">최근 1년 = 평가일자 1년 전 다음날 ~ 평가일자<br>계산한 값이 어느 구간에도 없으면 그 항목은 점수가 비어 저장할 수 없습니다.<br>→ 점수별 평가기준의 구간이 빈틈 없이 이어지게 입력하세요.</div>
+
+  <div class="sub" style="left:660px; top:236px;">예시 : 합계 17점 → B 등급</div>
+  <table class="tb" style="left:660px; top:264px; width:580px;">
+    <thead><tr><th>평가항목</th><th style="width:150px">값</th><th style="width:60px">점수</th></tr></thead>
+    <tbody>
+      <tr><td>연간 고장발생 빈도 (고장건수)</td><td>3건 → 1 이상 5 미만</td><td class="c">4</td></tr>
+      <tr><td>월 평균 고장수리시간 (수리시간)</td><td>50분 → 40 이상 60 미만</td><td class="c">2</td></tr>
+      <tr><td>설비 사용 년한 (사용개월)</td><td>100개월 → 72 이상 108 미만</td><td class="c">3</td></tr>
+      <tr><td>고장 발생시 대체 설비 유무</td><td>평가자 선택</td><td class="c">3</td></tr>
+      <tr><td>작업환경 및 안전에 미치는 영향</td><td>평가자 선택</td><td class="c">5</td></tr>
+      <tr class="sum"><td>합계</td><td>15 이상 20 미만 → <span class="y">B</span></td><td class="c">17</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
+</section>
+
+<!-- 3. 화면 구성과 조회 : FHD 캡처 x 232~1920, y 0~1080 → 774×495 (0.4585배) -->
+<section class="slide">
+  <div class="stitle"><h2>화면 구성과 조회</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="left">
+    <div class="lead">조회한 뒤 리비전을 고르면 그 리비전의 기준이 오른쪽에 나옵니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회</span> : 리비전 목록을 최근 리비전부터 보여 줍니다. 화면을 열 때는 자동으로 조회되지 않습니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">리비전</span> : 행을 누르면 평가항목과 설비등급 기준이 조회됩니다.
+      <ul><li><span class="y">사용중</span>에 체크된 리비전이 지금 평가에 쓰는 기준입니다.</li></ul></div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">평가항목</span> : 행을 누르면 그 항목의 점수별 평가기준이 아래에 나옵니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">점수별 평가기준</span> : 고른 평가항목의 점수와 기준입니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">설비등급 기준</span> : 합계 점수로 등급을 정하는 기준입니다.</div></div>
+    <div class="note">영역마다 <b>추가 · 저장 · 삭제</b> 버튼이 따로 있습니다.<br>위 도구모음의 추가·저장·삭제는 쓰지 않습니다.<br>저장·삭제는 <b>체크한 행만</b> 처리합니다. 값을 고친 행과 추가한 행은 자동으로 체크됩니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/MST1005_S01_조회.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <!-- ① 조회 -->
+  <div class="co" style="left:471px; top:113px; width:28px; height:31px;"></div>
+  <span class="badge" style="left:473px; top:84px;">1</span>
+  <!-- ② 리비전 -->
+  <div class="co" style="left:466px; top:179px; width:154px; height:117px;"></div>
+  <span class="badge" style="left:452px; top:168px;">2</span>
+  <!-- ③ 평가항목 -->
+  <div class="co" style="left:622px; top:179px; width:307px; height:87px;"></div>
+  <span class="badge" style="left:913px; top:166px;">3</span>
+  <!-- ④ 점수별 평가기준 -->
+  <div class="co" style="left:622px; top:396px; width:307px; height:76px;"></div>
+  <span class="badge" style="left:913px; top:383px;">4</span>
+  <!-- ⑤ 설비등급 기준 -->
+  <div class="co" style="left:931px; top:179px; width:306px; height:77px;"></div>
+  <span class="badge" style="left:1222px; top:166px;">5</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 4. 리비전 관리 : FHD 캡처 x 232~1240, y 145~340 → 774×150 (0.768배) -->
+<section class="slide">
+  <div class="stitle"><h2>리비전 관리</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="left">
+    <div class="lead">기준을 바꿀 때는 리비전을 새로 만들고, 가장 최근 리비전에서 고칩니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx">리비전 버튼
+      <ul>
+        <li><span class="y">리비전 갱신</span> : 고른 리비전의 평가항목·점수별 평가기준·설비등급 기준을 그대로 복사해 다음 번호 리비전을 만듭니다. 새 리비전이 <span class="y">사용중</span>이 되고 나머지는 사용 안 함이 됩니다.</li>
+        <li><span class="y">저장</span> : 고른 리비전의 비고만 저장합니다. (비고 칸에 직접 입력)</li>
+        <li><span class="y">삭제</span> : 가장 최근 리비전만, 그 리비전으로 등록한 평가가 없을 때만 삭제됩니다. 삭제하면 남은 가장 최근 리비전이 사용중이 됩니다.</li>
+      </ul></div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">사용중</span> : 신규 설비등급 평가는 사용중 리비전 기준으로 합니다. 직접 바꿀 수 없습니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">이전 리비전</span>을 고르면 오른쪽 기준은 <span class="y">조회만</span> 됩니다. 추가·저장·삭제 버튼이 숨겨지고 값을 고칠 수 없습니다.</div></div>
+    <div class="note">이미 평가 등록에 쓴 리비전은 기준을 바꿀 수 없습니다. (평가항목은 기본점수만 변경 가능)<br>→ <b>리비전 갱신</b>으로 새 리비전을 만든 뒤 고치세요.</div>
+  </div>
+
+  <div class="cap" style="left:466px; top:100px; width:774px;">가장 최근 리비전(9)을 고른 화면 : 추가·저장·삭제 가능</div>
+  <div class="shot" style="left:466px; top:130px; width:774px; height:150px; border-radius:0 0 3px 3px;">
+    <img src="img/MST1005_S01_조회.png" style="width:1475px; height:829px; left:-178px; top:-111px;" alt="">
+  </div>
+  <!-- ① 리비전 버튼 -->
+  <div class="co" style="left:510px; top:132px; width:134px; height:20px;"></div>
+  <span class="badge" style="left:648px; top:130px;">1</span>
+  <!-- ② 사용중 -->
+  <div class="co" style="left:488px; top:171px; width:48px; height:18px;"></div>
+  <span class="badge" style="left:456px; top:168px;">2</span>
+
+  <div class="cap" style="left:466px; top:304px; width:774px;">이전 리비전(8)을 고른 화면 : 오른쪽 기준은 조회만</div>
+  <div class="shot" style="left:466px; top:334px; width:774px; height:150px; border-radius:0 0 3px 3px;">
+    <img src="img/MST1005_S01_이전리비전.png" style="width:1475px; height:829px; left:-178px; top:-111px;" alt="">
+  </div>
+  <!-- 고른 리비전 행 -->
+  <div class="co" style="left:466px; top:392px; width:258px; height:18px;"></div>
+  <!-- ③ 버튼이 숨겨진 평가항목 -->
+  <div class="co" style="left:820px; top:336px; width:112px; height:20px;"></div>
+  <span class="badge" style="left:936px; top:334px;">3</span>
+  <div class="pno">4</div>
+</section>
+
+<!-- 5. 평가항목 : FHD 캡처 x 574~1240, y 145~335 → 666×190 (1배) -->
+<section class="slide">
+  <div class="stitle"><h2>평가항목 입력</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="left">
+    <div class="lead">가장 최근 리비전을 고른 뒤 평가항목을 추가·수정합니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">추가</span> : 맨 아래에 행이 추가됩니다.
+      <ul><li>NO는 비어 있는 가장 작은 번호, 구분은 마지막 행과 같게 들어갑니다.</li></ul></div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">계산구분</span> : 자동 계산할 값을 고릅니다. 평가자가 점수를 고르는 항목은 맨 위 빈칸을 고릅니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">기본점수</span> : 계산구분이 빈칸인 항목만 입력합니다. 신규 평가 때 처음 들어가는 점수입니다.
+      <ul>
+        <li>계산구분이 있는 행은 회색으로 막혀 있고, 계산구분을 고르면 기본점수가 지워집니다.</li>
+        <li>그 항목의 점수별 평가기준에 있는 점수만 입력할 수 있습니다. → 점수별 평가기준을 먼저 저장</li>
+      </ul></div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">저장</span> : 체크한 행을 저장합니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">삭제</span> : 체크한 행을 삭제합니다. 저장된 항목은 <span class="y">점수별 평가기준도 함께</span> 삭제됩니다.</div></div>
+  </div>
+
+  <div class="shot" style="left:520px; top:110px; width:666px; height:190px;">
+    <img src="img/MST1005_S01_조회.png" style="width:1920px; height:1080px; left:-574px; top:-145px;" alt="">
+  </div>
+  <!-- ① 추가 / ④ 저장 / ⑤ 삭제 -->
+  <div class="co" style="left:638px; top:114px; width:42px; height:24px;"></div>
+  <span class="badge" style="left:647px; top:84px;">1</span>
+  <div class="co" style="left:682px; top:114px; width:42px; height:24px;"></div>
+  <span class="badge" style="left:691px; top:84px;">4</span>
+  <div class="co" style="left:726px; top:114px; width:42px; height:24px;"></div>
+  <span class="badge" style="left:735px; top:84px;">5</span>
+  <!-- ② 계산구분 -->
+  <div class="co" style="left:929px; top:142px; width:92px; height:155px;"></div>
+  <span class="badge" style="left:963px; top:302px;">2</span>
+  <!-- ③ 기본점수 -->
+  <div class="co" style="left:1019px; top:142px; width:72px; height:155px;"></div>
+  <span class="badge" style="left:1043px; top:302px;">3</span>
+
+  <table class="tb" style="left:466px; top:340px; width:774px;">
+    <thead><tr><th style="width:96px">항목</th><th>입력 방법</th></tr></thead>
+    <tbody>
+      <tr><td class="k">NO</td><td>화면에 보이는 순서입니다. 20자리 이내 정수로 입력합니다.</td></tr>
+      <tr><td class="k">구분</td><td>평가 주관 부서 : 사용부서 / 보전부서 (필수)</td></tr>
+      <tr><td class="k">평가항목</td><td>평가항목 이름 (필수)</td></tr>
+      <tr><td class="k">계산구분</td><td>고장건수 · 수리시간 · 사용개월 · 빈칸(평가자 선택) 중 하나</td></tr>
+      <tr><td class="k">기본점수</td><td>계산구분이 빈칸인 항목의 처음 점수. 비워 두면 평가자가 직접 고릅니다.</td></tr>
+      <tr><td class="k">비고</td><td>자유 입력</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">5</div>
+</section>
+
+<!-- 6. 점수별 평가기준 : FHD 캡처 x 574~1240, y 622~785 → 666×163 (1배) -->
+<section class="slide">
+  <div class="stitle"><h2>점수별 평가기준 입력</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="left">
+    <div class="lead">평가항목을 고르면 그 항목의 점수별 평가기준을 입력할 수 있습니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">추가</span> : 저장된 평가항목을 고른 상태에서 누릅니다. 점수는 비어 있는 가장 작은 번호가 들어갑니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">점수 · 평가기준</span> : 점수는 정수, 한 항목 안에서 같은 점수는 한 번만 입력합니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">최소값(이상) · 최대값(미만)</span> : 계산구분이 있는 항목만 보입니다.
+      <ul>
+        <li>최소값 이상 ~ 최대값 미만이면 그 점수입니다.</li>
+        <li>최소 = 최대(예: 0, 0)는 그 값과 같을 때입니다.</li>
+        <li>빈칸은 제한 없음 : 최대값을 비우면 "최소값 이상 전부"</li>
+        <li>같은 항목 안에서 구간이 겹치면 저장되지 않습니다.</li>
+      </ul></div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">저장 · 삭제</span> : 체크한 행만 처리합니다. 기본점수로 쓰던 점수를 바꾸면 기본점수도 따라 바뀌고, 삭제하면 기본점수가 비워집니다.</div></div>
+  </div>
+
+  <div class="cap" style="left:520px; top:96px; width:666px;">계산구분이 있는 항목(연간 고장발생 빈도) : 최소·최대값 입력</div>
+  <div class="shot" style="left:520px; top:126px; width:666px; height:163px; border-radius:0 0 3px 3px;">
+    <img src="img/MST1005_S01_조회.png" style="width:1920px; height:1080px; left:-574px; top:-622px;" alt="">
+  </div>
+  <!-- ① 추가 -->
+  <div class="co" style="left:659px; top:127px; width:42px; height:24px;"></div>
+  <span class="badge" style="left:628px; top:127px;">1</span>
+  <!-- ③ 최소·최대값 -->
+  <div class="co" style="left:859px; top:155px; width:172px; height:133px;"></div>
+  <span class="badge" style="left:1035px; top:155px;">3</span>
+
+  <div class="cap" style="left:520px; top:306px; width:666px;">계산구분이 빈칸인 항목(대체 설비 유무) : 최소·최대값 칸 없음</div>
+  <div class="shot" style="left:520px; top:336px; width:666px; height:163px; border-radius:0 0 3px 3px;">
+    <img src="img/MST1005_S01_계산없음.png" style="width:1920px; height:1080px; left:-574px; top:-622px;" alt="">
+  </div>
+  <!-- ② 점수·평가기준 -->
+  <div class="co" style="left:589px; top:365px; width:272px; height:133px;"></div>
+  <span class="badge" style="left:865px; top:365px;">2</span>
+
+  <table class="tb" style="left:520px; top:520px; width:666px;">
+    <thead><tr><th>예 : 연간 고장발생 빈도의 구간</th><th style="width:110px">최근 1년 고장</th><th style="width:60px">점수</th></tr></thead>
+    <tbody>
+      <tr><td>최소 15 · 최대 빈칸 → 15건 이상</td><td>18건</td><td class="c">1</td></tr>
+      <tr><td>최소 1 · 최대 5 → 1건 이상 5건 미만</td><td>3건</td><td class="c">4</td></tr>
+      <tr><td>최소 0 · 최대 0 → 0건</td><td>0건</td><td class="c">5</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">6</div>
+</section>
+
+<!-- 7. 설비등급 기준 : FHD 캡처 x 1246~1910, y 145~312 → 664×167 (1배) -->
+<section class="slide">
+  <div class="stitle"><h2>설비등급 기준 입력</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+
+  <div class="left">
+    <div class="lead">평가항목 점수 합계가 몇 점이면 어느 등급인지 정합니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">추가</span> : 빈 행이 추가됩니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">분류</span> : 설비등급(A~E)을 고릅니다. 한 리비전에 같은 등급은 한 번만 입력합니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">최소점수(이상) · 최대점수(미만)</span> : 합계 점수 구간입니다. 둘 중 하나는 꼭 입력합니다.
+      <ul>
+        <li>규칙은 점수별 평가기준과 같습니다. (이상 ~ 미만, 같으면 그 점수, 빈칸은 제한 없음)</li>
+        <li>등급끼리 구간이 겹치면 저장되지 않습니다.</li>
+      </ul></div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">점수 · 구분 · 비고(점검주기)</span> : 화면과 평가표에 보이는 문구입니다. 등급 판정에는 쓰지 않습니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">저장 · 삭제</span> : 체크한 행만 처리합니다.</div></div>
+    <div class="note">합계 점수가 어느 등급 구간에도 없으면 평가를 저장할 수 없습니다. 가장 낮은 등급의 최소점수와 가장 높은 등급의 최대점수는 비워 두는 것이 안전합니다.</div>
+  </div>
+
+  <div class="shot" style="left:520px; top:110px; width:664px; height:167px;">
+    <img src="img/MST1005_S01_조회.png" style="width:1920px; height:1080px; left:-1246px; top:-145px;" alt="">
+  </div>
+  <!-- ① 추가 / ⑤ 저장·삭제 -->
+  <div class="co" style="left:828px; top:114px; width:42px; height:24px;"></div>
+  <span class="badge" style="left:837px; top:84px;">1</span>
+  <div class="co" style="left:872px; top:114px; width:86px; height:24px;"></div>
+  <span class="badge" style="left:903px; top:84px;">5</span>
+  <!-- ② 분류 -->
+  <div class="co" style="left:589px; top:142px; width:82px; height:133px;"></div>
+  <span class="badge" style="left:618px; top:282px;">2</span>
+  <!-- ③ 최소·최대점수 -->
+  <div class="co" style="left:779px; top:142px; width:202px; height:133px;"></div>
+  <span class="badge" style="left:868px; top:282px;">3</span>
+  <!-- ④ 구분·비고 -->
+  <div class="co" style="left:979px; top:142px; width:202px; height:133px;"></div>
+  <span class="badge" style="left:1068px; top:282px;">4</span>
+
+  <table class="tb" style="left:520px; top:330px; width:664px;">
+    <thead><tr><th style="width:70px">등급</th><th style="width:250px">합계 점수 (현재 사용중 리비전)</th><th style="width:130px">구분</th><th>비고(점검주기)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A</td><td>20점 이상</td><td>우수</td><td>2년/1회</td></tr>
+      <tr><td class="k">B</td><td>15점 이상 20점 미만</td><td>유지관리</td><td>년 1회 점검</td></tr>
+      <tr><td class="k">C</td><td>10점 이상 15점 미만</td><td>준중점관리</td><td>년 2회 점검</td></tr>
+      <tr><td class="k">D</td><td>5점 이상 10점 미만</td><td>테스트</td><td>오버홀</td></tr>
+      <tr><td class="k">E</td><td>-99.999점 이상 5점 미만</td><td>테스트</td><td>오버홀/폐기</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">7</div>
+</section>
+
+<!-- 8. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비등급기준 관리</div>
+  <table class="qa">
+    <thead>
+      <tr><th style="width:370px">이럴 때 (안내 문구)</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">오른쪽 평가항목·설비등급 기준이 비어 있습니다.</td><td class="c2">리비전을 고르지 않았습니다.</td><td class="c3">조회한 뒤 리비전 행을 누르세요.</td></tr>
+      <tr><td class="c1">추가·저장·삭제 버튼이 안 보이고 값을 고칠 수 없습니다.</td><td class="c2">이전 리비전은 조회만 됩니다.</td><td class="c3">가장 최근 리비전을 고르세요.</td></tr>
+      <tr><td class="c1">해당 리비전으로 등록한 평가이력이 있어서 변경할 수 없습니다.</td><td class="c2">평가에 쓴 기준은 바꿀 수 없습니다. 평가항목은 기본점수만 바꿀 수 있습니다.</td><td class="c3">리비전 갱신으로 새 리비전을 만든 뒤 고치세요.</td></tr>
+      <tr><td class="c1">저장할 행을 체크하세요. / 삭제할 행을 체크하세요.</td><td class="c2">저장·삭제는 체크한 행만 처리합니다.</td><td class="c3">대상 행의 체크박스를 체크하고 다시 누르세요.</td></tr>
+      <tr><td class="c1">저장된 평가항목을 먼저 선택하세요.</td><td class="c2">새로 추가한 평가항목은 저장해야 점수별 평가기준을 넣을 수 있습니다.</td><td class="c3">평가항목을 저장한 뒤 그 행을 누르고 추가하세요.</td></tr>
+      <tr><td class="c1">점수별 평가기준에 최소값·최대값 칸이 없습니다.</td><td class="c2">계산구분이 빈칸인 항목은 평가자가 점수를 고르므로 구간이 필요 없습니다.</td><td class="c3">자동 계산이 필요하면 평가항목의 계산구분을 고르고 저장하세요.</td></tr>
+      <tr><td class="c1">기본점수 칸에 입력이 안 됩니다. (회색)</td><td class="c2">계산구분이 있는 항목은 점수를 자동으로 계산합니다.</td><td class="c3">기본점수는 계산구분이 빈칸인 항목에만 입력하세요.</td></tr>
+      <tr><td class="c1">○○의 기본점수는 점수별 평가기준에 있는 점수로 입력하세요.</td><td class="c2">기본점수는 그 항목에 저장된 점수만 쓸 수 있습니다.</td><td class="c3">점수별 평가기준을 먼저 저장한 뒤 기본점수를 입력하세요.</td></tr>
+      <tr><td class="c1">○○ 구간이 겹칩니다.</td><td class="c2">한 값이 두 점수(등급)에 들어가면 판정할 수 없습니다.</td><td class="c3">앞 구간의 최대값과 다음 구간의 최소값을 같게 맞추세요. (예: 1~5, 5~10)</td></tr>
+      <tr><td class="c1">○점이 중복 입력되었습니다. / 설비등급이 중복 입력되었습니다.</td><td class="c2">같은 점수(등급)가 두 행에 있습니다.</td><td class="c3">한 행을 다른 값으로 바꾸거나 삭제하세요.</td></tr>
+      <tr><td class="c1">리비전이 삭제되지 않습니다.</td><td class="c2">가장 최근 리비전이면서 평가 등록에 쓰지 않은 리비전만 삭제됩니다.</td><td class="c3">삭제 대신 리비전 갱신으로 새 기준을 만드세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">8</div>
+</section>
+
+</body>
+</html>

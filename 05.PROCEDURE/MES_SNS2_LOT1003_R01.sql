@@ -4,8 +4,9 @@ PROCEDURE `MES_SNS2`.`LOT1003_R01`(
 -- Comment: 재고실사관리
 -- Create: 	2024-10-31  	생성 			이대규
 -- Modify: 	2026-11-11 					한성수	재고실사 관리 마이그레이션 및 승인·취소 검증 추가
+-- Modify: 2026-12-10 신정수 차이 수량을 세 그리드 모두 전산 − 실사로 통일 (품목·로트 줄이 실사 − 전산이던 것). 승인자($EMPCD 추가)를 화면에서 고른 사원으로 저장
 -- *****************************************************************************
-  IN $SDATE           VARCHAR(10),
+  IN $SDATE          VARCHAR(10),
   IN $EDATE           VARCHAR(10),
   IN $WARECD          VARCHAR(100),
   IN $ITEMCG          VARCHAR(100),
@@ -15,6 +16,7 @@ PROCEDURE `MES_SNS2`.`LOT1003_R01`(
   IN $CHKNM           VARCHAR(100),
   IN $CHKDATE         VARCHAR(10),
   IN $CHKKEYLIST      MEDIUMTEXT,
+  IN $EMPCD           VARCHAR(20),   -- 승인자 (화면에서 고른 사원)
 
 -- *****************************************************************************
   IN $CALLTYPE        VARCHAR(50),
@@ -63,7 +65,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     SELECT COMCHK.CHKKEY, MSTITEM.ITEMCG, MSTITEM.ITEMCD, MSTITEM.ITEMNM,
            SUM(IFNULL(COMCHKLOT.LOTOLDQTY, 0)) AS OLDSUMQTY,
            SUM(IFNULL(COMCHKLOT.LOTCHKQTY, 0)) AS LOTCHKQTY,
-           SUM(IFNULL(COMCHKLOT.LOTCHKQTY, 0) - IFNULL(COMCHKLOT.LOTOLDQTY, 0)) AS DIFFQTY,
+           SUM(IFNULL(COMCHKLOT.LOTOLDQTY, 0) - IFNULL(COMCHKLOT.LOTCHKQTY, 0)) AS DIFFQTY,   -- 전산 − 실사
            COMCHK.CHKAPPYN
     FROM COMCHK
     LEFT JOIN COMCHKLOT
@@ -77,7 +79,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   -- *****************************************************************************
   WHEN 'LIST_COMCHKLOT' THEN -- 실사로트리스트 조회
 
-    SELECT CHKKEY, CHKLOTKEY, CHKSCANTIME, LOTOLDQTY, LOTCHKQTY, LOTCHKQTY - LOTOLDQTY AS DIFFQTY
+    SELECT CHKKEY, CHKLOTKEY, CHKSCANTIME, LOTOLDQTY, LOTCHKQTY, LOTOLDQTY - LOTCHKQTY AS DIFFQTY   -- 전산 − 실사
     FROM COMCHKLOT
     WHERE CHKKEY = $CHKKEY
     ORDER BY CHKLOTKEY;
@@ -104,6 +106,16 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   -- *****************************************************************************
   WHEN 'COMCHK_CONFIRM' THEN -- 실사승인 (선택한 품목 중 이미 승인된 품목이 있으면 아무것도 승인하지 않음)
 
+    IF IFNULL($EMPCD, '') = '' THEN
+      CALL COMERR('승인자를 선택하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF NOT EXISTS (SELECT EMPCD FROM MSTEMP WHERE EMPCD = $EMPCD) THEN
+      CALL COMERR('존재하지 않는 승인자입니다.');
+      LEAVE PROC;
+    END IF;
+
     SET _$KEYLIST = $CHKKEYLIST;
 
     WHILE LENGTH(_$KEYLIST) > 0 DO
@@ -118,7 +130,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHILE LENGTH($CHKKEYLIST) > 0 DO
       CALL COMSPLIT($CHKKEYLIST, _$CHKKEY);
 
-      CALL IO_COMCHK_CONFIRM(_$CHKKEY);
+      CALL IO_COMCHK_CONFIRM(_$CHKKEY, $EMPCD);
     END WHILE;
 
   -- *****************************************************************************

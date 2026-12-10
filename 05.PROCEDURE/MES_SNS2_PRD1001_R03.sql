@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.PRD1001_R03(
 -- Comment: 자재, 외주품 발주량 계산
 -- Create: 2026-10-14 신정수 
 -- Modify: 2026-11-30 신정수 시작월과 종료월이 달라도 조회 (최대 31일, 일자컬럼 QTY_n = 시작일부터 n번째 날)
+-- Modify: 2026-12-10 신정수 제품 줄 출하계획 = PRD1001_R04 주간출하계획(SALOUTPLAN_W) 출하일자별 합계
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),      
   IN $EDATE VARCHAR(10),      
@@ -309,7 +310,7 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
 
 
 
-  -- 2. 당일 생산계획 구하기 (제품은 출하계획)
+  -- 2. 당일 생산계획 구하기 (제품은 출하계획 = SALOUTPLAN_W)
   INSERT INTO TEMP_MTRPLAN (
       IDX, RITEMID, MITEMID, ITEMID, PRCCD
     , QTYTP
@@ -394,13 +395,25 @@ WHEN 'LIST_MTRPLAN' THEN  -- 자재, 외주품 발주량 계산
           FROM (
                   SELECT
                       TEMP_END.IDX, TEMP_END.RITEMID, TEMP_END.MITEMID, TEMP_END.ITEMID, TEMP_END.PRCCD
-                    , LPAD(DATEDIFF(PRDPLAN_W.PDATE, $SDATE) + 1, 2, '0') AS PDATE  -- 일자가 아니라 시작일부터 n번째 날(01~31) → QTY_n
-                    , PRDPLAN_W.PLANQTY_DAY + PRDPLAN_W.PLANQTY_NIGHT AS PLANQTY
+                    , LPAD(DATEDIFF(PLAN.PDATE, $SDATE) + 1, 2, '0') AS PDATE  -- 일자가 아니라 시작일부터 n번째 날(01~31) → QTY_n
+                    , PLAN.PLANQTY
                   FROM TEMP_END
-                  LEFT JOIN PRDPLAN_W
-                    ON PRDPLAN_W.PDATE BETWEEN $SDATE AND $EDATE
-                   AND PRDPLAN_W.PMONTH = LEFT(PRDPLAN_W.PDATE, 7)
-                   AND PRDPLAN_W.ITEMID = IF(TEMP_END.MITEMID = '', 0, TEMP_END.MITEMID)
+                  -- 2026-12-10 제품 줄(MITEMID = '')은 PRD1001_R04 주간출하계획(SALOUTPLAN_W) 출하일자별 합계, 나머지는 주간생산계획
+                  LEFT JOIN (
+                              SELECT 'P' AS SRC, PRDPLAN_W.ITEMID, PRDPLAN_W.PDATE
+                                   , PRDPLAN_W.PLANQTY_DAY + PRDPLAN_W.PLANQTY_NIGHT AS PLANQTY
+                              FROM PRDPLAN_W
+                              WHERE PRDPLAN_W.PDATE BETWEEN $SDATE AND $EDATE
+                                AND PRDPLAN_W.PMONTH = LEFT(PRDPLAN_W.PDATE, 7)
+                              UNION ALL
+                              SELECT 'S' AS SRC, SALOUTPLAN_W.ITEMID, SALOUTPLAN_W.OUTDATE AS PDATE
+                                   , SUM(SALOUTPLAN_W.PLANQTY) AS PLANQTY   -- 수출·내수, 거래처 구분 없이 합계
+                              FROM SALOUTPLAN_W
+                              WHERE SALOUTPLAN_W.OUTDATE BETWEEN $SDATE AND $EDATE
+                              GROUP BY SALOUTPLAN_W.ITEMID, SALOUTPLAN_W.OUTDATE
+                            ) AS PLAN
+                    ON (TEMP_END.MITEMID <> '' AND PLAN.SRC = 'P' AND PLAN.ITEMID = TEMP_END.MITEMID)
+                    OR (TEMP_END.MITEMID = ''  AND PLAN.SRC = 'S' AND PLAN.ITEMID = TEMP_END.ITEMID)
                ) AS WEEKPLAN
           LEFT JOIN MSTITEM
             ON MSTITEM.ITEMID = WEEKPLAN.ITEMID

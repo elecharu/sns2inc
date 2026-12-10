@@ -167,16 +167,8 @@ ItsPage.Load = function () {
     // 2026-12-02 작업장 ~ 1S수량 까지 고정 (좌우 스크롤해도 보임). 체크박스 칸을 옮긴 뒤라 1S수량 위치로 센다
     $grid.frozenColumns = $grid.getColumn('ONESQTY').index + 1;
 
-    ItsCombo.SetValue('sdiv1_cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
+    ItsCombo.SetValue('sdiv1_cmb_FACTORYCD', '07');   // 공장 기본값
     ItsMonth.SetValue('month_BASEMONTH', new Date().toLocaleDateString('en-CA').substr(0, 7));   // 2026-12-02 기준월 기본값: 오늘이 속한 달
-};
-/**********************************************************************************************************************************************************/
-/* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
-ItsCombo.Event('sdiv1_cmb_FACTORYCD').onChanged = function (value) {
-    var companycd = $('#sdiv1_cmb_FACTORYCD').siblings('ul').children('li').filter('[data-value="' + value + '"]').attr('data-ref01');
-    if (companycd == undefined || companycd == 'undefined') companycd = '';
-    ItsFind.SetRef01('sdiv1_find_ITEMID', companycd);
-    ItsFind.SetRef03('sdiv1_find_ITEMID', value);
 };
 /**********************************************************************************************************************************************************/
 /* 조회 */
@@ -750,7 +742,6 @@ ItsButton.Event('btn_PRINT_GO').onClick = function () {
         rpt.AddParam('EDATE', ItsDateRange.GetValueTo('dateR'));
         rpt.AddParam('BASEMONTH', ItsMonth.GetValue('month_BASEMONTH'));
         rpt.AddParam('FACTORYCD', ItsCombo.GetValue('sdiv1_cmb_FACTORYCD'));
-        rpt.AddParam('ITEMID', ItsFind.GetValue('sdiv1_find_ITEMID'));
         rpt.AddParam('PRINTCOLS', GetPrintCols() || 'NONE');   // 하나도 안 고르면 NONE (빈값이면 리포트가 전부로 봄)
         rpt.CallPop();
         if (rpt.isError) {

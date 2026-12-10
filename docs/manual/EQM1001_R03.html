@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>EQM1001_R03 · 설비 정기점검 계획등록 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+  <div class="c-label">EQM1001_R03 · 사용설명서</div>
+  <div class="c-title">설비 정기점검 계획등록</div>
+  <p class="c-desc"><b>무엇을 점검할지</b>(설비그룹 · 설비별 점검항목)와 <b>언제 누가 점검할지</b>(월별 점검자)를 정하는 화면입니다.<br>설비 하나를 점검할 때는 <b>그 설비가 속한 설비그룹의 항목 + 그 설비에만 붙인 항목</b>을 함께 점검합니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">탭</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">설비그룹 점검계획</td><td>설비그룹(CNC · BROACH 등) 공통 점검항목과 그 개정 이력(REV)을 관리합니다.</td><td class="s">설비그룹 목록 · 개정 이력 · 정기점검 항목 · 계획서 출력</td></tr>
+      <tr><td class="k">설비별 점검계획</td><td>설비 하나에만 더 점검할 항목과 그 개정 이력(REV)을 관리합니다.</td><td class="s">설비 목록 · 개정 이력 · 정기점검 항목 · 계획서 출력</td></tr>
+      <tr><td class="k">정기점검 주기관리</td><td>설비마다 몇 월에 누가 점검할지 정합니다. 설비등급의 점검주기를 넘게 배정할 수 없습니다.</td><td class="s">1~12월 점검자 · 일괄 주기설정 · 저장 · 삭제 · 레포트 출력</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 설비그룹 점검계획 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>설비그룹 점검계획</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">설비그룹을 고르면 오른쪽에 개정 이력과 점검항목이 나옵니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">탭</span> : 설비그룹 · 설비별 · 주기관리 탭을 오가며 씁니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">설비그룹</span> : 전체 또는 한 그룹을 고르고 상단 [조회]를 누릅니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">설비그룹 목록</span> : REV는 그 그룹의 최신 리비전입니다. 빈칸이면 아직 계획이 없습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">개정 이력</span> : 맨 위 REV가 지금 쓰는 계획입니다. 개정내용 칸만 입력할 수 있습니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">개정내용 저장 · 리비전 갱신 · 삭제</span> : 3쪽</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">정기점검</span> : 고른 REV의 점검항목입니다. 정렬순서만 고칠 수 있습니다.</div></div>
+    <div class="step"><div class="num">7</div><div class="tx"><span class="y">복사 · 추가 · 저장 · 삭제</span> : 최신 REV를 볼 때만 보입니다. (4쪽)</div></div>
+    <div class="step"><div class="num">8</div><div class="tx"><span class="y">계획서 출력</span> : 고른 그룹의 최신 계획을 출력합니다. (8쪽)</div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R03_그룹.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:466px; top:180px; width:153px; height:14px;"></div>
+  <span class="badge" style="left:624px; top:175px;">1</span>
+  <div class="co" style="left:499px; top:197px; width:89px; height:12px;"></div>
+  <span class="badge" style="left:594px; top:191px;">2</span>
+  <div class="co" style="left:467px; top:210px; width:200px; height:152px;"></div>
+  <span class="badge" style="left:555px; top:368px;">3</span>
+  <div class="co" style="left:671px; top:222px; width:562px; height:91px;"></div>
+  <span class="badge" style="left:1000px; top:320px;">4</span>
+  <div class="co" style="left:736px; top:208px; width:121px; height:13px;"></div>
+  <span class="badge" style="left:862px; top:202px;">5</span>
+  <div class="co" style="left:671px; top:383px; width:562px; height:43px;"></div>
+  <span class="badge" style="left:1000px; top:432px;">6</span>
+  <div class="co" style="left:720px; top:371px; width:89px; height:12px;"></div>
+  <span class="badge" style="left:814px; top:365px;">7</span>
+  <div class="co" style="left:1183px; top:196px; width:48px; height:12px;"></div>
+  <span class="badge" style="left:1153px; top:191px;">8</span>
+  <div class="pno">2</div>
+</section>
+
+<!-- 3. 개정 이력(REV) : FHD 전체 → 0.4585배, 이전 REV(REV.6) 클릭 -->
+<section class="slide">
+  <div class="stitle"><h2>개정 이력(REV) 관리</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">맨 위(최신) REV가 사용 계획입니다. 정기점검 등록 · 예방보전 점검은 최신 REV 항목으로 점검합니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">이전 REV 보기</span> : 아래 줄의 REV를 클릭하면 그때의 점검항목이 조회 전용으로 나옵니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">편집 버튼 숨김</span> : 이전 REV를 보는 동안 복사 · 추가 · 저장 · 삭제가 숨겨집니다. 맨 위 REV를 클릭하면 다시 나옵니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">REV 버튼</span>
+      <ul><li><b>개정내용 저장</b> : 고른 REV의 개정내용만 저장합니다. 비우면 저장되지 않습니다.</li>
+      <li><b>리비전 갱신</b> : 고른 REV의 항목을 그대로 복사해 다음 번호 REV를 만듭니다. 새 REV가 사용 계획이 됩니다. REV가 없으면 첫 리비전을 만듭니다.</li>
+      <li><b>리비전 삭제</b> : 고른 REV를 지웁니다. 그 REV로 점검한 실적이 있으면 지울 수 없습니다. 남은 맨 위 REV가 사용 계획이 됩니다.</li></ul></div></div>
+    <div class="note"><b>점검 실적이 있는 REV는 항목을 바꿀 수 없습니다.</b> [리비전 갱신]으로 새 REV를 만든 뒤 새 REV에서 항목을 바꾸세요. 실적이 없는 최신 REV는 항목을 바로 바꿀 수 있습니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R03_이전REV.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:671px; top:241px; width:371px; height:12px;"></div>
+  <span class="badge" style="left:1046px; top:235px;">1</span>
+  <div class="co" style="left:718px; top:370px; width:92px; height:13px;"></div>
+  <span class="badge" style="left:814px; top:364px;">2</span>
+  <div class="co" style="left:736px; top:208px; width:121px; height:13px;"></div>
+  <span class="badge" style="left:708px; top:204px;">3</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 4. 점검항목 추가 · 복사 · 저장 · 삭제 : 팝업 x 620~1520, y 291~790 (0.86배) -->
+<section class="slide">
+  <div class="stitle"><h2>점검항목 추가 · 복사 · 저장 · 삭제</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">항목 변경은 최신 REV에 바로 반영됩니다. (설비그룹 · 설비별 탭 같은 방법)</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">추가</span> : 아직 들어 있지 않은 사용 중인 정기점검 항목이 나옵니다. 넣을 항목을 체크합니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">저장</span> : 체크한 항목을 최신 REV 끝 순서로 넣습니다. [취소]는 창만 닫습니다.</div></div>
+    <div class="note" style="margin-top:12px;">위 화면은 설비그룹 CNC(REV.7)에서 [추가]를 누른 모습입니다. CNC에 이미 있는 004 · 005 · 006은 목록에 나오지 않습니다.<br>아래 표의 [복사] · [저장] · [삭제]는 오른쪽 아래 정기점검 목록 위 버튼입니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:429px;">
+    <img src="img/EQM1001_R03_추가.png" style="width:1651px; height:929px; left:-533px; top:-250px;" alt="">
+  </div>
+  <div class="co" style="left:491px; top:146px; width:36px; height:57px;"></div>
+  <span class="badge" style="left:497px; top:208px;">1</span>
+  <div class="co" style="left:766px; top:517px; width:88px; height:19px;"></div>
+  <span class="badge" style="left:860px; top:514px;">2</span>
+
+  <table class="tb" style="left:40px; top:392px; width:412px;">
+    <thead><tr><th style="width:70px">버튼</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="k">복사</td><td>다른 설비그룹(설비)을 골라 그 최신 항목으로 <b>지금 항목 전체를 바꿉니다.</b> 원본에 항목이 없으면 복사하지 않습니다.</td></tr>
+      <tr><td class="k">저장</td><td>체크한 항목의 정렬순서를 저장합니다.</td></tr>
+      <tr><td class="k">삭제</td><td>체크한 항목을 최신 REV에서 뺍니다. 이전 REV에는 그대로 남습니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">4</div>
+</section>
+
+<!-- 5. 설비별 점검계획 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>설비별 점검계획</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">설비 하나에만 더 점검할 항목을 붙입니다. 쓰는 방법은 설비그룹 탭과 같습니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 작업장 · 공정 · 라인 · 설비그룹 · 설비로 좁혀 [조회]합니다. 작업장을 바꾸면 공정 · 라인 목록이 그 작업장 것으로 바뀝니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">설비 목록</span> : 설비그룹 칸은 설비 정보에 등록된 설비그룹입니다. 이 그룹의 항목이 그 설비 점검에 함께 들어갑니다. REV는 이 설비 전용 계획의 최신 리비전입니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">개정 이력</span> : 이 설비 전용 계획의 REV입니다. (3쪽과 같은 방법)</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">정기점검</span> : 이 설비에만 붙인 항목입니다. 복사 · 추가 · 저장 · 삭제는 4쪽과 같습니다.</div></div>
+    <div class="note">위 화면은 CNC선반(M2라인) I2C-003N(설비그룹 CNC)입니다. 점검할 때는 CNC 그룹 항목(004 · 005 · 006)과 이 설비 항목(999 · 004 · 005 · 006)이 함께 나옵니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R03_설비별.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:470px; top:196px; width:502px; height:13px;"></div>
+  <span class="badge" style="left:978px; top:191px;">1</span>
+  <div class="co" style="left:467px; top:210px; width:262px; height:396px;"></div>
+  <span class="badge" style="left:600px; top:580px;">2</span>
+  <div class="co" style="left:731px; top:221px; width:502px; height:32px;"></div>
+  <span class="badge" style="left:1000px; top:258px;">3</span>
+  <div class="co" style="left:731px; top:383px; width:502px; height:53px;"></div>
+  <span class="badge" style="left:1000px; top:441px;">4</span>
+  <div class="pno">5</div>
+</section>
+
+<!-- 6. 정기점검 주기관리 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>정기점검 주기관리</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">설비마다 점검할 달에 점검자를 넣습니다. 여기서 배정한 달이 정기점검 등록의 '점검필요'가 됩니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 조회년도(기본 올해) · 작업장 · 공정 · 라인 · 설비 · 점검자. 점검자를 넣으면 그 사람이 배정되었거나 점검한 설비만 나옵니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">점검자</span> : 월 칸에 넣을 사람을 먼저 고릅니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">일괄 주기설정</span> : 체크한 여러 설비에 같은 달 · 같은 점검자를 한 번에 넣고 바로 저장합니다. (7쪽)</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">저장 · 삭제</span> : 체크한 설비의 그 해 배정을 저장합니다. [삭제]는 그 해 배정을 모두 지웁니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">레포트 출력</span> : 월별 점검계획을 출력합니다. (8쪽)</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">월 칸</span> : 더블클릭 또는 Enter로 점검자를 넣습니다. 같은 점검자면 빠집니다. Delete로도 지웁니다. 바꾼 줄은 자동으로 체크됩니다.
+      <ul><li>글자색 : 빨강 = 점검 전, 녹색 = 점검 완료</li><li>줄 바탕 : 연빨강 = 실적 없음, 연노랑 = 일부 완료, 연녹색 = 모두 완료</li></ul></div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R03_주기관리.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:470px; top:196px; width:524px; height:13px;"></div>
+  <span class="badge" style="left:760px; top:176px;">1</span>
+  <div class="co" style="left:894px; top:195px; width:99px; height:15px;"></div>
+  <span class="badge" style="left:930px; top:176px;">2</span>
+  <div class="co" style="left:995px; top:196px; width:48px; height:13px;"></div>
+  <span class="badge" style="left:1007px; top:176px;">3</span>
+  <div class="co" style="left:1046px; top:196px; width:43px; height:13px;"></div>
+  <span class="badge" style="left:1055px; top:176px;">4</span>
+  <div class="co" style="left:1183px; top:196px; width:48px; height:13px;"></div>
+  <span class="badge" style="left:1195px; top:176px;">5</span>
+  <div class="co" style="left:915px; top:229px; width:38px; height:12px;"></div>
+  <span class="badge" style="left:958px; top:225px;">6</span>
+  <div class="pno">6</div>
+</section>
+
+<!-- 7. 일괄 주기설정 : 팝업 x 683~1457, y 355~725 (1배) -->
+<section class="slide">
+  <div class="stitle"><h2>일괄 주기설정 · 배정 규칙</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">설비를 체크하고 점검자를 고른 뒤 [일괄 주기설정]을 누릅니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">대상 설비</span> : 체크한 설비 수입니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">점검주기</span> : 체크한 설비의 등급별 점검주기와 대수입니다. 올해 더 배정할 수 없는 설비는 빨간 글씨로 알려줍니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">전체 선택 / 해제</span> : 12개월을 한 번에 체크하거나 풉니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">적용 월</span> : 이미 배정된 달이 있으면 그 달이 미리 체크됩니다. 점검주기를 넘는 달은 체크되지 않습니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">등록</span> : 체크한 설비 · 달에 점검자를 넣고 <b>바로 저장</b>합니다. [닫기]는 저장하지 않습니다.</div></div>
+    <div class="note" style="margin-top:12px;">위 화면은 B등급(년 1회) 설비 3대를 체크한 모습입니다. 3대 모두 이미 한 달씩 배정되어 새 달을 더 넣을 수 없다고 알려줍니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:370px;">
+    <img src="img/EQM1001_R03_일괄.png" style="width:1920px; height:1080px; left:-683px; top:-355px;" alt="">
+  </div>
+  <div class="co" style="left:565px; top:187px; width:125px; height:18px;"></div>
+  <span class="badge" style="left:696px; top:184px;">1</span>
+  <div class="co" style="left:565px; top:208px; width:582px; height:56px;"></div>
+  <span class="badge" style="left:1152px; top:224px;">2</span>
+  <div class="co" style="left:1084px; top:286px; width:72px; height:29px;"></div>
+  <span class="badge" style="left:1160px; top:289px;">3</span>
+  <div class="co" style="left:565px; top:333px; width:577px; height:72px;"></div>
+  <span class="badge" style="left:1147px; top:357px;">4</span>
+  <div class="co" style="left:752px; top:438px; width:102px; height:20px;"></div>
+  <span class="badge" style="left:724px; top:436px;">5</span>
+
+  <div class="sub" style="left:466px; top:498px;">점검자 배정 규칙 (월 칸 입력 · 저장 · 일괄 주기설정 공통)</div>
+  <table class="tb" style="left:466px; top:526px; width:774px;">
+    <thead><tr><th style="width:150px">규칙</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="k">점검주기 횟수</td><td>설비등급의 점검주기(예: 년 1회 · 년 2회 · 2년/1회)를 넘게 달을 배정할 수 없습니다.</td></tr>
+      <tr><td class="k">점검한 달 잠김</td><td>정기점검 실적이 있는 달은 점검자를 바꾸거나 지울 수 없습니다.</td></tr>
+      <tr><td class="k">간격 안내</td><td>년 2회 이상인 설비에서 배정 달 간격이 좁으면 알려줍니다. (막지는 않음)</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">7</div>
+</section>
+
+<!-- 8. 출력물 : 리포트 PDF 첫 장 (1400px 렌더) -->
+<section class="slide">
+  <div class="stitle"><h2>계획서 · 월별 점검계획 출력</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <div class="left">
+    <div class="lead">출력 버튼을 누르면 새 창에 출력물이 열립니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">계획서 출력</span> (설비그룹 · 설비별 탭)
+      <ul><li>왼쪽에서 고른 설비그룹 · 설비의 최신 계획을 '제조설비 정기 점검 시트' 양식으로 출력합니다.</li>
+      <li>설비그룹은 소속 설비마다 한 장씩 나옵니다.</li>
+      <li>아래 개정 이력 칸에 최근 REV의 개정내용 · 작성자가 나옵니다.</li></ul></div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">레포트 출력</span> (주기관리 탭)
+      <ul><li>조회년도의 점검자가 배정된 달만 '월별 점검 계획'으로 출력합니다.</li>
+      <li>설비를 체크하면 체크한 설비만, 체크가 없으면 전체를 출력합니다.</li>
+      <li>점검예정일(배정 월) · 점검실시일 · 점검자가 나오고, 같은 달끼리 같은 색입니다.</li></ul></div></div>
+    <div class="note" style="margin-top:12px;">왼쪽 그림은 설비그룹 CNC의 계획서 첫 장(I2C-003N), 오른쪽 그림은 2026년 월별 점검 계획 첫 장입니다.</div>
+  </div>
+
+  <div class="sub" style="left:466px; top:92px;">계획서 출력</div>
+  <div class="shot" style="left:466px; top:122px; width:376px; height:440px;">
+    <img src="img/EQM1001_R03_계획서.png" style="width:420px; height:594px; left:-22px; top:0;" alt="">
+  </div>
+  <div class="sub" style="left:862px; top:92px;">레포트 출력 (월별 점검 계획)</div>
+  <div class="shot" style="left:862px; top:122px; width:376px; height:440px;">
+    <img src="img/EQM1001_R03_월별계획.png" style="width:398px; height:563px; left:-11px; top:0;" alt="">
+  </div>
+  <div class="pno">8</div>
+</section>
+
+<!-- 9. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 계획등록</div>
+
+  <table class="qa dense">
+    <thead>
+      <tr><th style="width:380px">이럴 때</th><th style="width:410px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">복사 · 추가 · 저장 · 삭제 버튼이 안 보입니다.</td><td class="c2">개정 이력에서 이전 REV를 보고 있습니다.</td><td class="c3">개정 이력 맨 위 REV를 클릭하세요.</td></tr>
+      <tr><td class="c1">'REV.n에 점검 실적이 있어 항목을 변경할 수 없습니다.'가 뜹니다.</td><td class="c2">그 REV로 이미 점검했습니다. 점검 기록과 계획을 맞추기 위해 막습니다.</td><td class="c3">[리비전 갱신]으로 새 REV를 만든 뒤 항목을 바꾸세요.</td></tr>
+      <tr><td class="c1">'점검계획이 변경되었습니다. 최신 REV를 다시 조회해주세요.'가 뜹니다.</td><td class="c2">조회한 뒤 다른 사람이 리비전을 갱신 · 삭제했습니다.</td><td class="c3">[조회] 후 다시 하세요.</td></tr>
+      <tr><td class="c1">'해당 리비전으로 등록한 점검 실적이 있어서 삭제할 수 없습니다.'</td><td class="c2">그 REV로 점검한 기록이 있습니다.</td><td class="c3">점검 기록이 있는 REV는 지울 수 없습니다.</td></tr>
+      <tr><td class="c1">[복사] 후 원래 있던 항목이 사라졌습니다.</td><td class="c2">복사는 지금 항목을 원본 항목으로 통째로 바꿉니다.</td><td class="c3">필요한 항목을 [추가]로 다시 넣으세요.</td></tr>
+      <tr><td class="c1">[추가] 목록에 원하는 항목이 없습니다.</td><td class="c2">이미 들어 있거나, 점검항목 등록에서 사용여부가 해제된 항목입니다.</td><td class="c3">설비 점검항목 등록에서 사용여부를 확인하세요.</td></tr>
+      <tr><td class="c1">월 칸에 점검자가 들어가지 않습니다. ('…회까지 점검자를 배정할 수 있습니다.')</td><td class="c2">설비등급의 점검주기 횟수를 이미 채웠습니다.</td><td class="c3">배정된 달을 먼저 지우고 새 달에 넣으세요.</td></tr>
+      <tr><td class="c1">'…은 정기점검 실적이 있어 점검자를 변경·삭제할 수 없습니다.'</td><td class="c2">그 달에 정기점검 실적이 있습니다.</td><td class="c3">설비 정기점검 등록에서 그 달 실적을 먼저 삭제하세요.</td></tr>
+      <tr><td class="c1">월 칸을 더블클릭하니 '점검자를 선택해주세요.'가 뜹니다.</td><td class="c2">위쪽 점검자 칸이 비어 있습니다.</td><td class="c3">점검자를 먼저 고르세요.</td></tr>
+      <tr><td class="c1">저장 후 점검자 조건이 비었습니다.</td><td class="c2">저장 후 다시 조회할 때 그 점검자로만 걸러지지 않게 비웁니다.</td><td class="c3">필요하면 점검자를 다시 고르세요.</td></tr>
+      <tr><td class="c1">설비그룹 칸에 이름 대신 코드(예: FM116I2200)가 나옵니다.</td><td class="c2">설비 정보의 설비그룹 값이 설비그룹 목록에 없는 코드입니다. 이런 설비에는 설비그룹 항목이 붙지 않습니다.</td><td class="c3">설비 정보에서 설비그룹을 바르게 고르세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">9</div>
+</section>
+
+</body>
+</html>

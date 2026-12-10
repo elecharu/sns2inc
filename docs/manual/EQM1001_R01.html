@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>EQM1001_R01 · 공무작업일지 등록 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+  <div class="c-label">EQM1001_R01 · 사용설명서</div>
+  <div class="c-title">공무작업일지 등록</div>
+  <p class="c-desc">태블릿에서 <b>수리를 마친 기록</b>에 작업구분 · 원인 · 조치 · 사용 부품을 적어 <b>공무작업일지</b>로 남기는 화면입니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">할 일</th><th style="width:520px">방법</th><th>쪽</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">새 일지 쓰기</td><td>화면 위 <span class="ico ico-추가"></span>[추가] 버튼 → 수리 기록 고르기 → 내용 입력 → [저장]</td><td class="s">3쪽</td></tr>
+      <tr><td class="k">쓴 일지 고치기</td><td>왼쪽 목록에서 고르기 → 오른쪽에서 고치기 → 화면 위 <span class="ico ico-저장"></span>[저장] 버튼</td><td class="s">2쪽</td></tr>
+      <tr><td class="k">사진 · 파일 올리기</td><td>사진 · 첨부파일 탭 → [파일 등록]</td><td class="s">2쪽</td></tr>
+      <tr><td class="k">인쇄 · 삭제</td><td>목록에서 체크 → [공무작업일지 인쇄] 또는 화면 위 <span class="ico ico-삭제"></span>[삭제] 버튼</td><td class="s">2쪽</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 흐름 -->
+<section class="slide">
+  <div class="stitle"><h2>설비 고장은 이렇게 처리되고 기록됩니다</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <div class="flow" style="top:96px;">
+    <div class="fbox"><h3>① 비가동 등록</h3><p>라인이 멈추면 현장에서 비가동 시작 · 종료를 등록합니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>② 설비 호출</h3><p>태블릿으로 보전팀을 부릅니다. 호출 이유(고장현상)를 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>③ 수리 시작 · 종료</h3><p>보전 작업자가 태블릿에서 수리를 시작하고 마칩니다. 이것이 <b>수리 기록</b>입니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>④ 공무작업일지</h3><p>MES에서 마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</p></div>
+    <div class="farr">›</div>
+    <div class="fbox"><h3>⑤ 조회 · 분석</h3><p>쌓인 기록으로 이력카드 · 고장율 · MTBF/MTTR을 봅니다.</p></div>
+  </div>
+
+  <div class="sub" style="left:40px; top:262px;">설비고장/수리 메뉴의 화면</div>
+  <table class="tb" style="left:40px; top:292px; width:1200px;">
+    <thead><tr><th style="width:300px">화면</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="k">설비 비가동 조회</td><td>기간 안의 비가동 이력과 설비 수리 이력을 목록으로 찾습니다.</td></tr>
+      <tr style="background:rgba(246,201,69,.13);"><td class="k">공무작업일지 등록 <span style="color:#fff; font-weight:400;">◀ 이 화면</span></td><td>마친 수리에 작업구분 · 고장부위 · 원인 · 조치 · 부품을 적습니다.</td></tr>
+      <tr><td class="k">설비 이력카드 조회</td><td>설비 하나의 기본 정보와 지금까지의 수리 현황을 카드로 봅니다.</td></tr>
+      <tr><td class="k">설비고장율 현황</td><td>라인 · 설비별 고장시간과 목표 대비 점유율, 고장부위 비중을 봅니다.</td></tr>
+      <tr><td class="k">년 설비고장율 현황</td><td>2공장 전체 고장율 · 호출건수 추이와 달마다 TOP ISSUE를 봅니다.</td></tr>
+      <tr><td class="k">MTBF/MTTR</td><td>설비(라인)별 고장 간격(MTBF)과 수리 시간(MTTR)을 달별로 봅니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:40px; top:600px; width:1200px;">호출 없이 태블릿에서 바로 시작한 수리는 <b>직접 수리</b>입니다. 화면마다 호출 수리만 세는지, 모든 수리를 세는지가 다르니 각 화면의 설명을 확인하세요.</div>
+  <div class="pno">2</div>
+</section>
+
+<!-- 2. 화면 구성 · 조회 · 고치기 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>화면 구성 · 조회 · 고치기</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <div class="left">
+    <div class="lead">왼쪽은 써 둔 공무작업일지 목록, 오른쪽은 고른 일지의 내용입니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span> : 등록일자(처음엔 최근 7일) · 작업장 · 공정 · 라인 · 설비코드 · 작업자 → [조회]</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">목록</span> : 일지를 쓴 수리만 나옵니다. 줄을 누르면 오른쪽에 내용이 나옵니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">내용</span>을 고친 뒤 화면 위 <span class="ico ico-저장"></span>[저장] 버튼. 수리시작 · 종료 같은 시간 칸은 태블릿 기록이라 고칠 수 없습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">사진 · 첨부파일</span> 탭 : [파일 등록]으로 파일을 고르면 바로 올라갑니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">화면 위 버튼</span> : <span class="ico ico-추가"></span>[추가] 새 일지(3쪽), <span class="ico ico-삭제"></span>[삭제] 체크한 일지 지우기</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">공무작업일지 인쇄</span> : 목록에서 체크한 일지를 출력합니다.</div></div>
+    <div class="note">[삭제]는 <b>일지 내용과 사용 부품만</b> 지웁니다. 태블릿 수리 기록 · 작업자 · 사진은 남고, 그 수리는 다시 [추가] 목록에 나옵니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_R01_화면.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:469px; top:180px; width:530px; height:13px;"></div>
+  <span class="badge" style="left:590px; top:153px;">1</span>
+  <div class="co" style="left:467px; top:194px; width:268px; height:92px;"></div>
+  <span class="badge" style="left:590px; top:291px;">2</span>
+  <div class="co" style="left:742px; top:214px; width:488px; height:264px;"></div>
+  <span class="badge" style="left:975px; top:483px;">3</span>
+  <div class="co" style="left:781px; top:196px; width:50px; height:12px;"></div>
+  <span class="badge" style="left:836px; top:190px;">4</span>
+  <div class="co" style="left:503px; top:116px; width:74px; height:26px;"></div>
+  <span class="badge" style="left:582px; top:116px;">5</span>
+  <div class="co" style="left:1001px; top:180px; width:52px; height:13px;"></div>
+  <span class="badge" style="left:1058px; top:174px;">6</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 3. 새 일지 쓰기 : 수리 기록 선택 창 0.42배, 등록 창 0.49배 -->
+<section class="slide">
+  <div class="stitle"><h2>새 공무작업일지 쓰기</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <div class="sub" style="left:40px; top:96px;">수리 기록 선택 창</div>
+  <div class="shot" style="left:40px; top:128px; width:462px; height:220px;">
+    <img src="img/EQM1001_R01_수리기록선택.png" style="width:806px; height:454px; left:-218px; top:-146px;" alt="">
+  </div>
+  <div class="sub" style="left:515px; top:96px;">공무작업일지 등록 창</div>
+  <div class="shot" style="left:515px; top:128px; width:725px; height:327px;">
+    <img src="img/EQM1001_R01_등록.png" style="width:941px; height:529px; left:-162px; top:-135px;" alt="">
+  </div>
+
+  <div class="co" style="left:56px; top:158px; width:410px; height:12px;"></div>
+  <span class="badge" style="left:28px; top:152px;">2</span>
+  <div class="co" style="left:240px; top:333px; width:31px; height:13px;"></div>
+  <span class="badge" style="left:276px; top:327px;">3</span>
+  <div class="co" style="left:759px; top:178px; width:120px; height:13px;"></div>
+  <span class="badge" style="left:884px; top:172px;">4</span>
+  <div class="co" style="left:835px; top:270px; width:56px; height:13px;"></div>
+  <span class="badge" style="left:896px; top:264px;">5</span>
+  <div class="co" style="left:776px; top:339px; width:115px; height:13px;"></div>
+  <span class="badge" style="left:896px; top:333px;">6</span>
+  <div class="co" style="left:901px; top:157px; width:331px; height:260px;"></div>
+  <span class="badge" style="left:1212px; top:141px;">7</span>
+  <div class="co" style="left:841px; top:437px; width:36px; height:15px;"></div>
+  <span class="badge" style="left:882px; top:432px;">8</span>
+
+  <div class="left" style="top:478px; width:580px;">
+    <div class="step"><div class="num">1</div><div class="tx">화면 위 <span class="ico ico-추가"></span><span class="y">[추가]</span> 버튼 : 등록일자 기간에 수리를 마쳤고 일지를 아직 안 쓴 수리 기록이 나옵니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx">일지를 쓸 <span class="y">수리 기록</span>을 고릅니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">[선택]</span> → 등록 창이 열립니다. 설비 · 수리시간 · 작업자 · 고장현상은 태블릿 기록이 들어 있습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">작업구분</span>(꼭 고르기) · 고장유형 · 고장부위 · 중단구분을 고릅니다.</div></div>
+  </div>
+  <div class="left" style="left:660px; top:478px; width:580px;">
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">작업자</span>가 빠졌으면 [행추가] 후 사번을 넣습니다.</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">[부품 선택]</span> : 수리 기간에 이 설비로 출고한 부품에서 고릅니다. 출고 기록이 없으면 [스페셜 부품 추가]로 직접 적습니다.</div></div>
+    <div class="step"><div class="num">7</div><div class="tx"><span class="y">고장현상 · 원인분석 · 조치내역 · 특이사항</span>을 적습니다.</div></div>
+    <div class="step"><div class="num">8</div><div class="tx"><span class="y">[저장]</span> : 왼쪽 목록에 나오고, 그 수리는 [추가] 목록에서 빠집니다.</div></div>
+  </div>
+  <div class="pno">4</div>
+</section>
+
+<!-- 입력 항목과 쓰이는 곳 -->
+<section class="slide">
+  <div class="stitle"><h2>입력 항목과 쓰이는 곳</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <table class="tb" style="left:40px; top:92px; width:1200px;">
+    <thead><tr><th style="width:210px">항목</th><th style="width:500px">고르는 값 · 적는 법</th><th>이 값이 쓰이는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="k">작업구분 (필수)</td><td>예방(계획보전) · 사후(돌발보전) · 개선 · 안전</td><td>이력카드 '보전구분', 비가동 조회 수리 이력</td></tr>
+      <tr><td class="k">고장유형</td><td>전기 · 기계 · 기타</td><td>비가동 조회 수리 이력, 일지 인쇄</td></tr>
+      <tr><td class="k">고장부위</td><td>베어링 · 공압기기 · 센서 · 전기부품 · 각종 패킹 등 목록에서 고르기</td><td>설비고장율 현황 '부품별' 원 그래프, 수리 이력</td></tr>
+      <tr><td class="k">중단구분</td><td>전면중지 · 일부중지 · 지장없음</td><td>일지 인쇄</td></tr>
+      <tr><td class="k">수리시작 · 종료 · 시간</td><td>태블릿 기록이 들어 있고 고칠 수 없습니다.</td><td>고장시간 · MTTR 등 모든 시간 계산</td></tr>
+      <tr><td class="k">비가동발생 · 종료 · 정지시간</td><td>그 라인 비가동 중 수리 시간과 가장 많이 겹친 것이 자동으로 들어갑니다. 저장하면 연결됩니다.</td><td>일지 인쇄 '발생 및 조치 시간'</td></tr>
+      <tr><td class="k">작업자</td><td>태블릿 수리 작업자가 들어 있습니다. 더 있으면 [행추가] → 사번</td><td>이력카드 '수리인원', 일지 인쇄(3명까지)</td></tr>
+      <tr><td class="k">사용 자재 / 부품</td><td>[부품 선택] = 수리 기간의 설비부품 출고 기록에서 고르기, [스페셜 부품 추가] = 직접 적기</td><td>일지 인쇄 '사용 자재 / 부품'</td></tr>
+      <tr><td class="k">고장현상</td><td>호출할 때 적은 이유가 들어 있습니다. 고칠 수 있습니다.</td><td>수리 이력, TOP ISSUE 고장내용, 이력카드(조치내역이 없을 때)</td></tr>
+      <tr><td class="k">조치내역</td><td>무엇을 어떻게 고쳤는지 적습니다.</td><td>이력카드 '수리내용', 수리 이력 '처리내용', TOP ISSUE 조치내역</td></tr>
+      <tr><td class="k">원인분석 · 특이사항</td><td>고장 원인, 특이사항 및 재발방지대책을 적습니다.</td><td>일지 인쇄</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">5</div>
+</section>
+
+<!-- 사진 · 첨부파일 · 인쇄 -->
+<section class="slide">
+  <div class="stitle"><h2>사진 · 첨부파일 · 일지 인쇄</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <div class="left" style="width:640px;">
+    <div class="lead">사진 · 첨부파일</div>
+    <div class="step"><div class="num">1</div><div class="tx">왼쪽 목록에서 일지를 고르고 <span class="y">사진·첨부파일</span> 탭을 누릅니다. 탭 이름 괄호 안은 파일 수입니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">[파일 등록]</span>으로 파일을 고르면 바로 올라갑니다. ([저장]을 누를 필요 없음)</div></div>
+    <div class="step"><div class="num">3</div><div class="tx">목록의 구분 : 사진 · 엑셀 · PDF · 문서 · PPT · 기타. 사진은 아래에 미리보기가 나옵니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx">줄마다 <span class="y">보기</span>(사진은 크게 보기) · <span class="y">받기</span>(내려받기) · <span class="y">삭제</span></div></div>
+
+    <div class="lead" style="margin-top:22px;">공무작업일지 인쇄</div>
+    <div class="step"><div class="num">5</div><div class="tx">목록에서 인쇄할 일지 앞 칸을 <span class="y">체크</span>합니다. 여러 개를 체크하면 한 번에 나옵니다.</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">[공무작업일지 인쇄]</span> → 오른쪽 같은 A4 일지가 일지마다 1장씩 나옵니다. 위쪽 결재란(작성자 · 담당 · 팀장)에 서명합니다.</div></div>
+    <div class="note">진행상태는 수리를 마쳤으면 '완결'로 나옵니다. 사진은 일지 인쇄에 들어가지 않습니다.</div>
+  </div>
+
+  <div class="shot" style="left:784px; top:92px; width:417px; height:590px;">
+    <img src="img/EQM1001_R01_인쇄.png" style="width:417px; height:590px; left:0; top:0;" alt="">
+  </div>
+  <div class="pno">6</div>
+</section>
+
+<!-- 4. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비고장/수리<i>›</i>공무작업일지 등록</div>
+
+  <table class="qa dense">
+    <thead>
+      <tr><th style="width:400px">이럴 때 (나오는 문구)</th><th style="width:400px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">[추가]를 누르니 '조회기간(등록일자)에 공무작업일지를 등록할 수리 기록이 없습니다.'</td><td class="c2">등록일자 기간에 수리를 마쳤고 일지를 안 쓴 기록이 없습니다.</td><td class="c3">등록일자 기간을 넓혀 다시 [추가]하세요.</td></tr>
+      <tr><td class="c1">수리 기록 선택 창에 그 수리가 없습니다.</td><td class="c2">태블릿에서 수리 종료를 안 했거나, 이미 일지를 썼습니다.</td><td class="c3">태블릿에서 수리 종료를 하거나, 왼쪽 목록에서 찾아 고치세요.</td></tr>
+      <tr><td class="c1">[부품 선택]에서 '수리기간(수리시작일 ~ 종료일)에 이 설비로 출고된 부품이 없습니다.'</td><td class="c2">수리 기간에 이 설비로 출고한 설비부품이 없습니다.</td><td class="c3">[스페셜 부품 추가]로 부품명 · 수량을 직접 적으세요.</td></tr>
+      <tr><td class="c1">저장할 때 '작업구분을 선택하세요.' 또는 '작업자를 추가해주세요.'</td><td class="c2">작업구분과 작업자는 꼭 있어야 합니다.</td><td class="c3">작업구분을 고르고 작업자를 넣은 뒤 저장하세요.</td></tr>
+      <tr><td class="c1">다른 줄을 누르니 '저장하지 않은 공무작업일지 수정 내용이 있습니다.'</td><td class="c2">고친 내용을 아직 저장하지 않았습니다.</td><td class="c3">남기려면 [취소] 후 화면 위 <span class="ico ico-저장"></span>[저장] 버튼을 누르세요.</td></tr>
+      <tr><td class="c1">[공무작업일지 인쇄]를 누르니 '인쇄할 공무작업일지를 체크해주세요.'</td><td class="c2">목록에서 체크한 일지가 없습니다.</td><td class="c3">인쇄할 줄 앞의 칸을 체크하세요.</td></tr>
+      <tr><td class="c1">일지를 처음부터 다시 쓰고 싶습니다.</td><td class="c2">[삭제]하면 일지 내용과 사용 부품만 지워집니다.</td><td class="c3">체크 → [삭제] → [추가]에서 그 수리를 다시 고르세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">7</div>
+</section>
+
+</body>
+</html>

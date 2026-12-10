@@ -1,8 +1,10 @@
-﻿CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`MST1002_R06`(
+CREATE DEFINER=`root`@`%`
+PROCEDURE `MES_SNS2`.`MST1002_R06`(
 -- *****************************************************************************
 -- Comment: 설비정보관리
 -- Create: 	2024-02-22  	생성 			김영철
 -- Modify: 	2026-10-08 					한성수	설비그룹코드(EQMGUBUN) 및 설비그룹명(EQMGRPNM) 컬럼 반환 추가
+-- 			2026-12-10 					한성수	SEL_EQM 조회조건 부분일치(LIKE) → 일치 비교, 전체 선택 시 빈 값(NULL) 설비 포함
 -- *****************************************************************************
 
   IN $FACTORYCD VARCHAR(20), 
@@ -42,14 +44,14 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     LEFT JOIN COMTYPE
       ON COMTYPE.GPCD = 'FM116'
      AND COMTYPE.TPCD = A.EQMGUBUN
-    WHERE A.FACTORYCD LIKE CONCAT('%', $FACTORYCD, '%')
-      AND A.LINECD LIKE CONCAT('%', $LINECD, '%')
-      AND A.EQMTP LIKE CONCAT('%', $EQMTP, '%')
-      AND A.EQMGROUP1 LIKE CONCAT('%', $EQMGROUP1, '%')
+    WHERE ($FACTORYCD = '' OR A.FACTORYCD = $FACTORYCD)
+      AND ($LINECD = '' OR A.LINECD = $LINECD)
+      AND ($EQMTP = '' OR A.EQMTP = $EQMTP)
+      AND ($EQMGROUP1 = '' OR A.EQMGROUP1 = $EQMGROUP1)
 --       AND A.EQMGROUP2 LIKE CONCAT('%', $EQMGROUP2, '%')
 --       AND A.EQMGROUP3 LIKE CONCAT('%', $EQMGROUP3, '%')
-      AND A.EQMGRADE LIKE CONCAT('%', $EQMGRADE, '%')
-      AND A.EQMSTT LIKE CONCAT('%', $EQMSTT, '%')
+      AND ($EQMGRADE = '' OR A.EQMGRADE = $EQMGRADE)
+      AND ($EQMSTT = '' OR A.EQMSTT = $EQMSTT)
       AND A.USEYN = $USEYN
     ORDER BY A.FACTORYCD, A.LINECD, A.EQMTP, A.EQMGROUP1, A.EQMGROUP2, A.EQMGROUP3, A.FANO;
 

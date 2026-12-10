@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MST3001_R03 · 설비부품 정보조회 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+  <div class="c-label">MST3001_R03 · 사용설명서</div>
+  <div class="c-title">설비부품 정보조회</div>
+  <p class="c-desc">2공장 설비부품(설비자재 · 소모자재 · 준공구)의 품목 정보와 <b>현재고 · 최신단가 · 총금액</b>을 한 번에 보는 화면입니다.<br>부품마다 <b>중요도등급 · 재고관리 · 안전재고</b>를 정해 저장합니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">조회조건</td><td>품목유형 · 품목 · 종료 여부로 볼 부품을 고릅니다.</td><td class="s">품목유형 · 품목 · 종료 여부</td></tr>
+      <tr><td class="k">설비부품 목록</td><td>부품의 품목 정보, 재고, 단가를 보여줍니다. 현재고가 안전재고보다 적은 부품은 분홍색입니다.</td><td class="s">법인 · 품목유형 · 분류 · 품목코드 · 품명 · 규격 · 평가된 리비전 · 현재고 · 최신단가 · 총금액 · 로케이션 등</td></tr>
+      <tr><td class="k">수정 · 저장</td><td>목록에서 세 칸을 바로 고쳐 저장합니다.</td><td class="s">중요도등급 · 재고관리 · 안전재고</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 화면 구성 · 조회 : FHD 캡처 x 232~1920 전체 → 774×495 (0.4585배) -->
+<section class="slide">
+  <div class="stitle"><h2>화면 구성 · 조회</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+
+  <div class="left">
+    <div class="lead">메뉴를 열면 빈 목록입니다. 조건을 정하고 조회를 누르세요.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">품목유형</span> : 전체 · 설비자재 · 소모자재 · 준공구 중에서 고릅니다. 바꾸면 품목 돋보기 목록도 그 유형으로 바뀝니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">품목</span> : 한 품목만 볼 때 돋보기로 고릅니다. 비우면 전체입니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">종료 여부</span> : 체크하면 종료된 품목만, 체크하지 않으면(기본) 사용 중인 품목만 나옵니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">조회</span> : 2공장에 등록된 설비부품을 품목코드 순서로 보여주고 건수를 알려줍니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">설비부품 목록</span> : 품목 정보 · 재고 · 단가입니다. 칸 설명은 다음 쪽에 있습니다.</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">중요도등급 · 재고관리 · 안전재고</span> : 이 세 칸만 목록에서 바로 고칠 수 있습니다.</div></div>
+    <div class="step"><div class="num">7</div><div class="tx"><span class="y">저장</span> : 고친 행과 체크한 행을 저장합니다. (4쪽)</div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/MST3001_R03_조회.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:484px; top:181px; width:76px; height:12px;"></div>
+  <span class="badge" style="left:458px; top:175px;">1</span>
+  <div class="co" style="left:588px; top:181px; width:100px; height:12px;"></div>
+  <span class="badge" style="left:626px; top:155px;">2</span>
+  <div class="co" style="left:692px; top:181px; width:33px; height:12px;"></div>
+  <span class="badge" style="left:729px; top:175px;">3</span>
+  <div class="co" style="left:475px; top:116px; width:20px; height:26px;"></div>
+  <span class="badge" style="left:473px; top:86px;">4</span>
+  <div class="co" style="left:467px; top:195px; width:767px; height:232px;"></div>
+  <span class="badge" style="left:444px; top:300px;">5</span>
+  <div class="co" style="left:853px; top:195px; width:126px; height:232px;"></div>
+  <span class="badge" style="left:904px; top:434px;">6</span>
+  <div class="co" style="left:530px; top:116px; width:19px; height:26px;"></div>
+  <span class="badge" style="left:528px; top:86px;">7</span>
+  <div class="pno">2</div>
+</section>
+
+<!-- 3. 목록 칸 설명 -->
+<section class="slide">
+  <div class="stitle"><h2>설비부품 목록 칸 설명</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+
+  <div class="sub" style="left:40px; top:96px;">품목 정보</div>
+  <table class="tb" style="left:40px; top:126px; width:560px;">
+    <thead><tr><th style="width:150px">칸</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="k">법인</td><td>2공장이 속한 법인입니다.</td></tr>
+      <tr><td class="k">품목유형</td><td>설비자재 · 소모자재 · 준공구</td></tr>
+      <tr><td class="k">대 · 중 · 소 · 세분류</td><td>품목 기준정보의 분류입니다.</td></tr>
+      <tr><td class="k">품목ID · 품목코드</td><td>품목 번호와 코드입니다. 목록은 품목코드 순서입니다.</td></tr>
+      <tr><td class="k">품명 · 규격</td><td>품목 기준정보의 이름과 규격입니다.</td></tr>
+      <tr><td class="k">관리단위 · 공급구분</td><td>EA 등 단위, 구매 등 공급 방법입니다.</td></tr>
+      <tr><td class="k">종료여부</td><td>체크되어 있으면 더 이상 쓰지 않는 품목입니다.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sub" style="left:640px; top:96px;">관리 · 재고 · 단가</div>
+  <table class="tb" style="left:640px; top:126px; width:600px;">
+    <thead><tr><th style="width:150px">칸</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="k">중요도등급 <span class="y">✎</span></td><td>부품의 중요도 등급입니다. 직접 입력합니다.</td></tr>
+      <tr><td class="k">평가된 리비전</td><td>이 부품을 가장 최근에 출고한 설비의, 가장 최근 <b>승인된</b> 설비등급 평가에 쓴 평가기준 리비전입니다.</td></tr>
+      <tr><td class="k">재고관리 <span class="y">✎</span></td><td>체크(기본)하면 재고를 관리하는 부품입니다. (4쪽)</td></tr>
+      <tr><td class="k">안전재고 <span class="y">✎</span></td><td>유지해야 할 최소 수량입니다.</td></tr>
+      <tr><td class="k">현재고</td><td>2공장 설비부품 현재 재고 수량입니다.</td></tr>
+      <tr><td class="k">최신단가</td><td>2공장 발주 중 가장 최근 발주의 구매단가입니다. 취소 · 반려된 발주와 0원은 빼고 찾습니다.</td></tr>
+      <tr><td class="k">총금액</td><td>최신단가 × 현재고</td></tr>
+      <tr><td class="k">로케이션코드 · 명</td><td>부품 보관 위치입니다. 이 화면에서는 보기만 합니다.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="position:absolute; left:40px; top:498px; width:1200px;"><b>✎</b> 표시 칸은 목록에서 바로 고쳐 저장할 수 있습니다.<br><b>분홍색 행</b>은 현재고가 안전재고보다 적은 부품입니다. 조회할 때 정해지므로, 안전재고를 고친 뒤에는 저장해야 색이 바뀝니다.</div>
+  <div class="pno">3</div>
+</section>
+
+<!-- 4. 수정 · 저장 : FHD 캡처 x 233~1410, y 181~335 → 774×101 (0.6576배) -->
+<section class="slide">
+  <div class="stitle"><h2>중요도등급 · 재고관리 · 안전재고 저장</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+
+  <div class="left">
+    <div class="lead">목록에서 세 칸을 고친 뒤 상단 저장을 누릅니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">값 고치기</span> : 중요도등급 · 안전재고는 칸을 눌러 입력하고, 재고관리는 체크박스를 켜고 끕니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">자동 체크</span> : 저장을 누르면 값이 바뀐 행이 자동으로 체크됩니다. 값이 그대로여도 체크한 행은 같이 저장됩니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">저장</span> : '선택된 설비부품 N건을 저장하시겠습니까?'에서 예를 누르면 저장되고 목록이 다시 조회됩니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">결과 확인</span> : 다시 조회된 목록에서 현재고가 안전재고보다 적은 행은 분홍색으로 바뀝니다.</div></div>
+    <div class="note" style="margin-top:12px;">위 화면은 2행에 중요도등급 <b>A</b> · 안전재고 <b>5</b>, 3행에 재고관리 <b>해제</b>를 입력하고 저장을 누르기 직전 모습입니다. (설명용이라 저장하지 않았습니다.)<br>2행은 현재고 2가 안전재고 5보다 적으므로, 저장하면 분홍색이 됩니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:101px;">
+    <img src="img/MST3001_R03_수정.png" style="width:1263px; height:710px; left:-153px; top:-119px;" alt="">
+  </div>
+  <div class="co" style="left:1020px; top:140px; width:46px; height:15px;"></div>
+  <div class="co" style="left:1162px; top:140px; width:39px; height:15px;"></div>
+  <div class="co" style="left:1124px; top:155px; width:38px; height:15px;"></div>
+  <span class="badge" style="left:1080px; top:218px;">1</span>
+  <div class="co" style="left:494px; top:140px; width:23px; height:30px;"></div>
+  <span class="badge" style="left:494px; top:218px;">2</span>
+  <div class="co" style="left:1201px; top:140px; width:33px; height:15px;"></div>
+  <span class="badge" style="left:1206px; top:218px;">4</span>
+
+  <table class="tb" style="left:466px; top:258px; width:774px;">
+    <thead><tr><th style="width:120px">칸</th><th style="width:250px">저장되는 값</th><th>영향</th></tr></thead>
+    <tbody>
+      <tr><td class="k">중요도등급</td><td>입력한 글자 그대로 (앞뒤 공백 제거)</td><td>이 화면 목록에 표시됩니다.</td></tr>
+      <tr><td class="k">안전재고</td><td>숫자, 비우면 0</td><td>현재고가 이 값보다 적으면 목록에서 분홍색으로 보입니다.</td></tr>
+      <tr><td class="k">재고관리</td><td>체크 = 재고 관리(기본)<br>해제 = 재고 미관리</td><td>해제한 부품은 현장 단말기에서 입고하면 입고수량이 <b>바로 자동 출고</b>됩니다. 현재고가 늘지 않고, 사용처가 없으므로 설비부품 사용이력 조회에도 나오지 않습니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="position:absolute; left:466px; top:448px; width:774px;">저장은 2공장 설비부품 정보에만 들어갑니다. 품명 · 규격 같은 품목 기준정보는 바뀌지 않습니다.</div>
+  <div class="pno">4</div>
+</section>
+
+<!-- 5. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비부품<i>›</i>설비부품 정보조회</div>
+
+  <table class="qa dense">
+    <thead>
+      <tr><th style="width:370px">이럴 때 (안내 문구)</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">조회했는데 목록이 비어 있습니다.</td><td class="c2">조건에 맞는 부품이 없습니다. 종료 여부를 체크하면 종료된 품목만 나옵니다.</td><td class="c3">종료 여부 체크를 풀고, 품목유형 · 품목을 비워 다시 조회하세요.</td></tr>
+      <tr><td class="c1">찾는 부품이 목록에 없습니다.</td><td class="c2">2공장에 등록된 설비자재 · 소모자재 · 준공구만 나옵니다.</td><td class="c3">품목 기준정보에서 품목유형과 2공장 등록을 확인하세요.</td></tr>
+      <tr><td class="c1">'조회된 데이터가 없습니다.'</td><td class="c2">조회하지 않고 저장을 눌렀습니다.</td><td class="c3">먼저 조회하고 값을 고친 뒤 저장하세요.</td></tr>
+      <tr><td class="c1">'수정되거나 선택된 항목이 없습니다.'</td><td class="c2">값을 고친 행도, 체크한 행도 없습니다.</td><td class="c3">세 칸 중 하나를 고치거나 행을 체크하고 저장하세요.</td></tr>
+      <tr><td class="c1">행이 분홍색입니다.</td><td class="c2">현재고가 안전재고보다 적습니다.</td><td class="c3">발주 · 입고가 필요한지 확인하세요.</td></tr>
+      <tr><td class="c1">안전재고를 고쳤는데 색이 그대로입니다.</td><td class="c2">색은 조회할 때 정해집니다.</td><td class="c3">저장하면 다시 조회되면서 색이 바뀝니다.</td></tr>
+      <tr><td class="c1">최신단가 · 총금액이 0입니다.</td><td class="c2">2공장 발주 중 이 부품의 단가가 있는 발주가 없습니다. 취소 · 반려 · 0원 발주는 빼고 봅니다.</td><td class="c3">발주 내역을 확인하세요.</td></tr>
+      <tr><td class="c1">평가된 리비전이 비어 있습니다.</td><td class="c2">이 부품을 설비로 출고한 이력이 없거나, 그 설비에 승인된 등급평가가 없습니다.</td><td class="c3">설비등급 평가등록에서 그 설비의 평가 · 승인을 확인하세요.</td></tr>
+      <tr><td class="c1">입고했는데 현재고가 늘지 않습니다.</td><td class="c2">재고관리를 해제한 부품은 입고와 동시에 자동 출고됩니다.</td><td class="c3">재고를 관리할 부품이면 재고관리를 체크하고 저장하세요.</td></tr>
+      <tr><td class="c1">품명 · 규격이 틀립니다.</td><td class="c2">품목 기준정보 값이 그대로 보입니다.</td><td class="c3">품목 기준정보에서 고치세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">5</div>
+</section>
+
+</body>
+</html>

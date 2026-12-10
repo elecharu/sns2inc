@@ -1,8 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.MTR0001_S01(
 -- *****************************************************************************
 -- Comment: 입고조회
--- Create: 2026-04-22 14:16 이대규 
+-- Create: 2026-04-22 14:16 이대규
+-- Modify: 2026-12-10 신정수 LIST_MTRIN: 품목 조건 LIKE 부분 일치 → 같은 품목ID 만 (ID 일부가 겹치는 품목도 나오던 것 수정). 파라미터 변경 없음
 -- *****************************************************************************
   IN $COMPANYCD     VARCHAR(20),       -- 법인 코드
   IN $FACTORYCD     VARCHAR(20),       -- 공장 코드
@@ -58,7 +59,7 @@ WHEN 'LIST_MTRIN' THEN -- 입고 조회
     WHERE MTRODR.MTRODRDATE BETWEEN $SDATE AND $EDATE
       AND MTRODR.ODRFACTORY LIKE CONCAT('%', $FACTORYCD, '%')
       AND MTRODR.CUSTCD LIKE CONCAT('%', $CUSTCD, '%')
-      AND MTRODRD.ITEMID LIKE CONCAT ('%', $ITEMID, '%')
+      AND (IFNULL($ITEMID, '') = '' OR MTRODRD.ITEMID = $ITEMID)
       GROUP BY MTRODRD.MTRODRKEY, MTRODRD.MTRODRSEQ
       ORDER BY  MTRODR.MTRODRDATE,
                 MTRODR.CUSTCD,

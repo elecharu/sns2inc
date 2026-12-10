@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MST1004_R01 · 설비별 호출사원 정보 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비별 호출사원 정보</div>
+  <div class="c-label">MST1004_R01 · 사용설명서</div>
+  <div class="c-title">설비별 호출사원 정보</div>
+  <p class="c-desc">현장 단말기의 <b>생산기술팀 호출</b> 화면에서 호출을 받는 생산기술보전팀 사원(호출사원)을 등록 · 수정 · 삭제하는 화면입니다.<br>작업장 구분 없이 등록한 사원 전체가 모든 호출의 대상이 됩니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">조회조건</td><td>사원 한 명만 골라 볼 수 있습니다. 비우면 전체입니다.</td><td class="s">사원</td></tr>
+      <tr><td class="k">호출사원 목록</td><td>등록된 호출사원과 지연시간. 지연시간은 목록에서 바로 고쳐 저장합니다.</td><td class="s">사원코드 · 사원명 · 호출도착 지연시간(분) · 수리종료 지연시간(분)</td></tr>
+      <tr><td class="k">호출사원 등록 (창)</td><td>추가 버튼으로 엽니다. 아직 등록되지 않은 생산기술보전팀 사원을 골라 등록합니다.</td><td class="s">사원 · 사원명 · 부서명 · 지연시간 2개</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 조회 · 수정 · 삭제 : FHD 캡처 x 232~1100, y 0~370 → 774×330 (0.8917배) -->
+<section class="slide">
+  <div class="stitle"><h2>조회 · 수정 · 삭제</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비별 호출사원 정보</div>
+
+  <div class="left">
+    <div class="lead">화면을 열면 등록된 호출사원이 자동으로 조회됩니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">사원</span> : 사원 한 명만 볼 때 돋보기로 고릅니다. 생산기술보전팀 사원만 나옵니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span> : 목록을 다시 조회합니다. 사원코드 순서로 나옵니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">호출사원 목록</span> : 등록된 사원입니다. 두 지연시간 칸은 바로 고칠 수 있습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">값을 고친 행</span>은 자동으로 체크됩니다. 위 화면은 2행에 10분 · 60분을 입력한 예입니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">저장</span> : 체크한 행의 지연시간을 저장합니다. 확인 창에서 예를 누릅니다.</div></div>
+    <div class="step"><div class="num">6</div><div class="tx"><span class="y">삭제</span> : 체크한 사원을 호출사원에서 뺍니다. 사원정보는 지워지지 않습니다.</div></div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:330px;">
+    <img src="img/MST1004_R01_수정.png" style="width:1712px; height:963px; left:-207px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:524px; top:246px; width:193px; height:21px;"></div>
+  <span class="badge" style="left:721px; top:244px;">1</span>
+  <div class="co" style="left:485px; top:119px; width:34px; height:51px;"></div>
+  <span class="badge" style="left:490px; top:84px;">2</span>
+  <div class="co" style="left:466px; top:271px; width:509px; height:159px;"></div>
+  <span class="badge" style="left:979px; top:272px;">3</span>
+  <div class="co" style="left:492px; top:310px; width:483px; height:22px;"></div>
+  <span class="badge" style="left:449px; top:309px;">4</span>
+  <div class="co" style="left:592px; top:119px; width:34px; height:51px;"></div>
+  <span class="badge" style="left:597px; top:84px;">5</span>
+  <div class="co" style="left:646px; top:119px; width:34px; height:51px;"></div>
+  <span class="badge" style="left:651px; top:84px;">6</span>
+
+  <table class="tb" style="left:466px; top:462px; width:774px;">
+    <thead><tr><th style="width:190px">칸</th><th>입력 방법</th></tr></thead>
+    <tbody>
+      <tr><td class="k">사원코드 · 사원명</td><td>등록할 때 정해지고 여기서는 바꿀 수 없습니다. 다른 사원으로 바꾸려면 삭제 후 추가합니다.</td></tr>
+      <tr><td class="k">호출도착 지연시간(분)</td><td>호출 후 도착까지의 지연 기준시간입니다. 0 이상 정수, 소수는 버리고 저장합니다.</td></tr>
+      <tr><td class="k">수리종료 지연시간(분)</td><td>수리 종료까지의 지연 기준시간입니다. 0 이상 정수, 소수는 버리고 저장합니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">2</div>
+</section>
+
+<!-- 3. 호출사원 등록 : FHD 캡처 팝업 x 895~1245, y 350~776 → 402×490 (1.15배) -->
+<section class="slide">
+  <div class="stitle"><h2>호출사원 등록 (추가)</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비별 호출사원 정보</div>
+
+  <div class="left" style="width:700px;">
+    <div class="lead">상단 <span style="color:#fff;">추가</span> 버튼을 누르면 호출사원 등록 창이 열리고 사원 목록이 바로 조회됩니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">사원 · 조회</span> : 사원을 골라 조회하면 그 사원만 찾습니다. 비우고 조회하면 전체입니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">사원 목록</span> : 등록할 사원을 체크합니다. 여러 명을 한 번에 등록할 수 있습니다.
+      <ul>
+        <li>생산기술보전팀 사원 중 로그인 ID가 있는 사원만 나옵니다.</li>
+        <li>이미 호출사원으로 등록된 사원은 목록에서 빠집니다.</li>
+      </ul></div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">지연시간</span> : 체크한 사원 모두에 같은 값으로 들어갑니다. 비워 두면 0으로 저장되고, 등록 후 목록에서 사원마다 고칠 수 있습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">저장</span> : 'N명의 사원을 등록하시겠습니까?'에서 예를 누르면 등록되고 목록이 다시 조회됩니다.</div></div>
+    <div class="note" style="margin-top:14px;">위 화면은 사원 목록이 비어 있습니다. 지금은 <b>생산기술보전팀 사원 7명이 모두 등록</b>되어 있어 더 등록할 사원이 없기 때문입니다.<br>새로 온 사원은 사원정보에 부서(생산기술보전팀)와 로그인 ID가 있어야 목록에 나옵니다.</div>
+  </div>
+
+  <div class="shot" style="left:838px; top:112px; width:402px; height:490px;">
+    <img src="img/MST1004_R01_등록.png" style="width:2208px; height:1242px; left:-1029px; top:-403px;" alt="">
+  </div>
+  <div class="co" style="left:866px; top:169px; width:349px; height:27px;"></div>
+  <span class="badge" style="left:1220px; top:150px;">1</span>
+  <div class="co" style="left:849px; top:211px; width:381px; height:236px;"></div>
+  <span class="badge" style="left:820px; top:300px;">2</span>
+  <div class="co" style="left:849px; top:466px; width:335px; height:45px;"></div>
+  <span class="badge" style="left:820px; top:476px;">3</span>
+  <div class="co" style="left:956px; top:556px; width:82px; height:32px;"></div>
+  <span class="badge" style="left:985px; top:591px;">4</span>
+  <div class="pno">3</div>
+</section>
+
+<!-- 4. 쓰이는 곳 · 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>등록한 사원이 쓰이는 곳 · 이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비관리<i>›</i>설비별 호출사원 정보</div>
+
+  <table class="tb" style="left:40px; top:96px; width:1200px;">
+    <thead><tr><th style="width:250px">현장 단말기 생산기술팀 호출</th><th>호출사원이 하는 역할</th></tr></thead>
+    <tbody>
+      <tr><td class="k">호출 등록</td><td>등록된 호출사원 <b>전원</b>이 호출 대상입니다. 호출사원이 한 명도 없으면 호출을 등록할 수 없습니다.</td></tr>
+      <tr><td class="k">호출 알림</td><td>호출사원 중 <b>사원정보에 이메일이 있는</b> 사원에게 두레이 메신저로 호출 알림이 갑니다.</td></tr>
+      <tr><td class="k">도착 · 수리시작</td><td>도착자와 수리 인원은 호출사원 목록에서 고릅니다.</td></tr>
+    </tbody>
+  </table>
+
+  <table class="qa dense" style="top:262px;">
+    <thead>
+      <tr><th style="width:370px">이럴 때 (안내 문구)</th><th style="width:400px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">등록 창의 사원 목록이 비어 있습니다.</td><td class="c2">등록할 수 있는 사원이 모두 이미 등록되었습니다.</td><td class="c3">새 사원은 사원정보에 부서 · 로그인 ID를 먼저 넣으세요.</td></tr>
+      <tr><td class="c1">'등록할 사원을 선택하세요.'</td><td class="c2">창의 사원 목록에서 체크한 사원이 없습니다.</td><td class="c3">등록할 사원을 체크하고 저장하세요.</td></tr>
+      <tr><td class="c1">'이미 등록된 호출사원입니다. (이름…)'</td><td class="c2">괄호 안 사원은 이미 호출사원입니다.</td><td class="c3">목록을 다시 조회하고 그 사원은 빼고 등록하세요.</td></tr>
+      <tr><td class="c1">'수정할 행을 체크하세요.' / '삭제할 행을 체크하세요.'</td><td class="c2">체크한 행이 없습니다.</td><td class="c3">행을 체크하세요. 값을 고친 행은 자동으로 체크됩니다.</td></tr>
+      <tr><td class="c1">'지연시간은 0 이상의 숫자로 입력하세요.'</td><td class="c2">지연시간에 음수가 있습니다.</td><td class="c3">0 이상으로 고쳐 저장하세요.</td></tr>
+      <tr><td class="c1">호출 화면에서 '등록된 생기팀 호출사원이 없습니다.'</td><td class="c2">이 화면에 호출사원이 한 명도 없습니다.</td><td class="c3">호출사원을 1명 이상 등록하세요.</td></tr>
+      <tr><td class="c1">호출 알림(두레이)이 오지 않습니다.</td><td class="c2">사원정보에 이메일이 없으면 알림 대상에서 빠집니다.</td><td class="c3">사원정보의 이메일을 확인하세요.</td></tr>
+      <tr><td class="c1">퇴사 · 부서 이동한 사원이 호출 대상에 남아 있습니다.</td><td class="c2">삭제하기 전까지 호출사원으로 남습니다.</td><td class="c3">그 사원을 체크하고 삭제하세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">4</div>
+</section>
+
+</body>
+</html>

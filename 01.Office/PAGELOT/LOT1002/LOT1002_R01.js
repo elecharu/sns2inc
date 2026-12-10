@@ -172,7 +172,7 @@ ItsGrid.Event('grid2').onKeydownEnter = function (rowIndex, field) {
                 ItsGrid.SetValue('grid2', rowIndex, 'ITEMID', res['CODE']);
                 ItsGrid.SetValue('grid2', rowIndex, 'ITEMCD', res['NAME']);
                 ItsGrid.SetValue('grid2', rowIndex, 'ITEMNM', res['REF01']);
-                ItsGrid.SetValue('grid2', rowIndex, 'ITEMCG', res['REF2']);
+                ItsGrid.SetValue('grid2', rowIndex, 'ITEMCG', res['REF02']);
                 ItsGrid.CheckRow('grid2', rowIndex);
             });
     }

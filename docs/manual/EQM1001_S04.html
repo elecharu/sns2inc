@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>EQM1001_S04 · 설비 정기점검 조회 사용설명서</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0f1c3d; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; color: #fff; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page;
+  background: linear-gradient(135deg, #0f1c3d 0%, #162a51 48%, #1d3463 100%); }
+.slide:last-child { break-after: auto; }
+.crumb { position: absolute; top: 30px; right: 36px; font-size: 13px; color: #c5cfe3; }
+.crumb i { font-style: normal; color: #8d9cbc; margin: 0 5px; }
+.pno { position: absolute; right: 36px; bottom: 20px; font-size: 12px; color: #7888ab; }
+
+/* 표지 */
+.c-label { position: absolute; left: 60px; top: 120px; font-size: 16px; color: #b8c4dc; }
+.c-title { position: absolute; left: 58px; top: 146px; font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+.c-desc { position: absolute; left: 60px; top: 216px; font-size: 17px; line-height: 1.6; color: #d6deec; }
+.c-desc b { color: #fff; }
+table.ct { position: absolute; left: 60px; top: 300px; width: 1160px; border-collapse: collapse; }
+table.ct th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #2c64ad; }
+table.ct td { padding: 10px 12px; font-size: 14px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #f2f5fa; }
+table.ct th + th, table.ct td + td { border-left: 1px solid rgba(255,255,255,.08); }
+table.ct td.k { color: #f6c945; font-weight: 700; }
+table.ct td.s { font-size: 13px; color: #b7c3da; line-height: 1.6; }
+
+/* 본문 제목 */
+.stitle { position: absolute; top: 25px; left: 0; height: 46px; display: flex; align-items: center; }
+.stitle::before { content: ''; width: 14px; height: 46px; background: #1e88e5; margin-right: 19px; }
+.stitle h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* 왼쪽 설명 */
+.left { position: absolute; left: 40px; top: 96px; width: 412px; }
+.lead { color: #f6c945; font-weight: 700; font-size: 15.5px; line-height: 1.5; margin-bottom: 14px; }
+.step { display: flex; gap: 11px; margin-bottom: 11px; }
+.num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1e88e5; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.step .tx { font-size: 14.5px; line-height: 1.5; color: #f2f5fa; }
+.step ul { list-style: none; margin-top: 3px; }
+.step li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #d3dbea; }
+.step li::before { content: '•'; position: absolute; left: 2px; }
+.y { color: #ffd54f; font-weight: 700; }
+.note { margin-top: 6px; padding: 10px 14px; background: rgba(120, 88, 110, .30); border-left: 4px solid #f2703f; font-size: 12.5px; line-height: 1.6; color: #efdccb; }
+.note b { color: #fff; }
+
+/* 화면 캡처 (FHD 1920×1080 원본을 잘라 배치) */
+.shot { position: absolute; overflow: hidden; background: #fff; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.shot img { position: absolute; display: block; }
+.cap { position: absolute; height: 30px; line-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #fff; background: #1d4a87; border-radius: 3px 3px 0 0; }
+
+/* 강조 표시 */
+.co { position: absolute; border: 2.5px solid #ff5a36; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); z-index: 2; }
+.badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 3; }
+
+/* 설명 표 */
+table.tb { position: absolute; border-collapse: collapse; }
+table.tb th { background: #1d4a87; text-align: left; font-size: 13px; font-weight: 700; padding: 7px 10px; }
+table.tb td { padding: 7px 10px; font-size: 13px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; color: #e9eef7; }
+table.tb td.k { color: #f6c945; font-weight: 700; white-space: nowrap; }
+table.tb td.c { text-align: center; }
+table.tb tr.sum td { color: #fff; font-weight: 700; border-top: 2px solid #2c64ad; }
+
+/* 등급 판정 흐름 */
+.flow { position: absolute; left: 40px; top: 100px; width: 1200px; display: flex; align-items: stretch; gap: 0; }
+.fbox { flex: 1; background: rgba(30, 136, 229, .14); border: 1.5px solid #2c64ad; border-radius: 6px; padding: 12px 14px; }
+.fbox h3 { font-size: 15.5px; color: #ffd54f; margin-bottom: 6px; }
+.fbox p { font-size: 13px; line-height: 1.55; color: #dfe6f2; }
+.farr { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: #4fa3f0; font-size: 24px; font-weight: 700; }
+.sub { position: absolute; font-size: 15px; font-weight: 700; color: #fff; }
+.sub::before { content: ''; display: inline-block; width: 5px; height: 15px; background: #1e88e5; margin-right: 8px; vertical-align: -2px; }
+
+/* 이럴 때는 */
+table.qa { position: absolute; left: 40px; top: 96px; width: 1200px; border-collapse: collapse; }
+table.qa th { background: #1d4a87; text-align: left; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+table.qa td { padding: 7px 12px; font-size: 13.5px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,.16); vertical-align: top; }
+table.qa td.c1 { color: #f3e6d8; }
+table.qa td.c2 { color: #b9c6dc; }
+table.qa td.c3 { color: #fff; }
+table.qa.dense td { padding: 5px 12px; font-size: 13px; }
+
+/*v2*/
+.zoom { position: absolute; overflow: hidden; background: #fff; border: 3px solid #4fc3f7; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.55); z-index: 4; }
+.zoom img { position: absolute; display: block; }
+.ztag { position: absolute; z-index: 5; height: 20px; line-height: 20px; padding: 0 8px; font-size: 11.5px; font-weight: 700; color: #06263f; background: #4fc3f7; border-radius: 3px; }
+.zsrc { position: absolute; border: 2px dashed #4fc3f7; border-radius: 2px; z-index: 3; }
+.sw { display: inline-block; width: 30px; height: 15px; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; vertical-align: -3px; margin-right: 6px; }
+.swt { display: inline-block; padding: 0 6px; border-radius: 2px; background: #fff; font-weight: 700; font-size: 12px; line-height: 17px; vertical-align: 1px; margin-right: 6px; }
+table.qa tr.grp td { background: rgba(30,136,229,.25); color: #ffd54f; font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.ico { display: inline-block; width: 22px; height: 22px; background: url(img/공통_버튼.png) no-repeat; background-size: 242px 38.5px; vertical-align: -6px; margin: 0 2px 0 1px; }
+.ico-조회 { background-position: -6.6px -3.3px; } .ico-추가 { background-position: -39.6px -3.3px; } .ico-저장 { background-position: -72.6px -3.3px; }
+.ico-삭제 { background-position: -105.6px -3.3px; } .ico-인쇄 { background-position: -138.6px -3.3px; } .ico-초기화 { background-position: -171.6px -3.3px; } .ico-닫기 { background-position: -204.6px -3.3px; }
+.key { position: absolute; padding: 10px 16px; background: rgba(246,201,69,.14); border: 1.5px solid #f6c945; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #fff3cf; }
+.key b { color: #ffd54f; }
+.steps-flow { position: absolute; display: flex; gap: 0; }
+.stepno { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; border-radius: 11px; background: #f6c945; color: #10233f; font-weight: 700; font-size: 12.5px; text-align: center; margin-right: 8px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 조회</div>
+  <div class="c-label">EQM1001_S04 · 사용설명서</div>
+  <div class="c-title">설비 정기점검 조회</div>
+  <p class="c-desc">정기점검 · 예방보전으로 등록한 <b>설비점검 이력</b>을 기간별로 조회하고, <b>승인 · 승인취소</b>와 <b>점검시트 출력</b>을 하는 화면입니다.<br>일상점검은 이 화면에 나오지 않습니다.</p>
+  <table class="ct">
+    <thead>
+      <tr><th style="width:190px">영역</th><th style="width:520px">하는 일</th><th>항목</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">조회조건</td><td>점검일자 기간과 점검유형 · 작업장 · 공정 · 라인 · 설비코드로 좁힙니다.</td><td class="s">점검일자 · 점검유형 · 작업장 · 공정 · 라인 · 설비코드</td></tr>
+      <tr><td class="k">설비점검 이력</td><td>점검 실적 목록입니다. 체크한 이력을 승인 · 승인취소하거나 점검시트로 출력합니다.</td><td class="s">점검일자 · 점검유형 · 점검자 · 설비 · 문제점 · 조치사항 · 승인자 · 승인일시</td></tr>
+      <tr><td class="k">설비점검항목</td><td>위에서 고른 이력의 항목별 점검값입니다.</td><td class="s">점검코드 · 점검명 · 점검항목 · 점검방법 · 점검값구분 · 점검값 · 특이사항</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">1</div>
+</section>
+
+<!-- 2. 조회 : FHD 전체 → 0.4585배 -->
+<section class="slide">
+  <div class="stitle"><h2>설비점검 이력 조회</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 조회</div>
+
+  <div class="left">
+    <div class="lead">기간을 정하고 [조회]하면 점검 이력이 점검일자 순으로 나옵니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">조회조건</span>
+      <ul><li><b>점검일자</b> : 시작 · 끝 날짜</li><li><b>점검유형</b> : 전체 또는 한 가지 유형 (일상점검은 골라도 나오지 않음)</li><li><b>작업장 · 공정 · 라인</b> : 고르면 그 범위만</li><li><b>설비코드</b> : 설비를 찾아 고릅니다.</li></ul></div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">조회</span> : INC 2공장 설비의 이력만 나옵니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">설비점검 이력</span> : 녹색 줄은 승인된 이력입니다. 줄을 클릭하면 아래에 점검항목이 나옵니다. 오른쪽으로 넘기면 점검키 · 등록시간 · 승인자 · 승인일시가 있습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">설비점검항목</span> : 고른 이력의 항목별 점검값 · 특이사항입니다. 조회 전용입니다.</div></div>
+    <div class="note">이력을 고치거나 지우려면 정기점검은 <b>설비 정기점검 등록</b>, 예방보전은 <b>설비 예방보전 점검등록</b>에서 합니다. 승인된 이력은 먼저 승인취소해야 합니다.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:495px;">
+    <img src="img/EQM1001_S04_조회.png" style="width:880px; height:495px; left:-106px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:470px; top:181px; width:637px; height:11px;"></div>
+  <span class="badge" style="left:1112px; top:175px;">1</span>
+  <div class="co" style="left:475px; top:116px; width:20px; height:26px;"></div>
+  <span class="badge" style="left:473px; top:86px;">2</span>
+  <div class="co" style="left:480px; top:207px; width:755px; height:121px;"></div>
+  <span class="badge" style="left:1000px; top:334px;">3</span>
+  <div class="co" style="left:480px; top:375px; width:755px; height:30px;"></div>
+  <span class="badge" style="left:1000px; top:411px;">4</span>
+  <div class="pno">2</div>
+</section>
+
+<!-- 3. 승인 · 승인취소 : 영역 x 232~1240, y 150~480 (0.768배) -->
+<section class="slide">
+  <div class="stitle"><h2>승인 · 승인취소</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 조회</div>
+
+  <div class="left">
+    <div class="lead">승인할 이력을 체크하고 승인자를 확인한 뒤 [승인]합니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">체크</span> : 승인 · 승인취소 · 점검시트 출력은 체크한 이력만 처리합니다.</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">승인자</span> : 기본은 로그인한 사람입니다. 다른 사람으로 바꿀 수 있습니다.</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">승인</span> : 'n건을 승인하시겠습니까?'에서 [확인]하면 승인자 · 승인일시를 기록합니다. 이미 승인된 이력은 새 승인자 · 시각으로 바뀝니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">승인취소</span> : 승인자 · 승인일시를 지웁니다. 체크한 이력 중 하나라도 승인되지 않았으면 아무것도 취소하지 않고 알려줍니다.</div></div>
+    <div class="step"><div class="num">5</div><div class="tx"><span class="y">녹색 줄</span> : 승인된 이력입니다.</div></div>
+    <div class="note"><b>승인된 이력은 등록 화면에서 고치거나 지울 수 없습니다.</b> 고쳐야 하면 여기서 승인취소한 뒤 등록 화면에서 고치고 다시 승인하세요.</div>
+  </div>
+
+  <div class="shot" style="left:466px; top:112px; width:774px; height:253px;">
+    <img src="img/EQM1001_S04_조회.png" style="width:1475px; height:829px; left:-178px; top:-115px;" alt="">
+  </div>
+  <div class="co" style="left:494px; top:340px; width:21px; height:18px;"></div>
+  <span class="badge" style="left:520px; top:338px;">1</span>
+  <div class="co" style="left:583px; top:134px; width:177px; height:18px;"></div>
+  <span class="badge" style="left:556px; top:132px;">2</span>
+  <div class="co" style="left:777px; top:134px; width:62px; height:18px;"></div>
+  <span class="badge" style="left:796px; top:113px;">3</span>
+  <div class="co" style="left:845px; top:134px; width:63px; height:18px;"></div>
+  <span class="badge" style="left:865px; top:113px;">4</span>
+  <div class="co" style="left:489px; top:189px; width:751px; height:68px;"></div>
+  <span class="badge" style="left:1200px; top:262px;">5</span>
+
+  <div class="sub" style="left:466px; top:388px;">안내 문구</div>
+  <table class="tb" style="left:466px; top:416px; width:774px;">
+    <thead><tr><th style="width:200px">이럴 때</th><th>안내 문구</th></tr></thead>
+    <tbody>
+      <tr><td class="k">체크 없이 누름</td><td>'승인할 점검이력을 체크하세요.' · '승인취소할 점검이력을 체크하세요.'</td></tr>
+      <tr><td class="k">승인자 없음</td><td>'승인자를 선택하세요.'</td></tr>
+      <tr><td class="k">미승인 이력 취소</td><td>'승인되지 않은 점검이력은 승인취소할 수 없습니다.' 아래에 해당 설비 · 점검일자가 나옵니다.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">3</div>
+</section>
+
+<!-- 4. 점검시트 출력 : 리포트 1400px 렌더 → 0.4배 -->
+<section class="slide">
+  <div class="stitle"><h2>점검시트 출력</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 조회</div>
+
+  <div class="left">
+    <div class="lead">이력을 체크하고 [점검시트 출력]을 누르면 '설비 정기 점검 시트'가 새 창에 열립니다.</div>
+    <div class="step"><div class="num">1</div><div class="tx"><span class="y">설비 정보</span> : 설비명 · 설비규격 · 설비번호 · 점검일자 · 적용LINE · 적용공정</div></div>
+    <div class="step"><div class="num">2</div><div class="tx"><span class="y">점검 내용</span> : 등록 때의 점검항목 · 점검내용(점검명) · 점검기기(점검방법) · 점검판정(점검값) · 특이사항</div></div>
+    <div class="step"><div class="num">3</div><div class="tx"><span class="y">확인</span> : 점검자는 실적의 점검자, 담당은 승인자입니다. 승인 전이면 담당 칸이 비어 있습니다.</div></div>
+    <div class="step"><div class="num">4</div><div class="tx"><span class="y">개정 이력</span> : 그 점검계획의 리비전 번호 · 개정내용 · 작성자입니다. [그룹] · [설비]로 어느 계획인지 나옵니다.</div></div>
+    <div class="note" style="margin-top:12px;">여러 건을 체크하면 <b>한 파일에 이력마다 한 장씩</b> 나옵니다. 체크 없이 누르면 '출력할 점검이력을 체크하십시오.'가 뜹니다.<br>오른쪽 그림은 I2A-001N 2026-12-07 정기점검(미승인)의 시트입니다.</div>
+  </div>
+
+  <div class="shot" style="left:600px; top:100px; width:532px; height:576px;">
+    <img src="img/EQM1001_S04_점검시트.png" style="width:560px; height:792px; left:-14px; top:0;" alt="">
+  </div>
+  <div class="co" style="left:619px; top:148px; width:495px; height:52px;"></div>
+  <span class="badge" style="left:1120px; top:162px;">1</span>
+  <div class="co" style="left:619px; top:209px; width:495px; height:57px;"></div>
+  <span class="badge" style="left:1120px; top:226px;">2</span>
+  <div class="co" style="left:664px; top:587px; width:130px; height:82px;"></div>
+  <span class="badge" style="left:636px; top:616px;">3</span>
+  <div class="co" style="left:854px; top:587px; width:261px; height:82px;"></div>
+  <span class="badge" style="left:1120px; top:616px;">4</span>
+  <div class="pno">4</div>
+</section>
+
+<!-- 5. 이럴 때는 -->
+<section class="slide">
+  <div class="stitle"><h2>이럴 때는</h2></div>
+  <div class="crumb">생산기술보전팀<i>›</i>설비 정기점검<i>›</i>설비 정기점검 조회</div>
+
+  <table class="qa">
+    <thead>
+      <tr><th style="width:370px">이럴 때</th><th style="width:420px">이유</th><th>이렇게 하세요</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c1">일상점검 이력이 나오지 않습니다.</td><td class="c2">이 화면은 정기점검 · 예방보전만 조회합니다.</td><td class="c3">일상점검은 일상점검 화면에서 확인하세요.</td></tr>
+      <tr><td class="c1">등록한 이력이 보이지 않습니다.</td><td class="c2">점검일자가 기간 밖이거나, INC 2공장 설비가 아닙니다.</td><td class="c3">점검일자 기간과 조회조건을 넓혀 다시 조회하세요.</td></tr>
+      <tr><td class="c1">'승인되지 않은 점검이력은 승인취소할 수 없습니다.'</td><td class="c2">체크한 이력 중 승인 안 된 이력이 섞여 있습니다.</td><td class="c3">녹색(승인된) 줄만 체크하고 다시 [승인취소]하세요.</td></tr>
+      <tr><td class="c1">등록 화면에서 '승인된 … 수정·삭제할 수 없습니다.'가 뜹니다.</td><td class="c2">승인된 이력입니다.</td><td class="c3">여기서 그 이력을 승인취소한 뒤 고치세요.</td></tr>
+      <tr><td class="c1">점검시트의 담당 칸이 비어 있습니다.</td><td class="c2">아직 승인되지 않은 이력입니다.</td><td class="c3">[승인] 후 다시 출력하세요.</td></tr>
+      <tr><td class="c1">'조회한 점검이력이 없습니다. 다시 조회해주세요.'</td><td class="c2">조회한 뒤 그 이력이 삭제되었습니다.</td><td class="c3">[조회]로 목록을 새로 받으세요.</td></tr>
+    </tbody>
+  </table>
+  <div class="pno">5</div>
+</section>
+
+</body>
+</html>

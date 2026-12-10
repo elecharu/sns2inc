@@ -91,8 +91,8 @@ ItsButton.EventSearch = function () {
     ItsGrid.Get('grid_BACK').autoSizeColumns();
     ItsGrid.Get('grid_FWD').autoSizeColumns();
 
-    // 조회로트 줄은 두 그리드에 다 있으므로 한 번만 센다
-    ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length() + maria.storeExtend1.Length() - 1));
+    // 건수 없이 '조회 되었습니다' 만 (역추적+정추적 합계 건수는 의미가 없고, 출하번호는 조회로트가 여러 개라 맞지도 않음)
+    ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete());
 };
 
 /* 역추적·정추적 줄 선택: 그 줄의 기본정보·입출고·품질. 지금 보이는 탭의 그리드 너비를 맞춘다 */

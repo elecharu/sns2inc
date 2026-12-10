@@ -9,6 +9,10 @@ PROCEDURE MES_SNS2.PRD1001_R01(
 --           (조회 공장, 조회월에 적용 중, CT·EFFI 가 0보다 큰 줄). 끝난 설비·다른 공장 줄까지 세던 것 수정. 파라미터 변경 없음
 -- Modify: 2026-12-09 신정수 LIST_MONTHPLAN(미저장 월) UPH 식: 3600 / CT / (효율 / 100) → 3600 / CT * (효율 / 100)
 --           효율로 나눠 효율이 낮을수록 UPH 가 커지던 것 수정 (주간생산계획 PRD1001_R02 와 같은 식). 파라미터 변경 없음
+-- Modify: 2026-12-10 신정수 LIST_MONTHPLAN(미저장 월) UPH·생산라인수: 단독라인(MSTEQM_STD.EFFI_BC = 'PP891100')만 계산, 공용라인 제외
+--           라인마다 조회월에 적용 중인 최신 기준 1줄을 고른 뒤 그 줄이 단독일 때만 넣음
+--           생산라인수는 따로 세던 ITEMLINE 을 없애고 UPH 를 더한 라인 수(ITEM_UPH 안 COUNT)로 셈. 파라미터 변경 없음
+-- Modify: 2026-12-10 신정수 LIST_MONTHPLAN: 부하율 100% 초과 줄은 배경 분홍(BACKGROUND = 'PINK'), 저장된 월의 확정·저장 색보다 우선. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),      -- 조회년월
   IN $FACTORYCD VARCHAR(20),   -- 공장코드
@@ -78,7 +82,8 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
       , IF(PLAN.CAPAQTY = 0, 0, ROUND(PLAN.PLANQTY / PLAN.CAPAQTY * 100, 1)) AS LOADFACTOR -- 부하율 = 월생산계획수량 / 생산CAPA수량 * 100
       , IF(PLAN.UPH = 0, 0, ROUND(PLAN.PLANQTY / (PLAN.UPH * 20), 1)) AS WORKDAYS_EXPECTED  -- 생산계획수량을 만드는데 필요한 근무일수 = 월생산계획수량 / (UPH * 20 hours)
       , PLAN.APPYN
-      , CASE WHEN PLAN.APPYN = 'Y' THEN 'LIGHTGRAY' 
+      , CASE WHEN PLAN.CAPAQTY <> 0 AND ROUND(PLAN.PLANQTY / PLAN.CAPAQTY * 100, 1) > 100 THEN 'PINK'   -- 부하율 100% 초과
+             WHEN PLAN.APPYN = 'Y' THEN 'LIGHTGRAY'
              WHEN PLAN.APPYN = 'N' THEN 'LIGHTCYAN' 
         END AS BACKGROUND
     FROM PRDPLAN_M AS PLAN
@@ -124,6 +129,7 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
       , RESULT.PLANAMT
       , IF(RESULT.CAPAQTY = 0, 0, ROUND(RESULT.PLANQTY / RESULT.CAPAQTY * 100, 1)) AS LOADFACTOR -- 부하율 = 월생산계획수량 / 생산CAPA수량 * 100
       , IF(RESULT.UPH = 0, 0, ROUND(RESULT.PLANQTY / (RESULT.UPH * 20), 1)) AS WORKDAYS_EXPECTED  -- 생산계획수량을 만드는데 필요한 근무일수 = 월생산계획수량 / (UPH * 20 hours)
+      , IF(RESULT.CAPAQTY <> 0 AND ROUND(RESULT.PLANQTY / RESULT.CAPAQTY * 100, 1) > 100, 'PINK', '') AS BACKGROUND   -- 부하율 100% 초과 줄 분홍
       , RESULT.SALODRDKEY_LIST
     FROM (
             SELECT
@@ -135,7 +141,7 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
               , MSTITEM.ITEMSPEC  
               , SALODRD.SALUP
               , IFNULL(ITEM_UPH.UPH, 0) AS UPH   -- 2026-11-30 생산기준정보 라인별 UPH 합계 (아래 ITEM_UPH)
-              , IFNULL(ITEMLINE.COUNT_LINE, 0) AS COUNT_LINE
+              , IFNULL(ITEM_UPH.COUNT_LINE, 0) AS COUNT_LINE   -- 2026-12-10 UPH 를 더한 단독라인 수 (아래 ITEM_UPH)
               , _$WORKHOURS_SMONTH AS WORKHOURS
               , IFNULL(COMLOT_ITEM.SUMQTY, 0) AS SUMQTY
               , IFNULL(ITEM_FAC.SAFEQTY, 0) AS SAFEQTY
@@ -174,28 +180,16 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
                       ) AS COMLOT_ITEM  -- 제품별 현재고
               ON COMLOT_ITEM.ITEMID = MSTITEM.ITEMID
             LEFT JOIN (
-                        SELECT
-                            MSTEQM_STD.ITEMID
-                          , COUNT(DISTINCT MSTEQM_STD.EQMCD) AS COUNT_LINE
-                        FROM MSTEQM_STD
-                        -- 2026-12-09 아래 ITEM_UPH 와 같은 조건 (UPH 를 더한 설비 = 라인수)
-                        WHERE MSTEQM_STD.FACTORYCD = $FACTORYCD
-                          AND MSTEQM_STD.CT > 0
-                          AND MSTEQM_STD.EFFI > 0
-                          AND IFNULL(MSTEQM_STD.SDT, '') <> ''
-                          AND MSTEQM_STD.SDT <= CONCAT(LAST_DAY(CONCAT($SMONTH, '-01')), ' 23:59:59')
-                          AND (IFNULL(MSTEQM_STD.EDT, '') = '' OR MSTEQM_STD.EDT >= CONCAT($SMONTH, '-01'))
-                        GROUP BY MSTEQM_STD.ITEMID
-                      ) AS ITEMLINE -- 제품별 생산라인수
-              ON ITEMLINE.ITEMID = SALODRD.ITEMID
-            LEFT JOIN (
                         -- 2026-11-30 제품별 UPH = 라인(설비)별 UPH 의 합계
                         -- 2026-12-09 설비 UPH = 3600 / CT * (효율 / 100)  (예전: / (효율 / 100) 로 나눔)
                         --   조회월에 적용 중인 줄(SDT ≤ 월말, EDT 없음 또는 ≥ 월초) 중 설비마다 가장 최근 시작일 줄 1개
                         --   CT·EFFI 가 0 이하이거나 시작일이 빈 줄은 제외 (0 으로 나누기 방지, 시작일 없는 예전 수신 줄 제외)
+                        -- 2026-12-10 단독라인(EFFI_BC = 'PP891100')만. 최신 기준 1줄을 고른 뒤 거름 (최신이 공용이면 예전 단독 줄이 있어도 제외)
+                        --   생산라인수 = 여기서 UPH 를 더한 라인 수
                         SELECT
                             STD.ITEMID
                           , ROUND(SUM(3600 / STD.CT * (STD.EFFI / 100)), 0) AS UPH   -- 합계를 반올림해 소수점 없음 (CAPA 도 이 값으로)
+                          , COUNT(DISTINCT STD.EQMCD) AS COUNT_LINE                   -- 2026-12-10 UPH 를 더한 단독라인 수
                         FROM MSTEQM_STD AS STD
                         INNER JOIN (
                                      SELECT
@@ -217,6 +211,7 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
                         WHERE STD.FACTORYCD = $FACTORYCD
                           AND STD.CT > 0
                           AND STD.EFFI > 0
+                          AND STD.EFFI_BC = 'PP891100'   -- 2026-12-10 단독라인만 (공용라인 PP891200 제외)
                         GROUP BY STD.ITEMID
                       ) AS ITEM_UPH -- 제품별 UPH (생산기준정보)
               ON ITEM_UPH.ITEMID = SALODRD.ITEMID

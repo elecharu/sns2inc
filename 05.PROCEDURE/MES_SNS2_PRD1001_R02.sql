@@ -12,6 +12,9 @@ PROCEDURE MES_SNS2.PRD1001_R02(
 --                    - 대상 제품의 월생산계획수량을 PRDPLAN_M 에서 월 조건 없이 붙여 여러 달 계획이 합쳐지던 결함 수정 (기준월·확정만)
 --         2026-12-09 신정수 LIST_WEEKPLAN: CT·효율·UPH 기준 줄(EQMSTD_LAST)을 조회기간에 적용 중인 줄 중 가장 최근 시작일 줄로
 --                    (시작일 ≤ 조회종료일, 종료일 없음 또는 ≥ 조회시작일. 월간 PRD1001_R01 과 같은 기준). 끝난 줄이 뽑히던 것 수정. 파라미터 변경 없음
+--         2026-12-10 신정수 LIST_WEEKPLAN: 월계획잔량 = 월생산계획 - 월생산수량 + 추가수주 + 추가생산계획 (추가분을 빼던 것 수정)
+--                    - 추가수주를 제품 기준 그대로 붙이던 것 → 월생산계획처럼 BOM 으로 펼쳐 반제품 줄에 (추가수주만 있는 제품도 대상)
+--                    - 추가수주에 라우팅 공정·작업장을 붙여 합치면서 공정 수만큼 수량이 늘던 결함 수정 (EXISTS 로 확인만). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),
   IN $EDATE VARCHAR(10),
@@ -230,8 +233,9 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
     CUSAGE DECIMAL(20, 8),
     MPLANQTY DECIMAL(20, 8),
     CPLANQTY DECIMAL(20, 8),
+    CADDSALQTY DECIMAL(20, 8),   -- 2026-12-10 추가수주량 (BOM 으로 펼친 값)
     PRCCD VARCHAR(100) NOT NULL,
-    BOMSEQ INT 
+    BOMSEQ INT
   );
 
   DROP TABLE IF EXISTS TEMP_CUR;
@@ -244,29 +248,86 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
     CUSAGE DECIMAL(20, 8),
     MPLANQTY DECIMAL(20, 8),
     CPLANQTY DECIMAL(20, 8),
+    CADDSALQTY DECIMAL(20, 8),
     PRCCD VARCHAR(100) NOT NULL,
-    BOMSEQ INT 
+    BOMSEQ INT
   );
 
+  -- 2026-12-10 추가수주 (기준월 수주 중 월생산계획에 포함 안 된 것, 제품 기준)
+  --   라우팅 공정·작업장은 EXISTS 로 확인만 (붙여서 합치면 공정 수만큼 수량이 늘던 결함)
+  DROP TABLE IF EXISTS TEMP_ADDSAL;
+  CREATE TEMPORARY TABLE TEMP_ADDSAL (
+    ITEMID VARCHAR(100) NOT NULL,
+    ADDSALQTY DECIMAL(20, 8)
+  );
+
+  INSERT INTO TEMP_ADDSAL (ITEMID, ADDSALQTY)
+  SELECT
+      SALODRD.ITEMID
+    , SUM(SALODRD.SALQTY) AS ADDSALQTY
+  FROM SALODR
+  INNER JOIN SALODRD
+    ON SALODRD.SALODRKEY = SALODR.SALODRKEY
+  INNER JOIN MSTITEM
+    ON MSTITEM.ITEMID = SALODRD.ITEMID
+  INNER JOIN MSTITEM_FACTORY AS ITEM_FAC
+    ON ITEM_FAC.ITEMID = MSTITEM.ITEMID
+  LEFT JOIN PRDPLAN_M_SALODRD
+    ON PRDPLAN_M_SALODRD.SALODRKEY = SALODRD.SALODRKEY
+   AND PRDPLAN_M_SALODRD.ODRSEQ = SALODRD.ODRSEQ
+  WHERE LEFT(SALODR.ODRDATE, 7) = $BASEMONTH
+    AND ITEM_FAC.FACTORYCD = $FACTORYCD -- 수주품목이 2공장
+    AND MSTITEM.ITEMCG = 'DM100100' -- 제품
+    AND MSTITEM.ITEMSRC = 'DM160100' -- 제조
+    AND PRDPLAN_M_SALODRD.PMONTH IS NULL
+    AND EXISTS (
+                 SELECT 1
+                 FROM MSTROUT_MATCH
+                 INNER JOIN MSTROUT
+                   ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
+                  AND MSTROUT.USEYN = 'Y'
+                 INNER JOIN MSTROUT_DETAIL
+                   ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
+                 INNER JOIN MSTLINE
+                   ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD
+                 WHERE MSTROUT_MATCH.ITEMID = SALODRD.ITEMID
+                   AND MSTROUT_MATCH.BASEYN = 'Y'
+                   AND MSTLINE.USEYN = 'Y'
+                   AND MSTLINE.FACTORYCD = $FACTORYCD
+                   AND MSTLINE.OSCCUSTCD = ''  -- 외주작업장 제외
+               )
+  GROUP BY SALODRD.ITEMID;
+
+  -- 대상 제품 = 기준월 확정 월생산계획 제품 + 추가수주 제품 (2026-12-10)
   SET _$PRODUCT_LIST = IFNULL((
                                 SELECT
-                                  GROUP_CONCAT(PLAN_M.ITEMID ORDER BY ITEMID ASC SEPARATOR '»')
-                                FROM PRDPLAN_M AS PLAN_M
-                                WHERE PLAN_M.PMONTH = $BASEMONTH
-                                  AND PLAN_M.APPYN = 'Y'
+                                  GROUP_CONCAT(PRODUCT.ITEMID ORDER BY PRODUCT.ITEMID ASC SEPARATOR '»')
+                                FROM (
+                                        SELECT PLAN_M.ITEMID
+                                        FROM PRDPLAN_M AS PLAN_M
+                                        WHERE PLAN_M.PMONTH = $BASEMONTH
+                                          AND PLAN_M.APPYN = 'Y'
+                                        UNION
+                                        SELECT TEMP_ADDSAL.ITEMID
+                                        FROM TEMP_ADDSAL
+                                     ) AS PRODUCT
                               ), '');
 
 
   WHILE LENGTH(_$PRODUCT_LIST) > 0 DO
     CALL COMSPLIT(_$PRODUCT_LIST, _$ITEMID_PRODUCT);
 
-    INSERT INTO TEMP_END (LEVEL, ENDYN, IDX, PIDX, MITEMID, ITEMID, BOMSEQ,  PRCCD, CPLANQTY)
-    SELECT 0, 'N', MSTITEM.ITEMID, '', '', MSTITEM.ITEMID, 0, '', PLAN_M.PLANQTY
+    INSERT INTO TEMP_END (LEVEL, ENDYN, IDX, PIDX, MITEMID, ITEMID, BOMSEQ,  PRCCD, CPLANQTY, CADDSALQTY)
+    SELECT 0, 'N', MSTITEM.ITEMID, '', '', MSTITEM.ITEMID, 0, ''
+         , IFNULL(PLAN_M.PLANQTY, 0)
+         , IFNULL(TEMP_ADDSAL.ADDSALQTY, 0)
     FROM MSTITEM
-    INNER JOIN PRDPLAN_M AS PLAN_M
+    LEFT JOIN PRDPLAN_M AS PLAN_M
       ON PLAN_M.ITEMID = MSTITEM.ITEMID
      AND PLAN_M.PMONTH = $BASEMONTH   -- 2026-12-02 기준월 확정 계획만 (월 조건이 없어 여러 달 계획이 합쳐지던 결함)
      AND PLAN_M.APPYN = 'Y'
+    LEFT JOIN TEMP_ADDSAL
+      ON TEMP_ADDSAL.ITEMID = MSTITEM.ITEMID
     WHERE MSTITEM.ITEMID = _$ITEMID_PRODUCT;
   
     SET _$COUNT = 1;
@@ -277,14 +338,15 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
       INSERT INTO TEMP_CUR (IDX,  PIDX, 
         MITEMID, ITEMID, 
         MUSAGE, CUSAGE, BOMSEQ,
-        MPLANQTY, CPLANQTY,
+        MPLANQTY, CPLANQTY, CADDSALQTY,
         PRCCD
       )
-      SELECT 
-        CONCAT(TEMP_END.IDX, '      ' , MSTBOM.CITEMID),   TEMP_END.IDX,     
-        MSTBOM.MITEMID,  MSTBOM.CITEMID,    
+      SELECT
+        CONCAT(TEMP_END.IDX, '      ' , MSTBOM.CITEMID),   TEMP_END.IDX,
+        MSTBOM.MITEMID,  MSTBOM.CITEMID,
         IF(MSTBOM.MUSAGE IN (NULL, 0), 1, MSTBOM.MUSAGE), IF(MSTBOM.CUSAGE IN (NULL, 0), 1, MSTBOM.CUSAGE), MSTBOM.PRCSEQ,
         TEMP_END.CPLANQTY, TEMP_END.CPLANQTY * (IF(MSTBOM.CUSAGE IN (NULL, 0), 1, MSTBOM.CUSAGE) / IF(MSTBOM.MUSAGE IN (NULL, 0), 1, MSTBOM.MUSAGE)),
+        TEMP_END.CADDSALQTY * (IF(MSTBOM.CUSAGE IN (NULL, 0), 1, MSTBOM.CUSAGE) / IF(MSTBOM.MUSAGE IN (NULL, 0), 1, MSTBOM.MUSAGE)),   -- 2026-12-10 추가수주도 같은 사용량으로
         MSTBOM.PRCCD
       FROM TEMP_END
       INNER JOIN MSTBOM 
@@ -296,8 +358,8 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
   
       UPDATE TEMP_END SET ENDYN = 'Y';
   
-      INSERT INTO TEMP_END (LEVEL, ENDYN, IDX, PIDX, MITEMID, ITEMID, MUSAGE, CUSAGE, MPLANQTY, CPLANQTY, BOMSEQ, PRCCD)
-      SELECT _$COUNT, 'N', IDX, PIDX, MITEMID, ITEMID, MUSAGE, CUSAGE, MPLANQTY, CPLANQTY, BOMSEQ, PRCCD
+      INSERT INTO TEMP_END (LEVEL, ENDYN, IDX, PIDX, MITEMID, ITEMID, MUSAGE, CUSAGE, MPLANQTY, CPLANQTY, CADDSALQTY, BOMSEQ, PRCCD)
+      SELECT _$COUNT, 'N', IDX, PIDX, MITEMID, ITEMID, MUSAGE, CUSAGE, MPLANQTY, CPLANQTY, CADDSALQTY, BOMSEQ, PRCCD
       FROM TEMP_CUR;
   
       SET _$COUNT = _$COUNT + 1;   
@@ -480,8 +542,8 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
             , IFNULL(W_ADDPLAN.ADDPLANQTY, 0) AS ADDPLANQTY  -- 추가생산계획수량_반제품     
             , RESULT.PLANQTY
               - IFNULL(RSTMONTH.GOODQTY, 0)
-              - RESULT.ADDSALQTY
-              - IFNULL(W_ADDPLAN.ADDPLANQTY, 0) AS LEFTPLANQTY -- 월생산계획 잔량
+              + RESULT.ADDSALQTY                -- 2026-12-10 추가수주·추가생산계획은 더함 (빼던 것 수정)
+              + IFNULL(W_ADDPLAN.ADDPLANQTY, 0) AS LEFTPLANQTY -- 월생산계획 잔량
           FROM (
                   SELECT
                       SUBITEM_LIST.LINECD
@@ -493,8 +555,8 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                     , SUBITEM_LIST.ROUTCD
                     , SUBITEM_LIST.PRCCD
                     , SUBITEM_LIST.PRCNM        
-                    , SUBITEM_LIST.CPLANQTY AS PLANQTY  -- 월생산계획수량_반제품 
-                    , IFNULL(ADDSALODRD.ADDSALQTY, 0) AS ADDSALQTY -- 추가수주_반제품        
+                    , SUBITEM_LIST.CPLANQTY AS PLANQTY  -- 월생산계획수량_반제품
+                    , IFNULL(SUBITEM_LIST.CADDSALQTY, 0) AS ADDSALQTY -- 추가수주_반제품 (2026-12-10 BOM 으로 펼친 값)
                   FROM (
                           SELECT
                               MSTLINE.LINECD
@@ -507,6 +569,7 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                             , MSTPRC.PRCCD
                             , MSTPRC.PRCNM
                             , SUM(TEMP_END.CPLANQTY) AS CPLANQTY
+                            , SUM(TEMP_END.CADDSALQTY) AS CADDSALQTY
                           FROM TEMP_END
                           INNER JOIN MSTITEM
                             ON MSTITEM.ITEMID = TEMP_END.ITEMID
@@ -527,43 +590,6 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                           GROUP BY  MSTLINE.LINECD
                                   , TEMP_END.ITEMID            
                        ) AS SUBITEM_LIST
-        
-        
-                  LEFT JOIN (
-                              SELECT
-                                  SALODRD.ITEMID
-                                , SUM(SALODRD.SALQTY) AS ADDSALQTY
-                              FROM SALODR
-                              INNER JOIN SALODRD
-                                ON SALODRD.SALODRKEY = SALODR.SALODRKEY
-                              INNER JOIN MSTITEM
-                                ON MSTITEM.ITEMID = SALODRD.ITEMID
-                              INNER JOIN MSTITEM_FACTORY AS ITEM_FAC
-                                ON ITEM_FAC.ITEMID = MSTITEM.ITEMID
-                              INNER JOIN MSTROUT_MATCH
-                                ON MSTROUT_MATCH.ITEMID = SALODRD.ITEMID
-                               AND MSTROUT_MATCH.BASEYN = 'Y'
-                              INNER JOIN MSTROUT
-                                ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
-                               AND MSTROUT.USEYN = 'Y'
-                              INNER JOIN MSTROUT_DETAIL
-                                ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
-                              INNER JOIN MSTLINE
-                                ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD    
-                              LEFT JOIN PRDPLAN_M_SALODRD
-                                ON PRDPLAN_M_SALODRD.SALODRKEY = SALODRD.SALODRKEY
-                               AND PRDPLAN_M_SALODRD.ODRSEQ = SALODRD.ODRSEQ
-                              WHERE LEFT(SALODR.ODRDATE, 7) = $BASEMONTH
-                                AND ITEM_FAC.FACTORYCD = $FACTORYCD -- 수주품목이 2공장
-                                AND MSTITEM.ITEMCG = 'DM100100' -- 제품
-                                AND MSTITEM.ITEMSRC = 'DM160100' -- 제조         
-                                AND MSTLINE.USEYN = 'Y'
-                                AND MSTLINE.FACTORYCD = $FACTORYCD 
-                                AND MSTLINE.OSCCUSTCD = ''  -- 외주작업장 제외 
-                                AND PRDPLAN_M_SALODRD.PMONTH IS NULL
-                              GROUP BY SALODRD.ITEMID
-                            ) AS ADDSALODRD -- 추가수주건 (월생산계획에 포함안된 수주)
-                    ON ADDSALODRD.ITEMID = SUBITEM_LIST.ITEMID
                ) AS RESULT
           LEFT JOIN (
                       SELECT

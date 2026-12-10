@@ -11,7 +11,7 @@ ItsPage.Load = function () {
         column.create('발주상태', 'MTRODRSTT', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'MM110', align: 'center' }),
         column.create('발주일자', 'MTRODRDATE', { width: 90, align: 'center' }),
         column.create('거래처', 'CUSTCD', { width: 150, columnType: enumColumnTypes.combo, gpcd: 'CUSTCD', align: 'center' }),
-        column.create('픔목유형', 'ITEMCG', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
+        column.create('품목유형', 'ITEMCG', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150, align: 'center', hidden: true }),        
         column.create('품명', 'ITEMNM', { width: 250, align: 'center' }),
         //column.create('재질', 'ITMAT', { width: 50, align: 'center' }),

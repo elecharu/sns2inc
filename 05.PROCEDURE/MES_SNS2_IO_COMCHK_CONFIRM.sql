@@ -5,8 +5,10 @@ PROCEDURE `MES_SNS2`.`IO_COMCHK_CONFIRM`(
 -- Create: 	2024-10-31  	생성 			이대규
 -- Modify: 	2026-11-11 					한성수	재고실사 승인 처리 마이그레이션 및 차이 로트 처리 최적화
 -- Modify: 	2026-12-01 					김영철	실사 승인 시 ERP 인터페이스 송신 추가 (실사출고 → 기타출고 ETC_OUT, 실사입고 → 기타입고 ETC_IN)
+-- Modify: 2026-12-10 신정수 승인자($EMPCD 추가)를 화면에서 고른 사원으로 저장 (비면 로그인 사원)
 -- *****************************************************************************
-  IN $CHKKEY    VARCHAR(20)
+  IN $CHKKEY    VARCHAR(20),
+  IN $EMPCD     VARCHAR(20)    -- 승인자 (비면 로그인 사원)
 )
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
@@ -59,7 +61,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
   SET _$CHKITEMID = (SELECT CHKITEMCD FROM COMCHK WHERE CHKKEY = $CHKKEY);
   SET _$CHKWARECD = (SELECT CHKWARECD FROM COMCHK_GROUP WHERE CHKGROUPKEY = _$CHKGROUPKEY);
-  SET _$EMPCD     = IFNULL((SELECT EMPCD FROM SYSUSER WHERE USERID = CALLEMP()), ''); -- 로그인 사원코드
+
+  IF IFNULL($EMPCD, '') <> '' THEN
+    SET _$EMPCD = $EMPCD;   -- 화면에서 고른 승인자
+  ELSE
+    SET _$EMPCD = IFNULL((SELECT EMPCD FROM SYSUSER WHERE USERID = CALLEMP()), ''); -- 로그인 사원코드
+  END IF;
 
   SET _$OUTKEY = GETKEY('OUTKEY');
   SET _$INKEY  = GETKEY('INKEY');
