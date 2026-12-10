@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.IO_ETC_IN_DEL(
 -- Create: 2024-11-21: 이대규
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 기타입고 화면(LOT1002_R01)에서 등록한 기타입고만 삭제, 입고·재고 행 잠금(FOR UPDATE), 한 입고에 LOT 여러 건이면 차단,
 --                           ERP 에 기타입고 I 를 보낸 건은 삭제 전에 D 송신(ERP 마감 일자면 삭제 불가), 재고 원복 영향 행 수 확인. 파라미터 변경 없음
+-- Modify: 2026-12-10 김영철 재고 원복 시 최초수량(CRTQTY)도 같이 차감 (기타입고가 기존 재고에 CRTQTY 를 가산하도록 바뀜). 예전 입고분처럼 CRTQTY 가 덜 가산된 로트는 현재고 아래로 내려가지 않게 보정
 -- ***************************************************************************** 
  IN $LOTKEYLIST     MEDIUMTEXT,
  IN $INKEYLIST      MEDIUMTEXT
@@ -122,7 +123,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 -- ------------------------------------------------------------------------------------------------------------------------------------------------------------------   
 -- 1-1. COMLOT 원복
     UPDATE COMLOT 
-    SET LOTQTY = LOTQTY - _$INQTY
+    SET CRTQTY = GREATEST(CRTQTY - _$INQTY, LOTQTY - _$INQTY)   -- 2026-12-10 (아래 LOTQTY 차감보다 먼저 계산해야 차감 전 현재고 기준)
+      , LOTQTY = LOTQTY - _$INQTY
       , MTIME  = CALLTIME()
       , MEMP   = CALLEMP()
       , MPRG   = CALLPRG()

@@ -489,8 +489,8 @@ function KEYPAD_APPEND(ch) {
             return;
         }
         value = value == '' ? '0.' : value + '.';
-    } else if (ch == '0' && value == '') {
-        return;
+    } else if (value == '0') {
+        value = ch;     // 2026-12-10 빈 칸에서도 0 입력 가능, "0" 뒤 숫자는 "05" 가 아니라 "5"
     } else {
         value += ch;
     }

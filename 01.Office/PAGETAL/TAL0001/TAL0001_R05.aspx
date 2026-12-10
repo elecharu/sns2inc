@@ -61,23 +61,44 @@
 
 <%-- POP --%>
 <asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
-    <Its:pop runat="server" ID="pop1" Title="일상점검 등록" Type="add" Width="1200" Height="500">
+    <%-- 2026-12-10 높이 500 → 600 (점검항목 그리드 줄 수 늘림, 화면을 꽉 채우면 끌어 옮길 공간이 없어 600 으로 둠), 위쪽 입력칸 3칸 3줄 정렬 (pop-row/pop-cell 은 TAL0001_R05.css) --%>
+    <Its:pop runat="server" ID="pop1" Title="일상점검 등록" Type="add" Width="1200" Height="600">
         <Its:div runat="server" Type="SplitTop" ID="pdiv1">
-            <Its:date runat="server" Label="점검일자" ID="pop1_date_BASEDATE" Field="BASEDATE"  InputWidth="120" />
-            <Its:date runat="server" Label="등록일자" ID="pop1_txt_REGDATE" Field="DATE"  InputWidth="120" />
-            <Its:text runat="server" Label="등록시간" ID="pop1_txt_BASETIME"  Field="BASETIME" InputWidth="5" Type="hhmm" HiddenLabel="true"   />
-
-            <Its:find runat="server" Label="점검자" ID="pop1_find_EMPCD" Field="EMPCD" REF01="44F20" GPCD="EMPCD"   InputWidth="110" />
-            <Its:text runat="server" Label="리비전" ID="pop1_txt_REVTEXT" Field="REVTEXT" ReadOnly="true" InputWidth="80" />   <%-- 2026-11-26 일상점검 계획 리비전번호 --%>
-            <%-- 2026-12-07 위치사진 보기 (설비 최신 승인 REV 의 사진) --%>
-            <Its:button runat="server" Label="위치사진" ID="pop1_btn_IMG" BackColor="CustomButton2" MarginLeft="20" Width="100" />
-            <Its:newline runat="server" />
+            <div class="pop-row">
+                <div class="pop-cell">
+                    <Its:date runat="server" Label="점검일자" ID="pop1_date_BASEDATE" Field="BASEDATE" LabelWidth="80" />
+                </div>
+                <div class="pop-cell">
+                    <Its:date runat="server" Label="등록일시" ID="pop1_txt_REGDATE" Field="DATE" LabelWidth="80" />
+                    <Its:text runat="server" Label="등록시간" ID="pop1_txt_BASETIME"  Field="BASETIME" InputWidth="5" Type="hhmm" HiddenLabel="true"   />
+                </div>
+                <div class="pop-cell">
+                    <Its:find runat="server" Label="점검자" ID="pop1_find_EMPCD" Field="EMPCD" REF01="44F20" GPCD="EMPCD" LabelWidth="80" InputWidth="90" NameWidth="116" />
+                </div>
+            </div>
             <%-- 2026-12-07 점검라인·생산품목 (설비가 매칭된 생산라인, 그 라인에 지금 선택된 생산품). 표시만 --%>
-            <Its:text runat="server" Label="점검라인" ID="pop1_txt_LINENM" ReadOnly="true" InputWidth="180" />
-            <Its:text runat="server" Label="생산품목코드" ID="pop1_txt_ITEMCD" ReadOnly="true" InputWidth="130" />
-            <Its:text runat="server" Label="생산품명" ID="pop1_txt_ITEMNM" ReadOnly="true" InputWidth="220" />
-            <Its:text runat="server" Label="생산규격" ID="pop1_txt_ITEMSPEC" ReadOnly="true" InputWidth="160" />
-
+            <div class="pop-row">
+                <div class="pop-cell">
+                    <Its:text runat="server" Label="점검라인" ID="pop1_txt_LINENM" ReadOnly="true" LabelWidth="80" InputWidth="240" />
+                </div>
+                <div class="pop-cell">
+                    <Its:text runat="server" Label="생산품목" ID="pop1_txt_ITEMCD" ReadOnly="true" LabelWidth="80" InputWidth="240" />
+                </div>
+                <div class="pop-cell">
+                    <Its:text runat="server" Label="리비전" ID="pop1_txt_REVTEXT" Field="REVTEXT" ReadOnly="true" LabelWidth="80" InputWidth="60" />   <%-- 2026-11-26 일상점검 계획 리비전번호 --%>
+                    <%-- 2026-12-07 위치사진 보기 (설비 최신 승인 REV 의 사진) --%>
+                    <Its:button runat="server" Label="위치사진" ID="pop1_btn_IMG" BackColor="CustomButton2" MarginLeft="20" Width="120" />
+                </div>
+            </div>
+            <%-- 2026-12-10 생산품명은 품목코드·규격보다 길어서 두 칸 폭 --%>
+            <div class="pop-row">
+                <div class="pop-cell pop-cell-2">
+                    <Its:text runat="server" Label="생산품명" ID="pop1_txt_ITEMNM" ReadOnly="true" LabelWidth="80" InputWidth="640" />
+                </div>
+                <div class="pop-cell">
+                    <Its:text runat="server" Label="생산규격" ID="pop1_txt_ITEMSPEC" ReadOnly="true" LabelWidth="80" InputWidth="240" />
+                </div>
+            </div>
         </Its:div>
 
         <Its:split runat="server" Type="Horizon" Resizeable="false"/>
@@ -88,16 +109,26 @@
         </Its:div>
     </Its:pop>
 
-    <Its:pop runat="server" ID="pop2" Title="일상점검 수정" Type="add" Width="1200" Height="500">
+    <%-- 2026-12-10 등록 팝업과 같은 높이·칸 정렬 --%>
+    <Its:pop runat="server" ID="pop2" Title="일상점검 수정" Type="add" Width="1200" Height="600">
         <Its:div runat="server" Type="SplitTop" ID="pdiv2">
-            <Its:date runat="server" Label="점검일자" ID="pop2_date_BASEDATE" Field="BASEDATE"  InputWidth="120" />
-            <Its:date runat="server" Label="등록일자" ID="pop2_date_REGDATE" Field="DATE"  InputWidth="120" />
-            <Its:text runat="server" Label="등록시간" ID="pop2_txt_BASETIME"  Field="BASETIME" InputWidth="5" Type="hhmm" HiddenLabel="true"   />
-
-            <Its:find runat="server" Label="점검자" ID="pop2_find_EMPCD" Field="EMPCD" REF01="44F20" GPCD="EMPCD"   InputWidth="110" />
-            <Its:text runat="server" Label="리비전" ID="pop2_txt_REVTEXT" Field="REVTEXT" ReadOnly="true" InputWidth="80" />   <%-- 2026-11-26 그 점검에 쓴 계획 리비전번호 --%>
-
-
+            <div class="pop-row">
+                <div class="pop-cell">
+                    <Its:date runat="server" Label="점검일자" ID="pop2_date_BASEDATE" Field="BASEDATE" LabelWidth="80" />
+                </div>
+                <div class="pop-cell">
+                    <Its:date runat="server" Label="등록일시" ID="pop2_date_REGDATE" Field="DATE" LabelWidth="80" />
+                    <Its:text runat="server" Label="등록시간" ID="pop2_txt_BASETIME"  Field="BASETIME" InputWidth="5" Type="hhmm" HiddenLabel="true"   />
+                </div>
+                <div class="pop-cell">
+                    <Its:find runat="server" Label="점검자" ID="pop2_find_EMPCD" Field="EMPCD" REF01="44F20" GPCD="EMPCD" LabelWidth="80" InputWidth="90" NameWidth="116" />
+                </div>
+            </div>
+            <div class="pop-row">
+                <div class="pop-cell">
+                    <Its:text runat="server" Label="리비전" ID="pop2_txt_REVTEXT" Field="REVTEXT" ReadOnly="true" LabelWidth="80" InputWidth="240" />   <%-- 2026-11-26 그 점검에 쓴 계획 리비전번호 --%>
+                </div>
+            </div>
         </Its:div>
 
        <Its:split runat="server" Type="Horizon" Resizeable="false"/>

@@ -11,6 +11,8 @@ document.write('<link rel="stylesheet" type="text/css" href="../../Script/toastr
 document.write('<script type="text/javascript" src="../../Script/jquery-3.3.1/jquery-3.3.1.min.js?ver=1.0"></script>');
 document.write('<script type="text/javascript" src="../../Script/jquery-3.3.1/jquery.mask.js?ver=1.0"></script>');
 document.write('<script type="text/javascript" src="../../Script/jquery-3.3.1/jquery-ui-1.12.1.min.js?ver=1.0"></script>');
+// 2026-12-10 태블릿에서 손가락으로 팝업 제목줄 끌기·크기 조절 (터치를 jQuery UI 마우스 이벤트로 바꿔 줌, 터치 없는 PC 는 스스로 꺼짐)
+document.write('<script type="text/javascript" src="../../PAGECOM/js/plugin/jquery/jquery.touch.punch.js?ver=0.2.3"></script>');
 document.write('<script type="text/javascript" src="../../Script/bootstrap-3.3.2/bootstrap-3.3.2.min.js?ver=1.0"></script>');
 document.write('<script type="text/javascript" src="../../Script/bootstrap-3.3.2/datetimepicker.min.js?ver=1.0"></script>');
 document.write('<script type="text/javascript" src="../../Script/wijmo5.20203.748/wijmo.min.js?ver=20203.748"></script>');

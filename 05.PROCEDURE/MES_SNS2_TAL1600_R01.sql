@@ -3,6 +3,8 @@ PROCEDURE `MES_SNS2`.`TAL1600_R01`(
 -- *****************************************************************************
 -- Comment: 재고실사 등록 (태블릿)
 -- Create: 	2026-11-12  	생성 			한성수	재고실사 등록(태블릿) 신규 생성
+-- Modify: 2026-12-10 신정수 COMCHKLOT_ADD: 스캔(COMCHKLOT_SCAN)과 같은 확인(실사 창고 LOT·실사 품목·실사지시 LOT·재고 0·이미 등록)을 등록 때도 함
+--           스캔(Enter) 없이 등록 버튼을 누르면 재고 0 확인 등을 건너뛰던 것 수정. 파라미터 변경 없음
 -- *****************************************************************************
   IN $WARECD          VARCHAR(100),
   IN $CHKGROUPKEY     VARCHAR(20),
@@ -150,13 +152,40 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    IF NOT EXISTS (SELECT COMCHKLOT.CHKLOTKEY
-                   FROM COMCHK
-                   INNER JOIN COMCHKLOT
-                     ON COMCHKLOT.CHKKEY = COMCHK.CHKKEY
-                   WHERE COMCHK.CHKGROUPKEY = $CHKGROUPKEY
-                     AND COMCHKLOT.CHKLOTKEY = $LOTKEY) THEN
+    -- 2026-12-10 스캔(COMCHKLOT_SCAN)과 같은 확인 (스캔 Enter 없이 등록 버튼을 눌러도 같은 확인을 거치게)
+    SET _$WARECD = IFNULL((SELECT CHKWARECD FROM COMCHK_GROUP WHERE CHKGROUPKEY = $CHKGROUPKEY), '');
+
+    IF _$WARECD = '' THEN
+      CALL COMERR('창고코드가 없습니다.');
+      LEAVE PROC;
+    END IF;
+
+    SET _$ITEMID = IFNULL((SELECT ITEMID FROM COMLOT WHERE LOTKEY = $LOTKEY AND WARECD = _$WARECD), '');
+
+    IF _$ITEMID = '' THEN
+      CALL COMERR(CONCAT('실사 창고에 없는 LOT 입니다. (다른 창고로 이동했거나 없는 LOT) ', $LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    SET _$CHKKEY = IFNULL((SELECT CHKKEY FROM COMCHK WHERE CHKGROUPKEY = $CHKGROUPKEY AND CHKITEMCD = _$ITEMID), '');
+
+    IF _$CHKKEY = '' THEN
+      CALL COMERR(CONCAT('실사품목에 속하지 않는 품목의 LOT입니다. ', $LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF NOT EXISTS (SELECT CHKLOTKEY FROM COMCHKLOT WHERE CHKKEY = _$CHKKEY AND CHKLOTKEY = $LOTKEY) THEN
       CALL COMERR(CONCAT('실사지시에 없는 LOT입니다. ', $LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF EXISTS (SELECT LOTKEY FROM COMLOT WHERE LOTKEY = $LOTKEY AND WARECD = _$WARECD AND LOTQTY = 0) THEN
+      CALL COMERR('재고 수량이 0 입니다.');
+      LEAVE PROC;
+    END IF;
+
+    IF (SELECT CHKSCANTIME FROM COMCHKLOT WHERE CHKKEY = _$CHKKEY AND CHKLOTKEY = $LOTKEY) <> '' THEN
+      CALL COMERR('이미 실사등록 하셨습니다.');
       LEAVE PROC;
     END IF;
 

@@ -38,6 +38,7 @@ public partial class DoorayNotice : BasePage
         DataRow row = ds.Tables[0].Rows[0];
         string text = "[설비 정기점검 승인 요청]"
                     + "\n설비 : " + row["LINENM"] + " / " + row["EQMTPNM"] + " / " + row["EQMGROUP1NM"] + " / " + row["EQMCD"] + " " + row["EQMNM"]
+                    + (!row.Table.Columns.Contains("PLANYM") || row["PLANYM"].ToString() == "" ? "" : "\n계획월 : " + row["PLANYM"])
                     + "\n점검월 : " + row["YYYYMM"]
                     + "\n점검일자 : " + row["BASEDATE"]
                     + "\n점검자 : " + row["CHKEMPNM"]

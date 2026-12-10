@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.TAL0001_R05(
 -- Modify: 2026-10-23 11:30:      2공장 기준으로 재작성 (설비=MSTEQM.FANO·FACTORYCD '07', 점검항목=일상점검 계획 최신 승인 REV, 작업장·라인 조회조건 추가)
 -- Modify: 2026-11-26 LIST_PLAN_ITEM·LIST_CHKRSTEQM_EDIT 에 계획 리비전번호 REVTEXT 추가 (설비 REV, 설비그룹 REV 있으면 '(그룹 n)')
 -- Modify: 2026-12-07 신정수 LIST_EQMCD 에 LINENM·EQMGROUP2NM(설비 버튼 라인명/설비중분류명/설비명), LIST_PLAN_ITEM 에 [1] 점검라인·생산품목·위치사진 추가, LIST_EQMIMG(위치사진) 추가. 파라미터 변경 없음
+-- Modify: 2026-12-10 신정수 LIST_CHKRSTEQM 작업자 조건 LIKE 부분일치 → 같은 사원만 (비어 있으면 전체). 파라미터 변경 없음
 --         2026-10-23 11:50:      라인 조회조건 제거 (작업장만 사용, LIST_LINEEQM·$LINEEQMCD 삭제)
 --         2026-10-23 15:24:      공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 (DC_COMBO EQMTP·EQMGROUP1 콤보 기준)
 --         2026-11-26:            점검항목 조회(LIST_PLAN_ITEM, LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 점검기준(CHKSTD)·판정범위(STDTP, MINVAL, MAXVAL) 추가
@@ -93,7 +94,7 @@ WHEN 'LIST_CHKRSTEQM' THEN  -- 일상점검 실적 목록
   WHERE CHKRSTEQM.EQMCD = $EQMCD
     AND CHKRSTEQM.CHKTP = '01'
     AND CHKRSTEQM.BASEDATE BETWEEN $SDATE AND $EDATE
-    AND CHKRSTEQM.EMPCD LIKE CONCAT('%', $EMPCD, '%')
+    AND (IFNULL($EMPCD, '') = '' OR CHKRSTEQM.EMPCD = $EMPCD)   -- 2026-12-10 LIKE 부분일치 → 같은 사원만 (비어 있으면 전체, 점검자 NULL 실적 포함)
   ORDER BY CHKRSTEQM.CHKTIME
   ;
 

@@ -75,6 +75,15 @@ public partial class MssqlCall : BasePage
             Response.End();
             return;
         }
+        // 2026-12-10 ERPDB(재고조회 PRD4001_S01·S02) 외에는 받지 않는다.
+        //   그 밖의 요청은 ItsMssql 기본값(다른 고객사 서버)으로 아무 쿼리나 실행하던 잔재 경로였다
+        if (DbName != "ERPDB")
+        {
+            SqlGuard.LogEvent("MSSQL", "MssqlCall ERPDB 외 요청 차단", query);
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
         // 쿼리 검사 (ERPDB 는 아래에서 정해진 문장 하나만 받는다)
         if (DbName != "ERPDB" && SqlGuard.IsBlocked(query))
         {

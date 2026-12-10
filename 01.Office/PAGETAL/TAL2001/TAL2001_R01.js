@@ -132,6 +132,11 @@ ItsCombo.Event('cmb_EQMCD').onChanged = function (value, oldValue) {
 ItsText.Event('txt_TQMTIME').onKeyEnter = function (value, oldValue) {
     LIST_STD();
 };
+
+// 2026-12-10 검사일자 변경 시에도 그 검사일시로 다시 조회 (예전엔 바꾸기 전 일자의 주기·검사값이 남은 채 바뀐 일자로 저장됨)
+ItsDate.Event('date_TQMDATE').onChanged = function (value, oldValue) {
+    LIST_STD();
+};
 /**********************************************************************************************************************************************************************/
 // 조회
 

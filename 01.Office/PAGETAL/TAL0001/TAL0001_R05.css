@@ -76,3 +76,31 @@
     font-weight: bold !important;
     line-height: 28px !important;
 }
+
+/* 2026-12-10 일상점검 등록·수정 팝업 위쪽 입력칸: 한 줄 3칸, 칸마다 폭을 같게 해 라벨·입력칸 시작 위치를 세로로 맞춤 */
+#pdiv1 .pop-row,
+#pdiv2 .pop-row {
+    display: flex;
+    flex-wrap: wrap;   /* 팝업 폭이 모자라는 태블릿에서는 남는 칸이 다음 줄로 내려감 (겹침 방지) */
+    margin-top: 10px;
+}
+#pdiv1 .pop-row:last-child,
+#pdiv2 .pop-row:last-child {
+    margin-bottom: 10px;
+}
+#pdiv1 .pop-cell,
+#pdiv2 .pop-cell {
+    width: 33.33%;
+    min-width: 385px;   /* 라벨 120 + 입력칸 265 */
+    white-space: nowrap;
+}
+/* 두 칸 폭 (생산품명) */
+#pdiv1 .pop-cell-2 {
+    width: 66.66%;
+    min-width: 770px;
+}
+/* 첫 칸 점검일자는 입력칸 끝을 아래 줄 입력칸(240)에 맞춤 (태블릿 공통 날짜칸 폭 130 고정 대신 200 + 달력버튼 40) */
+#pop1_date_BASEDATE,
+#pop2_date_BASEDATE {
+    width: 200px !important;
+}

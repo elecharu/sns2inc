@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R08`(
 -- 			2026-11-16 					한성수	점검계획 승인 제거에 따라 적용 REV를 승인본 대신 최신 정기점검 REV로 변경, 승인 실적 수정·삭제 차단
 -- 			2026-11-24 					한성수	월별 현황(LIST_CYCLE_EQMCD)에 작업장·공정·라인(LINECD, EQMTP, EQMGROUP1) 반환 추가 (화면 콤보 필터용)
 -- 			2026-12-07 					한성수	EQM1001_R04 기준 통일: 계획년월 제한 해제·타월 완료 처리, 점검자 조회 조건, 점검주기 횟수 초과 차단, 실적·항목 검증
+-- 			2026-12-10 					신정수	LIST_CYCLE_EQMCD 설비 조건 LIKE 부분일치(설비코드·설비명) → 선택한 설비만 (비어 있으면 전체). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -337,7 +338,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            OR CONCAT(YEAR_PLAN.MONTH_01, YEAR_PLAN.MONTH_02, YEAR_PLAN.MONTH_03, YEAR_PLAN.MONTH_04, YEAR_PLAN.MONTH_05, YEAR_PLAN.MONTH_06,
                      YEAR_PLAN.MONTH_07, YEAR_PLAN.MONTH_08, YEAR_PLAN.MONTH_09, YEAR_PLAN.MONTH_10, YEAR_PLAN.MONTH_11, YEAR_PLAN.MONTH_12) <> ''
           )
-      AND (MSTEQM.FANO LIKE CONCAT('%', $EQMCD, '%') OR MSTEQM.EQMNM LIKE CONCAT('%', $EQMCD, '%'))
+      AND (IFNULL($EQMCD, '') = '' OR MSTEQM.FANO = $EQMCD)   -- 2026-12-10 LIKE 부분일치(설비코드·설비명) → 선택한 설비만 (비어 있으면 전체)
       -- 점검자 사원코드 (1~12월 계획 점검자 또는 조회년도 실적 점검자, 비어 있으면 전체)
       AND (   $EMPCD = ''
            OR $EMPCD IN (YEAR_PLAN.MONTH_01, YEAR_PLAN.MONTH_02, YEAR_PLAN.MONTH_03, YEAR_PLAN.MONTH_04, YEAR_PLAN.MONTH_05, YEAR_PLAN.MONTH_06,

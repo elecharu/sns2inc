@@ -7,7 +7,7 @@
     <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
     <title>:: ITSCO ::</title>
     <!-- Thrid Part -->
-    <script src="../../Script/includeKiosk.js?ver=2.002.001"></script>
+    <script src="../../Script/includeKiosk.js?ver=2.002.002"></script>
     <!-- Page -->
     <asp:ContentPlaceHolder id="CPH_HEAD" runat="server">
     </asp:ContentPlaceHolder>

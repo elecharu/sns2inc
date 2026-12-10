@@ -211,7 +211,8 @@ ItsGrid.Event('grid1').onSelect = function (rowIndex) {
 //   수치 항목: 계획 판정범위(하한~상한) 안이면 합격, 밖이면 불합격 / OK·NG: OK 합격, NG 불합격
 //   점검값이 없거나 판정범위가 없는 항목은 빈칸
 function JUDGE_TEXT(id, row) {
-    var val = $.trim(String(ItsGrid.GetValue(id, row, 'CHKVALUE') || ''));
+    var raw = ItsGrid.GetValue(id, row, 'CHKVALUE');
+    var val = $.trim(raw == null ? '' : String(raw));   // 2026-12-10 점검값 0 도 값으로 판정 (예전 '|| ""' 는 0 을 빈칸으로 봄)
     if (val == '') return '';
     var up = val.toUpperCase();
     if (up == 'OK') return '합격';
@@ -403,38 +404,21 @@ ItsButton.Event('btn_DOT_TAL0001_R05').onClick = function () {
         ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', GOODQTY + '.');
     }
 };
-ItsButton.Event('btn_1_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '1');
-};
-ItsButton.Event('btn_2_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '2');
-};
-ItsButton.Event('btn_3_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '3');
-};
-ItsButton.Event('btn_4_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '4');
-};
-ItsButton.Event('btn_5_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '5');
-};
-ItsButton.Event('btn_6_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '6');
-};
-ItsButton.Event('btn_7_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '7');
-};
-ItsButton.Event('btn_8_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '8');
-};
-ItsButton.Event('btn_9_TAL0001_R05').onClick = function () {
-    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', ItsText.GetValue('txt_GOODQTY_TAL0001_R05') + '9');
-};
-ItsButton.Event('btn_0_TAL0001_R05').onClick = function () {
+// 2026-12-10 숫자 버튼: 빈 칸에서도 0 입력 가능, "0" 뒤 숫자는 "05" 가 아니라 "5"
+function KEYPAD_APPEND(ch) {
     var GOODQTY = ItsText.GetValue('txt_GOODQTY_TAL0001_R05');
-    if (GOODQTY != '')
-        ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', GOODQTY + '0');
-};
+    ItsNum.SetValue('txt_GOODQTY_TAL0001_R05', GOODQTY == '0' ? ch : GOODQTY + ch);
+}
+ItsButton.Event('btn_1_TAL0001_R05').onClick = function () { KEYPAD_APPEND('1'); };
+ItsButton.Event('btn_2_TAL0001_R05').onClick = function () { KEYPAD_APPEND('2'); };
+ItsButton.Event('btn_3_TAL0001_R05').onClick = function () { KEYPAD_APPEND('3'); };
+ItsButton.Event('btn_4_TAL0001_R05').onClick = function () { KEYPAD_APPEND('4'); };
+ItsButton.Event('btn_5_TAL0001_R05').onClick = function () { KEYPAD_APPEND('5'); };
+ItsButton.Event('btn_6_TAL0001_R05').onClick = function () { KEYPAD_APPEND('6'); };
+ItsButton.Event('btn_7_TAL0001_R05').onClick = function () { KEYPAD_APPEND('7'); };
+ItsButton.Event('btn_8_TAL0001_R05').onClick = function () { KEYPAD_APPEND('8'); };
+ItsButton.Event('btn_9_TAL0001_R05').onClick = function () { KEYPAD_APPEND('9'); };
+ItsButton.Event('btn_0_TAL0001_R05').onClick = function () { KEYPAD_APPEND('0'); };
 ItsButton.Event('btn_DEL_TAL0001_R05').onClick = function () {
     var GOODQTY = ItsText.GetValue('txt_GOODQTY_TAL0001_R05');
     if (GOODQTY.length != 0) {
@@ -447,7 +431,9 @@ ItsButton.Event('btn_CLEAR_TAL0001_R05').onClick = function () {
 
 // 숫자 점검값 반영 (등록)
 ItsButton.Event('btn_ADDRST_TAL0001_R05').onClick = function () {
-    ItsGrid.SetValue(KEYPAD_GRID, ItsGrid.GetCurrentIndex(KEYPAD_GRID), 'CHKVALUE', ItsNum.GetValue('txt_GOODQTY_TAL0001_R05'));
+    // 2026-12-10 빈 칸으로 등록하면 빈 값 (ItsNum.GetValue 는 빈 칸을 0 으로 돌려줘서 0 이 들어갔음), 끝의 소수점은 뗌
+    var value = ItsText.GetValue('txt_GOODQTY_TAL0001_R05').replace(/[^0-9.-]/g, '').replace(/\.$/, '');
+    ItsGrid.SetValue(KEYPAD_GRID, ItsGrid.GetCurrentIndex(KEYPAD_GRID), 'CHKVALUE', value == '' ? '' : Number(value));
     JUDGE_ROW(KEYPAD_GRID, ItsGrid.GetCurrentIndex(KEYPAD_GRID));
     ItsPop.Close('pop_NUM');
     ItsText.SetValue('txt_GOODQTY_TAL0001_R05', '');

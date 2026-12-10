@@ -30,6 +30,8 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --           진행 중 작업지시가 없으면(첫 실적, 또는 이전 품목 작업완료 뒤) 새로 만듦 → 작업조에 END 작업지시가 있어도 막지 않음
 --         2026-12-10 김영철 예외처리 보강 - 작업시작·종료 일시 형식·미래·종료<시작 차단, 투입로트 제조일자가 작업종료일보다 늦으면 차단, 사용량 숫자·음수 확인, 같은 투입로트 중복 차단,
 --           투입로트 재고 행 잠금(FOR UPDATE, 동시 등록 시 음수 재고 방지), 재고 차감 UPDATE 영향 행 확인. 파라미터 변경 없음
+--         2026-12-10 김영철 같은 작업조에서 두 단말이 동시에 첫 실적을 등록하면 작업지시(ING)가 2건 만들어지던 것을 방지
+--           작업지시 조회 전에 PRDINSKEY 채번 행을 잠가 동시 등록을 한 건씩 처리하고, 잠근 뒤 최신 상태로 작업지시를 다시 읽음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -76,6 +78,7 @@ PROC: BEGIN
   DECLARE _$DIFFRATE DECIMAL(20, 8);   -- 조립 체크 메시지: 다른 자품목 BOM투입량
   DECLARE _$DIFFUSE DECIMAL(20, 8);    -- 조립 체크 메시지: 다른 자품목 입력수량
   DECLARE _$INSNEW CHAR(1) DEFAULT 'N';   -- 2026-12-01 이번에 작업지시를 새로 만들었는지 (ERP 작업지시 송신용)
+  DECLARE _$LOCKCNT INT;                 -- 2026-12-10 작업지시 채번 행 잠금용
   DECLARE _$INSITEMID INT;                -- 2026-12-01 기존 작업지시의 품목
   DECLARE _$INSSTT VARCHAR(100);          -- 2026-12-01 기존 작업지시의 상태
   DECLARE _$SEENLOT MEDIUMTEXT;          -- 2026-12-10 같은 투입로트 중복 확인
@@ -386,14 +389,17 @@ PROC: BEGIN
   -- 2026-12-02 작업조 = 작업장 + 공정 + 라인 + 작업시작일 + 주야구분
   --   (GP-12·출하검사는 전공정 라인을 같이 써서, 라인만으로 찾으면 전공정 작업조가 잡혀 작업완료·다른 품목으로 막혔음)
   -- 2026-12-02 생산품이 바뀔 수 있어 작업지시 = 작업조 + 품목: 작업조의 진행 중(ING, 작업완료 안 된) 작업지시를 씀
-  SET _$PRDINSKEY = (SELECT PRDINS.PRDINSKEY FROM PRDINS
-                      WHERE PRDINS.LINECD = $LINECD
-                        AND PRDINS.PRCCD = $PRCCD
-                        AND PRDINS.EQMCD = $EQMCD
-                        AND PRDINS.INSDATE = $WORKSDAY
-                        AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
-                        AND PRDINS.WORKSTT <> 'END'
-                      ORDER BY PRDINS.PRDINSKEY DESC LIMIT 1);
+  -- 2026-12-10 동시 첫 실적 방지: 작업지시 채번 행(COMKEY PRDINSKEY)을 잠가 같은 시각에 들어온 등록을 한 건씩 처리하고,
+  --   잠금을 얻은 뒤 FOR UPDATE 로 최신 작업지시를 읽음 (잠그지 않고 읽으면 먼저 끝난 단말이 만든 작업지시가 안 보여 2건이 만들어짐)
+  SELECT COUNT(*) INTO _$LOCKCNT FROM COMKEY WHERE COMKEY.KEYTYPE = 'PRDINSKEY' AND COMKEY.KEYDATE = GETDATE() FOR UPDATE;
+
+  SELECT MAX(PRDINS.PRDINSKEY) INTO _$PRDINSKEY FROM PRDINS
+   WHERE PRDINS.LINECD = $LINECD
+     AND PRDINS.PRCCD = $PRCCD
+     AND PRDINS.EQMCD = $EQMCD
+     AND PRDINS.INSDATE = $WORKSDAY
+     AND PRDINS.DNTP = IF($DNTP = 'PP161102N', 'NIGHT', 'DAY')
+     AND PRDINS.WORKSTT <> 'END' FOR UPDATE;
   SET _$INSITEMID = (SELECT PRDINS.ITEMID FROM PRDINS WHERE PRDINS.PRDINSKEY = _$PRDINSKEY);
 
   -- 진행 중 작업지시가 다른 품목이면 막음 (이전 생산품 작업은 작업완료한 뒤 다른 품목 실적을 등록)

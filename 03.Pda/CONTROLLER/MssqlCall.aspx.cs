@@ -5,6 +5,10 @@ public partial class MssqlCall : BasePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 2026-12-10 사용하지 않는 기능 (S&S PDA 화면에서 부르는 곳 없음, 다른 고객사(진양) MS-SQL 조회용 잔재)
+        Response.Write("ERROR: 사용하지 않는 기능입니다.");
+        return;
+#pragma warning disable 0162
         string query = "";
         string SpName = "";
         string WorkCode = "";

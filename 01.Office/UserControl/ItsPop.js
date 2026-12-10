@@ -576,29 +576,65 @@ $(document).on('dialogopen', function (e) {
         if (!$content.dialog('isOpen')) {
             return;
         }
-        var $winW = $(window).width();
-        var $winH = $(window).height();
-        var $changed = false;
-        if ($widget.outerWidth() > $winW) {
-            $content.dialog('option', 'width', $winW);
-            $changed = true;
-        }
-        if ($widget.outerHeight() > $winH) {
-            $content.dialog('option', 'height', $winH);
-            $changed = true;
-        }
-        if ($changed) {
-            $content.dialog('option', 'position', { my: 'center', at: 'center', of: window });
-            try { ItsSplit.Resize($content); } catch (ex) { }
-        }
-        var $pos = $widget.position();
-        if ($pos.top < 0) {
-            $widget.css('top', '0px');
-        }
-        if ($pos.left < 0) {
-            $widget.css('left', '0px');
-        }
+        // 2026-12-10 원래 크기를 기억해 두고, 창이 다시 커지면 그 크기까지만 되돌린다
+        // (dialog width·height 옵션값과 실제 바깥 크기의 차이 = 테두리 등도 같이 기억)
+        $content.data('itsPopOrgW', $content.dialog('option', 'width'));
+        $content.data('itsPopOrgH', $widget.outerHeight());
+        $content.data('itsPopGapW', $widget.outerWidth() - $content.dialog('option', 'width'));
+        ItsPopFitWindow($content);
     }, 0);
+});
+
+/********************************************
+ * 2026-12-10 신정수: 창 크기가 바뀌거나 태블릿을 돌리면 열린 팝업을 화면 안으로 다시 맞춘다
+ * - 화면보다 크면 화면 크기로 줄이고(원래 크기보다 커지지는 않음) 가운데로 다시 놓는다
+ * - 크기가 바뀌면 그리드 높이를 다시 계산해 저장·취소 버튼이 화면 안에 남게 한다
+ *******************************************/
+function ItsPopFitWindow($content) {
+    var $widget = $content.dialog('widget');
+    var $winW = $(window).width();
+    var $winH = $(window).height();
+    var $orgW = $content.data('itsPopOrgW') || $content.dialog('option', 'width');
+    var $orgH = $content.data('itsPopOrgH') || $widget.outerHeight();
+    var $gapW = $content.data('itsPopGapW') || 0;
+    var $newW = Math.min($orgW, $winW - $gapW);
+    var $newH = Math.min($orgH, $winH);
+    var $changed = false;
+    if (Math.abs($content.dialog('option', 'width') - $newW) > 1) {
+        $content.dialog('option', 'width', $newW);
+        $changed = true;
+    }
+    if (Math.abs($widget.outerHeight() - $newH) > 1) {
+        $content.dialog('option', 'height', $newH);
+        $changed = true;
+    }
+    if ($changed) {
+        $content.dialog('option', 'position', { my: 'center', at: 'center', of: window });
+        try { ItsSplit.Resize($content); } catch (ex) { }
+    }
+    // 끌어 둔 위치가 화면 밖으로 나갔으면 안으로 들인다
+    var $pos = $widget.position();
+    var $top = Math.max(0, Math.min($pos.top, $winH - $widget.outerHeight()));
+    var $left = Math.max(0, Math.min($pos.left, $winW - $widget.outerWidth()));
+    if ($top != $pos.top) {
+        $widget.css('top', $top + 'px');
+    }
+    if ($left != $pos.left) {
+        $widget.css('left', $left + 'px');
+    }
+}
+
+var ItsPopResizeTimer = null;
+$(window).on('resize orientationchange', function () {
+    clearTimeout(ItsPopResizeTimer);
+    ItsPopResizeTimer = setTimeout(function () {
+        $('.ui-dialog-content').each(function () {
+            var $content = $(this);
+            if ($content.dialog('instance') && $content.dialog('isOpen')) {
+                ItsPopFitWindow($content);
+            }
+        });
+    }, 150);
 });
 $(document).on('dialogdragstart dialogresizestart', function () {
     $('iframe').css('pointer-events', 'none');

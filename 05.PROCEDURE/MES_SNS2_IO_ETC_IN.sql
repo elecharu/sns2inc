@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.IO_ETC_IN(
 -- Modify: 2026-12-03: 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME). 파라미터 변경 없음
 -- Modify: 2026-12-09 김영철 입고구분을 ETCTP(공통코드 LE900)로 받아 COMIN·COMINLOT.ETCTP 에 저장, INTP 는 99 고정 (기타출고 IO_ETC_OUT 과 같은 방식). 파라미터 $INTP → $ETCTP
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 입고일자 형식·미래일자·LOT 제조일자 이전 차단, 입고창고 필수·사용중 확인, 로트 품목 일치를 전 창고 기준으로 확인
+-- Modify: 2026-12-10 김영철 이미 있는 재고(COMLOT)에 기타입고할 때 최초수량(CRTQTY)도 같이 가산 (안 하면 LOTQTY > CRTQTY 가 되어 '사용된 로트'로 오판). 파라미터 변경 없음
 -- *****************************************************************************
   IN $INDATE      VARCHAR(10),
   IN $ETCTP       VARCHAR(20),   -- 입고구분 (공통코드 LE900, INTP 는 99 고정)
@@ -250,6 +251,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     ) THEN
       UPDATE COMLOT
          SET LOTQTY    = LOTQTY + _$INQTY_N
+           , CRTQTY    = CRTQTY + _$INQTY_N   -- 2026-12-10
            , MTIME     = CALLTIME()
            , MEMP      = CALLEMP()
            , MPRG      = CALLPRG()

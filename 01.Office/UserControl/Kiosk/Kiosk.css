@@ -777,6 +777,11 @@ div.ItsCheck_icon > .offtype_yellow {
     width: 100%;
 }
 
+/* 2026-12-10 태블릿 팝업은 공통 위쪽 여백(ItsPop.css margin-top 100px)을 빼고 화면 가운데에 열림, 화면 맨 위까지 끌어 올릴 수 있음 */
+.ui-dialog {
+    margin-top: 0px;
+}
+
 /*타이틀바*/
 .ui-dialog .ui-dialog-titlebar {
     background: #262938;
