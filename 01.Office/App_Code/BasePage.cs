@@ -168,15 +168,7 @@ public class BasePage : System.Web.UI.Page
             {
                 //Session.Clear();
                 //Session.Timeout = 1 * 600;
-
-                //// 미플
-                //SetSession("SESSION_DBADDR", "mipl.optisco.com");
-                //SetSession("SESSION_DBPORT", "33061");
-                //SetSession("SESSION_DBUSER", "root");
-                //SetSession("SESSION_DBPASS", "itscomp12#$");
-                //SetSession("SESSION_DBNAME", "MP_A180101");
-                //SetSession("SESSION_USERID", "jwmun");
-                //SetSession("SESSION_USERNM", "개발계정");
+                // 세션에 DB 접속정보를 두지 않는다 (예전 개발용 접속정보 주석은 지움)
             }
         }
     }
@@ -188,20 +180,10 @@ public class BasePage : System.Web.UI.Page
             InitSession(); // 개발모드일 경우만 작동함.
             if (GetSession("SESSION_LOGINKEY") == "")
             {
-                if(GetSession("SESSION_APIKEY") != null && GetSession("SESSION_APIKEY") != "")
-                {
-                    return GetSession("SESSION_APIKEY");
-                } else
-                {
-                    return "ERROR:로그인 세션이 끊겼습니다.";
-                }
+                return "ERROR:로그인 세션이 끊겼습니다.";
             }
-            return String.Format("server={0};port={1};uid={2};pwd={3};database={4}",
-                GetSession("SESSION_DBADDR"),
-                GetSession("SESSION_DBPORT"),
-                GetSession("SESSION_DBUSER"),
-                GetSession("SESSION_DBPASS"),
-                GetSession("SESSION_DBNAME"));
+            // 접속 문자열은 서버 설정(ItsMaria)으로 만든다.
+            return new ItsMaria().ConnString;
         }
     }
 

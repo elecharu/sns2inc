@@ -11,8 +11,14 @@ public partial class FaxFileCopy : BasePage
     public string PATH = "";
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 사용하지 않는 기능 (화면은 다른 서버의 같은 이름 페이지를 부른다)
+        Response.Write("ERROR: 사용하지 않는 기능입니다.");
+        Response.End();
+        return;
+#pragma warning disable 0162
         string filePath = Server.MapPath(".").Substring(0,27) + "\\" + Request["FilePath"];
         Copy_PDF(filePath);
+#pragma warning restore 0162
 
     }
 

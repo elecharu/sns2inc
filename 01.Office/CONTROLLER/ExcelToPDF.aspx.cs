@@ -9,6 +9,10 @@ public partial class ExcelToPDF : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 사용하지 않는 기능
+        Response.Write("ERROR: 사용하지 않는 기능입니다.");
+        return;
+#pragma warning disable 0162
         string FILEKEY = "";
         string FILEPATH = "";
         string TOFILEPATH = "";
@@ -49,6 +53,7 @@ public partial class ExcelToPDF : System.Web.UI.Page
         {
             Response.Write("ERROR : " + ex.ToString());
         }
+#pragma warning restore 0162
 
         
 

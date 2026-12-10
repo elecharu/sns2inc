@@ -129,21 +129,11 @@ public static class ItsMssql
         ErrMessage = "";
 
         string query = Get();
-        DataSet ds = new DataSet();
-        SqlConnection mssqlConn = new SqlConnection(connString);
+        DataSet ds;
 
         try
         {
-            mssqlConn.Open();
-
-            SqlCommand cmd = new SqlCommand();
-            cmd.CommandTimeout = timeout;
-            cmd.Connection = mssqlConn;
-            cmd.CommandType = CommandType.Text;
-            cmd.CommandText = query;
-
-            SqlDataAdapter da = new SqlDataAdapter(cmd);
-            da.Fill(ds);
+            ds = ItsDbApiClient.Execute("mssql", query, timeout);
 
             IsError = false;
             ErrMessage = "";
@@ -151,11 +141,12 @@ public static class ItsMssql
         }
         catch (System.Exception ex)
         {
+            ds = new DataSet();
             DataTable dt = new DataTable();
             ds.Tables.Add(dt);
 
             IsError = true;
-            ErrMessage = "Client: " + ex.Message;
+            ErrMessage = ItsDbApiClient.ToDisplayMessage(ex);
             return ds;
         }
     }

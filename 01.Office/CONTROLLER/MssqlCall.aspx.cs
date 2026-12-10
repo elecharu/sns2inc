@@ -52,7 +52,37 @@ public partial class MssqlCall : BasePage
             Response.Write("ERROR:query parameter is empty!!");
             Response.End();
         }
-        
+
+        // 로그인 세션 필수
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+            Response.End();
+            return;
+        }
+        // POP 자동 로그인 세션에서는 쓰지 않는 기능
+        if (GetSession("SESSION_AUTOLOGIN") != "")
+        {
+            SqlGuard.LogEvent("AUTOLOGIN", "MssqlCall 차단", query);
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+        // 프로시저·작업코드 이름 형식 확인
+        if (!System.Text.RegularExpressions.Regex.IsMatch(SpName + WorkCode, @"^[A-Za-z0-9_ ]*$"))
+        {
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+        // 쿼리 검사 (ERPDB 는 아래에서 정해진 문장 하나만 받는다)
+        if (DbName != "ERPDB" && SqlGuard.IsBlocked(query))
+        {
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+
         ItsMssql mssql;
         DataSet ds;
         if (SpName.ToString().Trim() == "")
@@ -81,7 +111,8 @@ public partial class MssqlCall : BasePage
                 Response.End();
                 return;
             }
-            if (SpName != "" || !query.Trim().StartsWith("EXEC MES_SAL_COMMON_WH_STOCK ", StringComparison.OrdinalIgnoreCase) || query.IndexOf(';') > -1)
+            // 인수는 공장코드 하나(영문·숫자·_)만 받는다. T-SQL 은 ; 없이도 문장을 이어 쓸 수 있어 문장 전체를 형식으로 확인한다
+            if (SpName != "" || !System.Text.RegularExpressions.Regex.IsMatch(query.Trim(), @"^EXEC MES_SAL_COMMON_WH_STOCK '[A-Za-z0-9_]{1,20}'$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             {
                 Response.Write("ERROR:ERP 에서는 MES_SAL_COMMON_WH_STOCK 조회만 할 수 있습니다.");
                 Response.End();
@@ -105,7 +136,8 @@ public partial class MssqlCall : BasePage
             ds = mssql.Query(mssql.ConnString, 60);
             if (mssql.IsError)
             {
-                Response.Write("ERROR:ERP 재고 조회 실패 - " + mssql.ErrMessage);
+                // DB 오류는 정리된 메시지로 응답한다.
+                Response.Write("ERROR:ERP 재고 조회 실패 - " + SqlGuard.SafeErrorMessage(mssql.ErrMessage, ds, query));
             }
             else
             {
@@ -119,7 +151,8 @@ public partial class MssqlCall : BasePage
        
         if (mssql.IsError)
         {
-            Response.Write("ERROR:" + mssql.ErrMessage);
+            // DB 오류는 정리된 메시지로 응답한다.
+            Response.Write("ERROR:" + SqlGuard.SafeErrorMessage(mssql.ErrMessage, ds, query));
             Response.End();
         }
         else

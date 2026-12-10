@@ -14,6 +14,10 @@ public partial class TaxFileUpload : BasePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 사용하지 않는 기능 (화면은 다른 서버의 같은 이름 페이지를 부른다)
+        Response.Write("ERROR: 사용하지 않는 기능입니다.");
+        return;
+#pragma warning disable 0162
         string FILEKEY = "";
         string BASEPATH = Server.MapPath(".") + "\\..";
         string FAXBASEPATH = Server.MapPath(".") + "\\..";
@@ -345,5 +349,6 @@ public partial class TaxFileUpload : BasePage
             Response.Write("파일 업로드 성공. File:");
             Response.Write(FILEKEY);
         }
+#pragma warning restore 0162
     }
 }

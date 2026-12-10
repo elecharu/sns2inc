@@ -40,12 +40,27 @@ public partial class TmlLabel : BasePage
             Response.End();
         }
 
+        // 로그인 세션 필수, 실행 전 쿼리 검사
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+            Response.End();
+            return;
+        }
+        if (SqlGuard.IsBlocked(query))
+        {
+            Response.Write("ERROR: 허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+
         ItsMaria maria = new ItsMaria();
         maria.AddQuery(query);
         DataSet ds = maria.Query();
         if(maria.IsError)
         {
-            Response.Write("ERROR: " + maria.ErrMessage);
+            // DB 오류는 정리된 메시지로 응답한다.
+            Response.Write("ERROR: " + SqlGuard.SafeErrorMessage(maria.ErrMessage, ds, query));
             Response.End();
             return;
         }
@@ -69,7 +84,36 @@ public partial class TmlLabel : BasePage
         pdfUrl = http + Request.Url.Host + ":" + Request.Url.Port + "/Reports/tempLabel/" + fileName + ".pdf";
         barCode.Print("Microsoft Print to PDF", PrintFileName);
 
+        // PDF 는 스풀러가 나중에 쓰므로, 파일이 생기고 크기가 멈출 때까지 기다린 뒤 URL 을 준다 (먼저 주면 화면이 404)
+        if (!WaitFileReady(PrintFileName, 15000))
+        {
+            Response.Write("ERROR: 라벨 파일 생성이 지연되고 있습니다. 잠시 후 다시 발행해 주세요.");
+            Response.End();
+            return;
+        }
+
         Response.Write(pdfUrl);
         Response.End();
+    }
+
+    // 파일이 있고, 0.2초 간격 두 번 연속 크기가 같고 0보다 크면 다 쓴 것으로 본다
+    private static bool WaitFileReady(string path, int timeoutMs)
+    {
+        long lastSize = -1;
+        DateTime until = DateTime.Now.AddMilliseconds(timeoutMs);
+        while (DateTime.Now < until)
+        {
+            if (System.IO.File.Exists(path))
+            {
+                long size = new System.IO.FileInfo(path).Length;
+                if (size > 0 && size == lastSize)
+                {
+                    return true;
+                }
+                lastSize = size;
+            }
+            System.Threading.Thread.Sleep(200);
+        }
+        return false;
     }
 }

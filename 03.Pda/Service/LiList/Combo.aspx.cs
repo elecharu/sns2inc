@@ -20,6 +20,13 @@ public partial class Combo : BasePage
 
         if(gpcd.IndexOf("SELECT") > -1)
         {
+            // GPCD SELECT 문 검사
+            if (SqlGuard.IsBlocked(gpcd))
+            {
+                Response.Write("ERROR: 허용되지 않는 요청입니다.");
+                Response.End();
+                return;
+            }
             ItsMaria maria = new ItsMaria();
             maria.AddQuery(gpcd);
             LiList = maria.Query(this.ConnStringCust, 120).Tables[0];

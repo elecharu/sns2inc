@@ -20,6 +20,14 @@ public partial class Find : BasePage
 
 
 
+        // 검색 팝업은 DC_ 공용 프로시저만
+        if (!System.Text.RegularExpressions.Regex.IsMatch(Request["PROC"] ?? "", @"^DC_[A-Z0-9_]+$"))
+        {
+            SqlGuard.LogEvent("FIND", "허용되지 않는 PROC", Request["PROC"]);
+            Response.Write("ERROR: 허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
         ItsMaria maria = new ItsMaria(Request["PROC"], " ");
         maria.AddParam("GPCD", Request["GPCD"] + "_LIST");
         maria.AddParam("KEYWORD", Request["KEYWORD"]);

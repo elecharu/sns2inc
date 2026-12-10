@@ -15,6 +15,10 @@ public partial class SendMail : BasePage
     public string SENDSTAT = "";
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 사용하지 않는 기능
+        Response.Write("ERROR: 사용하지 않는 기능입니다.");
+        return;
+#pragma warning disable 0162
         string fromid = Request["fromaddr"];
         string frompw = Request["frompw"];
         string host = Request["host"];
@@ -33,6 +37,7 @@ public partial class SendMail : BasePage
         Mail_Send(fromid, frompw, host, port, toid, title, body, filepath, filename, displayname);
         //Mail_Send2();
         //Mail_Send3(fromid, frompw, host, port, toid, title, body, filepath, filename, displayname);
+#pragma warning restore 0162
     }
 
     public void Mail_Send(string fromid, string frompw, string host, int port, string toid,

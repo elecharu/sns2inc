@@ -27,6 +27,13 @@ public partial class FileUpload : BasePage
             WAITSTT = "N";
         }
 
+        // 로그인 세션 필수 (업로드·삭제)
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR: 세션 만료");
+            return;
+        }
+
         // 처리 구분 UPLOAD 파일 업로드, DELETE 파일 삭제
         string CALLTYPE = "UPLOAD";
         try
@@ -64,7 +71,15 @@ public partial class FileUpload : BasePage
             // 실제 파일 지우기
             string localPath = BASEPATH + dsDelete.Tables[0].Rows[0][0].ToString().Replace("/", "\\");
             // Response.Write(localPath);
-            System.IO.File.Delete(localPath);
+            // UploadFiles 폴더 안의 파일만 지운다.
+            if (IsUnder(localPath, BASEPATH + "\\UploadFiles"))
+            {
+                System.IO.File.Delete(localPath);
+            }
+            else
+            {
+                SqlGuard.LogEvent("UPLOAD", "삭제 경로가 UploadFiles 밖", localPath);
+            }
         }
         else if (CALLTYPE == "UPLOAD")
         {
@@ -92,6 +107,13 @@ public partial class FileUpload : BasePage
             {
                 FILEEXT = ("." + fileList[fileList.Length - 1]).ToLower();
             }
+            // 확장자 형식 확인 (영문·숫자)
+            if (!System.Text.RegularExpressions.Regex.IsMatch(FILEEXT, @"^\.[a-z0-9]{1,10}$"))
+            {
+                SqlGuard.LogEvent("UPLOAD", "확장자 형식", FILENAME);
+                Response.Write("ERROR: 허용되지 않는 파일 형식입니다.");
+                return;
+            }
 
             // 파일 키 생성
             DataSet dsUpload = null;
@@ -108,7 +130,7 @@ public partial class FileUpload : BasePage
             FILEKEY = dsUpload.Tables[0].Rows[0][0].ToString();
             if (FILEKEY == "_ERR_")
             {
-                Response.Write("ERROR: " + dsUpload.Tables[0].Rows[0][1].ToString() + " query : " + maria.ToString());
+                Response.Write("ERROR: " + dsUpload.Tables[0].Rows[0][1].ToString());
                 return;
             }
             else
@@ -211,12 +233,27 @@ public partial class FileUpload : BasePage
 
                 if (dsUpload2.Tables[0].Rows[0][0].ToString() == "_ERR_")
                 {
-                    Response.Write("ERROR: " + dsUpload2.Tables[0].Rows[0][1].ToString() + " query : " + maria.ToString());
+                    Response.Write("ERROR: " + dsUpload2.Tables[0].Rows[0][1].ToString());
                     return;
                 }
             }
         }
 
         Response.Write(FILEKEY);
+    }
+
+    // path 가 dir 폴더 안인지 (..\ 등으로 밖을 가리키면 false)
+    private static bool IsUnder(string path, string dir)
+    {
+        try
+        {
+            string full = System.IO.Path.GetFullPath(path);
+            string root = System.IO.Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

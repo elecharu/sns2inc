@@ -9,6 +9,7 @@ using System.Net.Mail;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Text.RegularExpressions;
 using GrapeCity.ActiveReports;
 using GrapeCity.ActiveReports.Export.Html;
 using GrapeCity.ActiveReports.Export.Html.Section;
@@ -28,6 +29,22 @@ public partial class Report_Caller : BasePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 로그인 세션 필수
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+            Response.End();
+            return;
+        }
+        // POP 자동 로그인 세션에서는 쓰지 않는 기능
+        if (GetSession("SESSION_AUTOLOGIN") != "")
+        {
+            SqlGuard.LogEvent("AUTOLOGIN", "Report 차단", Request["query"]);
+            Response.Write("ERROR: 허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+
         string query = Request["query"];
         string centerYn = Request["centerYn"];
         string path = Request["path"];
@@ -46,6 +63,22 @@ public partial class Report_Caller : BasePage
         string security = Request["security"];
         string password = Request["password"];
 
+        // 실행 전 쿼리 검사
+        if (SqlGuard.IsBlocked(query))
+        {
+            Response.Write("ERROR: 허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+        // 파일 이름 형식 확인
+        if (!IsSafeName(path) || path.Length < 3 || !IsSafeName(fileName)
+            || subReportFileName.Any(n => n != "" && !IsSafeName(n)))
+        {
+            Response.Write("ERROR: 허용되지 않는 리포트 경로입니다.");
+            Response.End();
+            return;
+        }
+
         List<GrapeCity.ActiveReports.SectionReport> subRerpot = new List<GrapeCity.ActiveReports.SectionReport>();
         ItsMaria maria = new ItsMaria();
         DataSet ds;
@@ -60,7 +93,8 @@ public partial class Report_Caller : BasePage
         }
         if (ds == null || maria.IsError)
         {
-            Response.Write("ERROR: report QUERY error \n"  + maria.ErrMessage);
+            // DB 오류는 정리된 메시지로 응답한다.
+            Response.Write("ERROR: " + SqlGuard.SafeErrorMessage(maria.ErrMessage, ds, query));
             Response.End();
             return;
         }
@@ -148,8 +182,8 @@ public partial class Report_Caller : BasePage
         }
         catch (Exception ex)
         {
+            // 예외 상세는 응답하지 않는다.
             Response.Write("ERROR: report error");
-            Response.Write(ex.ToString());
             Response.End();
             return;
         }
@@ -189,8 +223,22 @@ public partial class Report_Caller : BasePage
         Response.End();
     }
 
+    // 리포트·PDF 파일명용: 경로 구분자(\ /), 점(.), 파일명 금지 문자가 없어야 한다
+    private static bool IsSafeName(string name)
+    {
+        return !string.IsNullOrEmpty(name) && Regex.IsMatch(name, @"^[^\\/:*?""<>|.]+$");
+    }
+
     public void AddImageColumn(DataTable dt, string columnName, string fieldUrl)
     {
+        // 이미지는 이 서버의 /UploadFiles/ 에서만 읽는다.
+        Uri uri;
+        if (!Uri.TryCreate(fieldUrl, UriKind.Absolute, out uri)
+            || !uri.Host.Equals(Request.Url.Host, StringComparison.OrdinalIgnoreCase)
+            || !uri.AbsolutePath.StartsWith("/UploadFiles/", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new Exception("허용되지 않는 이미지 주소입니다.");
+        }
         if(!dt.Columns.Contains(columnName))
         {
             dt.Columns.Add(columnName, typeof(byte[]));

@@ -9,6 +9,7 @@ using System.Data;
 using System.Text;
 using System.Web.Script.Serialization;
 using System.Net;
+using System.Text.RegularExpressions;
 using ActiveUp.Net.Mail;
 
 public partial class MariaCall : BasePage
@@ -18,7 +19,6 @@ public partial class MariaCall : BasePage
         string query = "";
         string centerYn = "N";
         string loginYn = "N";
-        string apiKey = "";
         string isService = "";
         string connstr = ConnStringCust;
         try
@@ -32,15 +32,19 @@ public partial class MariaCall : BasePage
             Response.Write("ERROR:query parameter is empty!!");
             Response.End();
         }
-        try
+        // apiKey 파라미터는 쓰지 않는다.
+        // 요청 검사는 아래 EscapeCallParamQuotes 뒤, 실행 직전에 한다.
+
+        // isService 요청은 받지 않는다.
+        if (isService == "Y")
         {
-            apiKey = Request["apiKey"].ToString();
+            SqlGuard.LogEvent("SERVICE", "서비스DB 요청 차단", query);
+            Response.Write("ERROR: 사용하지 않는 기능입니다.");
+            Response.End();
+            return;
         }
-        catch
-        {
-            apiKey = "";
-        }
-        // maria.addOne("---", "---"); 추가되어 있을 경우 
+
+        // maria.addOne("---", "---"); 추가되어 있을 경우
         // 로그인 과정으로 간주
         if (query.IndexOf("┃---»---┃") > -1)
         {
@@ -53,19 +57,49 @@ public partial class MariaCall : BasePage
         query = query.Replace("CALLEMP»CALLEMP", "CALLEMP»" + GetSession("SESSION_USERID"));
         query = query.Replace("CALLIP»CALLIP", "CALLIP»" + Request.UserHostAddress);
 
-        string copyquery = query;
-        try
+        // ┃KEY»VALUE 파라미터만 따옴표 이스케이프.
+        // 전체 문자열을 ┃로 split하면 AddQuery 배치 CALL 사이 SQL이 파라미터로 오인되어 이후 호출이 깨짐.
+        query = EscapeCallParamQuotes(query);
+
+        // 로그인 요청·로그인 전 요청은 허용 프로시저만
+        if (loginYn == "Y")
         {
-            for(int i = 1; i < copyquery.Split('┃').Length - 1; i++)
+            if (!SqlGuard.OnlyProcs(query, "WEBSYSLOGIN"))
             {
-                string param = copyquery.Split('┃')[i];
-                string convertParam = param.Replace("'", "\\'\\'");
-                query = query.Replace(param, convertParam);
+                SqlGuard.LogDenied("LOGIN", query);
+                Response.Write("ERROR:허용되지 않는 요청입니다.");
+                Response.End();
+                return;
             }
         }
-        catch
+        else if (GetSession("SESSION_USERID") == "")
         {
-            query = copyquery;
+            if (!SqlGuard.OnlyProcs(query, System.Configuration.ConfigurationManager.AppSettings["SqlGuardNoSessionProcs"]))
+            {
+                SqlGuard.LogDenied("NOSESSION", query);
+                Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+                Response.End();
+                return;
+            }
+        }
+        else if (GetSession("SESSION_AUTOLOGIN") != "")
+        {
+            // POP 자동 로그인 세션은 허용 프로시저만
+            if (!SqlGuard.OnlyProcs(query, System.Configuration.ConfigurationManager.AppSettings["SqlGuardAutoLoginProcs"]))
+            {
+                SqlGuard.LogDenied("AUTOLOGIN", query);
+                Response.Write("ERROR:허용되지 않는 요청입니다.");
+                Response.End();
+                return;
+            }
+        }
+
+        // 실행 직전 쿼리 검사
+        if (SqlGuard.IsBlocked(query))
+        {
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
         }
 
         if (query.ToString().Trim().IndexOf("CALL") == -1)
@@ -73,18 +107,12 @@ public partial class MariaCall : BasePage
             int selectindex = query.ToUpper().Trim().IndexOf("SELECT");
             if (selectindex == -1 || selectindex > 1)
             {
-                Response.Write("ERROR:" + "허용되지 않는 쿼리문입니다. " + query);
+                Response.Write("ERROR:허용되지 않는 쿼리문입니다.");
                 Response.End();
             }
             query += ";commit;SELECT '_SUC_' AS RTNCODE, 'SUCCESS' AS ERRMSG, 'DEBUG' AS ERRDEBUG;";
         }
         query = query.Replace(";;", ";");
-
-        //InitSession();
-        if (apiKey != null && apiKey != "")
-        {
-            connstr = ItsSecurity.DecDES(apiKey.Replace("ITSAPIKEY", "/").Replace("ITSAPIEQ", "=").Replace("ITSPLUS", "+"));
-        }
 
         ItsMaria maria = new ItsMaria();
         maria.AddQuery(query.ToString());
@@ -95,19 +123,12 @@ public partial class MariaCall : BasePage
         }
         else
         {
-            if(isService == "Y")
-            {
-                ds = maria.Query(maria.ConnStringService, 120);
-            }
-            else
-            {
-
-                ds = maria.Query(connstr, 120);
-            }
+            ds = maria.Query(connstr, 120);
         }
         if (maria.IsError)
         {
-            Response.Write("ERROR:" + maria.ErrMessage);
+            // DB 오류는 정리된 메시지로 응답한다.
+            Response.Write("ERROR:" + SqlGuard.SafeErrorMessage(maria.ErrMessage, ds, query));
             Response.End();
         }
         else
@@ -136,10 +157,7 @@ public partial class MariaCall : BasePage
                     SetSession("SESSION_BILLCERTKEY", "0883F0D5-4AB6-4D43-B556-E007EE9FB3A6");
                     SetSession("SESSION_MESTOKEN", row["MESTOKEN"]);
                     setSrcVersion(row["SRCVERSION"].ToString());
-                    SetSession("SESSION_DBADDR", maria.DbServer);
-                    SetSession("SESSION_DBUSER", maria.DbUser);
-                    SetSession("SESSION_DBPORT", maria.DbPort);
-                    SetSession("SESSION_DBPASS", maria.DbPass);
+                    // 세션에는 DB 이름만 둔다.
                     SetSession("SESSION_DBNAME", maria.DbName);
                     SetSession("SESSION_IMAP", new Imap4Client());
                     SetSession("SESSION_IMAP_DAUM", new Imap4Client());
@@ -171,6 +189,27 @@ public partial class MariaCall : BasePage
 
             Response.Write(DatasetToJson(ds));
             Response.End();
+        }
+    }
+
+    // 배치 CALL에서 ┃KEY»VALUE 파라미터의 ' 만 이스케이프 (CALL 사이 SQL은 제외)
+    private static string EscapeCallParamQuotes(string query)
+    {
+        if (string.IsNullOrEmpty(query) || query.IndexOf('┃') < 0)
+        {
+            return query;
+        }
+
+        try
+        {
+            return Regex.Replace(query, @"┃([^┃»]+»[^┃]*)", delegate(Match m)
+            {
+                return "┃" + m.Groups[1].Value.Replace("'", "\\'\\'");
+            });
+        }
+        catch
+        {
+            return query;
         }
     }
 }

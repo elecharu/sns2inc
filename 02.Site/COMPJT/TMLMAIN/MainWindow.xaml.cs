@@ -456,27 +456,25 @@ namespace TMLMAIN
             }
             if (!baseUrl.EndsWith("/")) baseUrl += "/";
 
-            BitmapImage img = new BitmapImage();
+            // 메뉴얼 그림: <화면코드>.png 한 장, 없으면 <화면코드>_1.png, _2.png ... 여러 쪽 (2026-12-09)
+            List<BitmapImage> imgs = new List<BitmapImage>();
             try
             {
-                byte[] data;
-                using (System.Net.WebClient wc = new System.Net.WebClient())
+                BitmapImage one = LoadManualImage(baseUrl + prgcd + ".png");
+                if (one != null) imgs.Add(one);
+                else
                 {
-                    data = wc.DownloadData(baseUrl + prgcd + ".png?v=" + DateTime.Now.Ticks);   // 메뉴얼을 바꾸면 바로 보이게 캐시 안 씀
+                    for (int i = 1; i <= 30; i++)
+                    {
+                        BitmapImage pg = LoadManualImage(baseUrl + prgcd + "_" + i + ".png");
+                        if (pg == null) break;
+                        imgs.Add(pg);
+                    }
                 }
-                img.BeginInit();
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.StreamSource = new MemoryStream(data);
-                img.EndInit();
-                img.Freeze();
             }
             catch (System.Net.WebException ex)
             {
-                System.Net.HttpWebResponse res = ex.Response as System.Net.HttpWebResponse;
-                if (res != null && res.StatusCode == System.Net.HttpStatusCode.NotFound)
-                    ShowMessageBox("", "이 화면의 메뉴얼이 아직 없습니다. (" + prgcd + ")");
-                else
-                    ShowMessageBox("", "메뉴얼을 불러오지 못했습니다. 네트워크를 확인해주세요.\n" + ex.Message);
+                ShowMessageBox("", "메뉴얼을 불러오지 못했습니다. 네트워크를 확인해주세요.\n" + ex.Message);
                 return;
             }
             catch (Exception ex)
@@ -484,21 +482,57 @@ namespace TMLMAIN
                 ShowMessageBox("", "메뉴얼을 불러오지 못했습니다.\n" + ex.Message);
                 return;
             }
+            if (imgs.Count == 0)
+            {
+                ShowMessageBox("", "이 화면의 메뉴얼이 아직 없습니다. (" + prgcd + ")");
+                return;
+            }
 
-            ShowManualWindow(prgcd, text.Substring(t + 1).Trim(), img);
+            ShowManualWindow(prgcd, text.Substring(t + 1).Trim(), imgs);
         }
 
-        // 메뉴얼 팝업 창: 위 제목줄(화면코드·이름 + 큰 닫기 버튼) + 아래 이미지(창 크기에 맞춤, 넘치면 스크롤)
-        private void ShowManualWindow(string prgcd, string prgnm, BitmapImage img)
+        // 메뉴얼 그림 한 장 내려받기. 서버에 없으면(404) null
+        private BitmapImage LoadManualImage(string url)
         {
+            byte[] data;
+            try
+            {
+                using (System.Net.WebClient wc = new System.Net.WebClient())
+                {
+                    data = wc.DownloadData(url + "?v=" + DateTime.Now.Ticks);   // 메뉴얼을 바꾸면 바로 보이게 캐시 안 씀
+                }
+            }
+            catch (System.Net.WebException ex)
+            {
+                System.Net.HttpWebResponse res = ex.Response as System.Net.HttpWebResponse;
+                if (res != null && res.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+                throw;
+            }
+            BitmapImage img = new BitmapImage();
+            img.BeginInit();
+            img.CacheOption = BitmapCacheOption.OnLoad;
+            img.StreamSource = new MemoryStream(data);
+            img.EndInit();
+            img.Freeze();
+            return img;
+        }
+
+        // 메뉴얼 팝업 창: 위 제목줄(화면코드·이름 + 이전/다음 + 큰 닫기 버튼) + 아래 이미지(창 크기에 맞춤). 여러 쪽이면 이전/다음, ←/→ 키
+        private void ShowManualWindow(string prgcd, string prgnm, List<BitmapImage> imgs)
+        {
+            BitmapImage img = imgs[0];
             Window win = new Window();
             win.Owner = this;
             win.WindowStyle = WindowStyle.None;
             win.ResizeMode = ResizeMode.NoResize;
             win.ShowInTaskbar = false;
             win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            win.Width = SystemParameters.WorkArea.Width * 0.92;
-            win.Height = SystemParameters.WorkArea.Height * 0.92;
+            // 창 크기는 그림 크기에 맞춘다(화면의 92% 를 넘으면 비율대로 줄임). 위 제목줄 66 + 테두리 4
+            double maxW = SystemParameters.WorkArea.Width * 0.92;
+            double maxH = SystemParameters.WorkArea.Height * 0.92;
+            double scale = Math.Min(1.0, Math.Min((maxW - 4) / img.Width, (maxH - 70) / img.Height));
+            win.Width = img.Width * scale + 4;
+            win.Height = img.Height * scale + 70;
             win.Background = Brushes.White;
             win.BorderBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x16, 0x22));
             win.BorderThickness = new Thickness(2);
@@ -523,6 +557,48 @@ namespace TMLMAIN
             DockPanel.SetDock(btnClose, Dock.Right);
             head.Children.Add(btnClose);
 
+            int cur = 0;
+            TextBlock pageLbl = new TextBlock();
+            Action<int> showPage = null;
+            if (imgs.Count > 1)
+            {
+                System.Windows.Controls.Button btnNext = new System.Windows.Controls.Button();
+                btnNext.Content = "다음 ▶";
+                btnNext.FontSize = 22;
+                btnNext.FontWeight = FontWeights.Bold;
+                btnNext.Foreground = Brushes.White;
+                btnNext.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x88, 0xE5));
+                btnNext.BorderThickness = new Thickness(0);
+                btnNext.Width = 120;
+                btnNext.Height = 50;
+                btnNext.Margin = new Thickness(0, 8, 8, 8);
+                btnNext.Click += (o, a) => showPage(cur + 1);
+                DockPanel.SetDock(btnNext, Dock.Right);
+                head.Children.Add(btnNext);
+
+                pageLbl.FontSize = 22;
+                pageLbl.FontWeight = FontWeights.Bold;
+                pageLbl.Foreground = Brushes.White;
+                pageLbl.VerticalAlignment = VerticalAlignment.Center;
+                pageLbl.Margin = new Thickness(8, 0, 8, 0);
+                DockPanel.SetDock(pageLbl, Dock.Right);
+                head.Children.Add(pageLbl);
+
+                System.Windows.Controls.Button btnPrev = new System.Windows.Controls.Button();
+                btnPrev.Content = "◀ 이전";
+                btnPrev.FontSize = 22;
+                btnPrev.FontWeight = FontWeights.Bold;
+                btnPrev.Foreground = Brushes.White;
+                btnPrev.Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x88, 0xE5));
+                btnPrev.BorderThickness = new Thickness(0);
+                btnPrev.Width = 120;
+                btnPrev.Height = 50;
+                btnPrev.Margin = new Thickness(0, 8, 0, 8);
+                btnPrev.Click += (o, a) => showPage(cur - 1);
+                DockPanel.SetDock(btnPrev, Dock.Right);
+                head.Children.Add(btnPrev);
+            }
+
             TextBlock lbl = new TextBlock();
             lbl.Text = "메뉴얼 · [" + prgcd + "] " + prgnm;
             lbl.FontSize = 22;
@@ -534,20 +610,35 @@ namespace TMLMAIN
 
             root.Children.Add(head);
 
-            ScrollViewer sv = new ScrollViewer();
-            sv.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
-            sv.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            // 이미지를 창 영역에 맞춰(비율 유지) 보여준다. ScrollViewer 안에서 MaxWidth 를 ViewportWidth 로 맞추던 방식은
+            // 첫 배치 때 ViewportWidth 가 0 이라 이미지가 안 보이는 문제가 있어 Grid 에 바로 넣는다 (2026-12-09)
+            System.Windows.Controls.Grid sv = new System.Windows.Controls.Grid();
             sv.Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
             System.Windows.Controls.Image image = new System.Windows.Controls.Image();
             image.Source = img;
             image.Stretch = Stretch.Uniform;
             image.StretchDirection = StretchDirection.DownOnly;   // 작은 이미지는 키우지 않음
-            sv.Content = image;
-            sv.SizeChanged += (o, a) => { image.MaxWidth = sv.ViewportWidth; image.MaxHeight = sv.ViewportHeight; };
+            image.HorizontalAlignment = HorizontalAlignment.Center;
+            image.VerticalAlignment = VerticalAlignment.Center;
+            sv.Children.Add(image);
             root.Children.Add(sv);
 
+            showPage = (idx) =>
+            {
+                if (idx < 0 || idx >= imgs.Count) return;
+                cur = idx;
+                image.Source = imgs[cur];
+                pageLbl.Text = (cur + 1) + " / " + imgs.Count;
+            };
+            showPage(0);
+
             win.Content = root;
-            win.KeyDown += (o, a) => { if (a.Key == Key.Escape) win.Close(); };
+            win.KeyDown += (o, a) =>
+            {
+                if (a.Key == Key.Escape) win.Close();
+                else if (a.Key == Key.Right || a.Key == Key.PageDown) showPage(cur + 1);
+                else if (a.Key == Key.Left || a.Key == Key.PageUp) showPage(cur - 1);
+            };
             win.ShowDialog();
         }
 

@@ -1,1 +1,1 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="FolderExists.aspx.cs" Inherits="FolderExists" Debug="true" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="FolderExists.aspx.cs" Inherits="FolderExists" %>

@@ -193,31 +193,10 @@ public class ItsMariaThread
         ErrMessage = "";
         DebugMessage = "";
 
-        DataSet ds = new DataSet();
-        if (connString == "" || ItsMaria.Addr == "ERROR")
-        {
-            DataTable dt = new DataTable();
-            ds.Tables.Add(dt);
-
-            IsError = true;
-            ErrMessage = "Client: connString is empty !!";
-            return ds;
-        }
-
-        MySqlConnection mariaConn = new MySqlConnection(connString);
-
+        DataSet ds;
         try
         {
-            mariaConn.Open();
-
-            MySqlCommand mariaCmd = new MySqlCommand();
-            mariaCmd.Connection = mariaConn;
-            mariaCmd.CommandText = query;
-            mariaCmd.CommandType = CommandType.Text;
-            mariaCmd.CommandTimeout = timeout;
-
-            MySqlDataAdapter mariaAdapter = new MySqlDataAdapter(mariaCmd);
-            mariaAdapter.Fill(ds);
+            ds = ItsDbApiClient.Execute("maria", query, timeout);
 
             if (ds.Tables.Count > 0 && ds.Tables[ds.Tables.Count - 1].Rows[0][0].ToString() == "_ERR_")
             {
@@ -234,22 +213,16 @@ public class ItsMariaThread
                 catch { }
             }
 
-            mariaConn.Close();
             return ds;
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-            try
-            {
-                mariaConn.Close();
-            }
-            catch { }
-
+            ds = new DataSet();
             DataTable dt = new DataTable();
             ds.Tables.Add(dt);
 
             IsError = true;
-            ErrMessage = "Client: " + ex.Message;
+            ErrMessage = ItsDbApiClient.ToDisplayMessage(ex);
             return ds;
         }
     }

@@ -149,11 +149,8 @@ public class BasePage : System.Web.UI.Page
 
     public void InitSession()
     {
+        // 세션에는 DB 이름만 둔다.
         ItsMaria maria = new ItsMaria();
-        SetSession("SESSION_DBADDR", maria.DbServer);
-        SetSession("SESSION_DBUSER", maria.DbUser);
-        SetSession("SESSION_DBPORT", maria.DbPort);
-        SetSession("SESSION_DBPASS", maria.DbPass);
         SetSession("SESSION_DBNAME", maria.DbName);
     }
 
@@ -162,12 +159,13 @@ public class BasePage : System.Web.UI.Page
         get
         {
             InitSession(); // 개발모드일 경우만 작동함.
-            return String.Format("server={0};port={1};uid={2};pwd={3};database={4}",
-                GetSession("SESSION_DBADDR"),
-                GetSession("SESSION_DBPORT"),
-                GetSession("SESSION_DBUSER"),
-                GetSession("SESSION_DBPASS"),
-                GetSession("SESSION_DBNAME"));
+            // 로그인 세션이 있어야 접속 문자열을 준다.
+            if (GetSession("SESSION_LOGINKEY") == "")
+            {
+                return "ERROR:로그인 세션이 끊겼습니다.";
+            }
+            // DB 접속정보를 세션에 두지 않고 서버 설정(ItsMaria)에서 만든다.
+            return new ItsMaria().ConnString;
         }
     }
 
@@ -204,9 +202,13 @@ public class BasePage : System.Web.UI.Page
 
         return tag_head.ToString();
     }
+    // 서버 컨트롤(ItsCombo.ascx)이 화면을 그릴 때 부른다. gpcd 는 .aspx 에 개발자가 적은 값이다.
+    // 로그인 화면 콤보(사업장)도 그리므로 서버 기본 연결을 쓴다.
+    //   ※ gpcd 에는 .aspx 에 적은 값만 넘긴다 (요청 값 금지).
     public string GetComboTag(string gpcd)
     {
         StringBuilder tag = new StringBuilder();
+        string connString = new ItsMaria().ConnString;
         try
         {
             DataTable LiList = new DataTable();
@@ -220,15 +222,15 @@ public class BasePage : System.Web.UI.Page
             {
                 ItsMaria maria = new ItsMaria();
                 maria.AddQuery(gpcd);
-                LiList = maria.Query(this.ConnStringCust, 120).Tables[0];
+                LiList = maria.Query(connString, 120).Tables[0];
             }
             else
             {
                 ItsMaria maria = new ItsMaria("DC_COMBO", " ");
                 maria.AddParam("GPCD", gpcd);
-                LiList = maria.CallProc(this.ConnStringCust, 120).Tables[0];
+                LiList = maria.CallProc(connString, 120).Tables[0];
             }
-            
+
             LiList.Columns[0].ColumnName = "Label";
             LiList.Columns[1].ColumnName = "Value";
             //LiList.Columns[2].ColumnName = "Tag";

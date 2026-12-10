@@ -13,12 +13,8 @@ public partial class Login : BasePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        ItsMaria maria = new ItsMaria();
-        SetSession("SESSION_DBADDR", maria.DbServer);
-        SetSession("SESSION_DBUSER", maria.DbUser);
-        SetSession("SESSION_DBPORT", maria.DbPort);
-        SetSession("SESSION_DBPASS", maria.DbPass);
-        SetSession("SESSION_DBNAME", maria.DbName);
+        // 사용하지 않는 페이지
+        // (로그인은 PDA_LOGIN.js → MariaCall.aspx 의 WEBSYSLOGIN 으로 한다)
 
     }
 }

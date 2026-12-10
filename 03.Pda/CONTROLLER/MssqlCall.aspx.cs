@@ -42,7 +42,22 @@ public partial class MssqlCall : BasePage
             Response.Write("ERROR:query parameter is empty!!");
             Response.End();
         }
-        
+
+        // 로그인 세션 필수
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+            Response.End();
+            return;
+        }
+        // 프로시저·작업코드 이름 형식, 쿼리 검사
+        if (!System.Text.RegularExpressions.Regex.IsMatch(SpName + WorkCode, @"^[A-Za-z0-9_ ]*$") || SqlGuard.IsBlocked(query))
+        {
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+
         ItsMssql mssql;
         DataSet ds;
         if (SpName.ToString().Trim() == "")
@@ -66,7 +81,8 @@ public partial class MssqlCall : BasePage
        
         if (mssql.IsError)
         {
-            Response.Write("ERROR:" + mssql.ErrMessage);
+            // DB 오류는 정리된 메시지로 응답한다.
+            Response.Write("ERROR:" + SqlGuard.SafeErrorMessage(mssql.ErrMessage, ds, query));
             Response.End();
         }
         else

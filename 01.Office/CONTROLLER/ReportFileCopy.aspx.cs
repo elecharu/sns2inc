@@ -11,8 +11,33 @@ public partial class ReportFileCopy : BasePage
     public string PATH = "";
     protected void Page_Load(object sender, EventArgs e)
     {
+        // 로그인 세션 필수
+        if (GetSession("SESSION_USERID") == "")
+        {
+            Response.Write("ERROR:로그인 세션이 끊겼습니다.");
+            Response.End();
+            return;
+        }
+        // POP 자동 로그인 세션에서는 쓰지 않는 기능
+        if (GetSession("SESSION_AUTOLOGIN") != "")
+        {
+            SqlGuard.LogEvent("AUTOLOGIN", "ReportFileCopy 차단", Request["FILENAME"]);
+            Response.Write("ERROR:허용되지 않는 요청입니다.");
+            Response.End();
+            return;
+        }
+        // 리포트 임시 파일명(이름.확장자)만 받는다.
+        string reqName = Request["FILENAME"] ?? "";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(reqName, @"^[^\\/:*?""<>|.\s]+\.(html|htm|pdf|xlsx|xls)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            SqlGuard.LogEvent("FILECOPY", "형식 오류", "FILENAME=" + reqName);
+            Response.Write("ERROR:허용되지 않는 파일명입니다.");
+            Response.End();
+            return;
+        }
+
         string[] splitName;
-        splitName = Request["FILENAME"].Split('.');
+        splitName = reqName.Split('.');
         string fileName = splitName[0];
         string fileType = "." + splitName[splitName.Length - 1];
         string filePath = Server.MapPath(".") + "\\..\\Reports\\tempFiles\\" + fileName + fileType;
