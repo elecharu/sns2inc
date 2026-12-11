@@ -1,4 +1,4 @@
-﻿# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
+# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
@@ -47,6 +47,15 @@
 - **원인**: autoRowHeights는 행을 기본 높이(22px)로 먼저 그린 뒤 타이머로 전체 행 높이를 다시 계산함(60행 기준 약 0.25~0.3초 뒤 36px로 변경)
 - **작업 내용**: grid1의 autoRowHeights 대신 rows.defaultSize = 36(두 줄 높이) 고정. 월 칸이 모두 빈 설비도 같은 높이(기존 22px)로 표시
 - **검증**: SVN r1403 업데이트 후 작업. 로컬 화면에 임시 데이터 60행(콤보 컬럼은 글자 컬럼으로 대체)으로 높이 변화 0회, 두 줄 셀 171개 잘림 0건, node --check 정상. 미확인: 로그인 상태의 실제 데이터 조회(로컬 세션 끊김)
+
+### 4. 프로시저 13건 상단 이력 주석 1일 1행 간결화 정리
+- **수정 파일**: [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql), [MES_SNS2_MST1006_R01.sql](05.Procedure/MES_SNS2_MST1006_R01.sql), [MES_SNS2_TML2050_R01.sql](05.Procedure/MES_SNS2_TML2050_R01.sql), [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql), [MES_SNS2_MST3001_S03.sql](05.Procedure/MES_SNS2_MST3001_S03.sql), [MES_SNS2_EQM1001_S04.sql](05.Procedure/MES_SNS2_EQM1001_S04.sql), [MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql), [MES_SNS2_PRD6001_S03.sql](05.Procedure/MES_SNS2_PRD6001_S03.sql), [MES_SNS2_EQM1001_S01.sql](05.Procedure/MES_SNS2_EQM1001_S01.sql), [MES_SNS2_TML1010_R05.sql](05.Procedure/MES_SNS2_TML1010_R05.sql), [MES_SNS2_EQM1001_S03.sql](05.Procedure/MES_SNS2_EQM1001_S03.sql), [MES_SNS2_TAL0001_R08.sql](05.Procedure/MES_SNS2_TAL0001_R08.sql), [MES_SNS2_EQM1001_R02.sql](05.Procedure/MES_SNS2_EQM1001_R02.sql)
+- **요청**: 작업한 프로시저 목록 중 상단 일자별 수정사항 주석이 길거나 중복된 1·2순위 항목 13건 일괄 정리
+- **작업 내용**
+  - 1. 상단 이력 주석 1일 1행 간결화 (본문 SQL 로직 무변경)
+    - 1) 우선 추천 6건 : `MTR0001_R04`(최대 234자→80자), `MST1006_R01`(173자·`Modify:` 중복→90자), `TML2050_R01`(23행·날짜 중복→8행·70자), `TML1010_R08`(155자→80자), `MST3001_S03`(152자→86자), `EQM1001_S04`(127자→83자)
+    - 2) 중간·날짜 중복 7건 : `MST3001_R03`(118자→74자), `PRD6001_S03`(116자·2행 선언 정규화→83자), `EQM1001_S01`(109자·`09-17` 3줄 통합·2행 선언 정규화→81자), `TML1010_R05`(108자→75자), `EQM1001_S03`(105자→86자), `TAL0001_R08`(104자→77자), `EQM1001_R02`(`09-23` 2줄 통합·2행 선언 정규화→92자)
+- **검증**: SVN r1405 업데이트 후 작업. 13개 `.sql` 파일 UTF-8(BOM 없음)·CRLF·날짜 중복 0건 바이너리 검증 완료. (프로시저 본문 변경 없음, 필요 시 DBeaver 루틴 저장으로 서버 주석 반영)
 
 ---
 

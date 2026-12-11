@@ -1,15 +1,12 @@
-CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`PRD6001_S03`(
+CREATE DEFINER=`root`@`%`
+PROCEDURE `MES_SNS2`.`PRD6001_S03`(
 -- *****************************************************************************
 -- Comment: 공무작업일지 조회·출력 (2공장)
---          공무작업일지 = EQMREP(EQM01) 중 EQM1001_R01 에서 작업일지를 작성한 수리 기록(WORKTP <> '')
---          작업자 = EQMREP_EMP (대표 작업자 EQMREP.EMPCD 먼저), 사용 자재·부품 = EQMREP_PART, 비가동 = PRDRSTNON (EQMREP.PRDNONKEY)
--- Create: 2024-04-30 11:30: 김영철
--- Modify: 2026-11-05 : 김영철 2공장 테이블 기준으로 변경
---                       설비수리 EQMREP 2공장 컬럼으로 (비가동 PRDRSTNON 연결 없음), 고장유형(FM307) → 수리유형(ISSUE)
---                       근무일 함수(MAKEINS_IFDT) 대신 완료시간 06:00 기준 범위 조건, MSTEMP.WORKDUTY 없음 → ''
---         2026-11-06 : 김영철 SEL_EQMREP 에 작업장(LINENM)·설비구분(EQMTPNM)·설비대분류(EQMGROUP1NM) 추가
---         2026-11-18 : 한성수 SEL_EQMREPDAILY 개선업무에 설비명(EQMNM) 추가
---         2026-11-20 : 한성수 공무작업일보(설비수리·개선업무·요청사항)를 공무작업일지 조회(LIST_WORKLOG)·출력(PRINT_WORKLOG)으로 전면 변경, 기존 분기·파라미터 삭제
+-- Create:  2024-04-30  11:30   김영철
+-- Modify:  2026-11-05          김영철  2공장 설비수리(EQMREP) 테이블 기준 변경
+--          2026-11-06          김영철  작업장·설비구분·설비대분류 컬럼 추가
+--          2026-11-18          한성수  개선업무 설비명(EQMNM) 추가
+--          2026-11-20          한성수  공무작업일지 조회(LIST_WORKLOG)·출력(PRINT_WORKLOG)으로 개편
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),              -- 조회 시작일자 (수리종료일)
   IN $EDATE VARCHAR(10),              -- 조회 종료일자 (수리종료일)
