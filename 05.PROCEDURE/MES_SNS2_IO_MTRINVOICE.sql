@@ -13,6 +13,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE(
 -- Modify: 2026-12-02 김영철 LOT 단위 입고 : 세션변수 @MTRIN_LOTLIST('»' 구분 LOT 목록) 가 있으면 그 LOT 만 입고 (비우면 거래명세서 전체). 자재입고확인(TML1020_R09) 에서 사용
 -- Modify: 2026-12-03 신정수 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME), 제조일자 PRDDATE = 입고일자(구매일). 파라미터 변경 없음
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 입고일자 형식·미래일자·납품일자(MTRCUSTLOT.PRDDATE) 이전 차단, 같은 거래명세서 동시 입고 방지(헤더 행 잠금), LOT 단위 입고 목록에 거래명세서에 없는 LOT 가 있으면 막음, 입고창고 존재·사용중 확인, 거래명세서일자보다 앞선 입고일자 차단 (무상사급 포함)
+-- Modify: 2026-12-11 김영철 시편 LOT(LOTTP 02)는 시편 입고창고($TESTWARECD)로 입고 - 입고를 품목 + LOT구분(LOTTP)별로 나눠 입고이력(COMIN·MTRIN)을 만듦 (기존은 품목별 1건이라 시편 LOT 도 일반 창고로 들어갔고 _$LOTTP 는 값이 없었음)
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50),
   IN $MATERWARECD     VARCHAR(20),
@@ -31,6 +32,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$MTRINKEY    VARCHAR(20);
   DECLARE _$INTP        VARCHAR(10);
   DECLARE _$ITEMID      VARCHAR(50);
+  DECLARE _$ITEMTOK     VARCHAR(100);  -- 2026-12-11 품목¦LOT구분 한 건
   DECLARE _$ITEMCG      VARCHAR(20);
   DECLARE _$LOTTP       VARCHAR(10);
   DECLARE _$WARECD      VARCHAR(20);
@@ -58,7 +60,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     LEAVE PROC;
   END IF;
 
-  SET _$ITEMID_LIST = IFNULL((SELECT GROUP_CONCAT(DISTINCT ITEMID ORDER BY ITEMID ASC SEPARATOR '»')
+  -- 2026-12-11 입고 단위 = 품목 + LOT구분(LOTTP) ('품목¦LOT구분' 을 '»' 로 이음)
+  SET _$ITEMID_LIST = IFNULL((SELECT GROUP_CONCAT(DISTINCT CONCAT(ITEMID, '¦', IFNULL(LOTTP, '')) ORDER BY ITEMID ASC, IFNULL(LOTTP, '') ASC SEPARATOR '»')
                                 FROM MTRCUST_INVOICE_DETAIL
                                 WHERE INVOICEKEY = $INVOICEKEY
                                   AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0)), '');
@@ -187,7 +190,9 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   SET _$INTIME = CONCAT(_$INDATE, ' ', RIGHT(GETTIME(), 8));
 
   WHILE LENGTH(IFNULL(_$ITEMID_LIST, '')) > 0 DO
-    CALL COMSPLIT(_$ITEMID_LIST, _$ITEMID);
+    CALL COMSPLIT(_$ITEMID_LIST, _$ITEMTOK);
+    SET _$ITEMID = SUBSTRING_INDEX(_$ITEMTOK, '¦', 1);
+    SET _$LOTTP  = SUBSTRING(_$ITEMTOK, LOCATE('¦', _$ITEMTOK) + 1);
 
     IF IFNULL(_$ITEMID, '') = '' THEN
       CALL COMERR('품목 또는 구분 정보가 없습니다.');
@@ -196,10 +201,10 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
     SET _$ITEMCG = (SELECT ITEMCG FROM MSTITEM WHERE ITEMID = _$ITEMID);
 
-    -- 입고창고 결정 (시편 우선)
+    -- 입고창고 결정 (시편 우선: 시편 LOT 는 거래명세서 입고창고와 상관없이 시편 입고창고)
     SET _$WARECD = CASE
-                     WHEN _$HDRWARE <> ''       THEN _$HDRWARE   -- 거래명세서에 입고창고가 있으면 그 창고
                      WHEN _$LOTTP  = '02'       THEN $TESTWARECD
+                     WHEN _$HDRWARE <> ''       THEN _$HDRWARE   -- 거래명세서에 입고창고가 있으면 그 창고
                      WHEN _$ITEMCG = 'DM100300' THEN $MATERWARECD
                      WHEN _$ITEMCG = 'DM100150' THEN $PRODUCTWARECD
                      WHEN _$ITEMCG = 'DM100200' THEN $GOODSWARECD
@@ -221,7 +226,8 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     IF NOT EXISTS (SELECT 1
                      FROM MTRCUST_INVOICE_DETAIL
                     WHERE INVOICEKEY = $INVOICEKEY
-                      AND ITEMID = _$ITEMID) THEN
+                      AND ITEMID = _$ITEMID
+                      AND IFNULL(LOTTP, '') = _$LOTTP) THEN
       CALL COMERR(CONCAT(_$ITEMID, ' 품목이 없습니다.'));
       LEAVE PROC;
     END IF;
@@ -239,6 +245,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
        AND ITEMID = _$ITEMID
+       AND IFNULL(LOTTP, '') = _$LOTTP
        AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0)
     GROUP BY ITEMID;
 
@@ -252,6 +259,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
        AND ITEMID = _$ITEMID
+       AND IFNULL(LOTTP, '') = _$LOTTP
        AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0);
 
     -- 입고이력
@@ -267,6 +275,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
      INNER JOIN MTRCUST_INVOICE_DETAIL AS B ON A.INVOICEKEY = B.INVOICEKEY
      WHERE A.INVOICEKEY = $INVOICEKEY
        AND B.ITEMID     = _$ITEMID
+       AND IFNULL(B.LOTTP, '') = _$LOTTP
        AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', B.LOTKEY, '»'), _$LOTLIST) > 0)
      GROUP BY B.ITEMID;
 
@@ -279,6 +288,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       FROM MTRCUST_INVOICE_DETAIL
      WHERE INVOICEKEY = $INVOICEKEY
        AND ITEMID = _$ITEMID
+       AND IFNULL(LOTTP, '') = _$LOTTP
        AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', LOTKEY, '»'), _$LOTLIST) > 0);
 
     -- ERP 인터페이스 (외주처 원자재 납품, 입고번호 기준)
@@ -367,6 +377,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
      INNER JOIN MTRCUST_INVOICE_DETAIL AS B ON A.INVOICEKEY = B.INVOICEKEY
      WHERE A.INVOICEKEY = $INVOICEKEY
        AND B.ITEMID = _$ITEMID
+       AND IFNULL(B.LOTTP, '') = _$LOTTP
        AND (_$LOTLIST = '»»' OR LOCATE(CONCAT('»', B.LOTKEY, '»'), _$LOTLIST) > 0);
 
   END WHILE;

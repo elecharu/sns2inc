@@ -2557,11 +2557,16 @@ namespace TML2010
             }
             else if (commandName == "REG_RST")
             {   // 2026-12-01 실적등록 (작업지시·작업이력·생산실적·자재출고·실적로트 입고). 2026-12-02 작업지시는 작업조 + 품목
-                RegisterResult(true);
+                // 2026-12-11 더블클릭 등으로 같은 실적등록이 연달아 들어오는 것 방지 (등록 중이거나 방금 끝났으면 무시)
+                if (!BeginRegGuard()) return;
+                try { RegisterResult(true); }
+                finally { EndRegGuard(); }
             }
             else if (commandName == "WORK_DONE_RST")
             {   // 2026-12-02 작업완료 전에 입력한 사용량으로 실적등록 → 이어서 작업완료 확인 (실적등록이 실패하면 멈춤)
-                _doneRstLot = RegisterResult(false);
+                if (!BeginRegGuard()) return;
+                try { _doneRstLot = RegisterResult(false); }
+                finally { EndRegGuard(); }
                 if (_doneRstLot == null) return;
 
                 CheckDone();
@@ -2591,6 +2596,25 @@ namespace TML2010
                     : "실적등록 후 작업완료되었습니다.\n실적로트: " + _doneRstLot);
                 _doneRstLot = "";
             }
+        }
+
+        // 2026-12-11 실적등록 중복 호출 방지: 등록 중이거나 3초 안에 끝난 등록이 있으면 새 등록을 무시
+        private bool _regBusy = false;
+        private int _regEndTick = 0;
+
+        private bool BeginRegGuard()
+        {
+            if (_regBusy) return false;
+            if (_regEndTick != 0 && unchecked(Environment.TickCount - _regEndTick) < 3000) return false;
+            _regBusy = true;
+            return true;
+        }
+
+        private void EndRegGuard()
+        {
+            _regBusy = false;
+            _regEndTick = Environment.TickCount;
+            if (_regEndTick == 0) _regEndTick = 1;
         }
 
         // 2026-12-02 [작업완료] 때 이어서 등록한 실적로트 (없으면 "") - 마지막 안내에 씀

@@ -42,4 +42,11 @@
             <Its:find runat="server" Label="확정자" ID="pop1_find_EMPCD_CONFIRM" Field="EMPCD_CONFIRM" GPCD="EMPCD" InputWidth="80" NameWidth="160" />
         </Its:div>
     </Its:pop>
+
+    <%-- 2026-12-11 확정취소: 권한자(사용자ID관리 판정삭제권한)만, 취소 사유 필수. 취소 이력은 TQMJUDGECFCAN 에 보관 --%>
+    <Its:pop runat="server" Type="add" ID="pop2" Title="확정취소" Width="480" Height="170" AddBtnName="확정취소">
+        <Its:div runat="server" Type="SplitSingle" ID="pdiv2">
+            <Its:text runat="server" Label="취소 사유" ID="pop2_txt_CANCELREASON" Field="CANCELREASON" InputWidth="340" />
+        </Its:div>
+    </Its:pop>
 </asp:Content>

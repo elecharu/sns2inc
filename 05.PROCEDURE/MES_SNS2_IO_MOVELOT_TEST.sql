@@ -41,6 +41,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
                          FROM MTRCUST_INVOICE_DETAIL
                         WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = $INVOICEKEY
                           AND IFNULL(MTRCUST_INVOICE_DETAIL.TESTQTY, 0) > 0
+                          AND IFNULL(MTRCUST_INVOICE_DETAIL.LOTTP, '') <> '02'   -- 2026-12-11 시편 LOT 는 입고 때 이미 시편창고로 들어옴
                           AND (IFNULL(@MTRIN_LOTLIST, '') = ''
                                OR LOCATE(CONCAT('»', MTRCUST_INVOICE_DETAIL.LOTKEY, '»'), CONCAT('»', @MTRIN_LOTLIST, '»')) > 0)), '');   -- 2026-12-02 LOT 단위 입고(@MTRIN_LOTLIST) 면 그 LOT 만
 

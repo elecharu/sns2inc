@@ -22,6 +22,8 @@ PROCEDURE MES_SNS2.TQM2001_S01(
 --         2026-12-07 김영철 LIST 에 입고창고(INWARENM)·외주처코드(OSCCUSTCD)·거래처명(OSCCUSTNM) 추가. 파라미터 변경 없음
 --         2026-12-10 김영철 예외처리 보강 - LIST 판정일자 형식 확인, CONFIRM 확정일자 형식·미래일자·판정일자 이전 차단, 확정자 존재 확인, 판정 행 잠금(FOR UPDATE)으로 동시 확정·같은 판정 중복 방지,
 --                           CANCEL_CONFIRM 판정 행 잠금, 폐기창고 재고 행이 없으면 확정취소 차단. 파라미터 변경 없음
+--         2026-12-11 김영철 CANCEL_CONFIRM 에 권한(SYSUSER.JUDGEDELYN 판정삭제권한자만)·취소 사유 필수·취소 이력(TQMJUDGECFCAN) 추가
+--                           (파라미터 $CANCELREASON 추가, SYSTEM_PARAMETERS 갱신 필요)
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),          -- 판정일자 시작
   IN $EDATE VARCHAR(10),          -- 판정일자 종료
@@ -32,6 +34,7 @@ PROCEDURE MES_SNS2.TQM2001_S01(
   IN $JUDGEKEY_LIST MEDIUMTEXT,   -- 확정·확정취소할 판정키 목록
   IN $CONFIRMDATE VARCHAR(10),    -- 확정일자
   IN $EMPCD_CONFIRM VARCHAR(100), -- 확정자
+  IN $CANCELREASON VARCHAR(1000), -- 확정취소 사유
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -53,6 +56,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$CONFIRMDATE VARCHAR(10);
   DECLARE _$CUSTCD VARCHAR(100);
   DECLARE _$MOVEWARE VARCHAR(100);
+  DECLARE _$DELYN VARCHAR(1);   -- 확정취소 권한자 여부
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -298,6 +302,20 @@ WHEN 'CANCEL_CONFIRM' THEN  -- 확정취소 : 기타출고(ERP D)·폐기창고 
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-11 확정취소 권한자 (시스템관리 > 사용자ID관리 '판정삭제권한', 로그인 ID 기준) + 취소 사유 필수
+  SET _$DELYN = IFNULL((SELECT SYSUSER.JUDGEDELYN FROM SYSUSER WHERE SYSUSER.USERID = CALLEMP()), 'N');
+
+  IF _$DELYN <> 'Y' THEN
+    CALL COMERR(CONCAT('확정취소는 권한자만 할 수 있습니다.'
+                      , '\n시스템관리 > 사용권한관리 > 사용자ID관리에서 판정삭제권한을 체크하세요.'));
+    LEAVE PROC;
+  END IF;
+
+  IF TRIM(IFNULL($CANCELREASON, '')) = '' THEN
+    CALL COMERR('확정취소 사유를 입력하세요.');
+    LEAVE PROC;
+  END IF;
+
   -- 1. 먼저 전부 확인
   SET _$KEY_LIST = $JUDGEKEY_LIST;
 
@@ -370,6 +388,17 @@ WHEN 'CANCEL_CONFIRM' THEN  -- 확정취소 : 기타출고(ERP D)·폐기창고 
         LEAVE PROC;
       END IF;
     END IF;
+
+    -- 2026-12-11 확정취소 이력 보관 (되돌리기 전 확정 내용 + 사유)
+    INSERT INTO TQMJUDGECFCAN (
+        JUDGEKEY, JUDGEDATE, LOTKEY, WARECD, ITEMID, JUDGEQTY, CONFIRMDATE, EMPCD_CONFIRM, CONFGROUPKEY, ETCOUTKEY
+      , CANCELREASON, RTIME, REMP, RPRG)
+      SELECT
+          TQMJUDGE.JUDGEKEY, TQMJUDGE.JUDGEDATE, TQMJUDGE.LOTKEY, TQMJUDGE.WARECD, TQMJUDGE.ITEMID, TQMJUDGE.JUDGEQTY
+        , TQMJUDGE.CONFIRMDATE, TQMJUDGE.EMPCD_CONFIRM, TQMJUDGE.CONFGROUPKEY, TQMJUDGE.ETCOUTKEY
+        , TRIM($CANCELREASON), CALLTIME(), CALLEMP(), CALLPRG()
+        FROM TQMJUDGE
+        WHERE TQMJUDGE.JUDGEKEY = _$JUDGEKEY;
 
     UPDATE TQMJUDGE
       SET CONFIRMDATE = ''

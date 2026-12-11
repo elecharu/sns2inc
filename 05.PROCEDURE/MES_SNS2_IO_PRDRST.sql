@@ -30,6 +30,7 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --           진행 중 작업지시가 없으면(첫 실적, 또는 이전 품목 작업완료 뒤) 새로 만듦 → 작업조에 END 작업지시가 있어도 막지 않음
 --         2026-12-10 김영철 예외처리 보강 - 작업시작·종료 일시 형식·미래·종료<시작 차단, 투입로트 제조일자가 작업종료일보다 늦으면 차단, 사용량 숫자·음수 확인, 같은 투입로트 중복 차단,
 --           투입로트 재고 행 잠금(FOR UPDATE, 동시 등록 시 음수 재고 방지), 재고 차감 UPDATE 영향 행 확인. 파라미터 변경 없음
+--         2026-12-11 김영철 임시 테이블 DROP 에 TEMPORARY 추가 (DROP TABLE 은 암묵적 COMMIT 이라 조립공정에서 재고 행 잠금이 풀리고 이후 오류 시 롤백이 안 됨)
 --         2026-12-10 김영철 같은 작업조에서 두 단말이 동시에 첫 실적을 등록하면 작업지시(ING)가 2건 만들어지던 것을 방지
 --           작업지시 조회 전에 PRDINSKEY 채번 행을 잠가 동시 등록을 한 건씩 처리하고, 잠근 뒤 최신 상태로 작업지시를 다시 읽음
 -- *****************************************************************************
@@ -155,7 +156,7 @@ PROC: BEGIN
   SET _$PRODQTY = 0;
 
   -- 투입로트 품목별 사용량 (조립공정 체크용)  2026-11-26
-  DROP TABLE IF EXISTS TEMP_PRDRST_USE;
+  DROP TEMPORARY TABLE IF EXISTS TEMP_PRDRST_USE;   -- 2026-12-11 TEMPORARY 를 붙임 (없으면 암묵적 COMMIT 으로 재고 행 잠금이 풀림)
   CREATE TEMPORARY TABLE TEMP_PRDRST_USE (ITEMID INT NOT NULL, USEQTY DECIMAL(20, 8) NOT NULL);
 
   WHILE LENGTH(_$LOTKEY_LIST) > 0 DO
@@ -240,7 +241,7 @@ PROC: BEGIN
   -- 조립공정: 투입자재가 2가지 이상일 수 있음 → 생산품 BOM 자품목이 모두 투입됐는지, 자품목별 사용량이 맞는지 확인  2026-11-26
   IF $PRCCD = 'I2M2000_N' THEN
     -- 생산품 BOM 자품목 (같은 자품목이 여러 줄이면 한 줄로). RATE = 생산품 1개당 투입량 (CUSAGE / MUSAGE, 비거나 0이면 1)
-    DROP TABLE IF EXISTS TEMP_PRDRST_BOM;
+    DROP TEMPORARY TABLE IF EXISTS TEMP_PRDRST_BOM;   -- 2026-12-11 TEMPORARY 를 붙임 (위 재고 행 잠금이 풀리지 않게)
     CREATE TEMPORARY TABLE TEMP_PRDRST_BOM (ITEMID INT NOT NULL, SEQ INT, RATE DECIMAL(20, 8) NOT NULL, USEQTY DECIMAL(20, 8) NOT NULL, NORMQTY DECIMAL(20, 8) NOT NULL);
 
     INSERT INTO TEMP_PRDRST_BOM (ITEMID, SEQ, RATE, USEQTY, NORMQTY)

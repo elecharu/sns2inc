@@ -136,6 +136,7 @@ ItsButton.EventSearch = function () {
     }
 
     ItsGrid.SetStore('grid1', maria.store);
+    ItsGrid.Get('grid1').autoSizeColumns();
 
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 };
@@ -153,6 +154,7 @@ ItsGrid.Event('grid1').onSelect = function () {
     }
 
     ItsGrid.SetStore('grid2', maria.store);
+    ItsGrid.Get('grid2').autoSizeColumns();
 }
 
 // 체크한 점검이력(grid1) 점검 시트 출력, 여러 건은 한 PDF에 점검이력마다 새 페이지

@@ -30,7 +30,8 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
-    ItsGrid.Get('grid1').autoRowHeights = true;
+    // 점검상태·점검자 두 줄 높이로 고정
+    ItsGrid.Get('grid1').rows.defaultSize = 36;
 
     // 1~12월 점검상태 색상 및 점검자 줄바꿈 링크 표시
     // 2026-12-01 점검필요 적색, 점검완료 녹색으로 구분 표기

@@ -131,19 +131,42 @@ ItsButton.Event('btn_CANCEL').onClick = function () {
         return;
     }
 
-    ItsMsg.Confirm(cnt + '건 확정을 취소하시겠습니까?', function () {
-        var maria = new ItsMaria('TQM2001_S01', 'CANCEL_CONFIRM');
-        for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
-            if (ItsGrid.IsChecked('grid1', i)) {
-                maria.AddList('JUDGEKEY_LIST', ItsGrid.GetValue('grid1', i, 'JUDGEKEY'));
-            }
+    // 2026-12-11 취소 사유를 받는다 (권한자만 가능, 프로시저가 확인)
+    ItsPage.InitData('pdiv2');
+    $('#pop2').height(170);   // Type="add" 팝업은 열 때마다 45px 씩 커지는 라이브러리 버그가 있어 되돌림
+    ItsPop.Open('pop2');
+};
+
+/* 팝업 [확정취소] → 사유와 함께 체크한 판정 확정취소 */
+ItsPop.Event('pop2').onAddBtnClick = function () {
+    var REASON = ItsHelper.ToString(ItsText.GetValue('pop2_txt_CANCELREASON')).trim();
+    if (REASON == '') {
+        ItsMsg.Alert('취소 사유를 입력하세요.');
+        return;
+    }
+
+    var cnt = 0;
+    var maria = new ItsMaria('TQM2001_S01', 'CANCEL_CONFIRM');
+    maria.AddParam('CANCELREASON', REASON);
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.IsChecked('grid1', i)) {
+            maria.AddList('JUDGEKEY_LIST', ItsGrid.GetValue('grid1', i, 'JUDGEKEY'));
+            cnt++;
         }
+    }
+
+    ItsMsg.Confirm(cnt + '건 확정을 취소하시겠습니까?', function () {
         maria.CallProc();
         if (maria.isError) {
             maria.ShowErrMsg();
             return;
         }
+        ItsPop.Close('pop2');
         ItsMsg.Toast('확정취소 되었습니다.');
         ItsButton.EventSearch();
     });
+};
+
+ItsPop.Event('pop2').onCancelBtnClick = function () {
+    ItsPop.Close('pop2');
 };

@@ -30,6 +30,24 @@
   - 6. 메시지 마지막 줄 "설비점검 이력(EQM1001_S04)에서 승인해주세요." 문구 삭제 (DoorayNotice.aspx.cs)
 - **검증**: SVN r1402 업데이트 후 작업. 가상 데이터로 정리 전후 SQL 결과 비교(알림 대상 23,030건, 차이 0건), DoorayNotice.aspx 컴파일 확인. 미확인: 실DB 프로시저 컴파일·실행(로컬 MES 세션 끊김), 두레이 실제 수신
 
+### 2. EQM1001_R04 프로시저 전체 불필요 구문 제거, EQM1001_S04 컬럼 너비 자동 맞춤
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [EQM1001_S04.js](01.Office/PAGEEQM/EQM1001/EQM1001_S04.js)
+- **요청**: 프로시저에서 안 쓰는 부분 제거·최적화, EQM1001_S04 조회 시 autoSizeColumns 적용
+- **작업 내용**
+  - 1. 화면에서 안 쓰는 반환 컬럼 제거: LIST_CYCLE_EQMCD FACTORYCD, LIST_PLAN_EQM02 SORTNO, SEARCH_CHKRSTEQM YYYYMM(화면이 직접 채움) / 변수 _$CHKYM 제거
+  - 2. 파라미터는 COMCALLC가 항상 문자열로 넘겨 NULL이 될 수 없으므로 COALESCE·IFNULL 제거, 기본키 조회·EXISTS의 LIMIT 1 제거
+  - 3. 공장은 '07' 고정값으로 바로 비교. $FACTORYCD 파라미터는 유지(삭제하면 SYSTEM_PARAMETERS 재등록 때문에 실DB information_schema 조회가 필요)
+  - 4. LIST_PLAN_EQM02 그룹·설비 UNION ALL → 조회 1개, 점검주기 앞·뒤 실적 수 조회 2번 → 1번, 설비등급명은 초과 안내를 띄울 때만 조회, 실적 월 수·배정 월 수는 COUNT(DISTINCT)로 계산
+  - 5. SAVE_CHKRSTEQM의 임시 테이블은 같은 점검항목 중복 저장을 막는 용도라 유지
+  - 6. EQM1001_S04: 점검이력(grid1) 조회 후, 점검항목(grid2) 표시 후 autoSizeColumns 호출
+- **검증**: SVN r1403 업데이트 후 작업. 로컬 격리 MariaDB 11.8에서 COMCALLC로 정리 전후 2,087회씩 호출(조회·등록·수정·삭제·알림, 오류 안내 포함) → 결과·저장 데이터 차이 0건(제거한 컬럼 제외). 속도는 사실상 같음(월별 현황 14.8ms → 15.2ms, 등록 팝업 0.94ms → 0.93ms). node --check 정상. 미확인: 실DB(10.2) 반영, 실제 화면
+
+### 3. EQM1001_R04 조회 시 행 높이가 늘어나며 끊기는 현상 수정
+- **수정 파일**: [EQM1001_R04.js](01.Office/PAGEEQM/EQM1001/EQM1001_R04.js)
+- **원인**: autoRowHeights는 행을 기본 높이(22px)로 먼저 그린 뒤 타이머로 전체 행 높이를 다시 계산함(60행 기준 약 0.25~0.3초 뒤 36px로 변경)
+- **작업 내용**: grid1의 autoRowHeights 대신 rows.defaultSize = 36(두 줄 높이) 고정. 월 칸이 모두 빈 설비도 같은 높이(기존 22px)로 표시
+- **검증**: SVN r1403 업데이트 후 작업. 로컬 화면에 임시 데이터 60행(콤보 컬럼은 글자 컬럼으로 대체)으로 높이 변화 0회, 두 줄 셀 171개 잘림 0건, node --check 정상. 미확인: 로그인 상태의 실제 데이터 조회(로컬 세션 끊김)
+
 ---
 
 ## 🕒 2026-12-10 (목) 작업 내역
