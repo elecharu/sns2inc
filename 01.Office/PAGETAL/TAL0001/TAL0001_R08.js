@@ -373,10 +373,33 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
         return;
     }
 
+    SEND_APRV_NOTICE(maria.store.GetValue(0, 'CHKRSTKEY'));
+
     ItsPop.Close('pop1');
     ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete());
     SEARCH_CYCLE();
 };
+
+// 2026-12-11 설비 점검담당자에게 두레이 승인 요청 알림 (EQM1001_R04 와 같음, 실패해도 등록은 유지)
+function SEND_APRV_NOTICE(chkrstkey) {
+    $.ajax({
+        async: true,
+        url: '../../Controller/DoorayNotice.aspx',
+        type: 'post',
+        dataType: 'text',
+        data: { CHKRSTKEY: chkrstkey },
+        success: function (data) {
+            if (data.substring(0, 6).toUpperCase() == 'ERROR:') {
+                console.log(data);
+                ItsMsg.Toast('승인 요청 알림을 보내지 못했습니다.');
+            }
+        },
+        error: function (xhr, status, error) {
+            console.log(error);
+            ItsMsg.Toast('승인 요청 알림을 보내지 못했습니다.');
+        }
+    });
+}
 
 ItsPop.Event('pop1').onCancelBtnClick = function () {
     ItsPop.Close('pop1');

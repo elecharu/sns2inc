@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R05`(
 --          2026-11-25          한성수  출고 팝업 작업장→라인→설비 연동 선택 추가
 --          2026-12-08          한성수  재고 규격 표시 및 재고미관리 자동출고(OUT_99) 제외
 --          2026-12-09          한성수  재고·등급 기준 MST3001_R03 통일 및 출고자 검증 분기 이동
+--          2026-12-11          한성수  출고등록 작업장·라인·설비 필수 확인 추가
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),
   IN $EDATE       VARCHAR(10),
@@ -143,6 +144,22 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF IFNULL($OUTTP, '') = '' THEN
       CALL COMERR('출고구분을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 작업장·라인·설비 필수 (화면 순서대로 확인)
+    IF IFNULL(TRIM($LINECD), '') = '' THEN
+      CALL COMERR('작업장을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF IFNULL(TRIM($EQMGROUP1), '') = '' THEN
+      CALL COMERR('라인을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF IFNULL(TRIM($EQMCD), '') = '' THEN
+      CALL COMERR('설비를 선택해주세요.');
       LEAVE PROC;
     END IF;
 

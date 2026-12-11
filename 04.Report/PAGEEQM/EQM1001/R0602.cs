@@ -15,7 +15,7 @@ namespace XtraRpt
     /// 데이터 = EQM1001_R06 LIST_TOPISSUE (화면과 같은 조회, 그 달 상위 5개 설비 + 사진)
     /// 앞 페이지 = TOP ISSUE 표 (최대 5건 모두 1페이지), 뒤 페이지 = 세부내용 (페이지당 2건: 이슈 정보 / 원인 및 예방 / 사진)
     /// 2026-11-06 표를 페이지당 3건 → 5건 (화면에 조회되는 건이 표 1페이지에 모두 나오게)
-    /// 고장유형·고장부위는 설비수리(EQMREP)에 항목이 없어 화면처럼 '-'
+    /// 2026-12-11 고장유형·고장부위 = 공무작업일지 입력값 (미입력은 화면처럼 '-')
     /// 그래프 페이지 (R0601 차트, LIST_CHART) + 우측 상단 확인란 (일자·성명·서명)은 항상 첫 페이지 (2026-11-30 우측 하단 → 제목과 같은 줄 우측 상단)
     /// SMONTH 있으면 그 해 1년 그래프 → 그 달 TOP ISSUE 표·세부내용 (조회기간 안 수리)
     /// SMONTH 없이 조회기간(SDATE~EDATE)만 오면 기간 그래프 → 기간 안 월별 TOP ISSUE 표·세부내용 (수리 이력 있는 달만)
@@ -260,14 +260,16 @@ namespace XtraRpt
             string[] heads = { "라인명", "설비명", "규격", "비가동\r\n시간(분)", "고장\r\n횟수", "고장\r\n유형", "고장\r\n부위", "", "", "진행\r\n상태" };
 
             int nonMin = INT(r["NONMIN"]);
+            string failTpNm = TEXT(r, "FAILTPNM");
+            string failPartNm = TEXT(r, "FAILPARTNM");
             string[] vals = {
                 TEXT(r, "LINENM"),
                 TEXT(r, "EQMNM"),
                 TEXT(r, "EQMSPEC"),
                 nonMin + "(분)\r\n(약 " + Math.Round(nonMin / 60D) + "HR)",
                 TEXT(r, "FAILCNT") + "회",
-                "-",
-                "-",
+                failTpNm == "" ? "-" : failTpNm,
+                failPartNm == "" ? "-" : failPartNm,
                 "- " + TEXT(r, "MALFUNCTION"),
                 "- " + TEXT(r, "HANDLE"),
                 TEXT(r, "STATNM")

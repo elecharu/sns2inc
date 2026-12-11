@@ -54,7 +54,14 @@
             this.lblNoticeDayUnit = new System.Windows.Forms.Label();
             this.lblNoticeTime = new System.Windows.Forms.Label();
             this.dtpNoticeTime = new System.Windows.Forms.DateTimePicker();
+            this.chkTestOut = new System.Windows.Forms.CheckBox();
+            this.lblTestOutDay = new System.Windows.Forms.Label();
+            this.nudTestOutDay = new System.Windows.Forms.NumericUpDown();
+            this.lblTestOutDayUnit = new System.Windows.Forms.Label();
+            this.lblTestOutTime = new System.Windows.Forms.Label();
+            this.dtpTestOutTime = new System.Windows.Forms.DateTimePicker();
             ((System.ComponentModel.ISupportInitialize)(this.nudNoticeDay)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestOutDay)).BeginInit();
             this.btnDbCheck = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
@@ -97,7 +104,7 @@
             this.btnMariaTest.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnMariaTest.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnMariaTest.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMariaTest.Location = new System.Drawing.Point(366, 345);
+            this.btnMariaTest.Location = new System.Drawing.Point(366, 340);
             this.btnMariaTest.Name = "btnMariaTest";
             this.btnMariaTest.Size = new System.Drawing.Size(110, 28);
             this.btnMariaTest.TabIndex = 17;
@@ -124,7 +131,7 @@
             //
             // lblMariaHost
             //
-            this.lblMariaHost.Location = new System.Drawing.Point(24, 418);
+            this.lblMariaHost.Location = new System.Drawing.Point(24, 394);
             this.lblMariaHost.Name = "lblMariaHost";
             this.lblMariaHost.Size = new System.Drawing.Size(90, 25);
             this.lblMariaHost.TabIndex = 0;
@@ -133,14 +140,14 @@
             //
             // txtMariaHost
             //
-            this.txtMariaHost.Location = new System.Drawing.Point(120, 418);
+            this.txtMariaHost.Location = new System.Drawing.Point(120, 394);
             this.txtMariaHost.Name = "txtMariaHost";
             this.txtMariaHost.Size = new System.Drawing.Size(356, 23);
             this.txtMariaHost.TabIndex = 12;
             //
             // lblMariaPort
             //
-            this.lblMariaPort.Location = new System.Drawing.Point(24, 450);
+            this.lblMariaPort.Location = new System.Drawing.Point(24, 426);
             this.lblMariaPort.Name = "lblMariaPort";
             this.lblMariaPort.Size = new System.Drawing.Size(90, 25);
             this.lblMariaPort.TabIndex = 0;
@@ -149,14 +156,14 @@
             //
             // txtMariaPort
             //
-            this.txtMariaPort.Location = new System.Drawing.Point(120, 450);
+            this.txtMariaPort.Location = new System.Drawing.Point(120, 426);
             this.txtMariaPort.Name = "txtMariaPort";
             this.txtMariaPort.Size = new System.Drawing.Size(100, 23);
             this.txtMariaPort.TabIndex = 13;
             //
             // lblMariaDb
             //
-            this.lblMariaDb.Location = new System.Drawing.Point(24, 482);
+            this.lblMariaDb.Location = new System.Drawing.Point(24, 458);
             this.lblMariaDb.Name = "lblMariaDb";
             this.lblMariaDb.Size = new System.Drawing.Size(90, 25);
             this.lblMariaDb.TabIndex = 0;
@@ -165,14 +172,14 @@
             //
             // txtMariaDb
             //
-            this.txtMariaDb.Location = new System.Drawing.Point(120, 482);
+            this.txtMariaDb.Location = new System.Drawing.Point(120, 458);
             this.txtMariaDb.Name = "txtMariaDb";
             this.txtMariaDb.Size = new System.Drawing.Size(356, 23);
             this.txtMariaDb.TabIndex = 14;
             //
             // lblMariaUser
             //
-            this.lblMariaUser.Location = new System.Drawing.Point(24, 514);
+            this.lblMariaUser.Location = new System.Drawing.Point(24, 490);
             this.lblMariaUser.Name = "lblMariaUser";
             this.lblMariaUser.Size = new System.Drawing.Size(90, 25);
             this.lblMariaUser.TabIndex = 0;
@@ -181,14 +188,14 @@
             //
             // txtMariaUser
             //
-            this.txtMariaUser.Location = new System.Drawing.Point(120, 514);
+            this.txtMariaUser.Location = new System.Drawing.Point(120, 490);
             this.txtMariaUser.Name = "txtMariaUser";
             this.txtMariaUser.Size = new System.Drawing.Size(200, 23);
             this.txtMariaUser.TabIndex = 15;
             //
             // lblMariaPass
             //
-            this.lblMariaPass.Location = new System.Drawing.Point(24, 546);
+            this.lblMariaPass.Location = new System.Drawing.Point(24, 522);
             this.lblMariaPass.Name = "lblMariaPass";
             this.lblMariaPass.Size = new System.Drawing.Size(90, 25);
             this.lblMariaPass.TabIndex = 0;
@@ -197,7 +204,7 @@
             //
             // txtMariaPass
             //
-            this.txtMariaPass.Location = new System.Drawing.Point(120, 546);
+            this.txtMariaPass.Location = new System.Drawing.Point(120, 522);
             this.txtMariaPass.Name = "txtMariaPass";
             this.txtMariaPass.Size = new System.Drawing.Size(200, 23);
             this.txtMariaPass.TabIndex = 16;
@@ -220,7 +227,7 @@
             this.btnErpTest.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnErpTest.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnErpTest.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnErpTest.Location = new System.Drawing.Point(366, 95);
+            this.btnErpTest.Location = new System.Drawing.Point(366, 90);
             this.btnErpTest.Name = "btnErpTest";
             this.btnErpTest.Size = new System.Drawing.Size(110, 28);
             this.btnErpTest.TabIndex = 10;
@@ -332,7 +339,7 @@
             this.chkAutoRun.AutoSize = true;
             this.chkAutoRun.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.chkAutoRun.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.chkAutoRun.Location = new System.Drawing.Point(26, 596);
+            this.chkAutoRun.Location = new System.Drawing.Point(26, 572);
             this.chkAutoRun.Name = "chkAutoRun";
             this.chkAutoRun.Size = new System.Drawing.Size(250, 19);
             this.chkAutoRun.TabIndex = 18;
@@ -344,7 +351,7 @@
             this.chkNotice.AutoSize = true;
             this.chkNotice.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.chkNotice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.chkNotice.Location = new System.Drawing.Point(26, 626);
+            this.chkNotice.Location = new System.Drawing.Point(26, 602);
             this.chkNotice.Name = "chkNotice";
             this.chkNotice.Size = new System.Drawing.Size(250, 19);
             this.chkNotice.TabIndex = 22;
@@ -354,7 +361,7 @@
             //
             // lblNoticeDay
             //
-            this.lblNoticeDay.Location = new System.Drawing.Point(44, 656);
+            this.lblNoticeDay.Location = new System.Drawing.Point(44, 632);
             this.lblNoticeDay.Name = "lblNoticeDay";
             this.lblNoticeDay.Size = new System.Drawing.Size(90, 25);
             this.lblNoticeDay.TabIndex = 0;
@@ -363,7 +370,7 @@
             //
             // nudNoticeDay
             //
-            this.nudNoticeDay.Location = new System.Drawing.Point(140, 657);
+            this.nudNoticeDay.Location = new System.Drawing.Point(140, 633);
             this.nudNoticeDay.Maximum = new decimal(new int[] { 28, 0, 0, 0 });
             this.nudNoticeDay.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             this.nudNoticeDay.Name = "nudNoticeDay";
@@ -373,7 +380,7 @@
             //
             // lblNoticeDayUnit
             //
-            this.lblNoticeDayUnit.Location = new System.Drawing.Point(200, 656);
+            this.lblNoticeDayUnit.Location = new System.Drawing.Point(200, 632);
             this.lblNoticeDayUnit.Name = "lblNoticeDayUnit";
             this.lblNoticeDayUnit.Size = new System.Drawing.Size(24, 25);
             this.lblNoticeDayUnit.TabIndex = 0;
@@ -382,7 +389,7 @@
             //
             // lblNoticeTime
             //
-            this.lblNoticeTime.Location = new System.Drawing.Point(244, 656);
+            this.lblNoticeTime.Location = new System.Drawing.Point(244, 632);
             this.lblNoticeTime.Name = "lblNoticeTime";
             this.lblNoticeTime.Size = new System.Drawing.Size(44, 25);
             this.lblNoticeTime.TabIndex = 0;
@@ -393,12 +400,71 @@
             //
             this.dtpNoticeTime.CustomFormat = "HH:mm";
             this.dtpNoticeTime.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpNoticeTime.Location = new System.Drawing.Point(290, 657);
+            this.dtpNoticeTime.Location = new System.Drawing.Point(290, 633);
             this.dtpNoticeTime.Name = "dtpNoticeTime";
             this.dtpNoticeTime.ShowUpDown = true;
             this.dtpNoticeTime.Size = new System.Drawing.Size(80, 23);
             this.dtpNoticeTime.TabIndex = 24;
             //
+            // chkTestOut
+            //
+            this.chkTestOut.AutoSize = true;
+            this.chkTestOut.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.chkTestOut.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.chkTestOut.Location = new System.Drawing.Point(26, 672);
+            this.chkTestOut.Name = "chkTestOut";
+            this.chkTestOut.Size = new System.Drawing.Size(250, 19);
+            this.chkTestOut.TabIndex = 25;
+            this.chkTestOut.Text = "시편창고 재고 월 1회 기타출고 (ERP 송신)";
+            this.chkTestOut.UseVisualStyleBackColor = true;
+            this.chkTestOut.CheckedChanged += new System.EventHandler(this.chkTestOut_CheckedChanged);
+            //
+            // lblTestOutDay
+            //
+            this.lblTestOutDay.Location = new System.Drawing.Point(44, 702);
+            this.lblTestOutDay.Name = "lblTestOutDay";
+            this.lblTestOutDay.Size = new System.Drawing.Size(90, 25);
+            this.lblTestOutDay.TabIndex = 0;
+            this.lblTestOutDay.Text = "실행일 (매월)";
+            this.lblTestOutDay.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // nudTestOutDay
+            //
+            this.nudTestOutDay.Location = new System.Drawing.Point(140, 703);
+            this.nudTestOutDay.Maximum = new decimal(new int[] { 28, 0, 0, 0 });
+            this.nudTestOutDay.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.nudTestOutDay.Name = "nudTestOutDay";
+            this.nudTestOutDay.Size = new System.Drawing.Size(56, 23);
+            this.nudTestOutDay.TabIndex = 26;
+            this.nudTestOutDay.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            //
+            // lblTestOutDayUnit
+            //
+            this.lblTestOutDayUnit.Location = new System.Drawing.Point(200, 702);
+            this.lblTestOutDayUnit.Name = "lblTestOutDayUnit";
+            this.lblTestOutDayUnit.Size = new System.Drawing.Size(24, 25);
+            this.lblTestOutDayUnit.TabIndex = 0;
+            this.lblTestOutDayUnit.Text = "일";
+            this.lblTestOutDayUnit.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // lblTestOutTime
+            //
+            this.lblTestOutTime.Location = new System.Drawing.Point(244, 702);
+            this.lblTestOutTime.Name = "lblTestOutTime";
+            this.lblTestOutTime.Size = new System.Drawing.Size(44, 25);
+            this.lblTestOutTime.TabIndex = 0;
+            this.lblTestOutTime.Text = "시각";
+            this.lblTestOutTime.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // dtpTestOutTime
+            //
+            this.dtpTestOutTime.CustomFormat = "HH:mm";
+            this.dtpTestOutTime.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpTestOutTime.Location = new System.Drawing.Point(290, 703);
+            this.dtpTestOutTime.Name = "dtpTestOutTime";
+            this.dtpTestOutTime.ShowUpDown = true;
+            this.dtpTestOutTime.Size = new System.Drawing.Size(80, 23);
+            this.dtpTestOutTime.TabIndex = 27;            //
             // btnDbCheck
             //
             this.btnDbCheck.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -406,7 +472,7 @@
             this.btnDbCheck.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnDbCheck.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDbCheck.Font = new System.Drawing.Font("맑은 고딕", 9.75F);
-            this.btnDbCheck.Location = new System.Drawing.Point(24, 698);
+            this.btnDbCheck.Location = new System.Drawing.Point(24, 744);
             this.btnDbCheck.Name = "btnDbCheck";
             this.btnDbCheck.Size = new System.Drawing.Size(104, 36);
             this.btnDbCheck.TabIndex = 21;
@@ -423,7 +489,7 @@
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("맑은 고딕", 9.75F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(262, 698);
+            this.btnSave.Location = new System.Drawing.Point(262, 744);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(104, 36);
             this.btnSave.TabIndex = 19;
@@ -439,7 +505,7 @@
             this.btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("맑은 고딕", 9.75F);
-            this.btnCancel.Location = new System.Drawing.Point(372, 698);
+            this.btnCancel.Location = new System.Drawing.Point(372, 744);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(104, 36);
             this.btnCancel.TabIndex = 20;
@@ -453,7 +519,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(500, 754);
+            this.ClientSize = new System.Drawing.Size(500, 800);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.lblDesc);
             this.Controls.Add(this.lblMariaTitle);
@@ -491,6 +557,12 @@
             this.Controls.Add(this.lblNoticeDayUnit);
             this.Controls.Add(this.lblNoticeTime);
             this.Controls.Add(this.dtpNoticeTime);
+            this.Controls.Add(this.chkTestOut);
+            this.Controls.Add(this.lblTestOutDay);
+            this.Controls.Add(this.nudTestOutDay);
+            this.Controls.Add(this.lblTestOutDayUnit);
+            this.Controls.Add(this.lblTestOutTime);
+            this.Controls.Add(this.dtpTestOutTime);
             this.Controls.Add(this.btnDbCheck);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.btnCancel);
@@ -504,6 +576,7 @@
             this.Text = "설정";
             this.Load += new System.EventHandler(this.SettingForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.nudNoticeDay)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestOutDay)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -548,6 +621,12 @@
         private System.Windows.Forms.Label lblNoticeDayUnit;
         private System.Windows.Forms.Label lblNoticeTime;
         private System.Windows.Forms.DateTimePicker dtpNoticeTime;
+        private System.Windows.Forms.CheckBox chkTestOut;
+        private System.Windows.Forms.Label lblTestOutDay;
+        private System.Windows.Forms.NumericUpDown nudTestOutDay;
+        private System.Windows.Forms.Label lblTestOutDayUnit;
+        private System.Windows.Forms.Label lblTestOutTime;
+        private System.Windows.Forms.DateTimePicker dtpTestOutTime;
         private System.Windows.Forms.Button btnDbCheck;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnCancel;

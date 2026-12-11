@@ -7,6 +7,7 @@ PROCEDURE `MES_SNS2`.`MTR0001_R04`(
 --          2026-10-15          한성수  발주서 출력 부서명·직위 보완 및 사원 조인 오류 방지
 --          2026-12-02          한성수  2공장(07)·생기팀(44F30) 발주 기준 고정 및 총금액 추가
 --          2026-12-09          한성수  입고상태(미납·분납·완납)·입고수량·입고부족 색상 추가, 미사용 파라미터 정리
+--          2026-12-11          한성수  발주서 출력·총금액에서 취소 품목 제외
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -45,7 +46,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     FROM MTRODR
     LEFT JOIN (
       SELECT MTRODRD.MTRODRKEY,
-             SUM(MTRODRD.MTRODRAMT) AS TOTAMT,
+             SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110900' THEN MTRODRD.MTRODRAMT ELSE 0 END) AS TOTAMT,  -- 취소 품목 제외
              SUM(COALESCE(INSUM.INQTY, 0)) AS SUMINQTY,  -- MES 입고수량 합
              SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') NOT IN ('MM110700', 'MM110900')  -- 강제완결·취소 품목 제외
                        AND COALESCE(MTRODRD.ODRQTY, 0) > COALESCE(INSUM.INQTY, 0) THEN 1 ELSE 0 END) AS REMAINCNT  -- 미입고 잔량 남은 품목 수
@@ -147,7 +148,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     LEFT JOIN MSTDEPT ON MSTDEPT.DEPTCD = MSTEMP.DEPTCD
     WHERE MTRODR.MTRODRKEY = $MTRODRKEY;
 
-    -- Table 1: 발주 품목 디테일 목록
+    -- Table 1: 발주 품목 디테일 목록 (취소 품목 제외)
     SELECT MSTITEM.ITEMNM,
            MSTITEM.ITEMSPEC,
            COALESCE(GPCD('DM150', MSTITEM.ITEMUNIT), 'EA') AS ITEMUNIT,
@@ -158,6 +159,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     FROM MTRODRD
     INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRODRD.ITEMID
     WHERE MTRODRD.MTRODRKEY = $MTRODRKEY
+      AND COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110900'
     ORDER BY MTRODRD.MTRODRSEQ ASC;
 
   -- *****************************************************************************

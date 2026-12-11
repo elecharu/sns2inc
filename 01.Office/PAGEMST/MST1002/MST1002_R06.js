@@ -8,7 +8,7 @@ ItsPage.Load = function () {
     /* 그리드 생성 */
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, allowMerging: 'Cells' }, [
         column.create("공장", "FACTORYCD", { width: 120, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD', allowMerging: true }),
-        column.create("직업장", "LINECD", { width: 121, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', allowMerging: true }),
+        column.create("작업장", "LINECD", { width: 121, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', allowMerging: true }),
         column.create("설비구분", "EQMTP", { width: 103, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', allowMerging: true }),
         column.create("설비대분류", "EQMGROUP1", { width: 104, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', allowMerging: true }),
         column.create("설비중분류", "EQMGROUP2", { width: 105, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM114', allowMerging: true }),
@@ -31,11 +31,11 @@ ItsPage.Load = function () {
         column.create("고정자산번호", "ASTNO", { width: 118, align: 'center' }),
         column.create("설비투자번호", "INVNO", { width: 119, align: 'center' }),
         column.create("생산정보연계", "PRODYN", { width: 122, align: 'center', columnType: enumColumnTypes.check }),
-        column.create("담당부서", "DEPTP", { width: 123, align: 'center' }),
-        column.create("담당사원", "EMPCD", { width: 124, align: 'center' }),
+        column.create("담당부서", "DEPTCD", { width: 123, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DEPTCD' }),
+        column.create("담당사원", "EMPCD", { width: 124, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'EMPCD' }),
         column.create("소유구분 ", "OWN_DIV", { width: 125, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'MD111' }),
         column.create("소유업체코드", "OWNCUST", { width: 126, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CUSTCD' }),
-        column.create("용도", "USAGE", { width: 127, align: 'center' }),
+        column.create("용도", "USETYPE", { width: 127, align: 'center' }),
         column.create("전력용량(KW)", "EPOWER", { width: 128, align: 'center' }),
         column.create("전력비배부대상", "DIVYN", { width: 129, align: 'center', columnType: enumColumnTypes.check }),
         column.create("설비평가대상", "EVALYN", { width: 130, align: 'center', columnType: enumColumnTypes.check }),
@@ -57,7 +57,8 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    ItsGrid.SetStore('grid1', maria.store.YnToBool('USEYN'));
+    // 2026-12-11 생산정보연계·전력비배부대상·설비평가대상도 체크 값으로 변환
+    ItsGrid.SetStore('grid1', maria.store.YnToBool('PRODYN').YnToBool('DIVYN').YnToBool('EVALYN').YnToBool('USEYN'));
 
     ItsMsg.Toast(maria.store.Length() + '건이 조회되었습니다.');
 

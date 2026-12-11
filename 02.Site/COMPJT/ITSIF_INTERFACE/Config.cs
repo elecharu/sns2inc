@@ -10,8 +10,9 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace ITSIF_INTERFACE
 {
-    // 프로그램 설정 - Config.txt (자동실행, 정기점검 알림)
-    // DB 접속정보는 여기에 두지 않는다: MES 는 ITS_CONFIG_MARIA.xml, ERP(MSSQL)는 ITS_CONFIG_MSSQL.xml (둘 다 ITS_CONFIG.exe 로 관리)
+    // 프로그램 설정 - Config.txt (자동실행, 정기점검 알림, 시편 기타출고)
+    // DB 접속정보는 여기에 두지 않는다: MES 는 ITS_CONFIG_MARIA.xml, ERP(MSSQL)는 ITS_CONFIG_MSSQL.xml
+    // (ITS_CONFIG.exe 와 같은 형식이며, 2026-12-11 부터 이 프로그램의 설정 화면에서도 수정·저장한다)
     public static class Config
     {
         public const string FILE = "Config.txt";
@@ -38,6 +39,12 @@ namespace ITSIF_INTERFACE
         public static int NoticeDay = 1;
         public static int NoticeHour = 8;
         public static int NoticeMinute = 30;
+
+        // 시편창고 재고 월 1회 기타출고 (2026-12-11) - 사용 여부, 매월 실행일(1~28), 실행 시각 (기본 매월 1일 00:00)
+        public static bool TestOutOn = true;
+        public static int TestOutDay = 1;
+        public static int TestOutHour = 0;
+        public static int TestOutMinute = 0;
 
         // 설정 파일의 비밀번호는 ITS 공통 방식(ItsSecurity DES)으로 암호화해 "ENC:..." 로 저장한다.
         // "ENC:" 로 시작하지 않는 값은 예전 평문으로 보고 그대로 읽는다 (MigrateSecrets 가 시작할 때 암호화해 다시 저장)
@@ -146,7 +153,20 @@ namespace ITSIF_INTERFACE
             get { return File.Exists(MssqlXmlPath); }
         }
 
-        // ITS_CONFIG_*.xml 쓰기 (ITS_CONFIG.exe 와 같은 형식) - 예전 Config.txt 값을 옮길 때만 쓴다
+        // 설정 화면에서 수정한 MES(수신) DB 접속정보를 ITS_CONFIG_MARIA.xml 로 저장 (수신 DB 는 호출할 때마다 이 파일을 다시 읽으므로 바로 반영됨)
+        public static void WriteMariaXml(string host, string port, string user, string pass, string db)
+        {
+            WriteXml(MariaXmlPath, host, port, user, pass, db);
+        }
+
+        // 설정 화면에서 수정한 ERP(송신, MSSQL) DB 접속정보를 ITS_CONFIG_MSSQL.xml 로 저장하고, 프로그램이 기억하는 값도 바로 바꾼다
+        public static void WriteMssqlXml(string host, string port, string user, string pass, string db)
+        {
+            WriteXml(MssqlXmlPath, host, port, user, pass, db);
+            ErpHost = host; ErpPort = port; ErpUser = user; ErpPass = pass; ErpDbName = db;
+        }
+
+        // ITS_CONFIG_*.xml 쓰기 (ITS_CONFIG.exe 와 같은 형식)
         private static void WriteXml(string path, string host, string port, string user, string pass, string db)
         {
             string[] lines = {
@@ -205,6 +225,19 @@ namespace ITSIF_INTERFACE
                         int day;
                         if (int.TryParse(value, out day) && day >= 1 && day <= 28) NoticeDay = day;
                         break;
+                    case "testout_on": TestOutOn = value.ToUpper() == "Y"; break;
+                    case "testout_day":
+                        int tday;
+                        if (int.TryParse(value, out tday) && tday >= 1 && tday <= 28) TestOutDay = tday;
+                        break;
+                    case "testout_time":
+                        DateTime ttime;
+                        if (DateTime.TryParseExact(value, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out ttime))
+                        {
+                            TestOutHour = ttime.Hour;
+                            TestOutMinute = ttime.Minute;
+                        }
+                        break;
                     case "notice_time":
                         DateTime time;
                         if (DateTime.TryParseExact(value, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out time))
@@ -230,6 +263,9 @@ namespace ITSIF_INTERFACE
             sb.AppendLine("--notice_on=" + (NoticeOn ? "Y" : "N"));
             sb.AppendLine("--notice_day=" + NoticeDay);
             sb.AppendLine("--notice_time=" + NoticeHour.ToString("00") + ":" + NoticeMinute.ToString("00"));
+            sb.AppendLine("--testout_on=" + (TestOutOn ? "Y" : "N"));
+            sb.AppendLine("--testout_day=" + TestOutDay);
+            sb.AppendLine("--testout_time=" + TestOutHour.ToString("00") + ":" + TestOutMinute.ToString("00"));
 
             File.WriteAllText(FILE, sb.ToString(), new UTF8Encoding(false));
         }

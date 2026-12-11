@@ -44,6 +44,8 @@ namespace ITSIF_INTERFACE
             MainLoop.This.ErrLogChecked += MainLoop_ErrLogChecked;
             MainLoop.This.IFStatusChanged += MainLoop_IFStatusChanged;
             MainLoop.This.IFDescChanged += MainLoop_IFDescChanged;
+
+            InitSendView();   // 수신/송신 전환 (MainForm.Send.cs)
         }
 
         // 그리드 공통 스타일 (DB 점검 화면도 같이 쓴다)
@@ -332,6 +334,12 @@ namespace ITSIF_INTERFACE
         // IF목록 갱신
         private void btnRefresh_Click(object sender, EventArgs e)
         {
+            if (_sendMode)
+            {
+                LoadSendSummary();
+                return;
+            }
+
             LoadIFList();
         }
 

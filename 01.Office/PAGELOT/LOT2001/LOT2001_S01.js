@@ -21,6 +21,8 @@ ItsPage.Load = function () {
             column.create('라인', 'EQMNM', { width: 90 }),
             column.create('거래처', 'CUSTNM', { width: 110 }),   // 외주 = 외주처, 자재 = 입고거래처, 출하 = 고객사
             column.create('일자', 'WORKDATE', { width: 85, align: 'center' }),
+            column.create('등록자', 'REMPNM', { width: 80, align: 'center' }),     // 2026-12-11 실적·입고·출하 등록한 사람
+            column.create('등록일시', 'RTIME', { width: 120, align: 'center' }),   // 2026-12-11
             column.create('수량', 'LOTQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
             column.create('투입수량', 'USEQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
             column.create('현재고', 'STOCKQTY', { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
@@ -45,6 +47,7 @@ ItsPage.Load = function () {
         column.create('구분', 'TPNM', { width: 100, align: 'center' }),
         column.create('창고', 'WARENM', { width: 110 }),
         column.create('수량', 'IOQTY', { width: 75, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.create('작업자', 'EMPNM', { width: 80, align: 'center' }),   // 2026-12-11 입출고 등록한 사람
         column.create('등록일시', 'RTIME', { width: 120, align: 'center' }),
         column.split()
     ]);

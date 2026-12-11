@@ -9,6 +9,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R08`(
 --          2026-11-24          한성수  월별 현황(LIST_CYCLE_EQMCD) 작업장·공정·라인 반환 추가
 --          2026-12-07          한성수  EQM1001_R04 기준 통일(타월 완료·점검자 필터·주기 초과 차단)
 --          2026-12-10          신정수  월별 현황 설비 조건 정확 일치로 변경
+--          2026-12-11          한성수  정기점검 등록 시 실적키 반환 추가(두레이 승인 요청 알림용)
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -423,6 +424,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       FROM MSTEQMREV_DETAIL
       WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD;
     END WHILE;
+
+    -- 두레이 승인 요청 알림(EQM1001_R04 LIST_APRV_NOTICE)에 넘길 실적키
+    SELECT _$CHKRSTKEY AS CHKRSTKEY;
 
   -- *****************************************************************************
 

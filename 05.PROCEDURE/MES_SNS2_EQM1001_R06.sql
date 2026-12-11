@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.EQM1001_R06(
 -- *****************************************************************************
 -- Comment: 년 설비고장율 현황
@@ -17,6 +17,7 @@ PROCEDURE MES_SNS2.EQM1001_R06(
 --                    $EQMCD, $YM, $CAUSE, $PREVENT, $FILEKEY 파라미터 추가
 --         2026-11-13 차트 막대 연도별 색상(BACKGROUND) 반환, 조회기간($SDATE~$EDATE) 기준 차트·TOP ISSUE (기간 없으면 $SYEAR 1년)
 --         2026-11-30 차트 막대 색상(BACKGROUND)을 칸별 지정 색으로 정리 (직전 5년·기간 평균 각각 다른 색, 월별 실적 한 색), 색 계산용 YYYY 컬럼·바깥 SELECT 제거
+--         2026-12-11 TOP ISSUE 고장유형·고장부위(공무작업일지 입력값) 반환 추가
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(4),       -- 조회년도 (TOP ISSUE 년, 기간 없을 때 차트 년도)
   IN $SMONTH          VARCHAR(2),       -- 조회월 (TOP ISSUE)
@@ -248,7 +249,7 @@ WHEN 'LIST_CHART' THEN  -- 고장율 현황 (기간 시작연도 직전 5년 평
 WHEN 'LIST_TOPISSUE' THEN  -- 설비 고장 TOP ISSUE (그 달 수리 비가동시간 상위 5개 설비)
   -- 수리 = EQMREP 설비 수리(EQMREPTP EQM01), 발생일자(REPSTIME) 월 기준
   -- 비가동(분) = 발생~완료, 완료 전이면 현재까지
-  -- 고장현상/처리내용 = 그 설비 수리 중 가장 오래 걸린 1건
+  -- 고장유형/고장부위/고장현상/처리내용 = 그 설비 수리 중 가장 오래 걸린 1건
   -- 원인/예방 = 이 화면에서 등록한 값(EQMREP_ISSUE), 없으면 ''
   -- 2번째 결과 = 그 달 TOP ISSUE 사진
 
@@ -273,6 +274,8 @@ WHEN 'LIST_TOPISSUE' THEN  -- 설비 고장 TOP ISSUE (그 달 수리 비가동�
     , TOP5.FAILCNT
     , IF(TOP5.ENDCNT < TOP5.FAILCNT, '수리중', '완료') AS STATNM
     , EQMREP.REPSTIME
+    , IFNULL(GPCD('FM307', EQMREP.FAILTP), '') AS FAILTPNM      -- 고장유형
+    , IFNULL(GPCD('FM303', EQMREP.FAILPART), '') AS FAILPARTNM  -- 고장부위
     , EQMREP.MALFUNCTION
     , EQMREP.HANDLE
     , IFNULL(EQMREP_ISSUE.CAUSE, '') AS CAUSE

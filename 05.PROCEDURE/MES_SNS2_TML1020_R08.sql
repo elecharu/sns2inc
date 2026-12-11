@@ -4,8 +4,9 @@ PROCEDURE MES_SNS2.TML1020_R08(
 -- Comment: 유상사급 자재반출 - 입고확인(TML1020_R07)이 끝난 자재이동 거래명세서번호/LOT번호 스캔 → 반출
 --          반출하면 입고확인(사내창고→자재투입창고 이동)·자재이동(거래명세서 05)·납품등록(거래명세서 01, 사내창고 입고)을 삭제하고
 --          ERP 는 반출 한 건(FAC2_ERP_IF_CSM_RETURN, 정의서 V1.3 시트 11)만 전송 (ERP 가 입고확인 이동·구매입고·납품을 지움). 반출 이력은 MTRCUST_MOVEOUT·MTRCUST_MOVEOUTD 에 남김
---          반출수량은 입고확인 수량 전량이어야 함 (3건을 통째로 삭제하므로 일부 반출 불가)
+--          반출은 LOT 단위 (2026-12-11), 반출수량은 그 LOT 의 입고확인 수량 전량이어야 함 (LOT 수량 일부 반출 불가)
 -- Create: 2026-11-12
+-- Modify: 2026-12-11 김영철 반출을 거래명세서 단위가 아니라 LOT 단위로 변경 (다른 메뉴의 이동내역 삭제와 같게 LOT 를 한 개씩): LOT 번호 스캔 시 그 LOT 한 행만 목록에 올리고, 반출하면 그 LOT 의 입고확인 이동(IO_MOVELOT_WARE_DEL_LOT)·사내창고 입고(MTRIN)·납품 LOT·자재이동 상세만 삭제, 남은 LOT 이 없을 때만 거래명세서 삭제. ERP 반출(CSM_RETURN)은 그 LOT 행만 송신. INVOICEKEY_LIST 는 LOT 행마다의 거래명세서번호(LOTKEY_LIST 와 같은 순서). [반출이력] 탭용 LIST_MOVEOUT 추가 (파라미터 $SDATE, $EDATE 추가)
 -- Modify: 2026-11-16: 반출 기록만 남기던 것을 입고확인·자재이동·납품등록 삭제 + ERP D 전송 + 반출번호·반출일자 이력으로 변경. PRINT_MOVEOUT(자재반출증 출력 데이터) 추가
 -- Modify: 2026-11-18: ERP D 전송(WORK_10 D, DLV D) → 반출 CSM_RETURN I 한 건으로 변경 (ERP 수신 정의서 V1.3)
 -- Modify: 2026-11-23: 납품등록이 거래명세서(01) 를 만들지 않으므로 반출 = 입고확인(이동)·사내창고 입고·납품 LOT·자재이동(거래명세서 05) 삭제
@@ -16,6 +17,8 @@ PROCEDURE MES_SNS2.TML1020_R08(
   IN $LOTKEY_LIST     MEDIUMTEXT,
   IN $MOVEQTY_LIST    MEDIUMTEXT,
   IN $MOVEOUTKEY      VARCHAR(20),
+  IN $SDATE           VARCHAR(10),   -- [반출이력] 조회 반출일자 시작
+  IN $EDATE           VARCHAR(10),   -- [반출이력] 조회 반출일자 끝
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -31,6 +34,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$MOVEOUTKEY   VARCHAR(20);
   DECLARE _$CUSTCD       VARCHAR(20);
   DECLARE _$CNT          INT DEFAULT 0;
+  DECLARE _$SCANLOT      VARCHAR(100);   -- LOT 번호로 스캔했으면 그 LOT (거래명세서번호로 스캔하면 빈값)
+  DECLARE _$INVLIST      MEDIUMTEXT;
+  DECLARE _$LOTLIST      MEDIUMTEXT;
+  DECLARE _$INKEY        VARCHAR(100);
+  DECLARE _$QTY2         DECIMAL(20, 8);
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -48,7 +56,9 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
                WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = TRIM($BARCODE)
                  AND MTRCUST_INVOICE_HEADER.INVOICETP = '05') THEN
     SET _$INVOICEKEY = TRIM($BARCODE);
+    SET _$SCANLOT = '';   -- 거래명세서번호 스캔 : 그 거래명세서의 LOT 전부
   ELSE
+    SET _$SCANLOT = TRIM($BARCODE);   -- LOT 번호 스캔 : 그 LOT 한 개만
     SET _$INVOICEKEY = (SELECT MTRCUST_INVOICE_DETAIL.INVOICEKEY
                           FROM MTRCUST_INVOICE_DETAIL
                           INNER JOIN MTRCUST_INVOICE_HEADER ON MTRCUST_INVOICE_HEADER.INVOICEKEY = MTRCUST_INVOICE_DETAIL.INVOICEKEY
@@ -74,8 +84,9 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
                LEFT JOIN COMLOT ON COMLOT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
                                AND COMLOT.WARECD = '04S111_N'
                WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
+                 AND (_$SCANLOT = '' OR MTRCUST_INVOICE_DETAIL.LOTKEY = _$SCANLOT)
                  AND IFNULL(COMLOT.LOTQTY, 0) < MTRCUST_INVOICE_DETAIL.LOTQTY) THEN
-    CALL COMERR(CONCAT('자재투입창고 재고가 입고확인 수량보다 적어 반출할 수 없습니다. (이미 사용됨)', '\n- 거래명세서: ', _$INVOICEKEY));
+    CALL COMERR(CONCAT('자재투입창고 재고가 입고확인 수량보다 적어 반출할 수 없습니다. (이미 사용됨)', '\n- 거래명세서: ', _$INVOICEKEY, IF(_$SCANLOT = '', '', CONCAT('\n- 로트번호: ', _$SCANLOT))));
     LEAVE PROC;
   END IF;
 
@@ -95,10 +106,11 @@ WHEN 'SCAN_BARCODE' THEN -- 거래명세서번호 또는 LOT번호 스캔 → �
   INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRCUST_INVOICE_DETAIL.ITEMID
   LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
   WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
+    AND (_$SCANLOT = '' OR MTRCUST_INVOICE_DETAIL.LOTKEY = _$SCANLOT)
   ORDER BY MTRCUST_INVOICE_DETAIL.LOTKEY;
 
 -- ****************************************************************************
-WHEN 'ADD_MOVEOUT' THEN -- 반출 : 입고확인 → 자재이동 → 납품등록 3건 삭제, ERP 는 D 로 역순 전송, 반출 이력 저장
+WHEN 'ADD_MOVEOUT' THEN -- 반출 (LOT 단위) : 그 LOT 의 입고확인 이동·사내창고 입고·납품 LOT·자재이동 상세 삭제, ERP 는 반출(CSM_RETURN) 그 LOT 행만 송신, 반출 이력 저장
 
   IF IFNULL($MOVEDATE, '') = '' THEN
     CALL COMERR('반출일자를 선택하세요.');
@@ -117,159 +129,212 @@ WHEN 'ADD_MOVEOUT' THEN -- 반출 : 입고확인 → 자재이동 → 납품등�
 
   SET SESSION group_concat_max_len = 1000000;
 
-  -- 화면의 반출수량 (LOT 별)
+  -- 화면의 반출 LOT 행 (LOT 별 거래명세서번호·반출수량)
   DROP TEMPORARY TABLE IF EXISTS TEMP_OUT;
   CREATE TEMPORARY TABLE TEMP_OUT (
-      LOTKEY VARCHAR(50) NOT NULL PRIMARY KEY,
-      QTY    DECIMAL(20, 8)
+      LOTKEY     VARCHAR(50) NOT NULL PRIMARY KEY,
+      INVOICEKEY VARCHAR(50) NOT NULL,
+      QTY        DECIMAL(20, 8)
   );
 
   WHILE LENGTH(IFNULL($LOTKEY_LIST, '')) > 0 DO
+    CALL COMSPLIT($INVOICEKEY_LIST, _$INVOICEKEY);
     CALL COMSPLIT($LOTKEY_LIST, _$LOTKEY);
     CALL COMSPLIT($MOVEQTY_LIST, _$QTY);
 
     IF IFNULL(_$LOTKEY, '') <> '' THEN
-      INSERT INTO TEMP_OUT (LOTKEY, QTY) VALUES (_$LOTKEY, IFNULL(_$QTY, 0));
+      IF IFNULL(_$INVOICEKEY, '') = '' THEN
+        CALL COMERR(CONCAT('거래명세서번호가 없는 LOT 입니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      IF EXISTS (SELECT 1 FROM TEMP_OUT WHERE TEMP_OUT.LOTKEY = _$LOTKEY) THEN
+        CALL COMERR(CONCAT('같은 LOT 가 두 번 스캔되었습니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      INSERT INTO TEMP_OUT (LOTKEY, INVOICEKEY, QTY) VALUES (_$LOTKEY, _$INVOICEKEY, IFNULL(_$QTY, 0));
     END IF;
   END WHILE;
 
+  -- 1. 먼저 전부 확인 (LOT 별) --------------------------------------------
+  SET _$INVOICEKEY = (SELECT MIN(T.INVOICEKEY)
+                        FROM TEMP_OUT AS T
+                        LEFT JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = T.INVOICEKEY AND H.INVOICETP = '05'
+                       WHERE H.INVOICEKEY IS NULL);
+
+  IF _$INVOICEKEY IS NOT NULL THEN
+    CALL COMERR(CONCAT('유상사급 자재이동 거래명세서가 아닙니다. (', _$INVOICEKEY, ')'));
+    LEAVE PROC;
+  END IF;
+
+  SET _$INVOICEKEY = (SELECT MIN(T.INVOICEKEY)
+                        FROM TEMP_OUT AS T
+                       INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = T.INVOICEKEY
+                       WHERE IFNULL(H.MOVEGROUPKEY, '') = '');
+
+  IF _$INVOICEKEY IS NOT NULL THEN
+    CALL COMERR(CONCAT('입고확인이 끝난 거래명세서만 반출할 수 있습니다. (', _$INVOICEKEY, ')'));
+    LEAVE PROC;
+  END IF;
+
+  -- 거래명세서에 없는 LOT (이미 반출되었거나 다시 조회 필요), 반출수량은 그 LOT 의 입고확인 수량 전량
+  SET _$LOTKEY = (SELECT MIN(T.LOTKEY)
+                    FROM TEMP_OUT AS T
+                    LEFT JOIN MTRCUST_INVOICE_DETAIL AS D ON D.INVOICEKEY = T.INVOICEKEY AND D.LOTKEY = T.LOTKEY
+                   WHERE D.LOTKEY IS NULL OR T.QTY <> D.LOTQTY);
+
+  IF _$LOTKEY IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM TEMP_OUT AS T
+                    INNER JOIN MTRCUST_INVOICE_DETAIL AS D ON D.INVOICEKEY = T.INVOICEKEY AND D.LOTKEY = T.LOTKEY
+                    WHERE T.LOTKEY = _$LOTKEY) THEN
+      CALL COMERR(CONCAT('이미 반출되었거나 없는 LOT 입니다. 다시 스캔하세요.', '\n- 로트번호: ', _$LOTKEY));
+    ELSE
+      CALL COMERR(CONCAT('반출수량은 입고확인 수량과 같아야 합니다. (LOT 수량 일부 반출 불가)', '\n- 로트번호: ', _$LOTKEY));
+    END IF;
+    LEAVE PROC;
+  END IF;
+
+  -- 자재투입창고 재고를 이미 썼으면 반출 불가
+  SET _$LOTKEY = (SELECT MIN(T.LOTKEY)
+                    FROM TEMP_OUT AS T
+                   INNER JOIN MTRCUST_INVOICE_DETAIL AS D ON D.INVOICEKEY = T.INVOICEKEY AND D.LOTKEY = T.LOTKEY
+                    LEFT JOIN COMLOT ON COMLOT.LOTKEY = T.LOTKEY AND COMLOT.WARECD = '04S111_N'
+                   WHERE IFNULL(COMLOT.LOTQTY, 0) < D.LOTQTY);
+
+  IF _$LOTKEY IS NOT NULL THEN
+    CALL COMERR(CONCAT('자재투입창고 재고가 입고확인 수량보다 적어 반출할 수 없습니다. (이미 사용됨)', '\n- 로트번호: ', _$LOTKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 2. 반출 이력 ----------------------------------------------------------
   -- 반출번호 (MO + 일자 + 일련번호 4자리)
   SET _$MOVEOUTKEY = CONCAT('MO', DATE_FORMAT(NOW(), '%y%m%d'),
                             LPAD(IFNULL((SELECT MAX(CAST(RIGHT(MTRCUST_MOVEOUT.MOVEOUTKEY, 4) AS UNSIGNED))
                                            FROM MTRCUST_MOVEOUT
                                            WHERE MTRCUST_MOVEOUT.MOVEOUTKEY LIKE CONCAT('MO', DATE_FORMAT(NOW(), '%y%m%d'), '%')), 0) + 1, 4, '0'));
 
-  WHILE LENGTH($INVOICEKEY_LIST) > 0 DO
-    CALL COMSPLIT($INVOICEKEY_LIST, _$INVOICEKEY);
+  SET _$CUSTCD = (SELECT MTRCUST_INVOICE_HEADER.CUSTCD_GIVER
+                    FROM MTRCUST_INVOICE_HEADER
+                   WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = (SELECT MIN(TEMP_OUT.INVOICEKEY) FROM TEMP_OUT));
+
+  INSERT INTO MTRCUST_MOVEOUT (MOVEOUTKEY, MOVEOUTDATE, CUSTCD, EMPCD, RTIME, REMP, RPRG)
+  VALUES (_$MOVEOUTKEY, LEFT($MOVEDATE, 10), _$CUSTCD, CALLEMP(), CALLTIME(), CALLEMP(), CALLPRG());
+
+  -- 3. 거래명세서별로 반출 처리 ---------------------------------------------
+  SET _$INVLIST = IFNULL((SELECT GROUP_CONCAT(DISTINCT TEMP_OUT.INVOICEKEY ORDER BY TEMP_OUT.INVOICEKEY SEPARATOR '»') FROM TEMP_OUT), '');
+
+  WHILE LENGTH(IFNULL(_$INVLIST, '')) > 0 DO
+    CALL COMSPLIT(_$INVLIST, _$INVOICEKEY);
 
     IF IFNULL(_$INVOICEKEY, '') <> '' THEN
 
-      -- 1. 확인 ----------------------------------------------------------
-      IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = _$INVOICEKEY AND INVOICETP = '05') THEN
-        CALL COMERR(CONCAT('유상사급 자재이동 거래명세서가 아닙니다. (', _$INVOICEKEY, ')'));
-        LEAVE PROC;
-      END IF;
-
       SET _$GROUPKEY = IFNULL((SELECT MTRCUST_INVOICE_HEADER.MOVEGROUPKEY FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = _$INVOICEKEY), '');
 
-      IF _$GROUPKEY = '' THEN
-        CALL COMERR(CONCAT('입고확인이 끝난 거래명세서만 반출할 수 있습니다. (', _$INVOICEKEY, ')'));
-        LEAVE PROC;
-      END IF;
-
-      -- 반출수량은 입고확인 수량 전량 (3건을 통째로 삭제하므로 일부 반출 불가)
-      IF EXISTS (SELECT 1
-                   FROM MTRCUST_INVOICE_DETAIL
-                   LEFT JOIN TEMP_OUT ON TEMP_OUT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
-                   WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
-                     AND (TEMP_OUT.LOTKEY IS NULL OR TEMP_OUT.QTY <> MTRCUST_INVOICE_DETAIL.LOTQTY)) THEN
-        CALL COMERR(CONCAT('반출수량은 입고확인 수량과 같아야 합니다. (일부 반출 불가)', '\n- 거래명세서: ', _$INVOICEKEY));
-        LEAVE PROC;
-      END IF;
-
-      -- 자재투입창고 재고를 이미 썼으면 반출 불가
-      IF EXISTS (SELECT 1
-                   FROM MTRCUST_INVOICE_DETAIL
-                   LEFT JOIN COMLOT ON COMLOT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
-                                   AND COMLOT.WARECD = '04S111_N'
-                   WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
-                     AND IFNULL(COMLOT.LOTQTY, 0) < MTRCUST_INVOICE_DETAIL.LOTQTY) THEN
-        CALL COMERR(CONCAT('자재투입창고 재고가 입고확인 수량보다 적어 반출할 수 없습니다. (이미 사용됨)', '\n- 거래명세서: ', _$INVOICEKEY));
-        LEAVE PROC;
-      END IF;
-
-      -- 2. 반출 이력 -----------------------------------------------------
-      IF NOT EXISTS (SELECT 1 FROM MTRCUST_MOVEOUT WHERE MOVEOUTKEY = _$MOVEOUTKEY) THEN
-        SET _$CUSTCD = (SELECT MTRCUST_INVOICE_HEADER.CUSTCD_GIVER FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = _$INVOICEKEY);
-
-        INSERT INTO MTRCUST_MOVEOUT (MOVEOUTKEY, MOVEOUTDATE, CUSTCD, EMPCD, RTIME, REMP, RPRG)
-        VALUES (_$MOVEOUTKEY, LEFT($MOVEDATE, 10), _$CUSTCD, CALLEMP(), CALLTIME(), CALLEMP(), CALLPRG());
-      END IF;
-
+      -- 반출 LOT 이력
       INSERT INTO MTRCUST_MOVEOUTD (MOVEOUTKEY, LOTKEY, ITEMID, MOVEOUTQTY, HEATNO, DLVINVOICEKEY, MOVEINVOICEKEY, RTIME, REMP, RPRG)
       SELECT _$MOVEOUTKEY, MTRCUST_INVOICE_DETAIL.LOTKEY, MTRCUST_INVOICE_DETAIL.ITEMID, MTRCUST_INVOICE_DETAIL.LOTQTY,
              IFNULL(MTRCUSTLOT.HEATNO, ''),
              _$INVOICEKEY,   -- ERP 납품번호의 기준 거래명세서 = 이 자재이동 거래명세서 (납품등록은 거래명세서가 없음)
              _$INVOICEKEY, CALLTIME(), CALLEMP(), CALLPRG()
         FROM MTRCUST_INVOICE_DETAIL
+       INNER JOIN TEMP_OUT ON TEMP_OUT.INVOICEKEY = MTRCUST_INVOICE_DETAIL.INVOICEKEY AND TEMP_OUT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
         LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = MTRCUST_INVOICE_DETAIL.LOTKEY
        WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY;
 
-      -- 3. 입고확인 삭제 : ERP 반출(CSM_RETURN) I 한 건 전송 (ERP 가 이동·구매입고·납품을 지움) → 자재투입창고 → 사내창고 재고 원복 → 이동 이력 삭제
-      --    거래명세서(05)·납품(01)을 지우기 전에 보내야 DLV_NO·순번을 알 수 있음
+      -- ERP 반출(CSM_RETURN) I : 이 반출의 LOT 행만 (ERP 가 입고확인 이동·구매입고·납품을 지움). 거래명세서·납품 상세를 지우기 전에 보내야 DLV_NO·순번을 알 수 있음
       CALL IO_ERP_INTERFACE('CSM_RETURN', _$INVOICEKEY, 'I');
 
       IF IFNULL(@ERRMSG, '') <> '' THEN
         LEAVE PROC;
       END IF;
 
-      UPDATE COMLOT
-       INNER JOIN MTRCUST_INVOICE_DETAIL ON MTRCUST_INVOICE_DETAIL.LOTKEY = COMLOT.LOTKEY
-                                        AND MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
-         SET COMLOT.LOTQTY = COMLOT.LOTQTY - MTRCUST_INVOICE_DETAIL.LOTQTY
-           , COMLOT.CRTQTY = COMLOT.CRTQTY - MTRCUST_INVOICE_DETAIL.LOTQTY
-           , COMLOT.MTIME  = CALLTIME()
-           , COMLOT.MEMP   = CALLEMP()
-           , COMLOT.MPRG   = CALLPRG()
-       WHERE COMLOT.WARECD = '04S111_N';
+      SET _$LOTLIST = IFNULL((SELECT GROUP_CONCAT(TEMP_OUT.LOTKEY ORDER BY TEMP_OUT.LOTKEY SEPARATOR '»') FROM TEMP_OUT WHERE TEMP_OUT.INVOICEKEY = _$INVOICEKEY), '');
 
-      -- 이 이동으로 새로 만들어진 자재투입창고 LOT (수량 0, 생성량 0) 는 삭제
-      DELETE FROM COMLOT
-       WHERE COMLOT.WARECD = '04S111_N'
-         AND COMLOT.LOTQTY = 0
-         AND COMLOT.CRTQTY = 0
-         AND COMLOT.LOTKEY IN (SELECT MTRCUST_INVOICE_DETAIL.LOTKEY FROM MTRCUST_INVOICE_DETAIL WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY);
+      WHILE LENGTH(IFNULL(_$LOTLIST, '')) > 0 DO
+        CALL COMSPLIT(_$LOTLIST, _$LOTKEY);
 
-      UPDATE COMLOT
-       INNER JOIN MTRCUST_INVOICE_DETAIL ON MTRCUST_INVOICE_DETAIL.LOTKEY = COMLOT.LOTKEY
-                                        AND MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
-         SET COMLOT.LOTQTY = COMLOT.LOTQTY + MTRCUST_INVOICE_DETAIL.LOTQTY
-           , COMLOT.MTIME  = CALLTIME()
-           , COMLOT.MEMP   = CALLEMP()
-           , COMLOT.MPRG   = CALLPRG()
-       WHERE COMLOT.WARECD = '04S100_N';
+        IF IFNULL(_$LOTKEY, '') <> '' THEN
 
-      DELETE COMOUTLOT FROM COMOUTLOT
-       INNER JOIN COMOUT ON COMOUT.OUTKEY = COMOUTLOT.OUTKEY
-       WHERE COMOUT.GROUPKEY = _$GROUPKEY;
-
-      DELETE FROM COMOUT WHERE COMOUT.GROUPKEY = _$GROUPKEY;
-
-      DELETE COMINLOT FROM COMINLOT
-       INNER JOIN COMIN ON COMIN.INKEY = COMINLOT.INKEY
-       WHERE COMIN.GROUPKEY = _$GROUPKEY;
-
-      DELETE FROM COMIN WHERE COMIN.GROUPKEY = _$GROUPKEY;
-
-      -- 4. 사내창고 입고 취소 (입고확인 때 입고한 MTRIN) + 납품 LOT 삭제
-      --    ERP 는 위 CSM_RETURN 한 건으로 지우므로 IO_MTRINVOICE_DEL 의 DLV D 송신은 막음
-      SET _$MTRINLIST = IFNULL((SELECT GROUP_CONCAT(MTRIN.MTRINKEY ORDER BY MTRIN.MTRINKEY SEPARATOR '»')
-                                  FROM MTRIN WHERE MTRIN.INVOICEKEY = _$INVOICEKEY), '');
-
-      WHILE LENGTH(IFNULL(_$MTRINLIST, '')) > 0 DO
-        CALL COMSPLIT(_$MTRINLIST, _$MTRINKEY);
-
-        IF IFNULL(_$MTRINKEY, '') <> '' THEN
-          SET @ERP_SKIP_DLV_D = 'Y';   -- 이 호출 동안만 DLV D 송신 막음 (끝나면 바로 되돌림)
-          CALL IO_MTRINVOICE_DEL(_$MTRINKEY);
-          SET @ERP_SKIP_DLV_D = '';
+          -- 3-1. 입고확인 삭제 : 그 LOT 의 자재투입창고 → 사내창고 이동만 되돌림 (다른 화면의 이동내역 삭제와 같은 IO_MOVELOT_WARE_DEL_LOT)
+          CALL IO_MOVELOT_WARE_DEL_LOT(CONCAT(_$GROUPKEY, '»'), CONCAT(_$LOTKEY, '»'));
 
           IF IFNULL(@ERRMSG, '') <> '' THEN
             LEAVE PROC;
           END IF;
+
+          -- 3-2. 사내창고 입고 취소 : 그 LOT 의 입고(MTRINLOT·COMINLOT·재고)만 삭제, 남은 LOT 이 없을 때만 입고이력(MTRIN·COMIN) 삭제
+          --      ERP 는 위 CSM_RETURN 으로 지우므로 DLV D 는 보내지 않음
+          SET _$MTRINKEY = (SELECT MTRIN.MTRINKEY
+                              FROM MTRIN
+                             INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                             WHERE MTRIN.INVOICEKEY = _$INVOICEKEY
+                               AND MTRINLOT.LOTKEY = _$LOTKEY
+                             LIMIT 1);
+
+          IF _$MTRINKEY IS NOT NULL THEN
+
+            IF NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.MTRINKEY = _$MTRINKEY) THEN
+              CALL COMERR(CONCAT('입고한 LOT 의 재고가 없어 반출할 수 없습니다. (이미 사용되었거나 삭제됨)', '\n- 로트번호: ', _$LOTKEY));
+              LEAVE PROC;
+            END IF;
+
+            IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.MTRINKEY = _$MTRINKEY AND COMLOT.LOTQTY <> COMLOT.CRTQTY)
+               OR EXISTS (SELECT 1
+                            FROM COMLOT
+                           INNER JOIN COMOUTLOT ON COMOUTLOT.LOTKEY = COMLOT.LOTKEY AND COMOUTLOT.WARECD = COMLOT.WARECD
+                           WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.MTRINKEY = _$MTRINKEY)
+               OR EXISTS (SELECT 1
+                            FROM COMLOT
+                           INNER JOIN COMINLOT ON COMINLOT.LOTKEY = COMLOT.LOTKEY AND COMINLOT.WARECD = COMLOT.WARECD
+                           WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.MTRINKEY = _$MTRINKEY
+                             AND COMINLOT.INKEY NOT IN (SELECT COMIN.INKEY FROM COMIN WHERE COMIN.MTRINKEY = _$MTRINKEY)) THEN
+              CALL COMERR(CONCAT('입고 이후 사용·이동한 재고가 있어 반출할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY));
+              LEAVE PROC;
+            END IF;
+
+            SET _$QTY = IFNULL((SELECT SUM(COMINLOT.INQTY)
+                                  FROM COMINLOT
+                                 INNER JOIN COMIN ON COMIN.INKEY = COMINLOT.INKEY
+                                 WHERE COMIN.MTRINKEY = _$MTRINKEY AND COMINLOT.LOTKEY = _$LOTKEY), 0);
+            SET _$QTY2 = IFNULL((SELECT MTRINLOT.LOTQTY FROM MTRINLOT WHERE MTRINLOT.MTRINKEY = _$MTRINKEY AND MTRINLOT.LOTKEY = _$LOTKEY), 0);
+
+            DELETE FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.MTRINKEY = _$MTRINKEY;
+
+            DELETE COMINLOT FROM COMINLOT
+             INNER JOIN COMIN ON COMIN.INKEY = COMINLOT.INKEY
+             WHERE COMIN.MTRINKEY = _$MTRINKEY AND COMINLOT.LOTKEY = _$LOTKEY;
+
+            UPDATE COMIN SET COMIN.INQTY = COMIN.INQTY - _$QTY WHERE COMIN.MTRINKEY = _$MTRINKEY;
+
+            DELETE FROM COMIN
+             WHERE COMIN.MTRINKEY = _$MTRINKEY
+               AND NOT EXISTS (SELECT 1 FROM COMINLOT WHERE COMINLOT.INKEY = COMIN.INKEY);
+
+            DELETE FROM MTRINLOT WHERE MTRINLOT.MTRINKEY = _$MTRINKEY AND MTRINLOT.LOTKEY = _$LOTKEY;
+
+            UPDATE MTRIN SET MTRIN.INQTY = MTRIN.INQTY - _$QTY2 WHERE MTRIN.MTRINKEY = _$MTRINKEY;
+
+            DELETE FROM MTRIN
+             WHERE MTRIN.MTRINKEY = _$MTRINKEY
+               AND NOT EXISTS (SELECT 1 FROM MTRINLOT WHERE MTRINLOT.MTRINKEY = MTRIN.MTRINKEY);
+          END IF;
+
+          -- 3-3. 납품 LOT 삭제 + 자재이동 상세에서 그 LOT 삭제
+          DELETE FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = _$LOTKEY;
+
+          DELETE FROM MTRCUST_INVOICE_DETAIL
+           WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY
+             AND MTRCUST_INVOICE_DETAIL.LOTKEY = _$LOTKEY;
+
+          SET _$CNT = _$CNT + 1;
         END IF;
       END WHILE;
 
-      DELETE FROM MTRCUSTLOT
-       WHERE MTRCUSTLOT.LOTKEY IN (SELECT MTRCUST_INVOICE_DETAIL.LOTKEY
-                                     FROM MTRCUST_INVOICE_DETAIL
-                                    WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY);
-
-      -- 5. 자재이동 삭제 (거래명세서 05)
-      DELETE FROM MTRCUST_INVOICE_DETAIL WHERE INVOICEKEY = _$INVOICEKEY;
-      DELETE FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = _$INVOICEKEY;
-
-      SET _$CNT = _$CNT + 1;
+      -- 3-4. 남은 LOT 이 없으면 자재이동 거래명세서(05) 삭제
+      DELETE FROM MTRCUST_INVOICE_HEADER
+       WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = _$INVOICEKEY
+         AND NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_DETAIL WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY);
     END IF;
   END WHILE;
 
@@ -314,6 +379,28 @@ WHEN 'PRINT_MOVEOUT' THEN -- 자재반출증(유상사급) 출력 데이터 (반
   INNER JOIN MSTITEM ON MSTITEM.ITEMID = MTRCUST_MOVEOUTD.ITEMID
   WHERE MTRCUST_MOVEOUTD.MOVEOUTKEY = $MOVEOUTKEY
   ORDER BY MSTITEM.ITEMCD, MTRCUST_MOVEOUTD.LOTKEY;
+
+-- ****************************************************************************
+WHEN 'LIST_MOVEOUT' THEN -- 반출 이력 조회 ([반출이력] 탭) : 반출일자 기간, 반출 LOT 1개가 1행
+
+  SELECT
+    MO.MOVEOUTKEY,
+    MO.MOVEOUTDATE,
+    GPCD('CUSTCD', MO.CUSTCD) AS CUSTNM,
+    D.MOVEINVOICEKEY AS INVOICEKEY,
+    MSTITEM.ITEMCD,
+    MSTITEM.ITEMNM,
+    MSTITEM.ITEMSPEC,
+    D.HEATNO,
+    D.LOTKEY,
+    IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM,
+    D.MOVEOUTQTY,
+    GPCD('EMPCD', MO.EMPCD) AS EMPNM
+  FROM MTRCUST_MOVEOUT AS MO
+  INNER JOIN MTRCUST_MOVEOUTD AS D ON D.MOVEOUTKEY = MO.MOVEOUTKEY
+  INNER JOIN MSTITEM ON MSTITEM.ITEMID = D.ITEMID
+  WHERE MO.MOVEOUTDATE BETWEEN LEFT($SDATE, 10) AND LEFT($EDATE, 10)
+  ORDER BY MO.MOVEOUTDATE DESC, MO.MOVEOUTKEY DESC, D.LOTKEY;
 
 -- ****************************************************************************
 END CASE; END

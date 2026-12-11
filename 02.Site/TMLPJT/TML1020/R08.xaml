@@ -10,6 +10,10 @@
       Width="1176" Height="576">
     <!-- 2026-12-09 화면 980×480 → 1176×576 (그리드·버튼칸 넓힘, 높이 +96) -->
     <!-- 2026-11-16 유상사급 자재반출: 입고확인이 끝난 거래명세서번호 또는 LOT번호 바코드 스캔 → [등록] 하면 입고확인·자재이동·납품등록 3건 삭제 + ERP D 전송 + 반출 이력(반출번호·반출일자) -->
+    <!-- 2026-12-11 [반출이력] 탭 추가: 반출일자 기간의 반출 이력 조회 (조회만) -->
+    <TabControl x:Name="TAB_MAIN" Width="1176" Height="576" Padding="0" BorderThickness="0" Background="Silver">
+    <TabItem Height="25">
+    <TabItem.Header><TextBlock Text="  등 록  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
     <Canvas Background="Silver">
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
@@ -46,4 +50,41 @@
             </StackPanel>
         </UserControl>
     </Canvas>
+    </TabItem>
+    <!-- [반출이력] 반출일자 기간 조회 (LOT 행 단위) -->
+    <TabItem Height="25">
+    <TabItem.Header><TextBlock Text="  반출이력  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
+    <Canvas Background="Silver">
+
+        <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
+            <its:WrapContent x:Name="PANEL_S2" Width="1176" Height="50">
+                <its:Date Label="반출일자" LabelWidth="70" Width="230" Value="{Binding SDATE}"/>
+                <its:Date HidenLabel="Y" Width="160" Value="{Binding EDATE}"/>
+                <UserControl Width="20"/>
+                <its:Button Label="조 회" Width="120" Height="40" FontWeight="Bold" CommandName="SEARCH_MOVEOUT" BackColor="SteelBlue"/>
+            </its:WrapContent>
+        </UserControl>
+
+        <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="0" Canvas.Top="50">
+            <its:Grid x:Name="GRID_G2" Width="1176" Height="501">
+                <its:Grid.Columns>
+                    <its:Column Width="120" Header="반출번호" FieldName="MOVEOUTKEY" ALGIN="Center"/>
+                    <its:Column Width="95" Header="반출일자" FieldName="MOVEOUTDATE" ALGIN="Center"/>
+                    <its:Column Width="130" Header="거래처명" FieldName="CUSTNM" ALGIN="Center"/>
+                    <its:Column Width="100" Header="거래명세서번호" FieldName="INVOICEKEY" ALGIN="Center"/>
+                    <its:Column Width="120" Header="품목코드" FieldName="ITEMCD"/>
+                    <its:Column Width="150" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="120" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="90" Header="HEAT NO" FieldName="HEATNO" ALGIN="Center"/>
+                    <its:Column Width="100" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
+                    <its:Column Width="50" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
+                    <its:Column Width="80" Header="반출수량" FieldName="MOVEOUTQTY" DecimalPoint="0"/>
+                    <its:Column Width="80" Header="반출자" FieldName="EMPNM" ALGIN="Center"/>
+                </its:Grid.Columns>
+            </its:Grid>
+        </UserControl>
+    </Canvas>
+    </TabItem>
+    </TabControl>
 </its:ItsPageTml>
+

@@ -255,7 +255,7 @@ function TOPISSUE_SEARCH() {
             + '<tr><th>고장내용</th><th>조치내역</th></tr>'
             + '<tr><td>' + r.LINENM + '</td><td>' + r.EQMNM + '</td><td>' + r.EQMSPEC + '</td>'
             + '<td>' + r.NONMIN + '(분)<br>(약 ' + Math.round(r.NONMIN / 60) + 'HR)</td>'
-            + '<td>' + r.FAILCNT + '회</td><td>-</td><td>-</td>'   // 고장유형/고장부위 : EQMREP 에 컬럼 없음
+            + '<td>' + r.FAILCNT + '회</td><td>' + (r.FAILTPNM || '-') + '</td><td>' + (r.FAILPARTNM || '-') + '</td>'   // 2026-12-11 공무작업일지 고장유형/고장부위 (미입력 '-')
             + '<td class="text">- ' + r.MALFUNCTION + '</td><td class="text">- ' + r.HANDLE + '</td><td>' + r.STATNM + '</td></tr>'
             + '</table>'
             + TOPISSUE_DETAIL(r, i);

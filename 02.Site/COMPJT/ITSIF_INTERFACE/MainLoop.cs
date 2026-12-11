@@ -124,6 +124,17 @@ namespace ITSIF_INTERFACE
                     AddLog("ERR", "정기점검알림", ex.Message);
                 }
 
+                // 시편창고 재고 월 1회 기타출고 (매월 1일 00:00 이후) - IF 실행 여부와 관계없이 확인한다
+                try
+                {
+                    CheckTestSampleOut();
+                }
+                catch (Exception ex)
+                {
+                    err_log(ex.ToString());
+                    AddLog("ERR", "시편기타출고", ex.Message);
+                }
+
                 Thread.Sleep(LOOP_SLEEP);
             }
         }
@@ -252,6 +263,63 @@ namespace ITSIF_INTERFACE
             }
         }
 
+        // (설정: 사용 여부·실행일·시각 = Config.TestOutOn / TestOutDay / TestOutHour·TestOutMinute)
+        // 시편창고 재고 기타출고 확인 주기(초) / 실패했을 때 다시 시도하기까지(초)
+        private const int TESTOUT_CYCLE = 60;
+        private const int TESTOUT_RETRY = 600;
+
+        private DateTime _lastTestOutCheck = DateTime.MinValue;
+        private string _testOutDoneYm = "";   // 이번 실행 중 처리를 끝냈거나 이미 처리됐다고 확인한 월 (yyyy-MM)
+
+        // 설정한 실행일·시각(기본 매월 1일 00:00) 이후, 시편창고(04S132_N) 재고 전부를 기타출고(MES 재고 차감 + ERP 기타출고 ETC_OUT 송신)한다. (2026-12-11)
+        // 실제 처리와 '처리 완료' 기록은 IF_TESTSAMPLE_ETCOUT 프로시저가 한다 (같은 월은 한 번만, 한 건이라도 실패하면 전체 롤백되어 다음에 다시 시도).
+        // 실패하면 TESTOUT_RETRY 초 뒤에 다시 시도한다. (프로그램을 다시 켜도 처리 기록 때문에 같은 달에 두 번 출고하지 않는다.)
+        // 출고일자 = 처리하는 날(실행일). 실행일에 프로그램이 꺼져 있었으면 그 달은 처리하지 않는다.
+        private void CheckTestSampleOut()
+        {
+            DateTime now = DateTime.Now;
+            if ((now - _lastTestOutCheck).TotalSeconds < TESTOUT_CYCLE) return;
+            _lastTestOutCheck = now;
+
+            // 사용 여부·실행일·시각은 설정 화면(Config.txt)에서 정한다 (기본 매월 1일 00:00)
+            if (!Config.TestOutOn) return;
+            if (now.Day != Config.TestOutDay) return;
+            if (now.Hour < Config.TestOutHour || (now.Hour == Config.TestOutHour && now.Minute < Config.TestOutMinute)) return;
+
+            string ym = now.ToString("yyyy-MM");
+            if (_testOutDoneYm == ym) return;
+
+            DataSet ds;
+            string errMsg = null;
+            lock (DbLock)
+            {
+                ItsMaria.Set("IF_TESTSAMPLE_ETCOUT", "RUN");
+                ItsMaria.AddOne("OUTDATE", now.ToString("yyyy-MM-dd"));
+                ds = ItsMaria.Call();
+                if (ItsMaria.IsError) errMsg = ItsMaria.ErrMessage;
+            }
+
+            if (errMsg != null)
+            {
+                AddLog("ERR", "시편기타출고", errMsg);
+                _lastTestOutCheck = now.AddSeconds(TESTOUT_RETRY - TESTOUT_CYCLE);   // 실패하면 바로 다시 시도하지 않고 TESTOUT_RETRY 초 뒤
+                return;
+            }
+
+            _testOutDoneYm = ym;
+
+            // 결과는 프로시저가 마지막으로 돌려준 [RESULT, LOTCNT, TOTQTY] 행 (그 앞의 _SUC_ 행은 COMCALLC 결과)
+            DataTable rt = null;
+            foreach (DataTable dt in ds.Tables)
+            {
+                if (dt.Columns.Contains("RESULT")) rt = dt;
+            }
+
+            if (rt != null && rt.Rows.Count > 0 && rt.Rows[0]["RESULT"].ToString() == "OK")
+            {
+                AddLog("OK", "시편기타출고", ym + " 시편창고 재고 기타출고 LOT " + rt.Rows[0]["LOTCNT"] + "개 (수량 " + rt.Rows[0]["TOTQTY"] + ")");
+            }
+        }
         // IF_ERR_LOG 건수가 늘면 늘어난 만큼 최근 행을 화면에 알린다
         private void CheckErrLog()
         {

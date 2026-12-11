@@ -8,7 +8,7 @@ using MySql.Data.MySqlClient;
 
 namespace ITSIF_INTERFACE
 {
-    // 설정 화면 - DB 접속정보는 보기만(ITS_CONFIG.exe 로 변경), 자동실행·정기점검 알림은 Config.txt 에 저장
+    // 설정 화면 - DB 접속정보(ITS_CONFIG_MARIA.xml·ITS_CONFIG_MSSQL.xml, ITS_CONFIG.exe 와 같은 형식)와 자동실행·정기점검 알림·시편 기타출고 설정을 수정·저장
     public partial class SettingForm : Form
     {
         // 콤보 순서와 Config 의 DB 종류 코드를 맞춘다
@@ -25,7 +25,7 @@ namespace ITSIF_INTERFACE
 
         private void SettingForm_Load(object sender, EventArgs e)
         {
-            // MES(수신) 접속정보는 ITS_CONFIG_MARIA.xml 값을 보여주기만 한다 (ITS_CONFIG.exe 로 변경)
+            // MES(수신) 접속정보는 ITS_CONFIG_MARIA.xml 값을 보여주고, 저장하면 이 파일에 쓴다
             if (Config.UseMariaXml)
             {
                 string host, port, user, pass, db;
@@ -35,13 +35,13 @@ namespace ITSIF_INTERFACE
                 txtMariaUser.Text = user;
                 txtMariaPass.Text = pass;
                 txtMariaDb.Text = db;
-                lblMariaTitle.Text += "  (" + Config.MARIA_XML + " 사용 - ITS_CONFIG.exe 로 변경)";
+                lblMariaTitle.Text += "\n(" + Config.MARIA_XML + " 사용)";   // 제목 줄이 길어 [연결 테스트] 버튼에 가리므로 다음 줄에 쓴다
             }
             else
             {
-                lblMariaTitle.Text += "  (" + Config.MARIA_XML + " 없음 - ITS_CONFIG.exe 로 설정)";
+                lblMariaTitle.Text += "\n(" + Config.MARIA_XML + " 없음)";
+                if (txtMariaPort.Text.Trim() == "") txtMariaPort.Text = "3306";
             }
-            txtMariaHost.ReadOnly = txtMariaPort.ReadOnly = txtMariaUser.ReadOnly = txtMariaPass.ReadOnly = txtMariaDb.ReadOnly = true;
             lblMesType.Visible = false;   // MES 는 MariaDB 하나라 종류 선택은 쓰지 않는다
             cboMesType.Visible = false;
             cboErpType.SelectedIndex = 0;   // ERP 는 MSSQL 하나
@@ -61,6 +61,11 @@ namespace ITSIF_INTERFACE
             nudNoticeDay.Value = Config.NoticeDay;
             dtpNoticeTime.Value = DateTime.Today.AddHours(Config.NoticeHour).AddMinutes(Config.NoticeMinute);
             chkNotice_CheckedChanged(null, null);
+
+            chkTestOut.Checked = Config.TestOutOn;
+            nudTestOutDay.Value = Config.TestOutDay;
+            dtpTestOutTime.Value = DateTime.Today.AddHours(Config.TestOutHour).AddMinutes(Config.TestOutMinute);
+            chkTestOut_CheckedChanged(null, null);
         }
 
         // 알림을 끄면 발송일·시각은 못 바꾸게 한다
@@ -68,6 +73,13 @@ namespace ITSIF_INTERFACE
         {
             nudNoticeDay.Enabled = chkNotice.Checked;
             dtpNoticeTime.Enabled = chkNotice.Checked;
+        }
+
+        // 시편 기타출고를 끄면 실행일·시각은 못 바꾸게 한다
+        private void chkTestOut_CheckedChanged(object sender, EventArgs e)
+        {
+            nudTestOutDay.Enabled = chkTestOut.Checked;
+            dtpTestOutTime.Enabled = chkTestOut.Checked;
         }
 
         // ERP DB 종류를 바꾸면 기본 포트와 DB명 안내를 맞춘다
@@ -85,16 +97,15 @@ namespace ITSIF_INTERFACE
             ApplyErpLock();
         }
 
-        // ERP(MSSQL) 접속정보는 ITS_CONFIG.exe 의 MS-SQL 탭(ITS_CONFIG_MSSQL.xml)으로만 바꾼다 (여기서는 값만 보여준다)
+        // ERP(MSSQL) 접속정보는 ITS_CONFIG_MSSQL.xml 값을 보여주고, 저장하면 이 파일에 쓴다
         private string erpTitleBase = null;
         private void ApplyErpLock()
         {
             if (erpTitleBase == null) erpTitleBase = lblErpTitle.Text;
 
-            txtErpHost.ReadOnly = txtErpPort.ReadOnly = txtErpDb.ReadOnly = txtErpUser.ReadOnly = txtErpPass.ReadOnly = true;
             lblErpTitle.Text = erpTitleBase + (File.Exists(Config.MssqlXmlPath)
-                ? "  (" + Config.MSSQL_XML + " 사용 - ITS_CONFIG.exe 로 변경)"
-                : "  (" + Config.MSSQL_XML + " 없음 - ITS_CONFIG.exe 로 설정)");
+                ? "\n(" + Config.MSSQL_XML + " 사용)"
+                : "\n(" + Config.MSSQL_XML + " 없음)");
         }
 
         private void btnMariaTest_Click(object sender, EventArgs e)
@@ -139,6 +150,26 @@ namespace ITSIF_INTERFACE
             }
         }
 
+        // 저장 전 연결 확인 - 실패하면 안내하고 false (저장하지 않음)
+        private bool CheckConnection(string title, Action open)
+        {
+            this.Cursor = Cursors.WaitCursor;
+            try
+            {
+                open();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(title + " 연결에 실패해 저장하지 않았습니다. 접속정보를 확인하세요.\n\n" + ex.Message, "설정", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            finally
+            {
+                this.Cursor = Cursors.Default;
+            }
+        }
+
         private void TestConnection(string title, Action open)
         {
             this.Cursor = Cursors.WaitCursor;
@@ -162,17 +193,44 @@ namespace ITSIF_INTERFACE
             if (txtMariaHost.Text.Trim() == "" || txtMariaPort.Text.Trim() == "" || txtMariaDb.Text.Trim() == "" || txtMariaUser.Text.Trim() == ""
                 || txtErpHost.Text.Trim() == "" || txtErpPort.Text.Trim() == "" || txtErpDb.Text.Trim() == "" || txtErpUser.Text.Trim() == "")
             {
-                MessageBox.Show("송신 DB 와 수신 DB 의 주소, 포트, DB명, 계정이 모두 있어야 합니다.\nERP(MSSQL) 접속정보는 ITS_CONFIG.exe 의 MS-SQL 탭에서 설정하세요.", "설정", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("송신 DB 와 수신 DB 의 주소, 포트, DB명, 계정이 모두 있어야 합니다.", "설정", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            // 바뀐 접속정보만 연결을 확인하고, 연결되지 않으면 저장하지 않는다 (잘못된 값을 저장해 프로그램이 접속하지 못하게 되는 것을 막는다)
+            string mHost = txtMariaHost.Text.Trim(), mPort = txtMariaPort.Text.Trim(), mUser = txtMariaUser.Text.Trim(), mPass = txtMariaPass.Text, mDb = txtMariaDb.Text.Trim();
+            string eHost = txtErpHost.Text.Trim(), ePort = txtErpPort.Text.Trim(), eUser = txtErpUser.Text.Trim(), ePass = txtErpPass.Text, eDb = txtErpDb.Text.Trim();
+
+            string oHost = "", oPort = "", oUser = "", oPass = "", oDb = "";
+            if (Config.UseMariaXml) Config.ReadMariaXml(out oHost, out oPort, out oUser, out oPass, out oDb);
+            bool mariaChanged = !Config.UseMariaXml || oHost != mHost || oPort != mPort || oUser != mUser || oPass != mPass || oDb != mDb;
+            bool erpChanged = !Config.UseErpXml || Config.ErpHost != eHost || Config.ErpPort != ePort || Config.ErpUser != eUser || Config.ErpPass != ePass || Config.ErpDbName != eDb;
+
+            if (mariaChanged && !CheckConnection("수신 DB", () =>
+            {
+                using (MySqlConnection conn = new MySqlConnection(Config.MariaConnString(mHost, mPort, mUser, mPass, mDb))) { conn.Open(); }
+            })) return;
+
+            if (erpChanged && !CheckConnection("송신 DB", () =>
+            {
+                using (DbConnection conn = Config.CreateErpConnection(ERP_TYPES[cboErpType.SelectedIndex], eHost, ePort, eDb, eUser, ePass)) { conn.Open(); }
+            })) return;
+
             // 수집 루프가 읽는 중에 바뀌지 않도록 잠그고 기록한다
             lock (MainLoop.This.DbLock)
-            {                Config.AutoRun = chkAutoRun.Checked;
+            {
+                if (mariaChanged) Config.WriteMariaXml(mHost, mPort, mUser, mPass, mDb);
+                if (erpChanged) Config.WriteMssqlXml(eHost, ePort, eUser, ePass, eDb);
+
+                Config.AutoRun = chkAutoRun.Checked;
                 Config.NoticeOn = chkNotice.Checked;
                 Config.NoticeDay = (int)nudNoticeDay.Value;
                 Config.NoticeHour = dtpNoticeTime.Value.Hour;
                 Config.NoticeMinute = dtpNoticeTime.Value.Minute;
+                Config.TestOutOn = chkTestOut.Checked;
+                Config.TestOutDay = (int)nudTestOutDay.Value;
+                Config.TestOutHour = dtpTestOutTime.Value.Hour;
+                Config.TestOutMinute = dtpTestOutTime.Value.Minute;
                 Config.Save();
             }
 
