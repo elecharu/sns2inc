@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-12-10
+> **최종 갱신일**: 2026-12-11
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -13,6 +13,22 @@
 2. **주석 및 네이밍 표준**: 소스코드에는 `// YYYY-MM-DD 기능설명` 표준을 준수하며, 본 문서에는 원인 분석, 설계 의도, 수정 파일 링크를 명시합니다.
 3. **컴파일 및 빌드 검증**: 소스 수정 후에는 반드시 컴파일 빌드 무결성(MSBuild 등)을 확인하고 그 결과를 기재합니다.
 4. **대화 기록 및 불러오기 연계**: 모든 사용자 요청 및 작업 결과는 본 문서에 실시간 동기화되어, 새 세션이나 나중에 작업 재개 시 "불러오기"를 통해 이전 맥락을 100% 이어받습니다.
+
+---
+
+## 🕒 2026-12-11 (금) 작업 내역
+
+### 1. EQM1001_R04 정기점검 승인 요청 두레이 알림 추가 및 조회 SQL 정리
+- **수정 파일**: [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [DoorayNotice.aspx.cs](01.Office/CONTROLLER/DoorayNotice.aspx.cs), [DoorayNotice.aspx](01.Office/CONTROLLER/DoorayNotice.aspx), [DoorayMessenger.cs](01.Office/App_Code/DoorayMessenger.cs), [EQM1001_R04.js](01.Office/PAGEEQM/EQM1001/EQM1001_R04.js)
+- **요청**: 정기점검 등록 시 설비 점검담당자에게 승인 요청 알림, 등록자를 로그인 계정 이름으로 표시, 계획월 추가, 알림 조회 SQL의 불필요한 부분 제거·사원 이름 조회 단순화
+- **작업 내용**
+  - 1. 알림 동작: 등록(ADD_CHKRSTEQM) 성공 후 DoorayNotice.aspx 호출 → LIST_APRV_NOTICE 조회 → 점검담당사번(MSTEQM.EMPCD)의 MSTEMP.EMAIL 계정으로 전송. 담당사번·이메일이 없으면 보내지 않고, 전송 실패해도 등록은 유지
+  - 2. 조회 조건: CHKRSTEQM.CHKRSTKEY, CHKTP '02', APRVTIME '', REMP = 로그인 사용자 / 토큰 COMTYPE DOORAY·APIKEY REF01
+  - 3. 등록자 이름은 알림에서 제외(사용자 결정)하고 점검자만 표시, 등록일자(RTIME)를 맨 아래 줄에 따로 표시. 등록자 이름 조회(REGEMPNM, SYSUSER·MSTEMP 조인)도 함께 제거
+  - 4. 계획월: 점검월이 배정 월이면 그 월, 아니면 이전 가장 가까운 미실시 배정 월, 없으면 이후 가장 가까운 미실시 배정 월 (CHKPLANEQM_YEARPLAN, LIST_CYCLE_EQMCD와 같은 기준). MAX·MIN·GROUP BY 집계를 정렬 후 1건 조회로 변경
+  - 5. 미사용 컬럼 EMPCD, 중복 빈 값 처리, 키 조회의 LIMIT 1 제거
+  - 6. 메시지 마지막 줄 "설비점검 이력(EQM1001_S04)에서 승인해주세요." 문구 삭제 (DoorayNotice.aspx.cs)
+- **검증**: SVN r1402 업데이트 후 작업. 가상 데이터로 정리 전후 SQL 결과 비교(알림 대상 23,030건, 차이 0건), DoorayNotice.aspx 컴파일 확인. 미확인: 실DB 프로시저 컴파일·실행(로컬 MES 세션 끊김), 두레이 실제 수신
 
 ---
 
@@ -7196,6 +7212,7 @@
 
 | 상태 | 대상 프로그램/파일 | 작업 설명 | 비고 |
 | :---: | :--- | :--- | :--- |
+| **진행중** | [05.Procedure/MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [DoorayNotice.aspx.cs](01.Office/CONTROLLER/DoorayNotice.aspx.cs) | EQM1001_R04 정기점검 승인 요청 두레이 알림, 조회 SQL 정리 | 남은 것: 프로시저·DoorayNotice.aspx.cs 함께 반영 후 등록 테스트 |
 | **완료** | [01.Office/Manual/](01.Office/Manual/) 사용설명서 22개 | 오늘 작성한 사용설명서 개선 (작업형 표지·흐름 쪽·쉬운 말·색 견본·확대 상자·이럴 때는 묶음), 기본 사용법 PDF는 삭제 | 수정분 커밋은 사용자. 원본 HTML: docs/manual/ |
 | **완료** | [01.Office/Manual/EQM1001_S03.pdf](01.Office/Manual/EQM1001_S03.pdf) 외 설비고장/수리 5개 PDF | 설비고장/수리 6개 사용설명서 기능 설명 보강 (처리 흐름·항목 뜻·계산 기준·출력물 추가, 6·7·6·8·8·6쪽) | 수정분 커밋은 사용자. 원본 HTML: docs/manual/ |
 | **완료** | [01.Office/Manual/EQM1001_S03.pdf](01.Office/Manual/EQM1001_S03.pdf), [EQM1001_R01.pdf](01.Office/Manual/EQM1001_R01.pdf), [EQM1001_S01.pdf](01.Office/Manual/EQM1001_S01.pdf), [EQM1001_S05.pdf](01.Office/Manual/EQM1001_S05.pdf), [EQM1001_R06.pdf](01.Office/Manual/EQM1001_R06.pdf), [PRD6001_S02.pdf](01.Office/Manual/PRD6001_S02.pdf) | 설비 비가동 조회(4쪽)·공무작업일지 등록(4쪽)·설비 이력카드 조회(4쪽)·설비고장율 현황(5쪽)·년 설비고장율 현황(4쪽)·MTBF/MTTR(4쪽) 사용설명서 PDF 작성 (FHD 실제 화면 캡처, 일반 작업자용 간단 구성) | svn add 예약, 커밋은 사용자. 원본 HTML: docs/manual/ |

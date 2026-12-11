@@ -42,8 +42,7 @@ public partial class DoorayNotice : BasePage
                     + "\n점검월 : " + row["YYYYMM"]
                     + "\n점검일자 : " + row["BASEDATE"]
                     + "\n점검자 : " + row["CHKEMPNM"]
-                    + "\n등록자 : " + row["REGEMPNM"] + " (" + row["RTIME"] + ")"
-                    + "\n설비점검 이력(EQM1001_S04)에서 승인해주세요.";
+                    + "\n등록일자 : " + row["RTIME"];
 
         string step = "계정 조회";
         try
