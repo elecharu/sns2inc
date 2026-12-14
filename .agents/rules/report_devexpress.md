@@ -151,5 +151,6 @@ S01A 사례에서 호출 스택을 보지 않고 `RowSpan`을 원인으로 추�
 ---
 
 ### 6. 빌드 및 배포 무결성 검증
-- 리포트 소스 수정 후에는 반드시 프로젝트의 Visual Studio 버전에 맞는 **MSBuild로 Rebuild**(VS 2017이면 MSBuild 15.0)를 실행하여 컴파일 오류(0 Error, 0 Warning)가 없음을 검증합니다.
+- 리포트 소스 수정 후에는 반드시 프로젝트의 Visual Studio 버전에 맞는 **MSBuild로 Release Rebuild**(VS 2017이면 MSBuild 15.0, `-t:Rebuild -p:Configuration=Release`)를 실행하여 컴파일 오류(0 Error, 0 Warning)가 없음을 검증합니다.
 - 빌드된 최신 실행파일(`bin/Release/[프로젝트명].exe`)은 웹 실행 경로인 `{REPORT_BIN}`(예: `01.Office/Reports/`, `04.Report/bin/`)에 즉시 복사 배포하여 현업 및 브라우저에서 최신 버전이 실행되도록 동기화합니다.
+- 컴파일 확인만 하고 끝내지 않습니다. 두 경로에 복사하고 MD5 일치까지 확인해야 완료입니다(기존 exe는 백업).

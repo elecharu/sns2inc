@@ -28,3 +28,7 @@ trigger: always_on
 - `SET _$NOW = DATE_FORMAT(NOW(), ...);` 후 `_$NOW` 대입 (금지)
 - `NOW()`, `SYSDATE()` 직접 대입 (금지)
 - `MEMP = @CALLEMP`, `MPRG = @CALLPRG` 세션 변수 직접 참조 (금지 ➔ `CALLEMP()`, `CALLPRG()` 함수 호출 필수)
+
+### 4. 등록자·로그인 사용자 이름 조회
+- 사용자 이름은 C# 세션 값(`SESSION_USERNM`)으로 대체하지 않고 SQL로 조회합니다: `REMP`(로그인 ID) → `SYSUSER.EMPCD` → `MSTEMP.EMPNM` (`SYSUSER`에는 이름 컬럼이 없음)
+- "이름 조회를 단순하게" 요청이어도 조인을 빼지 않고 SQL 안에서 단순화합니다.

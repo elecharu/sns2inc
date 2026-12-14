@@ -62,6 +62,9 @@ trigger: always_on
   ```
 - **프로시저 쿼리 단순화 연계**:
   - 화면 그리드에서 `enumColumnTypes.combo`로 자동 매핑되므로, 프로시저 SELECT 절에서도 불필요하게 `COMTYPE`을 중복 조인하여 명칭을 가져오는 잉여 로직을 제거하고 원본 식별코드만 간결하게 반환합니다.
+- **코드 컬럼은 명칭까지 표시해야 완료**:
+  - 공통코드뿐 아니라 부서(`DEPTCD`)·사원(`EMPCD`) 같은 코드 컬럼도 `columnType: enumColumnTypes.combo, gpcd: 'DEPTCD'`(사원은 `'EMPCD'`)로 명칭을 표시합니다.
+  - 바인딩만 맞추고 코드값(예: `44F30`)이 화면에 그대로 보이는 상태로 완료하지 않습니다. 화면에 실제로 어떤 글자가 보이는지까지 확인합니다.
 
 ### 7. 현장터미널(TML, WPF) 공통 Pop 값 넣는 시점 (`ItsModelPanel -> SetPopInfo GPCD is empty` 방지)
 - **원인**: 공통 `ITSLIB.Pop`은 자기 `Loaded` 이벤트에서 바인딩 필드명(`FieldName`)을 잡습니다. 그 전에 Pop에 바인딩된 필드에 값을 넣으면(`MODEL_xx.SetValue("EMPCD", ...)` 등) 코드 입력 처리(`textCode_TextChanged` → `ItsModelPanel.SetPopInfo`)가 빈 필드명으로 실행되어 `ItsModelPanel -> SetPopInfo GPCD is empty` 메시지 창이 뜹니다. `REF01~05`를 그 전에 바꿔도 `SetRef01~05 GPCD is empty`가 뜹니다.
@@ -70,3 +73,10 @@ trigger: always_on
   - 버튼·행 선택 등 사용자 동작 처리(`EventCommand` 등)에서 넣기 (화면이 이미 로드됨, TML1010_R05·TML1030_R01 방식)
   - 로드 직후 기본값이 꼭 필요하면 Pop에 `x:Name`을 주고, `FieldName`이 비어 있으면 그 Pop의 `Loaded`에 처리기를 걸어 Pop 로드 뒤에 넣기 (TML1010_R08 입고자 기본값 방식)
 - 공통 `ItsPop.xaml.cs`·`ItsModelPanel.cs`는 고치지 않고 화면에서 시점만 맞춥니다 (공통 컴포넌트 보호 규칙).
+
+### 8. 그리드 체크 컬럼 값 변환 (`YnToBool` 필수)
+- `ItsGrid.SetStore`는 체크 컬럼(`enumColumnTypes.check`) 값이 boolean이 아니면 모두 해제로 표시합니다. DB 값이 `'Y'`여도 체크가 보이지 않습니다.
+- 체크 컬럼이 있는 그리드는 `SetStore` 전에 체크 컬럼마다 `YnToBool`을 호출합니다. 체크 컬럼을 추가할 때 이 호출도 함께 추가합니다.
+  ```javascript
+  ItsGrid.SetStore('grid1', maria.store.YnToBool('PRODYN').YnToBool('DIVYN').YnToBool('USEYN'));
+  ```

@@ -25,6 +25,10 @@ trigger: always_on
 - **성능 고려 (Performance-First)**:
   - 단일 건 매칭 쿼리에는 `LIMIT 1`을 명시하여 불필요한 테이블 풀 스캔을 방지합니다.
   - 행(Row)마다 반복 호출되는 비효율적인 함수 호출이나 중복 연산을 최소화하여 실행 속도와 CPU 부하를 최적화합니다.
+- **쿼리 튜닝 상시 적용 및 전후 검증**:
+  - SELECT를 작성·수정할 때 기능만 맞추고 끝내지 않고 직관적 구조와 성능 개선까지 마친 상태로 전달합니다(중첩 파생 테이블 평탄화, 대상 집합은 인덱스가 있는 쪽에서 먼저 추출, 넓게 읽고 OR로 거르는 구조 지양).
+  - 인덱스는 `06.Table` DDL로 확인합니다(실서버 메타데이터 조회 금지, `db_metadata_query.md`).
+  - 튜닝 전후 결과가 여러 조건에서 같은지 비교하고, 속도는 여러 번 실행한 중앙값을 숫자로 보고합니다.
 - **JOIN 최소화 및 관계 검증**:
   - [SQL 구조 및 JOIN 최소화 규칙](sql_structure.md)을 준수하여 중복 참조·컬럼·연산을 제거합니다.
 
@@ -35,6 +39,8 @@ trigger: always_on
 - **같은 값·같은 조건은 한 번만 검증**: 앞에서 NULL·빈 값 등을 검사하고 오류 시 종료했다면, 값이 변경되지 않는 다음 분기에서 같은 검사를 반복하지 않습니다.
 - **정규화 후 불가능한 조건 제거**: `CASE` 등으로 결과를 특정 값으로 제한했다면 항상 참·거짓이 되는 후속 조건을 추가하지 않습니다.
 - **NULL 처리 확인**: `NOT IN`, `=`, `<>`는 NULL에서 참·거짓 대신 NULL이 될 수 있으므로, 조건을 줄일 때 NULL·빈 값·정상 값·잘못된 값의 처리 결과와 오류 메시지·종료 흐름을 확인합니다.
+- **필수 입력은 `TRIM` 포함 확인**: 콤보의 빈 항목은 공백(`' '`)으로 넘어오므로 `IFNULL(TRIM($값), '') = ''`로 확인합니다. `= ''`나 `IS NULL`만으로는 공백이 통과됩니다.
+- **같은 기능 화면 간 검증 통일**: 같은 처리를 하는 화면이 여럿이면(사무실·현장터미널·태블릿) 필수 확인 항목·순서·오류 문구를 똑같이 맞춥니다(예: 설비부품 출고 TML1010_R05 ↔ TAL0001_R09 작업장·라인·설비).
 
 ---
 
@@ -56,7 +62,7 @@ trigger: always_on
 | **프로젝트 경로·스키마 판별** | [project_context.md](project_context.md) | 경로·스키마명 하드코딩 금지, 대상 파일·인접 프로시저 기준으로 `{SCHEMA}` 판별 |
 | **서버 다운 방지 원칙** | [procedure_subquery.md](procedure_subquery.md) | SELECT WHERE 절 내 상관 서브쿼리(NOT EXISTS/EXISTS) 절대 금지 ➔ Anti-join 대체 |
 | **DB 툴 컴파일 표준** | [procedure_compile.md](procedure_compile.md) | DBeaver Routine Editor 저장 또는 Alt+X 스크립트 실행으로 SQL Error [1064] 방지 |
-| **서식 및 열 정렬 표준** | [procedure_formatting.md](procedure_formatting.md) | CREATE DEFINER / PROCEDURE 2행 개행, 2/4/6 들여쓰기, 한 줄 다중 컬럼 가로 나열 |
+| **서식 및 열 정렬 표준** | [procedure_formatting.md](procedure_formatting.md) | CREATE DEFINER / PROCEDURE 2행 개행, 2/4/6 들여쓰기, 한 줄 다중 컬럼 가로 나열(조인·가공식 SELECT는 한 줄에 하나) |
 | **공통 감사 함수 표준** | [procedure_audit.md](procedure_audit.md) | 등록/수정 시 `CALLTIME()`, `CALLEMP()`, `CALLPRG()` 필수 호출 (NOW 대입 금지) |
 | **최상단 1일 1행 이력** | [procedure_history.md](procedure_history.md) | 최상단 `Modify:` 영역에 일자별 단 1행으로 간결하게 통합 요약 기록 |
 | **SQL 구조 및 JOIN 최소화** | [sql_structure.md](sql_structure.md) | 중복 JOIN 배제, 식별키 직접 연결, 불필요한 테이블 참조 제거 |

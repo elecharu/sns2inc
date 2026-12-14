@@ -16,6 +16,22 @@
 
 ---
 
+## 🕒 2026-12-14 (월) 작업 내역
+
+### 1. 코드 작성 규칙 13개 추가 (.agents/rules)
+- **수정 파일**: [framework_convention.md](.agents/rules/framework_convention.md), [Optimization.md](.agents/rules/Optimization.md), [procedure.md](.agents/rules/procedure.md), [procedure_formatting.md](.agents/rules/procedure_formatting.md), [procedure_audit.md](.agents/rules/procedure_audit.md), [report_devexpress.md](.agents/rules/report_devexpress.md)
+- **요청**: 프로젝트에서 지시한 내용 중 규칙으로 추가할 후보를 뽑고, 사용자가 고른 14개 적용
+- **작업 내용**
+  - 1. framework_convention: 코드 컬럼 명칭 표시(§6), 그리드 체크 컬럼 YnToBool(§8 신규)
+  - 2. Optimization: JS 길이·범위 검증 금지, 공통 컨트롤 MarginBottom 금지, 화면 이동·조회 시 엑셀 자동 다운로드 금지(§3), 최적화 요청은 형식 유지·국소 수정(§4), 동작 기능 추정 삭제 금지(§5)
+  - 3. procedure: 쿼리 튜닝·전후 검증(§1), 필수 입력 TRIM 확인·같은 기능 화면 검증 통일(§2)
+  - 4. procedure_formatting: 조인·가공식 SELECT는 컬럼 한 줄에 하나(§3, 제목·procedure.md 연계 표에도 표기), procedure_audit: 사용자 이름 SQL 조회(§4 신규)
+  - 5. report_devexpress: Release Rebuild·두 경로 복사·MD5 확인(§6). 디자이너 오류 진단은 §2-6에 이미 있어 추가 안 함
+- **검증**: SVN r1420 업데이트 후 작업(.agents는 SVN 관리 대상 아님). 인코딩·CRLF 유지, 기존 규칙과 충돌 문구 없음
+- **실DB 반영**: 없음
+
+---
+
 ## 🕒 2026-12-11 (금) 작업 내역
 
 ### 1. EQM1001_R04 정기점검 승인 요청 두레이 알림 추가 및 조회 SQL 정리
