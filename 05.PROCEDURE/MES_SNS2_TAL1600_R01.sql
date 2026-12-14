@@ -3,8 +3,8 @@ PROCEDURE `MES_SNS2`.`TAL1600_R01`(
 -- *****************************************************************************
 -- Comment: 재고실사 등록 (태블릿)
 -- Create: 	2026-11-12  	생성 			한성수	재고실사 등록(태블릿) 신규 생성
--- Modify: 2026-12-10 신정수 COMCHKLOT_ADD: 스캔(COMCHKLOT_SCAN)과 같은 확인(실사 창고 LOT·실사 품목·실사지시 LOT·재고 0·이미 등록)을 등록 때도 함
---           스캔(Enter) 없이 등록 버튼을 누르면 재고 0 확인 등을 건너뛰던 것 수정. 파라미터 변경 없음
+-- Modify: 	2026-12-10 					신정수	실사 등록(COMCHKLOT_ADD) 때도 스캔과 같은 확인(실사 창고 LOT·실사 품목·실사지시 LOT·재고 0·이미 등록)
+-- 			2026-12-14 					한성수	승인된 실사품목 스캔·등록·삭제 차단
 -- *****************************************************************************
   IN $WARECD          VARCHAR(100),
   IN $CHKGROUPKEY     VARCHAR(20),
@@ -119,6 +119,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
+    IF EXISTS (SELECT 1 FROM COMCHK WHERE CHKKEY = _$CHKKEY AND CHKAPPYN = 'Y') THEN
+      CALL COMERR('승인된 실사품목입니다. 실사지시를 다시 조회해주세요.');
+      LEAVE PROC;
+    END IF;
+
     IF NOT EXISTS (SELECT CHKLOTKEY FROM COMCHKLOT WHERE CHKKEY = _$CHKKEY AND CHKLOTKEY = $LOTKEY) THEN
       CALL COMERR(CONCAT('실사지시에 없는 LOT입니다. ', $LOTKEY));
       LEAVE PROC;
@@ -152,7 +157,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    -- 2026-12-10 스캔(COMCHKLOT_SCAN)과 같은 확인 (스캔 Enter 없이 등록 버튼을 눌러도 같은 확인을 거치게)
+    -- 스캔(COMCHKLOT_SCAN)과 같은 확인 (스캔 Enter 없이 등록 버튼을 눌러도 같은 확인을 거치게)
     SET _$WARECD = IFNULL((SELECT CHKWARECD FROM COMCHK_GROUP WHERE CHKGROUPKEY = $CHKGROUPKEY), '');
 
     IF _$WARECD = '' THEN
@@ -171,6 +176,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF _$CHKKEY = '' THEN
       CALL COMERR(CONCAT('실사품목에 속하지 않는 품목의 LOT입니다. ', $LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM COMCHK WHERE CHKKEY = _$CHKKEY AND CHKAPPYN = 'Y') THEN
+      CALL COMERR('승인된 실사품목입니다. 실사지시를 다시 조회해주세요.');
       LEAVE PROC;
     END IF;
 
@@ -193,6 +203,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   -- *****************************************************************************
   WHEN 'COMCHKLOT_DEL' THEN -- 실사 등록 삭제 (실사수량 0, 스캔정보 초기화)
+
+    IF EXISTS (SELECT 1 FROM COMCHK WHERE CHKKEY = $CHKKEY AND CHKAPPYN = 'Y') THEN
+      CALL COMERR('승인된 실사품목은 실사 등록을 삭제할 수 없습니다. 실사지시를 다시 조회해주세요.');
+      LEAVE PROC;
+    END IF;
 
     CALL IO_COMCHKLOT_DEL($CHKKEY, $LOTKEY);
 

@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R09`(
 --          2026-12-08                한성수  재고 규격 표시 및 재고미관리 자동출고(OUT_99) 제외
 --          2026-12-09                한성수  재고 품목 기준을 MST3001_R03(2공장 설비·소모·준공구) 기준으로 통일
 --          2026-12-10                신정수  출고등록(OUT_EQMPARTS) 작업장·라인·설비 필수 확인 추가 (빈 값으로 저장되던 것 수정). 파라미터 변경 없음
+--          2026-12-14                한성수  공무작업일지 사용 부품으로 등록된 출고는 출고취소 차단
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -32,6 +33,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$ITEMID      VARCHAR(100);
   DECLARE _$ITEMCD      VARCHAR(100);
   DECLARE _$OUTQTY      DECIMAL(20, 8);
+  DECLARE _$EQMREPKEY   VARCHAR(20);
 
 -- *****************************************************************************
   SET $SDATE  = IFNULL($SDATE, '');
@@ -129,7 +131,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
-    -- 2026-12-10 작업장·라인·설비 필수 (화면 순서대로 확인)
+    -- 작업장·라인·설비 필수 (화면 순서대로 확인)
     IF IFNULL(TRIM($LINECD), '') = '' THEN
       CALL COMERR('작업장을 선택해주세요.');
       LEAVE PROC;
@@ -212,6 +214,14 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF _$ITEMID IS NULL THEN
       CALL COMERR('취소할 출고 이력이 없습니다.');
+      LEAVE PROC;
+    END IF;
+
+    -- 공무작업일지 사용 부품으로 등록된 출고는 취소 불가 (일지에서 부품을 뺀 뒤 취소)
+    SET _$EQMREPKEY = (SELECT EQMREPKEY FROM EQMREP_PART WHERE PARTTP = 'OUT' AND INOUTKEY = $INOUTKEY LIMIT 1);
+
+    IF _$EQMREPKEY IS NOT NULL THEN
+      CALL COMERR(CONCAT('공무작업일지(', _$EQMREPKEY, ')에 사용 부품으로 등록된 출고는 취소할 수 없습니다.\n공무작업일지에서 부품을 뺀 뒤 출고취소해주세요.'));
       LEAVE PROC;
     END IF;
 

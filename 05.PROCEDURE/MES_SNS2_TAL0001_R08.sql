@@ -10,6 +10,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R08`(
 --          2026-12-07          한성수  EQM1001_R04 기준 통일(타월 완료·점검자 필터·주기 초과 차단)
 --          2026-12-10          신정수  월별 현황 설비 조건 정확 일치로 변경
 --          2026-12-11          한성수  정기점검 등록 시 실적키 반환 추가(두레이 승인 요청 알림용)
+--          2026-12-14          한성수  등록·수정 점검항목 확인(계획·실적에 없는 항목, 누락 항목 차단) EQM1001_R04 기준 통일
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -339,7 +340,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            OR CONCAT(YEAR_PLAN.MONTH_01, YEAR_PLAN.MONTH_02, YEAR_PLAN.MONTH_03, YEAR_PLAN.MONTH_04, YEAR_PLAN.MONTH_05, YEAR_PLAN.MONTH_06,
                      YEAR_PLAN.MONTH_07, YEAR_PLAN.MONTH_08, YEAR_PLAN.MONTH_09, YEAR_PLAN.MONTH_10, YEAR_PLAN.MONTH_11, YEAR_PLAN.MONTH_12) <> ''
           )
-      AND (IFNULL($EQMCD, '') = '' OR MSTEQM.FANO = $EQMCD)   -- 2026-12-10 LIKE 부분일치(설비코드·설비명) → 선택한 설비만 (비어 있으면 전체)
+      AND (IFNULL($EQMCD, '') = '' OR MSTEQM.FANO = $EQMCD)   -- 선택한 설비만 (비어 있으면 전체)
       -- 점검자 사원코드 (1~12월 계획 점검자 또는 조회년도 실적 점검자, 비어 있으면 전체)
       AND (   $EMPCD = ''
            OR $EMPCD IN (YEAR_PLAN.MONTH_01, YEAR_PLAN.MONTH_02, YEAR_PLAN.MONTH_03, YEAR_PLAN.MONTH_04, YEAR_PLAN.MONTH_05, YEAR_PLAN.MONTH_06,
@@ -409,6 +410,11 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
       SET _$ITEMREVCD = CASE _$ITEMTP WHEN 'G' THEN _$GRPREVCD WHEN 'E' THEN _$EQMREVCD END;
 
+      IF _$ITEMREVCD IS NULL OR NOT EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD LIMIT 1) THEN
+        CALL COMERR('조회한 점검계획에 없는 점검항목입니다. 등록 창을 다시 열어주세요.');
+        LEAVE PROC;
+      END IF;
+
       IF TRIM(COALESCE(_$CHKVALUE, '')) = '' THEN
         CALL COMERR(CONCAT('점검코드 ', _$CHKKNDCD, '의 점검값을 입력해주세요.'));
         LEAVE PROC;
@@ -423,7 +429,15 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              CALLTIME(), CALLEMP(), CALLPRG()
       FROM MSTEQMREV_DETAIL
       WHERE REVCD = _$ITEMREVCD AND CHKKNDCD = _$CHKKNDCD;
+
+      SET _$ROWCNT = _$ROWCNT + 1;
     END WHILE;
+
+    -- 점검계획의 모든 항목 필수 (등록 창을 연 뒤 계획 항목이 바뀐 경우 포함)
+    IF _$ROWCNT <> _$ITEMCNT OR LENGTH($PLANTP_LIST) > 0 OR LENGTH($CHKVALUE_LIST) > 0 OR LENGTH($REMARK_LIST) > 0 THEN
+      CALL COMERR('점검계획의 모든 점검항목을 입력해주세요. 등록 창을 다시 열어주세요.');
+      LEAVE PROC;
+    END IF;
 
     -- 두레이 승인 요청 알림(EQM1001_R04 LIST_APRV_NOTICE)에 넘길 실적키
     SELECT _$CHKRSTKEY AS CHKRSTKEY;
@@ -459,11 +473,20 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   -- *****************************************************************************
 
   WHEN 'SAVE_CHKRSTEQM' THEN -- 기존 실적의 점검값 수정
+    SELECT COUNT(*) INTO _$ITEMCNT
+    FROM CHKRSTEQMKND
+    WHERE CHKRSTKEY = _$CHKRSTKEY;
+
     WHILE LENGTH($CHKKNDCD_LIST) > 0 DO
       CALL COMSPLIT($CHKKNDCD_LIST, _$CHKKNDCD);
       CALL COMSPLIT($PLANTP_LIST, _$ITEMTP);
       CALL COMSPLIT($CHKVALUE_LIST, _$CHKVALUE);
       CALL COMSPLIT($REMARK_LIST, _$REMARK);
+
+      IF NOT EXISTS (SELECT 1 FROM CHKRSTEQMKND WHERE CHKRSTKEY = _$CHKRSTKEY AND PLANTP = _$ITEMTP AND CHKKNDCD = _$CHKKNDCD LIMIT 1) THEN
+        CALL COMERR('저장된 실적과 점검항목이 다릅니다. 다시 조회해주세요.');
+        LEAVE PROC;
+      END IF;
 
       IF TRIM(COALESCE(_$CHKVALUE, '')) = '' THEN
         CALL COMERR(CONCAT('점검코드 ', _$CHKKNDCD, '의 점검값을 입력해주세요.'));
@@ -479,7 +502,14 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       WHERE CHKRSTKEY = $CHKRSTKEY
         AND PLANTP = _$ITEMTP
         AND CHKKNDCD = _$CHKKNDCD;
+
+      SET _$ROWCNT = _$ROWCNT + 1;
     END WHILE;
+
+    IF _$ROWCNT <> _$ITEMCNT OR LENGTH($PLANTP_LIST) > 0 OR LENGTH($CHKVALUE_LIST) > 0 OR LENGTH($REMARK_LIST) > 0 THEN
+      CALL COMERR('실적의 모든 점검항목을 입력해주세요. 다시 조회해주세요.');
+      LEAVE PROC;
+    END IF;
 
     UPDATE CHKRSTEQM
     SET EMPCD    = $EMPCD,

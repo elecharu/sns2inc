@@ -1,4 +1,5 @@
-CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`EQM1001_R01`(
+CREATE DEFINER=`root`@`%`
+PROCEDURE `MES_SNS2`.`EQM1001_R01`(
 -- *****************************************************************************
 -- Comment: 설비이력관리 
 -- Create: 	2025-06-24  	생성 			이대규
@@ -10,6 +11,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`EQM1001_R01`(
 -- 			2026-11-24 					한성수	부품 선택(LIST_PART) 출고이력 전환, 수리시간 반환 및 작업자 중복 확인
 -- 			2026-12-01 					한성수	부품 선택(LIST_PART) 기등록 출고 부품 제외
 -- 			2026-12-07 					한성수	수리이력 사진(EQMREP_IMG)을 사진·첨부파일로 확장, 공무작업일지 목록 수리시작일시 내림차순
+-- 			2026-12-14 					한성수	다른 공무작업일지에 등록된 출고 부품 중복 저장 차단, 목록·부품 선택 조회 상관 서브쿼리를 조인으로 변경
 -- *****************************************************************************
   IN $SDATE            VARCHAR(10),     -- 조회 시작일자
   IN $EDATE            VARCHAR(10),     -- 조회 종료일자
@@ -94,13 +96,14 @@ WHEN 'LIST_EQMREP' THEN  -- 공무작업일지 목록 (작성된 일지만)
     IF(EQMREP.REPETIME = '', 0, TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS REPMIN -- 수리시간(분)
   FROM EQMREP
   INNER JOIN MSTEQM ON MSTEQM.FANO = EQMREP.EQMCD
+  LEFT JOIN (SELECT EQMREPKEY FROM EQMREP_EMP WHERE EMPCD = $EMPCD GROUP BY EQMREPKEY) AS EMP ON EMP.EQMREPKEY = EQMREP.EQMREPKEY  -- 작업자 조건
   WHERE EQMREP.REGTIME BETWEEN CONCAT($SDATE, ' 00:00') AND CONCAT($EDATE, ' 23:59:59')
     AND MSTEQM.FACTORYCD = '07'
     AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
     AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
     AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
     AND EQMREP.EQMCD LIKE CONCAT('%', $EQMCD, '%')
-    AND ($EMPCD = '' OR EXISTS (SELECT 1 FROM EQMREP_EMP WHERE EQMREP_EMP.EQMREPKEY = EQMREP.EQMREPKEY AND EQMREP_EMP.EMPCD = $EMPCD))
+    AND ($EMPCD = '' OR EMP.EQMREPKEY IS NOT NULL)
     AND EQMREP.EQMREPTP = 'EQM01'
     AND EQMREP.WORKTP <> ''  -- 공무작업일지를 작성한 수리 기록만 (새 작성은 [추가] → LIST_REP_WAIT)
   ORDER BY EQMREP.REPSTIME DESC, EQMREP.EQMREPKEY DESC;  -- 최근 수리시작 순
@@ -123,8 +126,9 @@ WHEN 'LIST_PART' THEN  -- 공무작업일지 부품 선택 목록 = 부품 출�
    AND I.EQMCD = R.EQMCD
    AND I.INOUTDATE BETWEEN LEFT(R.REPSTIME, 10) AND IF(R.REPETIME = '', LEFT(R.REPSTIME, 10), LEFT(R.REPETIME, 10))  -- 수리시작일 ~ 수리종료일
   LEFT JOIN MSTITEM AS T ON T.ITEMID = I.ITEMID
+  LEFT JOIN EQMREP_PART AS P ON P.PARTTP = 'OUT' AND P.INOUTKEY = I.INOUTKEY
   WHERE R.EQMREPKEY = $EQMREPKEY
-    AND NOT EXISTS (SELECT 1 FROM EQMREP_PART AS P WHERE P.PARTTP = 'OUT' AND P.INOUTKEY = I.INOUTKEY)  -- 이미 공무작업일지에 등록된 출고 부품 제외
+    AND P.EQMREPKEY IS NULL  -- 이미 공무작업일지에 등록된 출고 부품 제외
   ORDER BY I.INOUTKEY;
 
 -- *****************************************************************************
@@ -336,6 +340,10 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
     END IF;
     IF _$PARTTP = 'OUT' AND NOT EXISTS (SELECT 1 FROM INOUT_EQMPARTS WHERE INOUTKEY = _$INOUTKEY AND INOROUT = 'OUT') THEN
       CALL COMERR(CONCAT('출고 이력을 찾을 수 없는 부품입니다.', '\n- 부품: ', _$PARTNM));
+      LEAVE PROC;
+    END IF;
+    IF _$PARTTP = 'OUT' AND EXISTS (SELECT 1 FROM EQMREP_PART WHERE PARTTP = 'OUT' AND INOUTKEY = _$INOUTKEY AND EQMREPKEY <> $EQMREPKEY LIMIT 1) THEN
+      CALL COMERR(CONCAT('다른 공무작업일지에 등록된 출고 부품입니다. 부품을 다시 선택하세요.', '\n- 부품: ', _$PARTNM));
       LEAVE PROC;
     END IF;
     IF _$PARTTP = 'PART' AND NOT EXISTS (SELECT 1 FROM MSTITEM WHERE ITEMID = _$ITEMID AND ITEMCG = 'DM100700') THEN
