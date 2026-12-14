@@ -1,4 +1,4 @@
-CREATE DEFINER = 'root'@'%'
+﻿CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_MOVELOT_DEL(
 -- *****************************************************************************
 -- Comment: 무상사급 납품 삭제 (외주이동 취소, TML1010 R02)
