@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.MST1004_R01(
 --         2026-11-25: 한성수 이미 등록된 호출사원 안내를 한 번에 모아서 표시, 등록 팝업 사원 목록 사원코드 순 정렬
 --         2026-12-01: 한성수 작업장 구분 삭제 (호출사원 전체 공통, 사원 기준 등록·중복확인·수정·삭제)
 --         2026-12-02: 한성수 등록 팝업 사원 목록에서 이미 등록된 호출사원 제외
+--         2026-12-14: 한성수 없는 사원 오류에 사원코드 표시, 지연시간 수정 시 수정일시·수정자 기록(등록일시 유지)
 -- *****************************************************************************
 
   IN $FACTORYCD       VARCHAR(10),       -- 공장
@@ -85,10 +86,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHILE IFNULL(_$CHK_LIST, '') <> '' DO
       CALL COMSPLIT(_$CHK_LIST, _$EMPCD);
 
-      -- 사원코드 조회
-      SET _$EMPCD = IFNULL((SELECT EMPCD FROM MSTEMP WHERE EMPCD = _$EMPCD), '');
-
-      IF _$EMPCD = '' THEN
+      -- 사원코드 확인
+      IF NOT EXISTS (SELECT 1 FROM MSTEMP WHERE EMPCD = _$EMPCD LIMIT 1) THEN
         CALL COMERR(CONCAT('사원(', _$EMPCD, ')을 찾을 수 없습니다.'));
         LEAVE PROC;
       END IF;
@@ -139,9 +138,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       UPDATE MSTEQM_CALLEMP
          SET DELAYMIN_ARRIVE = IFNULL(_$DELAYMIN_ARRIVE, 0),
              DELAYMIN_REPAIR = IFNULL(_$DELAYMIN_REPAIR, 0),
-             RTIME = CALLTIME(),
-             REMP = CALLEMP(),
-             RPRG = CALLPRG()
+             MTIME = CALLTIME(),
+             MEMP = CALLEMP(),
+             MPRG = CALLPRG()
        WHERE EMPCD = _$EMPCD;
 
     END WHILE;

@@ -10,7 +10,7 @@ PROCEDURE `MES_SNS2`.`TAL0001_R08`(
 --          2026-12-07          한성수  EQM1001_R04 기준 통일(타월 완료·점검자 필터·주기 초과 차단)
 --          2026-12-10          신정수  월별 현황 설비 조건 정확 일치로 변경
 --          2026-12-11          한성수  정기점검 등록 시 실적키 반환 추가(두레이 승인 요청 알림용)
---          2026-12-14          한성수  등록·수정 점검항목 확인(계획·실적에 없는 항목, 누락 항목 차단) EQM1001_R04 기준 통일
+--          2026-12-14          한성수  등록·수정 점검항목 확인(계획·실적에 없는 항목, 누락 항목 차단), 등록 시 계획월 기존 실적 차단 제거(점검일자 월 중복 확인만) EQM1001_R04 기준 통일
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -386,11 +386,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   WHEN 'ADD_CHKRSTEQM' THEN -- 정기점검 등록
     IF COALESCE(_$PLANEMP, '') = '' THEN
       CALL COMERR('주기관리에서 점검자가 지정된 달만 정기점검을 등록할 수 있습니다. 화면을 다시 조회해주세요.');
-      LEAVE PROC;
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM CHKRSTEQM WHERE EQMCD = $EQMCD AND CHKTP = '02' AND BASEDATE LIKE CONCAT($YYYYMM, '-%') LIMIT 1) THEN
-      CALL COMERR('이미 등록된 정기점검이 있습니다. 화면을 다시 조회해주세요.');
       LEAVE PROC;
     END IF;
 
