@@ -30,6 +30,17 @@
 - **검증**: SVN r1420 업데이트 후 작업(.agents는 SVN 관리 대상 아님). 인코딩·CRLF 유지, 기존 규칙과 충돌 문구 없음
 - **실DB 반영**: 없음
 
+### 2. SVN 미등록 파일 확인 및 규칙 2개 추가 (.agents/rules)
+- **수정 파일**: [svn_sync.md](.agents/rules/svn_sync.md), [procedure_formatting.md](.agents/rules/procedure_formatting.md)
+- **요청**: 작업 파일 중 SVN 미등록 파일 확인(SYSTEM_PARAMETERS·테이블 구조 변경·리포트 빌드 산출물 제외), .agents 추가 후보 중 2개 적용
+- **작업 내용**
+  - 1. 미등록 확인: 화면·리포트 소스는 모두 등록됨. 남은 것은 05.Procedure MENU_INSERT 2개·EQM1001_S05 TEST_DATA 6개, PRD6001/S03.resx(VS 기본 견본, csproj 미포함), UploadFiles 사진 2개
+  - 2. svn_sync §4: 이름에 SYSTEM_PARAMETERS·ALTER·MENU_INSERT·TEST_DATA가 들어간 파일은 svn add 하지 않음
+  - 3. procedure_formatting §1: 프로시저 저장 전 CREATE DEFINER·PROCEDURE 선언이 한 번씩만 있는지 확인
+- **검증**: SVN r1420 업데이트 후 작업(.svn/wc.db 복사본으로 미등록 판별). 인코딩·CRLF 유지
+- **참고**: CHKRSTEQM_APRV_ADD.sql·INOUT_EQMPARTS_EQM_ADD.sql에 information_schema 조회가 있어 실DB 실행 금지 안내
+- **실DB 반영**: 없음
+
 ---
 
 ## 🕒 2026-12-11 (금) 작업 내역

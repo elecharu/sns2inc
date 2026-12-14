@@ -25,6 +25,9 @@ trigger: always_on
   -- [잘못된 예 - 한 줄 선언 (절대 금지)]
   CREATE DEFINER=`root`@`%` PROCEDURE `{SCHEMA}`.`MST3001_R03`(
   ```
+- **저장 전 `CREATE DEFINER` 1회 확인**:
+  - 프로시저 파일을 고친 뒤 `CREATE DEFINER`와 `PROCEDURE` 선언이 파일 맨 위에 한 번씩만 있는지 확인합니다.
+  - 선언부를 2행으로 바꾸거나 이력 주석을 정리하면서 옛 선언 줄이 남으면 저장할 때 문법 오류(1064)가 납니다 (2026-12-11 EQM1001_R02 사례).
 
 ---
 

@@ -38,6 +38,7 @@ CRITICAL RULE FOR ALL AI MODELS AND AGENTS (최우선 적용, 예외 없음):
 
 ### 4. [예외] 추가·삭제 동기화 제외 대상
 - **프로시저 파일 (`05.Procedure` 하위)**: 새 파일을 만들거나 지워도 `svn add` / `svn delete` 하지 않습니다. (업데이트는 작업본 전체에 적용됩니다.)
+- **일회성 DB 스크립트**: 폴더와 관계없이 파일 이름에 `SYSTEM_PARAMETERS`, `ALTER`, `MENU_INSERT`, `TEST_DATA`가 들어간 파일은 `svn add` 하지 않습니다.
 - **SVN 무시·빌드 산출물**: `svn:ignore` 대상, `.vs`, `obj`, 각 프로젝트의 `bin\Release`·`bin\Debug` 중간 산출물, `04.Report\bin`(미관리), `01.Office\PrecompiledWeb`(게시 산출물), `01.Office\Reports\tempFiles\` 아래 생성 파일(레포트 PDF·HTML 등).
 - **임시·검증용 파일**: 테스트 쿼리, 백업 파일 등 작업 중에만 쓰는 파일은 프로젝트 폴더에 남기지 않고(스크래치 폴더 사용) SVN에도 추가하지 않습니다. 부득이 프로젝트 폴더에 만들었다면 작업 끝에 삭제합니다.
 - 이미 버전 관리 중인 배포 파일(예: `01.Office\Reports\*.exe`)은 덮어쓴 수정 상태로 두고, 추가·삭제 대상으로 다루지 않습니다.
