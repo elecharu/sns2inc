@@ -235,7 +235,7 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
     ItsButton.EventSearch();
 };
 
-// 설비 점검담당자(설비마스터 점검담당사번)에게 두레이 승인 요청 알림 (실패해도 등록은 유지)
+// 2026-12-14 설비 담당자(EQM1001_R03 정기점검 설비 담당자 탭)에게 두레이 승인 요청 알림 (실패해도 등록은 유지)
 function SEND_APRV_NOTICE(chkrstkey) {
     $.ajax({
         async: true,

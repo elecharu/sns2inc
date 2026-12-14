@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.EQM1001_R04(
 -- 			2026-12-03 					한성수	월별 현황 점검자(계획·실적 사원코드) 조회 조건 추가
 -- 			2026-12-10 					한성수	정기점검 등록 시 설비 점검담당자 두레이 승인 요청 알림 조회 추가
 -- 			2026-12-11 					한성수	두레이 승인 요청 알림 요청 구현
+-- 			2026-12-14 					한성수	승인 요청 알림 받는 사람을 설비 담당자(여러 명)로 변경
 -- *****************************************************************************
   IN $SYEAR           VARCHAR(50),
   IN $YYYYMM          VARCHAR(50),
@@ -431,7 +432,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
   -- *****************************************************************************
 
-  WHEN 'LIST_APRV_NOTICE' THEN -- 정기점검 승인 요청 알림(두레이). 받는 사람 = 설비 점검담당사번(MSTEQM.EMPCD)의 사원정보 이메일, 두레이 API 토큰 = 공통코드 DOORAY / APIKEY : REF01
+  WHEN 'LIST_APRV_NOTICE' THEN -- 정기점검 승인 요청 알림(두레이). 받는 사람 = 설비 담당자(MSTEQM_NOTICEEMP, 여러 명)의 사원정보 이메일, 두레이 API 토큰 = 공통코드 DOORAY / APIKEY : REF01
     -- 계획월: 점검월이 배정 월이면 그 월, 아니면 이전 가장 가까운 미실시 배정 월, 없으면 이후 가장 가까운 미실시 배정 월 (월별 현황과 같은 기준)
     SET _$PLANYM = (
       SELECT CONCAT(LEFT(RST.BASEDATE, 5), LPAD(PLAN_MM.M_NO, 2, '0'))
@@ -455,7 +456,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LIMIT 1
     );
 
-    -- 로그인 사용자가 등록한 미승인 실적만 조회 (점검담당사번이 없거나 이메일이 없으면 행 없음)
+    -- 로그인 사용자가 등록한 미승인 실적만 조회, 설비 담당자 1명당 1행 (담당자가 없거나 이메일이 없으면 행 없음)
     SELECT CHARGE_EMP.EMPNM,
            CHARGE_EMP.EMAIL,
            DOORAY.REF01 AS TOKEN,
@@ -471,7 +472,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            LEFT(RST.RTIME, 16) AS RTIME
     FROM CHKRSTEQM RST
     INNER JOIN MSTEQM ON MSTEQM.FANO = RST.EQMCD
-    INNER JOIN MSTEMP CHARGE_EMP ON CHARGE_EMP.EMPCD = MSTEQM.EMPCD AND CHARGE_EMP.EMAIL <> ''
+    INNER JOIN MSTEQM_NOTICEEMP NOTICE_EMP ON NOTICE_EMP.EQMCD = RST.EQMCD
+    INNER JOIN MSTEMP CHARGE_EMP ON CHARGE_EMP.EMPCD = NOTICE_EMP.EMPCD AND CHARGE_EMP.EMAIL <> ''
     INNER JOIN COMTYPE DOORAY ON DOORAY.GPCD = 'DOORAY' AND DOORAY.TPCD = 'APIKEY' AND DOORAY.USEYN = 'Y' AND DOORAY.REF01 <> ''
     LEFT JOIN MSTLINE ON MSTLINE.LINECD = MSTEQM.LINECD
     LEFT JOIN MSTEMP CHK_EMP ON CHK_EMP.EMPCD = RST.EMPCD

@@ -380,7 +380,7 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
     SEARCH_CYCLE();
 };
 
-// 2026-12-11 설비 점검담당자에게 두레이 승인 요청 알림 (EQM1001_R04 와 같음, 실패해도 등록은 유지)
+// 2026-12-14 설비 담당자에게 두레이 승인 요청 알림 (EQM1001_R04 와 같음, 실패해도 등록은 유지)
 function SEND_APRV_NOTICE(chkrstkey) {
     $.ajax({
         async: true,

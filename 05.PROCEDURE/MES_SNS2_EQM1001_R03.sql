@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-30 					한성수	설비그룹 계획서 소속 설비별 출력 반환
 -- 			2026-12-01 					한성수	주기관리 실적 점검자·배경색 표시 및 월별 출력 체크 설비 필터 적용
 -- 			2026-12-03 					한성수	주기관리 점검자(계획·실적 사원코드) 조회 조건 추가
+-- 			2026-12-14 					한성수	정기점검 설비 담당자 조회·추가·삭제 추가
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -41,6 +42,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
   IN $PLANCD         VARCHAR(50),
   IN $REVNUM         VARCHAR(20),
   IN $REMARK         VARCHAR(1000),
+  IN $EMPCD_LIST     MEDIUMTEXT,
 
 -- *****************************************************************************
   IN $CALLTYPE       VARCHAR(50),
@@ -90,6 +92,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$REQTIME       VARCHAR(19);
   DECLARE _$LOGINEMP      VARCHAR(20);
   DECLARE _$REVDATE       VARCHAR(10);
+  DECLARE _$EMPCD         VARCHAR(20);
+  DECLARE _$DUPNM         VARCHAR(2000) DEFAULT '';
+  DECLARE _$CHK_LIST      MEDIUMTEXT DEFAULT '';
 
   -- 로그인 사용자의 사원코드 (SYSUSER.EMPCD 중 MSTEMP ERP 사원만): REV 작성자 기록용
   SET _$LOGINEMP = (SELECT SYSUSER.EMPCD FROM SYSUSER
@@ -1295,10 +1300,134 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
         LEAVE PROC;
       END IF;
     
-      DELETE FROM CHKPLANEQM_YEARPLAN 
-      WHERE EQMCD = _$FANO 
-        AND YEAR  = _$YEAR 
+      DELETE FROM CHKPLANEQM_YEARPLAN
+      WHERE EQMCD = _$FANO
+        AND YEAR  = _$YEAR
         AND CHKTP = '02';
+    END WHILE;
+
+  -- *****************************************************************************
+
+  WHEN 'LIST_NOTICE_EQM' THEN -- 설비 담당자 탭: 설비 목록·담당자 수 (사원 조건은 그 사원이 담당자인 설비만)
+    SELECT MSTEQM.LINECD,
+           MSTEQM.EQMTP,
+           MSTEQM.EQMGROUP1,
+           MSTEQM.FANO,
+           MSTEQM.EQMNM,
+           IFNULL(NOTICE_CNT.EMPCNT, 0) AS EMPCNT
+    FROM MSTEQM
+    LEFT JOIN (
+      SELECT EQMCD, COUNT(*) AS EMPCNT
+      FROM MSTEQM_NOTICEEMP
+      GROUP BY EQMCD
+    ) NOTICE_CNT ON NOTICE_CNT.EQMCD = MSTEQM.FANO
+    LEFT JOIN (
+      SELECT EQMCD
+      FROM MSTEQM_NOTICEEMP
+      WHERE EMPCD = $EMPCD
+    ) NOTICE_EMP ON NOTICE_EMP.EQMCD = MSTEQM.FANO
+    WHERE MSTEQM.USEYN = 'Y'
+      AND MSTEQM.FACTORYCD = '07'
+      AND (COALESCE($LINECD, '') = '' OR MSTEQM.LINECD = $LINECD)
+      AND (COALESCE($EQMTP, '') = '' OR MSTEQM.EQMTP = $EQMTP)
+      AND (COALESCE($EQMGROUP1, '') = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
+      AND (COALESCE($EMPCD, '') = '' OR NOTICE_EMP.EQMCD IS NOT NULL)
+    ORDER BY MSTEQM.LINECD, MSTEQM.EQMTP, MSTEQM.EQMGROUP1, MSTEQM.FANO;
+
+  -- *****************************************************************************
+
+  WHEN 'LIST_NOTICE_EMP' THEN -- 설비 담당자 탭: 선택 설비의 설비 담당자
+    SELECT MSTEQM_NOTICEEMP.EMPCD,
+           MSTEMP.EMPNM,
+           IFNULL(MSTDEPT.DEPTNM, '') AS DEPTNM,
+           IFNULL(MSTEMP.EMAIL, '') AS EMAIL
+    FROM MSTEQM_NOTICEEMP
+    INNER JOIN MSTEMP ON MSTEMP.EMPCD = MSTEQM_NOTICEEMP.EMPCD
+    LEFT JOIN MSTDEPT ON MSTDEPT.DEPTCD = MSTEMP.DEPTCD
+    WHERE MSTEQM_NOTICEEMP.EQMCD = $FANO
+    ORDER BY MSTEQM_NOTICEEMP.EMPCD;
+
+  -- *****************************************************************************
+
+  WHEN 'LIST_NOTICE_EMP_ADD' THEN -- 설비 담당자 추가 팝업: 생산기술보전팀 재직 사원 중 이메일(두레이 계정)이 있고 선택 설비에 미등록 사원
+    SELECT MSTEMP.EMPCD,
+           MSTEMP.EMPNM,
+           IFNULL(MSTDEPT.DEPTNM, '') AS DEPTNM,
+           MSTEMP.EMAIL
+    FROM MSTEMP
+    LEFT JOIN MSTDEPT ON MSTDEPT.DEPTCD = MSTEMP.DEPTCD
+    LEFT JOIN MSTEQM_NOTICEEMP
+      ON MSTEQM_NOTICEEMP.EQMCD = $FANO
+     AND MSTEQM_NOTICEEMP.EMPCD = MSTEMP.EMPCD
+    WHERE MSTEMP.DEPTCD = '44F30'  -- 생산기술보전팀
+      AND MSTEMP.EMPSTT <> '9'
+      AND IFNULL(MSTEMP.EMAIL, '') <> ''
+      AND (COALESCE($EMPCD, '') = '' OR MSTEMP.EMPCD = $EMPCD)
+      AND MSTEQM_NOTICEEMP.EMPCD IS NULL
+    ORDER BY MSTEMP.EMPCD;
+
+  -- *****************************************************************************
+
+  WHEN 'INS_NOTICE_EMP' THEN -- 설비 담당자 추가 (선택 설비에 사원 여러 명)
+    IF NOT EXISTS (SELECT 1 FROM MSTEQM WHERE FANO = $FANO AND USEYN = 'Y') THEN
+      CALL COMERR('사용 중인 설비를 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE($EMPCD_LIST, '') = '' THEN
+      CALL COMERR('추가할 사원을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 이미 등록된 사원은 한 번에 모아서 안내
+    SET _$CHK_LIST = $EMPCD_LIST;
+    WHILE COALESCE(_$CHK_LIST, '') <> '' DO
+      CALL COMSPLIT(_$CHK_LIST, _$EMPCD);
+
+      IF NOT EXISTS (SELECT 1 FROM MSTEMP WHERE EMPCD = _$EMPCD) THEN
+        CALL COMERR(CONCAT('사원(', _$EMPCD, ')을 찾을 수 없습니다.'));
+        LEAVE PROC;
+      END IF;
+
+      IF EXISTS (SELECT 1 FROM MSTEQM_NOTICEEMP WHERE EQMCD = $FANO AND EMPCD = _$EMPCD) THEN
+        SET _$DUPNM = CONCAT(_$DUPNM, IF(_$DUPNM = '', '', ', '), GPCD('EMPCD', _$EMPCD));
+      END IF;
+    END WHILE;
+
+    IF _$DUPNM <> '' THEN
+      CALL COMERR(CONCAT('이미 등록된 설비 담당자입니다. (', _$DUPNM, ')'));
+      LEAVE PROC;
+    END IF;
+
+    WHILE COALESCE($EMPCD_LIST, '') <> '' DO
+      CALL COMSPLIT($EMPCD_LIST, _$EMPCD);
+
+      INSERT INTO MSTEQM_NOTICEEMP (
+        EQMCD, EMPCD, RTIME, REMP, RPRG
+      ) VALUES (
+        $FANO, _$EMPCD, CALLTIME(), CALLEMP(), CALLPRG()
+      );
+    END WHILE;
+
+  -- *****************************************************************************
+
+  WHEN 'DEL_NOTICE_EMP' THEN -- 설비 담당자 삭제 (선택 설비의 체크 사원)
+    IF COALESCE($FANO, '') = '' THEN
+      CALL COMERR('설비를 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE($EMPCD_LIST, '') = '' THEN
+      CALL COMERR('삭제할 담당자를 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    WHILE COALESCE($EMPCD_LIST, '') <> '' DO
+      CALL COMSPLIT($EMPCD_LIST, _$EMPCD);
+
+      DELETE FROM MSTEQM_NOTICEEMP
+      WHERE EQMCD = $FANO
+        AND EMPCD = _$EMPCD;
     END WHILE;
 
   -- *****************************************************************************

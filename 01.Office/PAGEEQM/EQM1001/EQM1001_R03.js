@@ -162,6 +162,35 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 2026-12-14 [정기점검 설비 담당자 탭] 설비 목록 (설비코드·설비명 전체 표시)
+    ItsGrid.Create('grid_NOTICE_EQM', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
+        column.create('작업장', 'LINECD', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', readOnly: true }),
+        column.create('공정', 'EQMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', readOnly: true }),
+        column.create('라인', 'EQMGROUP1', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
+        column.create('설비코드', 'FANO', { width: 110, align: 'center' }),
+        column.create('설비명', 'EQMNM', { width: 240 }),
+        column.create('담당자 수', 'EMPCNT', { width: 70, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.split()
+    ]);
+
+    // 2026-12-14 [정기점검 설비 담당자 탭] 선택 설비의 설비 담당자
+    ItsGrid.Create('grid_NOTICE_EMP', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
+        column.create('사원코드', 'EMPCD', { hidden: true }),
+        column.create('사원명', 'EMPNM', { width: 100, align: 'center' }),
+        column.create('부서', 'DEPTNM', { width: 140, align: 'center' }),
+        column.create('이메일', 'EMAIL', { width: 220 }),
+        column.split()
+    ]);
+
+    // 2026-12-14 [설비 담당자 추가 팝업] 추가할 사원 목록
+    ItsGrid.Create('grid_NOTICE_POP', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
+        column.create('사원코드', 'EMPCD', { hidden: true }),
+        column.create('사원명', 'EMPNM', { width: 100, align: 'center' }),
+        column.create('부서', 'DEPTNM', { width: 130, align: 'center' }),
+        column.create('이메일', 'EMAIL', { width: 200 }),
+        column.split()
+    ]);
+
     // 조회년도 기본값
     ItsCombo.SetValueByIndex('cmb_SYEAR', 4);
 
@@ -197,6 +226,22 @@ ItsCombo.Event('cmb_CYCLE_LINECD').onChanged = function (value, oldValue) {
 ItsCombo.Event('cmb_CYCLE_EQMTP').onChanged = function (value, oldValue) {
     ItsCombo.SetRef02('cmb_CYCLE_EQMGROUP1', ItsCombo.GetValue('cmb_CYCLE_EQMTP'));
     ItsCombo.SetValue('cmb_CYCLE_EQMGROUP1', '', false);
+};
+
+// 2026-12-14 설비 담당자 탭 작업장 변경 시 공정·라인 콤보를 그 작업장 기준으로 변경
+ItsCombo.Event('cmb_NOTICE_LINECD').onChanged = function (value, oldValue) {
+    ItsCombo.SetRef01('cmb_NOTICE_EQMTP', ItsCombo.GetValue('cmb_NOTICE_LINECD'));
+    ItsCombo.SetValue('cmb_NOTICE_EQMTP', '', false);
+
+    ItsCombo.SetRef01('cmb_NOTICE_EQMGROUP1', ItsCombo.GetValue('cmb_NOTICE_LINECD'), false);
+    ItsCombo.SetRef02('cmb_NOTICE_EQMGROUP1', '');
+    ItsCombo.SetValue('cmb_NOTICE_EQMGROUP1', '', false);
+};
+
+// 2026-12-14 설비 담당자 탭 공정 변경 시 라인 콤보를 그 공정 기준으로 변경
+ItsCombo.Event('cmb_NOTICE_EQMTP').onChanged = function (value, oldValue) {
+    ItsCombo.SetRef02('cmb_NOTICE_EQMGROUP1', ItsCombo.GetValue('cmb_NOTICE_EQMTP'));
+    ItsCombo.SetValue('cmb_NOTICE_EQMGROUP1', '', false);
 };
 
 // 공통: 체크 행 존재 여부
@@ -270,6 +315,24 @@ ItsButton.EventSearch = function () {
 
         // 2026-12-01 [정기점검 주기관리 탭] 행 배경색은 프로시저 BACKGROUND(계획 대비 실적: 미등록 빨강·부분 완료 노랑·완료 녹색) 사용, 점검주기 충족 하늘색 표시 대체
         ItsGrid.SetStore('grid9', maria.store);
+        ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+    }
+    else if (selectedTabIndex == 3) {
+        // 2026-12-14 정기점검 설비 담당자 탭: 설비 목록 조회 후 첫 행 담당자 조회
+        ItsGrid.Clear('grid_NOTICE_EMP');
+        ItsLabel.SetText('lbl_NOTICE_EMP', '■ 설비 담당자');
+
+        var maria = new ItsMaria('EQM1001_R03', 'LIST_NOTICE_EQM');
+        maria.AddPanel('div_NOTICE');
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        LoadPlanGrid('grid_NOTICE_EQM', function () {
+            ItsGrid.SetStore('grid_NOTICE_EQM', maria.store);
+        }, true);
         ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
     }
 };
@@ -1165,6 +1228,129 @@ ItsButton.Event('btn_ADD_EQM02').onClick = function () {
 ItsButton.Event('btn_CANCEL_ADD_EQM02').onClick = function () {
     ItsGrid.Clear('grid10');
     ItsPop.Close('pop_EQM02_ADD');
+};
+
+/* 2026-12-14 정기점검 설비 담당자 탭 */
+
+// 설비 담당자 탭: 좌측에서 선택한 설비코드
+function GetNoticeEqmCd() {
+    return ItsGrid.GetValue('grid_NOTICE_EQM', ItsGrid.GetCurrentIndex('grid_NOTICE_EQM'), 'FANO');
+}
+
+// 설비 담당자 탭: 선택 설비의 담당자 조회, 좌측 담당자 수 갱신
+function SearchNoticeEmp() {
+    var rowIndex = ItsGrid.GetCurrentIndex('grid_NOTICE_EQM');
+    var eqmCd = ItsGrid.GetValue('grid_NOTICE_EQM', rowIndex, 'FANO');
+
+    ItsGrid.Clear('grid_NOTICE_EMP');
+    if (!eqmCd) {
+        ItsLabel.SetText('lbl_NOTICE_EMP', '■ 설비 담당자');
+        return;
+    }
+    ItsLabel.SetText('lbl_NOTICE_EMP', '■ 설비 담당자 : ' + eqmCd + ' ' + ItsGrid.GetValue('grid_NOTICE_EQM', rowIndex, 'EQMNM'));
+
+    var maria = new ItsMaria('EQM1001_R03', 'LIST_NOTICE_EMP');
+    maria.AddParam('FANO', eqmCd);
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return;
+    }
+
+    ItsGrid.SetStore('grid_NOTICE_EMP', maria.store);
+    ItsGrid.SetValue('grid_NOTICE_EQM', rowIndex, 'EMPCNT', maria.store.Length());
+}
+
+ItsGrid.Event('grid_NOTICE_EQM').onSelect = function () {
+    SearchNoticeEmp();
+};
+
+// 설비 담당자 탭: 추가 팝업 열기
+ItsButton.Event('btn_NOTICE_ADD').onClick = function () {
+    if (!GetNoticeEqmCd()) {
+        ItsMsg.Toast('설비를 먼저 선택해주세요.');
+        return;
+    }
+
+    ItsPage.InitData('div_NOTICE_POP');
+    ItsGrid.Clear('grid_NOTICE_POP');
+    ItsPop.Open('pop_NOTICE_EMP_ADD');
+    ItsButton.Event('btn_NOTICE_POP_SEARCH').onClick();
+};
+
+// 설비 담당자 추가 팝업: 선택 설비에 미등록 사원 조회
+ItsButton.Event('btn_NOTICE_POP_SEARCH').onClick = function () {
+    var maria = new ItsMaria('EQM1001_R03', 'LIST_NOTICE_EMP_ADD');
+    maria.AddPanel('div_NOTICE_POP');
+    maria.AddParam('FANO', GetNoticeEqmCd());
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return;
+    }
+
+    ItsGrid.SetStore('grid_NOTICE_POP', maria.store);
+};
+
+// 설비 담당자 추가 팝업: 체크한 사원 등록
+ItsButton.Event('btn_NOTICE_POP_SAVE').onClick = function () {
+    if (!HasCheckedRows('grid_NOTICE_POP')) {
+        ItsMsg.Toast('선택된 사원이 없습니다.');
+        return;
+    }
+
+    var maria = new ItsMaria('EQM1001_R03', 'INS_NOTICE_EMP');
+    maria.AddParam('FANO', GetNoticeEqmCd());
+    for (var i = 0; i < ItsGrid.Length('grid_NOTICE_POP'); i++) {
+        if (ItsGrid.IsChecked('grid_NOTICE_POP', i)) {
+            maria.AddList('EMPCD_LIST', ItsGrid.GetValue('grid_NOTICE_POP', i, 'EMPCD'));
+        }
+    }
+
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return;
+    }
+
+    ItsButton.Event('btn_NOTICE_POP_CANCEL').onClick();
+    ItsMsg.Toast(ItsMsg.CommonMsg.AddComplete);
+    SearchNoticeEmp();
+};
+
+// 설비 담당자 추가 팝업: 닫기
+ItsButton.Event('btn_NOTICE_POP_CANCEL').onClick = function () {
+    ItsGrid.Clear('grid_NOTICE_POP');
+    ItsPop.Close('pop_NOTICE_EMP_ADD');
+};
+
+// 설비 담당자 탭: 체크한 담당자 삭제
+ItsButton.Event('btn_NOTICE_DEL').onClick = function () {
+    if (!HasCheckedRows('grid_NOTICE_EMP')) {
+        ItsMsg.Toast('선택된 항목이 없습니다.');
+        return;
+    }
+
+    ItsMsg.Confirm('선택한 담당자를 삭제하시겠습니까?', function () {
+        var maria = new ItsMaria('EQM1001_R03', 'DEL_NOTICE_EMP');
+        maria.AddParam('FANO', GetNoticeEqmCd());
+        for (var i = 0; i < ItsGrid.Length('grid_NOTICE_EMP'); i++) {
+            if (ItsGrid.IsChecked('grid_NOTICE_EMP', i)) {
+                maria.AddList('EMPCD_LIST', ItsGrid.GetValue('grid_NOTICE_EMP', i, 'EMPCD'));
+            }
+        }
+
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete());
+        SearchNoticeEmp();
+    }, function () {
+        ItsMsg.Toast('삭제가 취소되었습니다.');
+    });
 };
 
 /* 점검계획 개정 이력 (REV) */

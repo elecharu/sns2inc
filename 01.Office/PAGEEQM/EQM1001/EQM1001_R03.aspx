@@ -141,9 +141,43 @@
             <Its:split runat="server" Type="Horizon" Resizeable="false"/>                
 
             <Its:div runat="server" Type="SplitDown">
-                <Its:grid runat="server" ID="grid9" />   
+                <Its:grid runat="server" ID="grid9" />
             </Its:div>
-        </Its:div>   
+        </Its:div>
+
+        <%-- 2026-12-14 정기점검 설비 담당자 탭: 설비별 설비 담당자(여러 명) 등록·삭제 --%>
+        <Its:div runat="server" Type="SplitSingle" TabTitle="정기점검 설비 담당자">
+            <Its:div runat="server" Type="SplitTop" BackColor="White" ID="div_NOTICE">
+                <Its:combo runat="server" Label="작업장" ID="cmb_NOTICE_LINECD" Field="LINECD" GPCD="*LINECD" REF01="07" MarginLeft="10" MarginTop="6" LabelWidth="50" />
+                <Its:combo runat="server" Label="공정" ID="cmb_NOTICE_EQMTP" Field="EQMTP" GPCD="*EQMTP" InputWidth="70" MarginLeft="10" MarginTop="6" LabelWidth="40" />
+                <Its:combo runat="server" Label="라인" ID="cmb_NOTICE_EQMGROUP1" Field="EQMGROUP1" GPCD="*EQMGROUP1" InputWidth="70" MarginLeft="10" MarginTop="6" LabelWidth="40" />
+                <Its:find runat="server" Label="사원" Field="EMPCD" GPCD="EMPCD" ID="find_NOTICE_EMP" MarginLeft="10" MarginTop="6" LabelWidth="40" InputWidth="70" NameWidth="90" />
+            </Its:div>
+
+            <Its:split runat="server" Type="Horizon" Resizeable="false"/>
+
+            <Its:div runat="server" Type="SplitDown">
+                <Its:div runat="server" Type="SplitLeft" LeftWidthPc="42">
+                    <Its:grid runat="server" ID="grid_NOTICE_EQM" />
+                </Its:div>
+
+                <Its:split runat="server" Type="Vertical" />
+
+                <Its:div runat="server" Type="SplitRight">
+                    <Its:div runat="server" Type="SplitTop">
+                        <Its:label runat="server" Text="■ 설비 담당자" Bold="true" MarginLeft="10" ID="lbl_NOTICE_EMP"/>
+                        <Its:button runat="server" Label="추가" ID="btn_NOTICE_ADD" MarginLeft="40" BackColor="CustomButton2" />
+                        <Its:button runat="server" Label="삭제" ID="btn_NOTICE_DEL" MarginLeft="10" BackColor="CustomButton3" />
+                    </Its:div>
+
+                    <Its:split runat="server" Type="Horizon" Resizeable="false" />
+
+                    <Its:div runat="server" Type="SplitDown">
+                        <Its:grid runat="server" ID="grid_NOTICE_EMP" />
+                    </Its:div>
+                </Its:div>
+            </Its:div>
+        </Its:div>
 
     </Its:tab>
 </asp:Content>
@@ -162,7 +196,26 @@
         </Its:div>
     </Its:pop>
 
-    <Its:pop runat="server" ID="pop_EQM02_COPY" Title="정기점검항목 복사" Width="1200" Height="500">    
+    <%-- 2026-12-14 정기점검 설비 담당자 추가 팝업: 사원 여러 명 체크 후 한 번에 등록 --%>
+    <Its:pop runat="server" ID="pop_NOTICE_EMP_ADD" Title="설비 담당자 추가" Width="520" Height="480">
+        <Its:div runat="server" Type="SplitTop" ID="div_NOTICE_POP">
+            <Its:find runat="server" Label="사원" Field="EMPCD" GPCD="EMPCD" ID="find_NOTICE_POP_EMP" MarginLeft="10" MarginTop="6" LabelWidth="40" InputWidth="70" NameWidth="90" />
+            <Its:button runat="server" Label="조회" ID="btn_NOTICE_POP_SEARCH" Width="80" MarginLeft="10" MarginTop="6" />
+        </Its:div>
+        <Its:split runat="server" Type="Horizon" Resizeable="false" />
+        <Its:div runat="server" Type="SplitDown">
+            <Its:div runat="server" Type="SplitTop" TopHeightPc="88">
+                <Its:grid runat="server" ID="grid_NOTICE_POP" />
+            </Its:div>
+            <Its:split runat="server" Type="Horizon" Resizeable="false" />
+            <Its:div runat="server" Type="SplitDown">
+                <Its:button runat="server" Label="저장" ID="btn_NOTICE_POP_SAVE" Width="100" MarginLeft="150" MarginTop="5" BackColor="CustomButton" />
+                <Its:button runat="server" Label="취소" ID="btn_NOTICE_POP_CANCEL" Width="100" MarginLeft="10" MarginTop="5" BackColor="CustomButton3" />
+            </Its:div>
+        </Its:div>
+    </Its:pop>
+
+    <Its:pop runat="server" ID="pop_EQM02_COPY" Title="정기점검항목 복사" Width="1200" Height="500">
         <Its:div runat="server" Type="SplitTop" TopHeightPc="90">
             <Its:div runat="server" Type="SplitLeft" LeftWidthPc="30"> 
                 <Its:grid runat="server" ID="grid7" />   

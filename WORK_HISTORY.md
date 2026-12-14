@@ -2,7 +2,7 @@
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
-> **최종 갱신일**: 2026-12-11
+> **최종 갱신일**: 2026-12-14
 > **인코딩 표준**: UTF-8 with BOM (CRLF)
 
 ---
@@ -40,6 +40,19 @@
 - **검증**: SVN r1420 업데이트 후 작업(.svn/wc.db 복사본으로 미등록 판별). 인코딩·CRLF 유지
 - **참고**: CHKRSTEQM_APRV_ADD.sql·INOUT_EQMPARTS_EQM_ADD.sql에 information_schema 조회가 있어 실DB 실행 금지 안내
 - **실DB 반영**: 없음
+
+### 3. EQM1001_R03 정기점검 설비 담당자 탭 추가 및 두레이 알림 받는 사람 변경
+- **수정 파일**: [MES_SNS2_MSTEQM_NOTICEEMP.sql](06.Table/MES_SNS2_MSTEQM_NOTICEEMP.sql)(신규), [MES_SNS2_EQM1001_R03.sql](05.Procedure/MES_SNS2_EQM1001_R03.sql), [MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql](05.Procedure/MES_SNS2_EQM1001_R03_SYSTEM_PARAMETERS.sql), [MES_SNS2_EQM1001_R04.sql](05.Procedure/MES_SNS2_EQM1001_R04.sql), [EQM1001_R03.aspx](01.Office/PAGEEQM/EQM1001/EQM1001_R03.aspx), [EQM1001_R03.js](01.Office/PAGEEQM/EQM1001/EQM1001_R03.js), [DoorayNotice.aspx.cs](01.Office/CONTROLLER/DoorayNotice.aspx.cs), [EQM1001_R04.js](01.Office/PAGEEQM/EQM1001/EQM1001_R04.js)·[TAL0001_R08.js](01.Office/PAGETAL/TAL0001/TAL0001_R08.js)(주석만)
+- **요청**: 정기점검 등록 시 두레이 알림을 받을 담당자(여러 명)를 관리하는 탭 추가. 목업 A·B·C안 중 B안 배치 선택, 담당자 이름 컬럼 삭제, 좌측은 C안처럼 설비코드·설비명 전체 표시, 우측에 연락처 추가, CRUD 버튼은 그리드 상단 헤더
+- **작업 내용**
+  - 1. 테이블 MSTEQM_NOTICEEMP(설비코드·사원코드 PK, 사원코드 인덱스): 설비 1대에 담당자 여러 명
+  - 2. 4번째 탭 '정기점검 설비 담당자': 조회조건 작업장·공정·라인·사원(그 사원이 담당자인 설비만), 좌측 설비 목록(작업장·공정·라인·설비코드·설비명·담당자 수), 우측 '■ 설비 담당자 : 설비' 헤더에 [추가][삭제], 담당자 그리드(사원명·부서·이메일)
+  - 3. 추가 팝업: 생산기술보전팀(부서코드 44F30) 재직 사원 중 이메일이 있고 선택 설비에 미등록 사원, 여러 명 체크 후 등록(이미 등록된 사원은 한 번에 모아서 안내). 고칠 칸이 없어 [저장] 버튼은 두지 않음
+  - 4. 프로시저 EQM1001_R03: LIST_NOTICE_EQM·LIST_NOTICE_EMP·LIST_NOTICE_EMP_ADD·INS_NOTICE_EMP·DEL_NOTICE_EMP 추가, 파라미터 EMPCD_LIST 추가(33건)
+  - 5. 두레이 알림: EQM1001_R04 LIST_APRV_NOTICE 받는 사람을 설비마스터 점검담당사번(MSTEQM.EMPCD) 1명 → 설비 담당자 전원(1명당 1행)으로 변경, DoorayNotice.aspx.cs는 담당자마다 전송하고 실패한 담당자만 모아 ERROR 응답(태블릿 TAL0001_R08도 같은 컨트롤러라 함께 적용)
+- **검증**: SVN r1420 업데이트 후 작업, 테이블 파일 svn add 예약. `node --check` 통과, App_Code+DoorayNotice.aspx.cs csc 컴파일 통과, 인코딩·CRLF 유지. 미확인: 실DB 테이블 생성·프로시저 저장·실행(로컬 MES 서버 꺼짐), 화면 렌더링, 두레이 실제 수신
+- **후속 수정**: 실DB MSTEMP에 VISIBLEYN 컬럼이 없어 추가 팝업 조건에서 제거(실DB SELECT로 컬럼 확인), 명칭 '알림 담당자' → '설비 담당자', 추가 팝업은 생산기술보전팀만(실DB 조회 7명, 부서 1개 확인), 우측 그리드 '이메일(두레이 계정)' → '이메일'·연락처 컬럼 삭제(LIST_NOTICE_EMP MOBILE 제거)
+- **실DB 반영**: 06.Table/MES_SNS2_MSTEQM_NOTICEEMP.sql 실행 → EQM1001_R03·EQM1001_R04 프로시저 저장 → EQM1001_R03_SYSTEM_PARAMETERS(33건) 실행
 
 ---
 

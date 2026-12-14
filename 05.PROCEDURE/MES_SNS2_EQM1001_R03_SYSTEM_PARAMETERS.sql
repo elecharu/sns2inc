@@ -1,6 +1,7 @@
 -- *****************************************************************************
 -- Comment: EQM1001_R03 설비점검계획 호출 파라미터 등록
 -- Create:  2026-12-03  한성수  주기관리 점검자(EMPCD) 조회 파라미터 추가 (32건)
+-- Modify:  2026-12-14  한성수  설비 담당자 사원 목록(EMPCD_LIST) 파라미터 추가 (33건)
 -- *****************************************************************************
 -- EQM1001_R03 프로시저 저장 후 아래 트랜잭션을 실행
 START TRANSACTION;
@@ -14,9 +15,9 @@ WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
   AND SPECIFIC_NAME = 'EQM1001_R03';
 COMMIT;
 
--- 정상 32건: FANO 1번, FANO_COPY 2번, SYEAR 3번, EQMGRP 4번, FACTORYCD 5번, LINECD 6번, EQMTP 7번, EQMGROUP1 8번, EMPCD 9번,
+-- 정상 33건: FANO 1번, FANO_COPY 2번, SYEAR 3번, EQMGRP 4번, FACTORYCD 5번, LINECD 6번, EQMTP 7번, EQMGROUP1 8번, EMPCD 9번,
 --            CHKKNDCD_LIST 10번, REMARK_LIST 11번, SORTNO_LIST 12번, YEAR_LIST 13번, FANO_LIST 14번, M01_LIST 15번 ~ M12_LIST 26번,
---            PLANTP 27번, PLANCD 28번, REVNUM 29번, REMARK 30번, CALLTYPE 31번, KEYWORD 32번
+--            PLANTP 27번, PLANCD 28번, REVNUM 29번, REMARK 30번, EMPCD_LIST 31번, CALLTYPE 32번, KEYWORD 33번
 SELECT ORDINAL_POSITION, PARAMETER_NAME, DATA_TYPE
 FROM MES_SNS2.SYSTEM_PARAMETERS
 WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
