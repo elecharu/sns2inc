@@ -82,6 +82,17 @@
 - **검증**: SVN r1429 업데이트 후 작업. 실DB SELECT로 MSTEQM_CALLEMP에 MTIME·MEMP·MPRG 컬럼 확인(기존 행 빈 값), 사원 존재 확인 조건(있는 사원 1, 없는 사원 0)과 오류 문구 확인. 파일 무BOM·CRLF, CREATE DEFINER·PROCEDURE 1개씩. 미확인: 프로시저 저장 후 실제 CALL, 화면 동작
 - **실DB 반영**: MST1004_R01·TAL0001_R08 프로시저 저장
 
+### 6. 테스트 전 전체 빌드 확인, 최신이 아닌 리포트 재빌드·배포, TQM3001 R01.resx 복구
+- **수정 파일**: [04.Report/PAGETQM/TQM3001/R01.resx](04.Report/PAGETQM/TQM3001/R01.resx) (신규, svn add), [01.Office/Reports](01.Office/Reports) PRD6001·MST1005·SAL3002·TQM3001.exe, [04.Report/bin](04.Report/bin) PRD6001·MST1005.exe
+- **요청**: 내일 테스트 전 빌드 오류 확인, 최신이 아닌 리포트 전부 빌드·배포
+- **작업 내용**
+  - 1. 실DB 프로시저 반영 확인: 사용자가 mysql.proc 저장 시각 조회 → 오늘 수정한 7개 모두 로컬 마지막 수정 이후 저장
+  - 2. 리포트 12개 Release 재빌드: TQM3001만 실패(R01.resx가 SVN에 없음, MSB3552). 11-19 배포 TQM3001.exe의 XtraRpt.R01.resources(로고 2개, 138×82)로 R01.resx 복구 후 빌드 성공
+  - 3. 소스가 배포본보다 새로운 리포트 교체: PRD6001(Office·04.Report/bin), SAL3002·TQM3001(Office), MST1005(04.Report/bin이 11-05본이라 두 곳 같은 빌드로 통일). 교체 전 exe는 스크래치에 백업, MD5 일치 확인
+  - 4. 웹 사이트 전체 사전 컴파일(aspnet_compiler): 오류는 연결 안 된 기존 페이지 2개뿐 (PAGECOM/MAIN/main_back.aspx 백업 페이지, PAGEMST/MST0001/MST0001_R01_PASSWORD.aspx 사용 안 하는 기능·클래스명 불일치, 둘 다 2026-09 첫 커밋부터). 두 페이지를 뺀 나머지는 오류 0, 경고만 33. 수정하지 않음
+  - 5. 화면 JS 216개 node --check 통과
+- **검증**: SVN r1432 업데이트 후 작업. 미확인: 리포트 실제 출력, 화면 동작
+
 ---
 
 ## 🕒 2026-12-11 (금) 작업 내역
