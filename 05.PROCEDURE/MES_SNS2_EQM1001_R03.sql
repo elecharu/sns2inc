@@ -10,7 +10,7 @@ PROCEDURE MES_SNS2.EQM1001_R03(
 -- 			2026-11-30 					한성수	설비그룹 계획서 소속 설비별 출력 반환
 -- 			2026-12-01 					한성수	주기관리 실적 점검자·배경색 표시 및 월별 출력 체크 설비 필터 적용
 -- 			2026-12-03 					한성수	주기관리 점검자(계획·실적 사원코드) 조회 조건 추가
--- 			2026-12-14 					한성수	정기점검 설비 담당자 조회·추가·삭제 추가, 주기관리 잠금을 다른 달 실적이 연결된 계획 월까지 확대
+-- 			2026-12-14 					한성수	정기점검 설비 담당자 조회·추가·삭제 추가, 주기관리 잠금을 다른 달 실적이 연결된 계획 월까지 확대(조회 잠금 표시 포함), 실적 연결이 바뀌는 새 배정 차단
 -- *****************************************************************************
   IN $FANO           VARCHAR(20),
   IN $FANO_COPY      VARCHAR(20),
@@ -70,6 +70,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$YEAR          VARCHAR(20);
   DECLARE _$FANO          VARCHAR(20);
   DECLARE _$LOCKMM        VARCHAR(100);
+  DECLARE _$RSTMM         VARCHAR(100);
   DECLARE _$GRADENM       VARCHAR(100);
   DECLARE _$CHKCYCLE      VARCHAR(10);
   DECLARE _$CHKCNT        INT;
@@ -890,8 +891,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            ELSE '' END AS M12,
            IFNULL(CHKPLANEQM_YEARPLAN.MONTH_12, '') AS M12CD,
            IFNULL(CHKPLANEQM_YEARPLAN.REMARK, '') AS REMARK,
-           -- 정기점검 실적이 있는 점검자 배정 월 (예: ',3,11,'), 화면에서 해당 월 점검자 변경·삭제 차단
-           IFNULL(RST.LOCKMM, '') AS LOCKMM,
+           -- 정기점검 실적이 연결된 계획 월 (예: ',3,11,'), 화면에서 해당 월 점검자 변경·삭제 차단
+           IFNULL(LOCK_RST.LOCKMM, '') AS LOCKMM,
            -- 월별 정기점검 실적 점검자 (실적이 있으면 점검완료, 점검자 미배정 월 포함)
            IFNULL(RST.EMP01, '') AS RST01,
            IFNULL(RST.EMP02, '') AS RST02,
@@ -918,7 +919,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       ON CHKPLANEQM_YEARPLAN.EQMCD = MSTEQM.FANO
      AND CHKPLANEQM_YEARPLAN.YEAR = $SYEAR
      AND CHKPLANEQM_YEARPLAN.CHKTP = '02'
-    -- 조회년도 정기점검 실적 (월별 실적 점검자, 실적 월 수, 배정 월 수, 점검자 배정 월 중 실적이 있는 월 예: ',3,11,' → 화면에서 해당 월 점검자 변경·삭제 차단)
+    -- 조회년도 정기점검 실적 (월별 실적 점검자, 실적 월 수, 배정 월 수)
     LEFT JOIN (
       SELECT RST_SRC.EQMCD,
              MAX(IF(SUBSTRING(RST_SRC.BASEDATE, 6, 2) = '01', COALESCE(RST_EMP.EMPNM, RST_SRC.EMPCD), NULL)) AS EMP01,
@@ -938,10 +939,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                  (IFNULL(RST_PLAN.MONTH_04, '') <> '') + (IFNULL(RST_PLAN.MONTH_05, '') <> '') + (IFNULL(RST_PLAN.MONTH_06, '') <> '') +
                  (IFNULL(RST_PLAN.MONTH_07, '') <> '') + (IFNULL(RST_PLAN.MONTH_08, '') <> '') + (IFNULL(RST_PLAN.MONTH_09, '') <> '') +
                  (IFNULL(RST_PLAN.MONTH_10, '') <> '') + (IFNULL(RST_PLAN.MONTH_11, '') <> '') + (IFNULL(RST_PLAN.MONTH_12, '') <> '')) AS PLANCNT,
-             CONCAT(',', GROUP_CONCAT(DISTINCT IF(IFNULL(ELT(CAST(SUBSTRING(RST_SRC.BASEDATE, 6, 2) AS UNSIGNED), RST_PLAN.MONTH_01, RST_PLAN.MONTH_02, RST_PLAN.MONTH_03, RST_PLAN.MONTH_04,
-                                                                 RST_PLAN.MONTH_05, RST_PLAN.MONTH_06, RST_PLAN.MONTH_07, RST_PLAN.MONTH_08,
-                                                                 RST_PLAN.MONTH_09, RST_PLAN.MONTH_10, RST_PLAN.MONTH_11, RST_PLAN.MONTH_12), '') <> '',
-                                                  CAST(SUBSTRING(RST_SRC.BASEDATE, 6, 2) AS UNSIGNED), NULL)), ',') AS LOCKMM,
              MAX(RST_SRC.EMPCD = $EMPCD) AS RSTEMPYN
       FROM CHKRSTEQM RST_SRC
       LEFT JOIN MSTEMP RST_EMP
@@ -955,6 +952,38 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       GROUP BY RST_SRC.EQMCD
     ) RST
       ON RST.EQMCD = MSTEQM.FANO
+    -- 정기점검 실적이 연결된 계획 월 (저장·삭제 잠금과 같은 기준: 실적 월이 배정 월이면 그 월, 아니면 이전 가장 가까운 미실시 배정 월, 없으면 이후 가장 가까운 미실시 배정 월)
+    LEFT JOIN (
+      SELECT LINK_RST.L_EQMCD,
+             CONCAT(',', GROUP_CONCAT(DISTINCT LINK_RST.L_PLANMM ORDER BY LINK_RST.L_PLANMM), ',') AS LOCKMM
+      FROM (
+        SELECT R_SRC.EQMCD AS L_EQMCD,
+               CASE WHEN IFNULL(ELT(MONTH(R_SRC.BASEDATE), R_PLAN.MONTH_01, R_PLAN.MONTH_02, R_PLAN.MONTH_03, R_PLAN.MONTH_04, R_PLAN.MONTH_05, R_PLAN.MONTH_06,
+                                    R_PLAN.MONTH_07, R_PLAN.MONTH_08, R_PLAN.MONTH_09, R_PLAN.MONTH_10, R_PLAN.MONTH_11, R_PLAN.MONTH_12), '') <> '' THEN MONTH(R_SRC.BASEDATE)
+                    ELSE COALESCE(MAX(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO < MONTH(R_SRC.BASEDATE) THEN R_NO.M_NO END),
+                                  MIN(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO > MONTH(R_SRC.BASEDATE) THEN R_NO.M_NO END))
+               END AS L_PLANMM
+        FROM CHKRSTEQM R_SRC
+        INNER JOIN CHKPLANEQM_YEARPLAN R_PLAN
+          ON R_PLAN.EQMCD = R_SRC.EQMCD
+         AND R_PLAN.YEAR = $SYEAR
+         AND R_PLAN.CHKTP = '02'
+        LEFT JOIN (SELECT 1 AS M_NO UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+                   UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12) R_NO
+          ON IFNULL(ELT(R_NO.M_NO, R_PLAN.MONTH_01, R_PLAN.MONTH_02, R_PLAN.MONTH_03, R_PLAN.MONTH_04, R_PLAN.MONTH_05, R_PLAN.MONTH_06,
+                                R_PLAN.MONTH_07, R_PLAN.MONTH_08, R_PLAN.MONTH_09, R_PLAN.MONTH_10, R_PLAN.MONTH_11, R_PLAN.MONTH_12), '') <> ''
+        LEFT JOIN CHKRSTEQM R_HIT
+          ON R_HIT.EQMCD = R_SRC.EQMCD
+         AND R_HIT.CHKTP = '02'
+         AND R_HIT.BASEDATE LIKE CONCAT($SYEAR, '-', LPAD(R_NO.M_NO, 2, '0'), '-%')
+        WHERE R_SRC.CHKTP = '02'
+          AND R_SRC.BASEDATE LIKE CONCAT($SYEAR, '-%')
+        GROUP BY R_SRC.CHKRSTKEY
+      ) LINK_RST
+      WHERE LINK_RST.L_PLANMM IS NOT NULL
+      GROUP BY LINK_RST.L_EQMCD
+    ) LOCK_RST
+      ON LOCK_RST.L_EQMCD = MSTEQM.FANO
     -- 설비등급별 정기점검주기 (설비등급기준 관리의 사용중 리비전, ERP는 등급 코드만 보내고 주기 문구는 MES에서 관리)
     -- 문구 해석: 'N년/M회'·'년 M회 점검' → N년(없으면 1년)에 M회, '오버홀' 등 횟수 없는 문구는 NULL
     LEFT JOIN (
@@ -1154,6 +1183,53 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
       IF _$LOCKMM IS NOT NULL THEN
         CALL COMERR(CONCAT('[', _$FANO, '] ', _$YEAR, '년 ', _$LOCKMM, '은 정기점검 실적이 연결되어 있어 점검자를 변경·삭제할 수 없습니다. 설비 정기점검 등록에서 연결된 점검 실적을 먼저 삭제해주세요.'));
+        LEAVE PROC;
+      END IF;
+
+      -- 새로 배정한 월 때문에 실적의 연결 계획 월이 바뀌면 저장 불가 (예: 6월 계획을 끝낸 11월 실적이 새로 배정한 11월로 옮겨가 6월이 다시 점검필요가 됨)
+      -- 연결 계획 월을 저장 전 계획(OLD_PLANMM)과 저장할 계획(NEW_PLANMM)으로 각각 구해 비교
+      SELECT GROUP_CONCAT(DISTINCT CONCAT(MOVE_RST.OLD_PLANMM, '월') ORDER BY MOVE_RST.OLD_PLANMM SEPARATOR ', '),
+             GROUP_CONCAT(DISTINCT CONCAT(MOVE_RST.RST_MM, '월') ORDER BY MOVE_RST.RST_MM SEPARATOR ', ')
+        INTO _$LOCKMM,
+             _$RSTMM
+      FROM (
+        SELECT MONTH(R_SRC.BASEDATE) AS RST_MM,
+               CASE WHEN IFNULL(ELT(MONTH(R_SRC.BASEDATE), R_PLAN.MONTH_01, R_PLAN.MONTH_02, R_PLAN.MONTH_03, R_PLAN.MONTH_04, R_PLAN.MONTH_05, R_PLAN.MONTH_06,
+                                    R_PLAN.MONTH_07, R_PLAN.MONTH_08, R_PLAN.MONTH_09, R_PLAN.MONTH_10, R_PLAN.MONTH_11, R_PLAN.MONTH_12), '') <> '' THEN MONTH(R_SRC.BASEDATE)
+                    ELSE COALESCE(MAX(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO < MONTH(R_SRC.BASEDATE)
+                                            AND IFNULL(ELT(R_NO.M_NO, R_PLAN.MONTH_01, R_PLAN.MONTH_02, R_PLAN.MONTH_03, R_PLAN.MONTH_04, R_PLAN.MONTH_05, R_PLAN.MONTH_06,
+                                                           R_PLAN.MONTH_07, R_PLAN.MONTH_08, R_PLAN.MONTH_09, R_PLAN.MONTH_10, R_PLAN.MONTH_11, R_PLAN.MONTH_12), '') <> '' THEN R_NO.M_NO END),
+                                  MIN(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO > MONTH(R_SRC.BASEDATE)
+                                            AND IFNULL(ELT(R_NO.M_NO, R_PLAN.MONTH_01, R_PLAN.MONTH_02, R_PLAN.MONTH_03, R_PLAN.MONTH_04, R_PLAN.MONTH_05, R_PLAN.MONTH_06,
+                                                           R_PLAN.MONTH_07, R_PLAN.MONTH_08, R_PLAN.MONTH_09, R_PLAN.MONTH_10, R_PLAN.MONTH_11, R_PLAN.MONTH_12), '') <> '' THEN R_NO.M_NO END))
+               END AS OLD_PLANMM,
+               CASE WHEN IFNULL(ELT(MONTH(R_SRC.BASEDATE), _$M01, _$M02, _$M03, _$M04, _$M05, _$M06, _$M07, _$M08, _$M09, _$M10, _$M11, _$M12), '') <> '' THEN MONTH(R_SRC.BASEDATE)
+                    ELSE COALESCE(MAX(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO < MONTH(R_SRC.BASEDATE)
+                                            AND IFNULL(ELT(R_NO.M_NO, _$M01, _$M02, _$M03, _$M04, _$M05, _$M06, _$M07, _$M08, _$M09, _$M10, _$M11, _$M12), '') <> '' THEN R_NO.M_NO END),
+                                  MIN(CASE WHEN R_HIT.CHKRSTKEY IS NULL AND R_NO.M_NO > MONTH(R_SRC.BASEDATE)
+                                            AND IFNULL(ELT(R_NO.M_NO, _$M01, _$M02, _$M03, _$M04, _$M05, _$M06, _$M07, _$M08, _$M09, _$M10, _$M11, _$M12), '') <> '' THEN R_NO.M_NO END))
+               END AS NEW_PLANMM
+        FROM CHKRSTEQM R_SRC
+        INNER JOIN CHKPLANEQM_YEARPLAN R_PLAN
+          ON R_PLAN.EQMCD = R_SRC.EQMCD
+         AND R_PLAN.YEAR = _$YEAR
+         AND R_PLAN.CHKTP = '02'
+        CROSS JOIN (SELECT 1 AS M_NO UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+                    UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12) R_NO
+        LEFT JOIN CHKRSTEQM R_HIT
+          ON R_HIT.EQMCD = R_SRC.EQMCD
+         AND R_HIT.CHKTP = '02'
+         AND R_HIT.BASEDATE LIKE CONCAT(_$YEAR, '-', LPAD(R_NO.M_NO, 2, '0'), '-%')
+        WHERE R_SRC.EQMCD = _$FANO
+          AND R_SRC.CHKTP = '02'
+          AND R_SRC.BASEDATE LIKE CONCAT(_$YEAR, '-%')
+        GROUP BY R_SRC.CHKRSTKEY
+      ) MOVE_RST
+      WHERE MOVE_RST.OLD_PLANMM IS NOT NULL
+        AND MOVE_RST.OLD_PLANMM <> IFNULL(MOVE_RST.NEW_PLANMM, 0);
+
+      IF _$LOCKMM IS NOT NULL THEN
+        CALL COMERR(CONCAT('[', _$FANO, '] ', _$YEAR, '년 ', _$RSTMM, ' 정기점검 실적이 ', _$LOCKMM, ' 계획에 연결되어 있어, 실적 연결이 바뀌는 월에는 점검자를 새로 배정할 수 없습니다.'));
         LEAVE PROC;
       END IF;
 

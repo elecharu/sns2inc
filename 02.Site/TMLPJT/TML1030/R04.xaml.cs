@@ -209,6 +209,17 @@ namespace TML1030
                     ShowMessageBox("", "이력 조회 중 오류: " + ex.Message);
                 }
             }
+            // 2026-12-14 신정수 출고이력 줄의 [취소] → 출고취소 확인
+            else if (commandName == "CANCEL_OUT_PRDCONSUM")
+            {
+                if (MODEL_G2.ModelCount <= 0 || MODEL_G2.CurrentIndex < 0)
+                {
+                    return;
+                }
+
+                int rowIdx = MODEL_G2.CurrentIndex;
+                ShowMessageBox("CANCEL_OUT_PRDCONSUM", "출고를 취소하시겠습니까?\n(" + MODEL_G2.GetText(rowIdx, "INOUTDATE") + " / " + MODEL_G2.GetDecimal(rowIdx, "OUTQTY").ToString("N0") + ")");
+            }
         }
 
         // Yes/No 확인창 - Yes 응답 처리
@@ -230,6 +241,22 @@ namespace TML1030
                 }
 
                 PANEL_A3.Close();
+                EventCommand("SEARCH_PRDCONSUM");
+            }
+            // 2026-12-14 신정수 출고취소 저장 → 출고이력·재고 다시 조회
+            else if (commandName == "CANCEL_OUT_PRDCONSUM")
+            {
+                ItsMaria.Set("TML1030_R04", "CANCEL_OUT_PRDCONSUM");
+                ItsMaria.AddOne("INOUTKEY", MODEL_G2.GetText(MODEL_G2.CurrentIndex, "INOUTKEY"));
+
+                ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                EventCommand("SEARCH_OUT_PRDCONSUM");
                 EventCommand("SEARCH_PRDCONSUM");
             }
         }

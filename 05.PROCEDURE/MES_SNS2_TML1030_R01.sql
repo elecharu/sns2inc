@@ -6,6 +6,8 @@ PROCEDURE MES_SNS2.TML1030_R01(
 -- Modify: 2026-11-11: 입고/출고 등록 시 ERP 인터페이스(USEINOUT) 송신 추가
 --         2026-12-01 김영철 입고등록 전용으로 분리(출고·출고이력은 TML1030_R04), 설비부품 입고(TML1010_R08) 형식으로 변경
 --                           발주 목록(업체·소모품 FIND 조건)·발주 품목(단가) 조회, 발주 품목별 일괄 입고, 입고 이력 조회
+--         2026-12-14 신정수 입고취소(CANCEL_IN_PRDCONSUM) 추가 : 현재고 확인 → ERP D 송신 → 입고이력 삭제 → 재고 차감 (발주 미입고량은 이력 합계라 자동 복원)
+--                           파라미터 $INOUTKEY 추가 (SYSTEM_PARAMETERS 갱신 필요)
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE          VARCHAR(10),
@@ -16,6 +18,7 @@ PROCEDURE MES_SNS2.TML1030_R01(
   IN $MTRODRSEQ_LIST MEDIUMTEXT,
   IN $INQTY_LIST     MEDIUMTEXT,
   IN $EMPCD          VARCHAR(100),
+  IN $INOUTKEY       VARCHAR(100),   -- 2026-12-14 입고취소할 입고이력 번호
 -- *****************************************************************************
   IN $CALLTYPE       VARCHAR(50)
 )
@@ -275,6 +278,57 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
        AND ($CUSTCD = '' OR MTRODR.CUSTCD = $CUSTCD)
        AND ($ITEMID = '' OR MSTITEM.ITEMID = $ITEMID)   -- 소모품 FIND
      ORDER BY INOUT_PRDCONSUM.INOUTDATE DESC, INOUT_PRDCONSUM.RTIME DESC, INOUT_PRDCONSUM.INOUTKEY DESC;
+
+-- *****************************************************************************
+  WHEN 'CANCEL_IN_PRDCONSUM' THEN -- 2026-12-14 소모품 입고취소 (현재고 확인 → ERP D 송신 → 입고이력 삭제 → 재고 차감)
+
+    SET $INOUTKEY = TRIM(IFNULL($INOUTKEY, ''));
+
+    -- 취소할 입고이력 잠금 (집계라 이력이 없어도 한 줄이 나와 NULL 로 받음)
+    SELECT MAX(INOUT_PRDCONSUM.ITEMID), MAX(INOUT_PRDCONSUM.INOUTQTY)
+      INTO _$ITEMID, _$INQTY
+      FROM INOUT_PRDCONSUM
+     WHERE INOUT_PRDCONSUM.INOUTKEY = $INOUTKEY
+       AND INOUT_PRDCONSUM.INOROUT = 'IN'
+       FOR UPDATE;
+
+    IF _$ITEMID IS NULL THEN
+      CALL COMERR('취소할 입고 이력이 없습니다. 다시 조회해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    -- 입고 후 출고되어 현재고가 입고수량보다 적으면 취소 불가 (재고 행 잠금)
+    SET _$OLDQTY = IFNULL((SELECT MSTITEM_PRDCONSUM.LOTQTY
+                             FROM MSTITEM_PRDCONSUM
+                            WHERE MSTITEM_PRDCONSUM.ITEMID = _$ITEMID
+                              AND MSTITEM_PRDCONSUM.FACTORYCD = '07'
+                              FOR UPDATE), 0);
+
+    IF _$OLDQTY < _$INQTY THEN
+      SET _$ITEMCD = (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID);
+      CALL COMERR(CONCAT('현재고가 입고수량보다 적어 입고를 취소할 수 없습니다. (', IFNULL(_$ITEMCD, _$ITEMID), ')'));
+      LEAVE PROC;
+    END IF;
+
+    -- ERP 인터페이스 (소모자재 입출내역 : 입고 취소 D). ERP 마감 일자면 여기서 막힘. 이력을 지우기 전에 보내야 함
+    CALL IO_ERP_INTERFACE('USEINOUT', $INOUTKEY, 'D');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
+
+    -- 입고이력 삭제
+    DELETE FROM INOUT_PRDCONSUM
+     WHERE INOUT_PRDCONSUM.INOUTKEY = $INOUTKEY;
+
+    -- 소모품 재고 차감 (2공장)
+    UPDATE MSTITEM_PRDCONSUM
+       SET MSTITEM_PRDCONSUM.LOTQTY = MSTITEM_PRDCONSUM.LOTQTY - _$INQTY,
+           MSTITEM_PRDCONSUM.MTIME = CALLTIME(),
+           MSTITEM_PRDCONSUM.MEMP = CALLEMP(),
+           MSTITEM_PRDCONSUM.MPRG = CALLPRG()
+     WHERE MSTITEM_PRDCONSUM.ITEMID = _$ITEMID
+       AND MSTITEM_PRDCONSUM.FACTORYCD = '07';
 
 -- *****************************************************************************
 

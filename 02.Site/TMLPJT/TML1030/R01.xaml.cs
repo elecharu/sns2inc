@@ -227,6 +227,17 @@ namespace TML1030
                 }
                 MODEL_G3.SetData(ds.Tables[0]);
             }
+            // 2026-12-14 신정수 [입고이력] 줄의 [취소] → 입고취소 확인
+            else if (commandName == "CANCEL_IN_PRDCONSUM")
+            {
+                if (MODEL_G3.ModelCount <= 0 || MODEL_G3.CurrentIndex < 0)
+                {
+                    return;
+                }
+
+                int rowIdx = MODEL_G3.CurrentIndex;
+                ShowMessageBox("CANCEL_IN_PRDCONSUM", "입고를 취소하시겠습니까?\n(" + MODEL_G3.GetText(rowIdx, "ITEMCD") + " / " + MODEL_G3.GetDecimal(rowIdx, "INQTY").ToString("N0") + ")");
+            }
         }
 
         // 확인창 응답 처리
@@ -254,6 +265,22 @@ namespace TML1030
 
                 ReloadMtrodr();
                 EventCommand("SEARCH_IN_PRDCONSUM");
+            }
+            // 2026-12-14 신정수 입고취소 저장 → 입고이력·발주(미입고량 복원) 다시 조회
+            else if (commandName == "CANCEL_IN_PRDCONSUM")
+            {
+                ItsMaria.Set("TML1030_R01", "CANCEL_IN_PRDCONSUM");
+                ItsMaria.AddOne("INOUTKEY", MODEL_G3.GetText(MODEL_G3.CurrentIndex, "INOUTKEY"));
+
+                ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                EventCommand("SEARCH_IN_PRDCONSUM");
+                ReloadMtrodr();
             }
         }
     }

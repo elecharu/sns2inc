@@ -766,6 +766,8 @@ ItsGrid.Event('grid9').onKeydownEnter = function (rowIndex, field) {
         // 2026-11-16 [정기점검 주기관리 탭] 빈 월에 새로 배정할 때 점검주기 횟수를 넘으면 차단
         var isAdd = (cellCd === '');
         if (isAdd && AlertCycleOver(rowIndex, [field])) return;
+        // 2026-12-14 [정기점검 주기관리 탭] 빈 월에 새로 배정해 실적의 연결 계획 월이 바뀌면 차단
+        if (isAdd && AlertCycleMove(rowIndex, [field])) return;
 
         // 2026-10-02 [정기점검 주기관리 탭] 동일 점검자(사원코드 기준, 동명이인 구분) 토글 삭제, 다른 점검자 설정
         if (cellCd === emp.cd) {
@@ -784,7 +786,7 @@ function GetCycleEmp() {
     return { cd: cd, nm: cd ? ((ItsFind.GetNameValue('find_EMP') || '').trim() || cd) : '' };
 }
 
-// 2026-11-16 [정기점검 주기관리 탭] 정기점검 실적이 있는 점검자 배정 월이 대상에 있으면 안내 후 true (저장 프로시저와 같은 문구)
+// 2026-11-16 [정기점검 주기관리 탭] 정기점검 실적이 연결된 계획 월이 대상에 있으면 안내 후 true (저장 프로시저와 같은 문구)
 function AlertCycleLock(rowIndex, fields) {
     var lockMm = (ItsGrid.GetValue('grid9', rowIndex, 'LOCKMM') || '').toString();
     var arrLock = [];
@@ -795,7 +797,46 @@ function AlertCycleLock(rowIndex, fields) {
     if (arrLock.length === 0) return false;
 
     ItsMsg.Alert('[' + ItsGrid.GetValue('grid9', rowIndex, 'FANO') + '] ' + ItsGrid.GetValue('grid9', rowIndex, 'YEAR') + '년 ' + arrLock.join(', ') +
-        '은 정기점검 실적이 있어 점검자를 변경·삭제할 수 없습니다. 설비 정기점검 등록에서 해당 월 점검 실적을 먼저 삭제해주세요.');
+        '은 정기점검 실적이 연결되어 있어 점검자를 변경·삭제할 수 없습니다. 설비 정기점검 등록에서 연결된 점검 실적을 먼저 삭제해주세요.');
+    return true;
+}
+
+// 2026-12-14 [정기점검 주기관리 탭] 실적 월별 연결 계획 월 (실적 월이 배정 월이면 그 월, 아니면 이전 가장 가까운 미실시 배정 월, 없으면 이후 가장 가까운 미실시 배정 월, 저장 프로시저와 같은 기준)
+function GetCycleLink(isPlan, isRst) {
+    var link = {};
+    for (var r = 1; r <= 12; r++) {
+        if (!isRst[r]) continue;
+        var mm = isPlan[r] ? r : 0;
+        for (var m = r - 1; m >= 1 && !mm; m--) if (isPlan[m] && !isRst[m]) mm = m;
+        for (var m = r + 1; m <= 12 && !mm; m++) if (isPlan[m] && !isRst[m]) mm = m;
+        link[r] = mm;
+    }
+    return link;
+}
+
+// 2026-12-14 [정기점검 주기관리 탭] 대상 월(fields)을 새로 배정해 실적의 연결 계획 월이 바뀌면 안내 후 true (저장 프로시저와 같은 문구)
+function AlertCycleMove(rowIndex, fields) {
+    var getVal = function (f) { return (ItsGrid.GetValue('grid9', rowIndex, f) || '').toString().trim(); };
+    var isOld = {}, isNew = {}, isRst = {};
+    for (var m = 1; m <= 12; m++) {
+        var mm = (m < 10 ? '0' : '') + m;
+        isOld[m] = getVal('M' + mm + 'CD') !== '';
+        isNew[m] = isOld[m] || fields.indexOf('M' + mm) >= 0;
+        isRst[m] = getVal('RST' + mm) !== '';
+    }
+
+    var oldLink = GetCycleLink(isOld, isRst), newLink = GetCycleLink(isNew, isRst);
+    var arrRst = [], arrPlan = [];
+    for (var r = 1; r <= 12; r++) {
+        if (oldLink[r] && oldLink[r] !== newLink[r]) {
+            arrRst.push(r + '월');
+            if (arrPlan.indexOf(oldLink[r] + '월') < 0) arrPlan.push(oldLink[r] + '월');
+        }
+    }
+    if (arrRst.length === 0) return false;
+
+    ItsMsg.Alert('[' + getVal('FANO') + '] ' + getVal('YEAR') + '년 ' + arrRst.join(', ') + ' 정기점검 실적이 ' + arrPlan.join(', ') +
+        ' 계획에 연결되어 있어, 실적 연결이 바뀌는 월에는 점검자를 새로 배정할 수 없습니다.');
     return true;
 }
 
@@ -1042,6 +1083,8 @@ ItsButton.Event('btn_SAVE_BATCH').onClick = function () {
             if (AlertCycleLock(i, arrChange)) return;
             // 2026-11-16 [일괄 주기설정 팝업] 새로 배정되는 월로 점검주기 횟수를 넘는 설비가 있으면 차단
             if (AlertCycleOver(i, arrSelMonth)) return;
+            // 2026-12-14 [일괄 주기설정 팝업] 새로 배정되는 월로 실적의 연결 계획 월이 바뀌는 설비가 있으면 차단
+            if (AlertCycleMove(i, arrSelMonth)) return;
         }
     }
 

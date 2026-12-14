@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`EQM1001_R02`(
 --          2026-09-23                한성수  정기점검 항목 조회 및 CRUD 유형 고정
 --          2026-10-08                한성수  점검항목 참조 검증을 REV DETAIL로 전환
 --          2026-11-09                한성수  정기점검(CHKTP 02) 전용 수정·삭제 제한 및 조회 정렬순서 지정
+--          2026-12-14                한성수  저장 시 등록과 같은 필수값 확인, 수정일시·수정자 기록
 -- *****************************************************************************
   IN $CHKTP     VARCHAR(20),
   IN $CHKKNDCD  VARCHAR(100),
@@ -140,15 +141,39 @@ WHEN 'SAVE_MSTCHKKND' THEN
       LEAVE PROC;
     END IF;
 
-    UPDATE MSTCHKKND SET 
+    -- 등록(ADD_MSTCHKKND)과 같은 필수값 확인
+    IF COALESCE(_$CHKKNDNM, '') = '' THEN
+      CALL COMERR(CONCAT('점검명을 입력하세요. (점검코드 ', _$CHKKNDCD, ')'));
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE(_$CHKLOC, '') = '' THEN
+      CALL COMERR(CONCAT('점검항목을 선택하세요. (점검코드 ', _$CHKKNDCD, ')'));
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE(_$CHKMTH, '') = '' THEN
+      CALL COMERR(CONCAT('점검방법을 선택하세요. (점검코드 ', _$CHKKNDCD, ')'));
+      LEAVE PROC;
+    END IF;
+
+    IF COALESCE(_$CHKVALTP, '') = '' THEN
+      CALL COMERR(CONCAT('점검값 구분을 선택하세요. (점검코드 ', _$CHKKNDCD, ')'));
+      LEAVE PROC;
+    END IF;
+
+    UPDATE MSTCHKKND SET
       CHKLOC = _$CHKLOC,
       CHKKNDNM = _$CHKKNDNM,
       CHKMTH = _$CHKMTH,
       CHKVALTP = _$CHKVALTP,
       CHKCYCLE = _$CHKCYCLE,
       USEYN = _$USEYN,
-      REMARK = _$REMARK
-    WHERE 
+      REMARK = _$REMARK,
+      MTIME = CALLTIME(),
+      MEMP = CALLEMP(),
+      MPRG = CALLPRG()
+    WHERE
       CHKKNDCD = _$CHKKNDCD
       AND CHKTP = '02'
     ;

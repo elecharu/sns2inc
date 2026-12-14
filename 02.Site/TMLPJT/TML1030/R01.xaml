@@ -155,10 +155,11 @@
                             <its:Column Width="130" FieldName="MTRODRKEY" Header="발주번호" ALGIN="Center" />
                             <its:Column Width="160" FieldName="CUSTNM" Header="업체" />
                             <its:Column Width="130" FieldName="ITEMCD" Header="소모품코드" />
-                            <its:Column Width="230" FieldName="ITEMNM" Header="소모품명" />
+                            <its:Column Width="200" FieldName="ITEMNM" Header="소모품명" />
                             <its:Column Width="90" FieldName="INQTY" Header="입고수량" ALGIN="Right" DecimalPoint="0" />
                             <its:Column Width="100" FieldName="EMPNM" Header="입고자" ALGIN="Center" />
-                            <its:Column Width="160" FieldName="RTIME" Header="등록시간" ALGIN="Center" />
+                            <its:Column Width="150" FieldName="RTIME" Header="등록시간" ALGIN="Center" />
+                            <its:Column Width="90" Header="입고취소" CellType="Button" ButtonText="취소" CommandName="CANCEL_IN_PRDCONSUM" />
                             <its:Column Width="80" FieldName="INOUTKEY" Header="입고키" Visible="False" />
                         </its:Grid.Columns>
                     </its:Grid>

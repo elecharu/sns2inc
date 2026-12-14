@@ -120,10 +120,12 @@
                 <its:Button Width="160" Height="32" Label="출고 이력조회" CommandName="SEARCH_OUT_PRDCONSUM" BackColor="SeaGreen" SetFontSize="16" />
                 <its:Grid x:Name="GRID_G2" Width="940" Height="430" Margin="2,5,2,0">
                     <its:Grid.Columns>
-                        <its:Column Width="200" FieldName="INOUTDATE" Header="발생일자" ALGIN="Center" />
-                        <its:Column Width="300" FieldName="INOUTTPNM" Header="출고유형" ALGIN="Center" />
-                        <its:Column Width="220" FieldName="OUTQTY" Header="출고량" ALGIN="Right" DecimalPoint="0" />
-                        <its:Column Width="220" FieldName="EMPNM" Header="처리자" ALGIN="Center" />
+                        <its:Column Width="180" FieldName="INOUTDATE" Header="발생일자" ALGIN="Center" />
+                        <its:Column Width="260" FieldName="INOUTTPNM" Header="출고유형" ALGIN="Center" />
+                        <its:Column Width="190" FieldName="OUTQTY" Header="출고량" ALGIN="Right" DecimalPoint="0" />
+                        <its:Column Width="190" FieldName="EMPNM" Header="처리자" ALGIN="Center" />
+                        <its:Column Width="100" Header="출고취소" CellType="Button" ButtonText="취소" CommandName="CANCEL_OUT_PRDCONSUM" />
+                        <its:Column Width="80" FieldName="INOUTKEY" Header="출고키" Visible="False" />
                     </its:Grid.Columns>
                 </its:Grid>
             </its:WrapContent>
