@@ -53,8 +53,8 @@ namespace TML2050
             }
         }
 
-        // 메신저 ID 로 메시지 전송: POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
-        public static void SendDirect(string token, string memberId, string text)
+        // 메신저 ID 로 메시지 전송 (true = 정상 전송): POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
+        public static bool SendDirect(string token, string memberId, string text)
         {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
 
@@ -65,7 +65,8 @@ namespace TML2050
                 wc.Headers[HttpRequestHeader.ContentType] = "application/json";
 
                 string body = "{\"text\":\"" + Escape(text) + "\",\"organizationMemberId\":\"" + memberId + "\"}";
-                wc.UploadString(BASE_URL + "/messenger/v1/channels/direct-send", "POST", body);
+                string json = wc.UploadString(BASE_URL + "/messenger/v1/channels/direct-send", "POST", body);
+                return !Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*false");
             }
         }
 

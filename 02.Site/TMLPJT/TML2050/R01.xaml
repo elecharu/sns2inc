@@ -346,7 +346,7 @@
                                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="txt_INFO_REASON" FontSize="19" FontWeight="Bold" Foreground="#E53935" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </Border>
-                        <TextBlock Text="호출 대상 (등록된 생기팀 호출사원 전원을 호출합니다)" FontSize="16" Foreground="#546E7A" Margin="2 0 0 2"/>
+                        <TextBlock x:Name="txt_CALLEMP_TITLE" Text="호출 대상 (등록된 생기팀 호출사원 전원을 호출합니다)" FontSize="16" Foreground="#546E7A" Margin="2 0 0 2"/>
                         <Grid Height="100">
                             <Border Background="#FFFFFF" BorderBrush="#CFD8DC" BorderThickness="1" CornerRadius="8" Padding="18 8">
                                 <TextBlock x:Name="txt_CALLEMP_NAMES" FontSize="20" FontWeight="Bold" Foreground="#263238" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -361,7 +361,7 @@
                     <DockPanel Grid.Row="2" Margin="16 0 16 8" LastChildFill="False">
                         <its:Button x:Name="btn_PREV" DockPanel.Dock="Left" Label="◀ 이전" Width="180" Height="58" SetFontSize="22" CommandName="CALL_PREV" BackColor="#78909C"/>
                         <its:Button x:Name="btn_NEXT" DockPanel.Dock="Right" Label="다음 ▶" Width="230" Height="58" SetFontSize="22" CommandName="CALL_NEXT" BackColor="#E53935"/>
-                        <its:Button DockPanel.Dock="Right" Label="취  소" Width="180" Height="58" SetFontSize="22" CommandName="CLOSE_CALL" BackColor="#90A4AE"/>
+                        <its:Button x:Name="btn_CLOSE_CALL" DockPanel.Dock="Right" Label="취  소" Width="180" Height="58" SetFontSize="22" CommandName="CLOSE_CALL" BackColor="#90A4AE"/>
                     </DockPanel>
                 </Grid>
             </its:WrapContent>
