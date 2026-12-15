@@ -9,6 +9,8 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE_CANCEL(
 -- Modify: 2026-11-23: 시편수량이 있는 입고도 취소 가능
 -- Modify: 2026-11-27 김영철 무상사급 납품(03) 입고 취소 시 ERP 전송 여부와 상관없이 취소 가능, WORK_21 D 송신 (기존: 미전송 행 삭제, 전송된 입고는 취소 불가)
 -- Modify: 2026-12-10 김영철 같은 거래명세서를 동시에 취소하지 못하게 헤더 행 잠금, 무상사급(03) 외주처 재고 복원 대상 행이 없으면 막음 (조용히 건너뛰어 재고가 사라지는 것 방지)
+-- Modify: 2026-12-15 김영철 세션변수 @ERP_WORK_LOTKEY 초기화 (남은 값 때문에 입고취소 ERP 송신이 일부 LOT 만 가지 않게)
+-- Modify: 2026-12-15 김영철 외주입고 취소 시 입고 LOT 의 ERP 매입 마감(PPJ) 확인 추가
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50)
 -- *****************************************************************************
@@ -48,6 +50,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
     IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
       CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-15 입고한 LOT 가 ERP 에서 매입 마감(PPJ)되었으면 취소 불가
+    IF EXISTS (SELECT 1
+                 FROM MTRIN
+                INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+                INNER JOIN MSTMAGAM_MON ON MSTMAGAM_MON.LOTEKEY = MTRINLOT.LOTKEY
+                                       AND MSTMAGAM_MON.MAGAMTP = 'PPJ'
+                WHERE MTRIN.INVOICEKEY = $INVOICEKEY) THEN
+      CALL COMERR('ERP에서 매입 마감된 외주입고 LOT 가 있어 입고 취소할 수 없습니다.');
       LEAVE PROC;
     END IF;
 
@@ -97,6 +110,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     DELETE FROM COMOUT WHERE INVOICEKEY = $INVOICEKEY AND OUTTP = '82';
 
     -- ERP 인터페이스 (외주입고 WORK_21 취소 : 송신한 I 를 D 로 다시 송신)
+    SET @ERP_WORK_LOTKEY = '';   -- 2026-12-15 LOT 단위 삭제에서 남은 세션변수가 있으면 일부 LOT 만 송신되므로 초기화
     CALL IO_ERP_INTERFACE('WORK_DEL_INV', $INVOICEKEY, 'D');
 
     IF IFNULL(@ERRMSG, '') <> '' THEN

@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.IO_PRDRST_OSC_LOT(
 -- Modify: 2026-12-01 김영철 외주 실적도 1공장처럼 작업지시를 자동 생성(외주 전용 OSCINS·OSCWORK, 채번 OSCINSKEY·OSCWORKKEY)해 ERP 에 먼저 송신, 실적에 같은 작업지시키(2MES+키) 송신 (OSCRST.OSCINSKEY 에 연결)
 -- Modify: 2026-12-02 김영철 외주콤비실적등록(IO_PRDRST_OSC_LOT_CB) 을 합침 - 피스(CBYN 2 이상) 배수 계산, 콤비(CBYN 1) 2건 생성·묶음키(RSTGROUPKEY), 결과셋은 실적 건마다 1행
 -- Modify: 2026-12-03 신정수 실적로트 재고(COMLOT) 생성시간 CRTTIME = 등록 시각(CALLTIME). 제조일자는 실적일 그대로. 파라미터 변경 없음
+-- Modify: 2026-12-15 김영철 외주 실적일자(작업시작일)가 투입 LOT 를 외주처로 반출한 일자보다 앞서면 차단
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -161,6 +162,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     IF IFNULL(_$LOTKEY, '') <> '' THEN
       IF IFNULL(_$USEQTY, 0) <= 0 THEN
         CALL COMERR(CONCAT('사용량을 입력하세요.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      -- 2026-12-15 투입 LOT 를 외주처로 반출(입고)한 일자보다 앞선 실적일자는 등록할 수 없다
+      IF EXISTS (SELECT 1
+                   FROM COMIN
+                  INNER JOIN COMINLOT ON COMINLOT.INKEY = COMIN.INKEY
+                  INNER JOIN MSTWARE ON MSTWARE.WARECD = COMIN.WARECD AND MSTWARE.CUSTCD = $CUSTCD
+                  WHERE COMINLOT.LOTKEY = _$LOTKEY
+                    AND COMIN.INDATE > LEFT($WORKSDAY, 10)) THEN
+        CALL COMERR(CONCAT('투입 LOT 를 외주처에 반출한 일자보다 앞선 일자로 실적을 등록할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 작업시작일: ', $WORKSDAY));
         LEAVE PROC;
       END IF;
 

@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_WARE(
 -- Modify: 2026-12-03 신정수: 입고창고 LOT 를 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
 -- Modify: 2026-12-03 신정수: 새로 만드는 LOT 생성시간 CRTTIME = 등록 시각(CALLTIME, 이전: 이동일자 + 현재 시각). 파라미터 변경 없음
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 이동일자 형식·미래일자·LOT 제조일자 이전 차단, 출고·입고창고 존재 및 사용중·출고 LOT 행 잠금, 출고 UPDATE 영향 행 확인, 이동된 LOT 가 하나도 없으면 막음
+-- Modify: 2026-12-15 김영철 이동일자가 그 LOT 가 출고창고에 창고이동으로 들어온 일자보다 앞서면 차단 (외주 재작업 입고일 < 재작업 반출일 등)
 -- *****************************************************************************
   IN $MOVEDATE      VARCHAR(10),    -- 이동일자 (수불일자)
   IN $OUTWARE       VARCHAR(20),    -- 출고창고
@@ -121,6 +122,20 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       -- LOT 제조일자보다 앞선 일자로는 이동할 수 없다
       IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = $OUTWARE AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > $MOVEDATE) THEN
         CALL COMERR(CONCAT('LOT 의 제조일자보다 앞선 일자로 이동할 수 없습니다.'
+                          , '\n- 로트번호: ', _$LOTKEY
+                          , '\n- 이동일자: ', $MOVEDATE));
+        LEAVE PROC;
+      END IF;
+
+      -- 2026-12-15 그 LOT 가 출고창고에 창고이동으로 들어온 일자(예: 외주 재작업 반출일)보다 앞선 일자로는 이동할 수 없다
+      IF EXISTS (SELECT 1
+                   FROM COMIN
+                  INNER JOIN COMINLOT ON COMINLOT.INKEY = COMIN.INKEY
+                  WHERE COMINLOT.LOTKEY = _$LOTKEY
+                    AND COMIN.WARECD = $OUTWARE
+                    AND COMIN.INTP = '02'
+                    AND COMIN.INDATE > $MOVEDATE) THEN
+        CALL COMERR(CONCAT('LOT 가 출고창고에 입고된 일자보다 앞선 일자로 이동할 수 없습니다.'
                           , '\n- 로트번호: ', _$LOTKEY
                           , '\n- 이동일자: ', $MOVEDATE));
         LEAVE PROC;

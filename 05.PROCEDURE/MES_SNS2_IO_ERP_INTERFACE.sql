@@ -39,6 +39,7 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 --                      WORK_DEL(이동 GROUPKEY)·WORK_DEL_INV(거래명세서번호) 로 나눠 MESTP + MESKEY 로 보낸 I 를 찾아 같은 MOVENO·MOVESEQ 로 D 송신 (MESTP 빈 기존 행은 MOVENO = 2MES + 키)
 -- Modify: 2026-12-08 김영철 창고이동 WORK_60(양품전환 반제품 LE300810/LE920810)·WORK_61(양품전환 제품 LE300820/LE920820) 송신 추가 (부적합 판정등록 TQM2001_R01 SAVE_JUDGE). 외주불량·사내불량 이동은 WORK_50 (LE300200/LE920500) 사용
 -- Modify: 2026-12-11 김영철 유상사급 자재반출(TML1020_R08)을 LOT 단위로 나눠 반출할 수 있게 - CSM_RETURN 은 마지막 반출번호의 행만 송신, DLV(PUR)·CSM·CSM_RETURN 의 순번(DLV_SQ·CSM_SQ·LEN_SQ)은 이미 반출한 LOT 도 포함해 원래 순번 그대로 계산 (일부 LOT 가 빠져도 순번이 밀리지 않게)
+-- Modify: 2026-12-15 김영철 출하(SALOUTLOT) 송신 전 매출 마감(SDD) 확인, 외주입고(WORK_21) 송신 전 매입 마감(PPJ) 확인 추가
 -- *****************************************************************************
   IN $INTERFACENAME VARCHAR(20),  -- INTERFACE 호출명
   IN $KEY           VARCHAR(100), -- KEY
@@ -785,6 +786,17 @@ WHEN $INTERFACENAME = 'SALOUTLOT' THEN -- 출하LOT 송신 (KEY = 출하번호 S
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-15 매출 마감(SDD) 확인 : 출하 LOT 가 ERP 에서 매출 마감되었으면 송신(등록·삭제) 불가 (LOT 개별 삭제면 그 LOT 만)
+  IF EXISTS (SELECT 1
+               FROM SALOUTLOT
+              INNER JOIN MSTMAGAM_MON ON MSTMAGAM_MON.LOTEKEY = SALOUTLOT.LOTKEY
+                                     AND MSTMAGAM_MON.MAGAMTP = 'SDD'
+              WHERE SALOUTLOT.SALOUTKEY = $KEY
+                AND (IFNULL(@ERP_SALOUT_LOTKEY, '') = '' OR SALOUTLOT.LOTKEY = @ERP_SALOUT_LOTKEY)) THEN
+    CALL COMERR('ERP에서 매출 마감된 출하 LOT 입니다.');
+    LEAVE PROC;
+  END IF;
+
   INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_SALOUTLOT (
     FACTORYCD, MES_MOV_NO, LOTKEY, OUT_DT,
     OUT_WH, IN_WH, ITM_ID, MOV_QTY,
@@ -1084,6 +1096,17 @@ WHEN $INTERFACENAME = 'WORK_21' THEN -- 창고이동 21 외주입고 (무상사�
 
   IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
     CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-15 매입 마감(PPJ) 확인 : 입고한 LOT 가 ERP 에서 매입 마감되었으면 송신 불가
+  IF EXISTS (SELECT 1
+               FROM MTRIN
+              INNER JOIN MTRINLOT ON MTRINLOT.MTRINKEY = MTRIN.MTRINKEY
+              INNER JOIN MSTMAGAM_MON ON MSTMAGAM_MON.LOTEKEY = MTRINLOT.LOTKEY
+                                     AND MSTMAGAM_MON.MAGAMTP = 'PPJ'
+              WHERE MTRIN.INVOICEKEY = $KEY) THEN
+    CALL COMERR('ERP에서 매입 마감된 외주입고 LOT 입니다.');
     LEAVE PROC;
   END IF;
 

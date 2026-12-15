@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT(
 -- Modify: 2026-11-12: 시편수량($TESTQTY_LIST) 추가 - 이동량에 포함, 거래명세서 상세(TESTQTY)에 저장, 입고 때 시편창고로 이동 (IO_MOVELOT_TEST)
 -- Modify: 2026-11-12: 외주이동 시 재고가 움직이지 않도록 변경 (외주입고 IO_MTRINVOICE 에서 외주처 재고 차감·출고이력 생성)
 --                     거래명세서 상세(MTRCUST_INVOICE_DETAIL)에 출고창고(WARECD) 저장, 입고 전 다른 납품에 올라간 LOT 는 다시 올릴 수 없음
+-- Modify: 2026-12-15 김영철 이동일자가 LOT 제조일자보다 앞서면 차단 (외주이동 등록)
 -- *****************************************************************************
   IN $CUSTCD            VARCHAR(100),
   IN $MOVEDATE          VARCHAR(100),
@@ -80,6 +81,12 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
     IF IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD), 0) < _$LOTQTY THEN
       CALL COMERR('재고 수량이 납품 출하수량 보다 작으면 출하가 불가능 합니다.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-15 LOT 제조일자보다 앞선 일자로는 외주이동할 수 없다
+    IF EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > LEFT($MOVEDATE, 10)) THEN
+      CALL COMERR(CONCAT('LOT 의 제조일자보다 앞선 일자로 이동할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 이동일자: ', LEFT($MOVEDATE, 10)));
       LEAVE PROC;
     END IF;
 

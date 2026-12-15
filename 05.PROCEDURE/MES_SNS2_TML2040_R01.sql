@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.TML2040_R01(
 --                     LIST_LINE 에 RUNYN (진행 중 비가동 있음) 추가 (화면 B안 라인 목록 빨간 점)
 --                     LIST_PRDRSTNON: 조회일자($DATE) 하루 → 조회기간($SDATE~$EDATE, 비가동 시작시간 기준). 파라미터 $EDATE 추가
 -- Modify: 2026-11-27 김영철 비가동 삭제(DEL_PRDRSTNON) 시 ERP 인터페이스 D 송신 추가 (기존: MES 만 삭제하고 ERP 로는 송신 없음)
+-- Modify: 2026-12-15 김영철 비가동 수정(UP_PRDRSTNON) 시 수정 전 비가동 일자의 ERP 마감 확인 추가 (마감된 일자의 비가동을 다른 날로 옮기는 수정 방지)
 -- *****************************************************************************
 
 	IN $PRDNONKEY VARCHAR(20),
@@ -52,6 +53,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$NONTP VARCHAR(20);
   DECLARE _$NONCD VARCHAR(20);
   DECLARE _$LINECD VARCHAR(20);
+  DECLARE _$OLDMAGAMDT VARCHAR(10);
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -280,6 +282,14 @@ WHEN 'UP_PRDRSTNON' THEN
 
   IF $NONCD = '' THEN
     CALL COMERR('비가동코드를 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-15 수정 전 비가동 일자가 ERP 마감 일자면 수정 불가 (수정 후 일자는 ERP 송신 때 확인)
+  SET _$OLDMAGAMDT = (SELECT LEFT(PRDRSTNON.NONSTIME, 10) FROM PRDRSTNON WHERE PRDRSTNON.PRDNONKEY = $PRDNONKEY);
+
+  IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$OLDMAGAMDT) THEN
+    CALL COMERR(CONCAT('ERP에서 마감된 일자의 비가동은 수정할 수 없습니다. (', _$OLDMAGAMDT, ')'));
     LEAVE PROC;
   END IF;
 

@@ -10,6 +10,8 @@ PROCEDURE MES_SNS2.IO_MOVELOT_OSC(
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 이동일자 형식·미래일자·LOT 제조일자 이전 차단, 출고창고(거래처 창고)·이동창고 존재 및 사용중 확인, 출고창고가 서로 다른 LOT 혼합 차단,
 --                           출고창고에 없는 LOT·이동량 0 이하·숫자 아님·같은 LOT 중복 차단, 출고 LOT 행 잠금(FOR UPDATE), 이동창고에 같은 LOT 가 이미 있으면 가산(전에는 PK 중복 오류),
 --                           수량 변수 DECIMAL(20,8), 입고일자를 이동일자로 통일(전에는 오늘), 이동창고 LOT 에 LABELCD·HEATNO·PRCCD·CUSTLOTKEY·LABELKEY 복사. 파라미터 변경 없음
+-- Modify: 2026-12-15 김영철 세션변수 @MTRIN_LOTLIST 초기화 (남은 값이 시편수량 이동에 영향 주지 않게)
+-- Modify: 2026-12-15 김영철 외주간 이동일자가 그 LOT 가 보내는 외주처에 들어온 일자보다 앞서면 차단
 -- *****************************************************************************
   IN $CUSTCD            VARCHAR(100),
   IN $MOVEDATE          VARCHAR(100),
@@ -204,6 +206,17 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       LEAVE PROC;
     END IF;
 
+    -- 2026-12-15 그 LOT 가 보내는 외주처에 들어온 일자보다 앞선 일자로는 이동할 수 없다
+    IF EXISTS (SELECT 1
+                 FROM COMIN
+                INNER JOIN COMINLOT ON COMINLOT.INKEY = COMIN.INKEY
+                WHERE COMINLOT.LOTKEY = _$LOTKEY
+                  AND COMIN.WARECD = _$WARECD
+                  AND COMIN.INDATE > _$MOVEDATE) THEN
+      CALL COMERR(CONCAT('LOT 가 외주처에 입고된 일자보다 앞선 일자로 이동할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 이동일자: ', _$MOVEDATE));
+      LEAVE PROC;
+    END IF;
+
     -- 거래명세서 상세
     INSERT INTO MTRCUST_INVOICE_DETAIL (
       INVOICEKEY, LOTKEY, LOTQTY, ITEMID, LOTTP, WARECD, TESTQTY, RTIME, REMP, RPRG)
@@ -340,6 +353,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   END WHILE;
 
   -- 시편수량 : 이동 창고에 들어온 LOT 의 시편수량을 시편창고로 이동
+  SET @MTRIN_LOTLIST = '';   -- 2026-12-15 LOT 단위 입고 목록(TML1020_R09 세션변수)이 남아 있어도 시편수량 전체를 이동하도록 초기화
   CALL IO_MOVELOT_TEST(_$INVOICEKEY, _$MOVEWARECD, _$MOVEDATE);
 
   IF IFNULL(@ERRMSG, '') <> '' THEN

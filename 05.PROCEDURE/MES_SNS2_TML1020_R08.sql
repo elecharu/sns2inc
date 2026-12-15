@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.TML1020_R08(
 -- Modify: 2026-11-16: 반출 기록만 남기던 것을 입고확인·자재이동·납품등록 삭제 + ERP D 전송 + 반출번호·반출일자 이력으로 변경. PRINT_MOVEOUT(자재반출증 출력 데이터) 추가
 -- Modify: 2026-11-18: ERP D 전송(WORK_10 D, DLV D) → 반출 CSM_RETURN I 한 건으로 변경 (ERP 수신 정의서 V1.3)
 -- Modify: 2026-11-23: 납품등록이 거래명세서(01) 를 만들지 않으므로 반출 = 입고확인(이동)·사내창고 입고·납품 LOT·자재이동(거래명세서 05) 삭제
+-- Modify: 2026-12-15 김영철 반출일자가 입고확인 일자보다 앞서면 차단
 -- *****************************************************************************
   IN $MOVEDATE        VARCHAR(10),
   IN $BARCODE         VARCHAR(100),
@@ -156,6 +157,15 @@ WHEN 'ADD_MOVEOUT' THEN -- 반출 (LOT 단위) : 그 LOT 의 입고확인 이동
       INSERT INTO TEMP_OUT (LOTKEY, INVOICEKEY, QTY) VALUES (_$LOTKEY, _$INVOICEKEY, IFNULL(_$QTY, 0));
     END IF;
   END WHILE;
+
+  -- 2026-12-15 반출일자가 입고확인 일자보다 앞서면 반출할 수 없다
+  IF EXISTS (SELECT 1
+               FROM TEMP_OUT AS T
+              INNER JOIN MTRIN ON MTRIN.INVOICEKEY = T.INVOICEKEY
+              WHERE MTRIN.INDATE > LEFT($MOVEDATE, 10)) THEN
+    CALL COMERR(CONCAT('입고확인 일자보다 앞선 일자로 반출할 수 없습니다.', '\n- 반출일자: ', LEFT($MOVEDATE, 10)));
+    LEAVE PROC;
+  END IF;
 
   -- 1. 먼저 전부 확인 (LOT 별) --------------------------------------------
   SET _$INVOICEKEY = (SELECT MIN(T.INVOICEKEY)

@@ -52,6 +52,7 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --                    파라미터 5개 추가 ($REWORKSTT·$REWORKDATE·$REWORKDESC·$REWORKQTY_LIST·$REWORKKEY_LIST, SYSTEM_PARAMETERS 갱신 필요)
 --         2026-12-10 김영철 예외처리 보강 - SAVE_JUDGE 판정일자 형식·미래일자·LOT 생산일자 이전 차단, 판정창고는 불량창고(04S130_N·04S230_N)만, 판정수량이 숫자가 아니면 안내 메시지,
 --                    SAVE_REWORK 지정일자 형식·미래일자, 재작업수량이 숫자가 아니면 안내 메시지. 파라미터 변경 없음
+--         2026-12-15 김영철 SAVE_JUDGE 판정일자가 불량 발생일(LOT 가 불량창고에 입고된 일자)보다 앞서면 차단. 파라미터 변경 없음
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),            -- 불량창고
   IN $ITEMCG VARCHAR(100),            -- 품목유형 (공통코드 DM100)
@@ -341,6 +342,17 @@ WHEN 'SAVE_JUDGE' THEN  -- 판정 등록·수정 (판정 줄마다 로트가 다
                 WHERE COMLOT.LOTKEY = _$LOTKEY AND COMLOT.WARECD = _$WARECD
                   AND COMLOT.PRDDATE <> '' AND COMLOT.PRDDATE > _$JUDGEDATE) THEN
       CALL COMERR(CONCAT('LOT 생산일자보다 앞선 일자로 판정할 수 없습니다. 판정일자=', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-15 불량 발생일(LOT 가 불량창고에 입고된 일자)보다 앞선 일자로 판정할 수 없다
+    IF EXISTS (SELECT 1
+                 FROM COMIN
+                INNER JOIN COMINLOT ON COMINLOT.INKEY = COMIN.INKEY
+                WHERE COMINLOT.LOTKEY = _$LOTKEY
+                  AND COMIN.WARECD = _$WARECD
+                  AND COMIN.INDATE > _$JUDGEDATE) THEN
+      CALL COMERR(CONCAT('불량 발생일(불량창고 입고일)보다 앞선 일자로 판정할 수 없습니다. 판정일자=', _$JUDGEDATE, '\n- 로트번호: ', _$LOTKEY));
       LEAVE PROC;
     END IF;
 

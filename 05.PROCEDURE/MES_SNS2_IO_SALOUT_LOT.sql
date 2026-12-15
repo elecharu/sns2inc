@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.IO_SALOUT_LOT(
 --         2026-11-19 출고구분을 01 고정에서 출하의 SALOUTTP 로 (유상사급 창고 출하는 011)
 -- Modify: 2026-12-10 김영철 예외처리 보강 - 출하일자 형식·미래일자·LOT 생산일자(COMLOT.PRDDATE) 이전 차단, 출고창고 존재·사용중 확인, 출하 LOT 없음·LOT 중복·품목 불일치 차단,
 --                    출하(SALOUT)·재고(COMLOT) 행 잠금(FOR UPDATE)으로 동시 출하 시 이중 출고·음수 재고 방지, 재고 차감 건수 확인
+-- Modify: 2026-12-15 김영철 세션변수 @ERP_SALOUT_LOTKEY 초기화 (남은 값 때문에 출하 ERP 송신이 빠지지 않게)
 -- *****************************************************************************
   IN $SALOUTKEY  VARCHAR(20),     -- 출하번호 (미확정 OUTYN = 'N')
   IN $OUTDATE    VARCHAR(10)      -- 출하일자
@@ -203,6 +204,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
    WHERE SALOUT.SALOUTKEY = $SALOUTKEY;
 
   -- ERP 인터페이스 (출하LOT : I)
+  SET @ERP_SALOUT_LOTKEY = '';   -- 2026-12-15 LOT 개별 삭제(IO_SALOUTLOT_DEL)에서 남은 세션변수가 있으면 출하 송신이 빠지므로 초기화
   CALL IO_ERP_INTERFACE('SALOUTLOT', $SALOUTKEY, 'I');
 
   IF IFNULL(@ERRMSG, '') <> '' THEN

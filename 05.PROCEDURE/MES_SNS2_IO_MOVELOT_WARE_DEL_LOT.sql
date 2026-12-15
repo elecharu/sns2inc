@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_MOVELOT_WARE_DEL_LOT(
 -- *****************************************************************************
 -- Comment: LOT 창고이동 삭제 - LOT 행 단위 (IO_MOVELOT_WARE_DEL 은 이동 GROUPKEY 전체를 지우지만, 이 프로시저는 고른 LOT 만 되돌림)

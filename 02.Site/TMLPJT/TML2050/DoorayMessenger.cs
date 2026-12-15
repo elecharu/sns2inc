@@ -13,6 +13,20 @@ namespace TML2050
     public static class DoorayMessenger
     {
         private const string BASE_URL = "https://api.dooray.com";
+        private const int TIMEOUT_MS = 5000;
+
+        // 응답 대기시간을 제한한 WebClient (기본값은 100초)
+        private class TimeoutWebClient : WebClient
+        {
+            protected override WebRequest GetWebRequest(Uri address)
+            {
+                WebRequest request = base.GetWebRequest(address);
+                request.Timeout = TIMEOUT_MS;
+                HttpWebRequest http = request as HttpWebRequest;
+                if (http != null) http.ReadWriteTimeout = TIMEOUT_MS;
+                return request;
+            }
+        }
 
         // 두레이 API 토큰은 공통코드 DOORAY / APIKEY 의 REF01 에서 읽어 온다 (호출 헤더 'Authorization : dooray-api <토큰>', 접두어 'dooray-api ' 는 아래에서 붙임)
 
@@ -27,7 +41,7 @@ namespace TML2050
             // .NET 4.0 에는 Tls12 상수가 없어 값(3072)으로 지정 (PC 에 .NET 4.5 이상이 설치돼 있어야 동작)
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
 
-            using (WebClient wc = new WebClient())
+            using (WebClient wc = new TimeoutWebClient())
             {
                 wc.Encoding = Encoding.UTF8;
                 wc.Headers[HttpRequestHeader.Authorization] = "dooray-api " + token;
@@ -44,7 +58,7 @@ namespace TML2050
         {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
 
-            using (WebClient wc = new WebClient())
+            using (WebClient wc = new TimeoutWebClient())
             {
                 wc.Encoding = Encoding.UTF8;
                 wc.Headers[HttpRequestHeader.Authorization] = "dooray-api " + token;

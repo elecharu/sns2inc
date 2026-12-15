@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.IO_MOVELOT_DEL_LOT(
 -- *****************************************************************************
 -- Comment: 무상사급 납품(외주이동, TML1010 R02) LOT 단위 삭제 - IO_MOVELOT_DEL 은 거래명세서 전체를 지우지만, 이 프로시저는 고른 LOT 만 지움

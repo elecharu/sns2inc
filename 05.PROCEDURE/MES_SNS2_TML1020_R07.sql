@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML1020_R07(
 -- Modify: 2026-11-23: 납품등록이 거래명세서를 만들지 않으므로 이 자재이동 거래명세서(05) 로 바로 입고 (ERP 납품번호 = 2MES + 이 거래명세서번호)
 -- Modify: 2026-11-18: ERP I/F 를 창고이동 WORK_10 에서 전용 테이블 CSM 으로 변경 (ERP 수신 정의서 V1.3)
 -- Modify: 2026-11-16: 입고(IO_MTRINVOICE) → 사내창고→자재투입창고 재고이동으로 변경. 대상 거래명세서를 납품(01) 에서 자재이동(05) 으로 변경
+-- Modify: 2026-12-15 김영철 세션변수 @MTRIN_LOTLIST 초기화 (TML1020_R09 오류 때 남은 값이 입고확인에 영향 주지 않게)
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -125,6 +126,7 @@ WHEN 'ADD_MTRIN' THEN -- 스캔한 자재이동 거래명세서들을 입고일�
                              WHERE MTRCUST_INVOICE_DETAIL.INVOICEKEY = _$INVOICEKEY);
 
       -- 입고수불 : 이 자재이동 거래명세서(05) 의 LOT 를 입고일자로 사내창고(04S100_N)에 입고 (INTP 011, ERP DLV 송신. 납품번호 = 2MES + 이 거래명세서번호)
+      SET @MTRIN_LOTLIST = '';   -- 2026-12-15 LOT 단위 입고 목록(TML1020_R09 세션변수)이 남아 있어도 전체 입고되도록 초기화
       CALL IO_MTRINVOICE(_$INVOICEKEY, '04S100_N', '04S100_N', '04S100_N', '04S100_N', $MTRINDATE);
 
       IF IFNULL(@ERRMSG, '') <> '' THEN

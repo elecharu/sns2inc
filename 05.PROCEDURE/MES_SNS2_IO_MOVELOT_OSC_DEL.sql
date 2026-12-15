@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_OSC_DEL(
 --          시편수량이 있는 이동(시편창고로 따로 이동됨)은 삭제 불가. ERP 로는 송신한 I 행을 D 로 다시 송신 (IO_ERP_INTERFACE WORK_DEL)
 -- Create: 2026-11-12
 -- Modify: 2026-11-27 김영철 ERP 전송 여부와 상관없이 삭제 가능, 삭제 시 D 송신 (기존: 미전송 행은 삭제, 전송된 이동은 삭제 불가)
+-- Modify: 2026-12-15 김영철 세션변수 @ERP_WORK_LOTKEY 초기화 (남은 값 때문에 삭제 ERP 송신이 일부 LOT 만 가지 않게)
 -- *****************************************************************************
   IN $INVOICEKEY   VARCHAR(100)
 -- *****************************************************************************
@@ -128,6 +129,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   DELETE FROM COMIN WHERE COMIN.INVOICEKEY = $INVOICEKEY AND COMIN.INTP = '83';
 
   -- ERP 인터페이스 (외주간 이동 삭제 : 송신한 I 를 D 로 다시 송신)
+  SET @ERP_WORK_LOTKEY = '';   -- 2026-12-15 LOT 단위 삭제에서 남은 세션변수가 있으면 일부 LOT 만 송신되므로 초기화
   CALL IO_ERP_INTERFACE('WORK_DEL_INV', $INVOICEKEY, 'D');
 
   IF IFNULL(@ERRMSG, '') <> '' THEN

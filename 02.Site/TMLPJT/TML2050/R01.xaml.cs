@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -1453,28 +1454,39 @@ namespace TML2050
                             + "\n호출시각 : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm")
                             + (callEmpNm == "" ? "" : "\n호출자 : " + callEmpNm);
 
-                for (int i = 0; i < dt.Rows.Count; i++)   //한 명이 실패해도 나머지는 계속 보냄
+                List<string> emails = new List<string>();
+                for (int i = 0; i < dt.Rows.Count; i++)
                 {
-                    string email = ItsData.GetText(dt, i, "EMAIL");
-                    try
-                    {
-                        string memberId = DoorayMessenger.FindMemberId(token, email);   //이메일 → 두레이 메신저 ID (호출할 때마다 두레이에서 받아옴)
-                        if (memberId == "")
-                        {
-                            System.Diagnostics.Debug.WriteLine("두레이 ID 없음: " + ItsData.GetText(dt, i, "EMPNM") + " (" + email + ")");
-                            continue;
-                        }
-                        DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine("두레이 알림 실패(" + email + "): " + ex.Message);
-                    }
+                    emails.Add(ItsData.GetText(dt, i, "EMAIL"));
                 }
+
+                ThreadPool.QueueUserWorkItem(delegate { SendDooray(token, emails, text); });   //통신이 늦어도 화면이 멈추지 않게 백그라운드로 전송
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
+            }
+        }
+
+        //두레이 전송 (백그라운드 실행: 화면 컨트롤·ItsMaria 사용 금지)
+        private static void SendDooray(string token, List<string> emails, string text)
+        {
+            foreach (string email in emails)   //한 명이 실패해도 나머지는 계속 보냄
+            {
+                try
+                {
+                    string memberId = DoorayMessenger.FindMemberId(token, email);   //이메일 → 두레이 메신저 ID (호출할 때마다 두레이에서 받아옴)
+                    if (memberId == "")
+                    {
+                        System.Diagnostics.Debug.WriteLine("두레이 ID 없음: " + email);
+                        continue;
+                    }
+                    DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine("두레이 알림 실패(" + email + "): " + ex.Message);
+                }
             }
         }
 

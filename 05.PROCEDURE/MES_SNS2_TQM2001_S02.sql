@@ -1,4 +1,4 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TQM2001_S02(
 -- *****************************************************************************
 -- Comment: 부적합 폐기출고 조회 (품질팀)

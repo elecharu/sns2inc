@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.IO_SALOUT_LOT_DEL(
 -- Comment: 출하 삭제 (확정 출하 1건 재고 복원 후 삭제) - TML5000_R01 출하내역삭제 탭
 --          IO_SALOUT_LOT(출고확정)의 반대. 출고구분 01·011(이 화면 출하)과 31(옛 외주처 판매출고) 모두 처리
 -- Create: 2026-11-19
+-- Modify: 2026-12-15 김영철 세션변수 @ERP_SALOUT_LOTKEY 초기화 (남은 값 때문에 출하 삭제 ERP 송신이 빠지지 않게)
 -- *****************************************************************************
   IN $SALOUTKEY  VARCHAR(20)      -- 출하번호 (확정 OUTYN = 'Y')
 -- *****************************************************************************
@@ -39,6 +40,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
 
   -- 2. ERP 인터페이스 (출하LOT : D) - 삭제 전에 보내야 출하 정보를 읽을 수 있음
   IF IFNULL(_$OUTTP, '') IN ('01', '011') THEN
+    SET @ERP_SALOUT_LOTKEY = '';   -- 2026-12-15 LOT 개별 삭제(IO_SALOUTLOT_DEL)에서 남은 세션변수가 있으면 송신이 빠지므로 초기화
     CALL IO_ERP_INTERFACE('SALOUTLOT', $SALOUTKEY, 'D');
 
     IF IFNULL(@ERRMSG, '') <> '' THEN

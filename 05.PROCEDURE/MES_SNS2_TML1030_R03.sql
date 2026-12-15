@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.TML1030_R03(
 -- Create:  2026-11-04 : 김영철
 -- Modify:  2026-11-05 : 김영철 LIST_RELEASE 수령 색상 초록·흰 글씨로 변경 (확정 = 하늘색 그대로)
 -- Modify:  2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가
+-- Modify: 2026-12-15 김영철 수령일자가 불출일자보다 앞서면 차단
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
@@ -154,6 +155,14 @@ WHEN 'ADD_RECEIVE' THEN  -- 수령 (수령일자·수령자, 소모품별 수령
               WHERE OSCCONSUM_RELEASE_FORM.RELEASEKEY = $RELEASEKEY
                 AND OSCCONSUM_RELEASE_FORM.RECIEVEDATE <> '') THEN
     CALL COMERR(CONCAT('이미 수령된 불출증입니다.', '\n- 불출증: ', $RELEASEKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-15 수령일자가 불출일자보다 앞서면 수령할 수 없다
+  IF EXISTS (SELECT 1 FROM OSCCONSUM_RELEASE_FORM
+              WHERE OSCCONSUM_RELEASE_FORM.RELEASEKEY = $RELEASEKEY
+                AND OSCCONSUM_RELEASE_FORM.RELEASEDATE > LEFT($RECIEVEDATE, 10)) THEN
+    CALL COMERR(CONCAT('불출일자보다 앞선 일자로 수령할 수 없습니다.', '\n- 수령일자: ', $RECIEVEDATE));
     LEAVE PROC;
   END IF;
 

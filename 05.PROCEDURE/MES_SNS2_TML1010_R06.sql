@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML1010_R06(
 -- Modify: 2026-11-19: 납품등록 때 입고하지 않으므로 사내창고 입고 여부·재고 확인 제거 (입고는 입고확인 TML1020_R07 에서)
 -- Modify: 2026-11-23: 납품등록이 거래명세서(01) 를 만들지 않으므로 납품 LOT(MTRCUSTLOT) 기준으로 스캔·거래명세서(05) 발행. 거래명세서는 여기서 처음 생김
 -- Modify: 2026-11-23: ERP 화면과 같게 출고창고(= 발주입고창고 MTRODR.INWARECD)·입고창고 표시. 첫 스캔 LOT 의 발주입고창고로 정하고 이후 스캔 LOT 는 같은 창고인지 확인
+-- Modify: 2026-12-15 김영철 자재이동일자가 납품일자보다 앞서면 차단
 -- *****************************************************************************
   IN $CUSTCD            VARCHAR(100),
   IN $MOVEDATE          VARCHAR(100),
@@ -206,6 +207,12 @@ WHEN 'MOVE_LOT' THEN -- 자재이동 등록 : 스캔한 LOT 들로 거래명세�
 
       IF EXISTS (SELECT 1 FROM MTRINLOT WHERE MTRINLOT.LOTKEY = _$LOTKEY) THEN
         CALL COMERR(CONCAT('이미 입고된 LOT 입니다. (예전 방식으로 납품등록한 LOT)', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      -- 2026-12-15 납품일자보다 앞선 일자로는 자재이동할 수 없다
+      IF EXISTS (SELECT 1 FROM MTRCUSTLOT WHERE MTRCUSTLOT.LOTKEY = _$LOTKEY AND IFNULL(MTRCUSTLOT.PRDDATE, '') <> '' AND MTRCUSTLOT.PRDDATE > LEFT($MOVEDATE, 10)) THEN
+        CALL COMERR(CONCAT('납품일자보다 앞선 일자로 자재이동할 수 없습니다.', '\n- 로트번호: ', _$LOTKEY, '\n- 이동일자: ', LEFT($MOVEDATE, 10)));
         LEAVE PROC;
       END IF;
 
