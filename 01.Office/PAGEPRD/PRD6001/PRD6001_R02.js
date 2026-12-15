@@ -4,6 +4,7 @@
 //            점검주기는 이 화면에서 선택, 점검기준(글자) 입력 → 판정범위 자동 해석 (CHKSTD_PARSE), 점검항목 위치사진
 // 2026-12-07 위치사진: 점검항목별 → 리비전당 1장 (개정 이력 줄 [위치사진], LIST_REVIMG / SAVE_REVIMG / DEL_REVIMG)
 // 2026-12-14 같은 점검코드를 판정범위만 달리해 여러 줄 등록 (순번 CHKSEQ, 저장·삭제는 점검코드 + 순번)
+// 2026-12-15 해석 못 하는 점검기준도 저장 (글자만 저장, 판정방식 빈값 = 자동판정 안 함)
 
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
@@ -210,12 +211,16 @@ ItsGrid.Event('grid_EQM_REV').onSelect = function (rowIndex) {
     ItsGrid.SetStore('grid3', maria.store);
 
     // 판정범위 글자는 저장된 판정값(STDTP, MINVAL, MAXVAL)으로 표시 (SetValue 는 행 체크를 하지 않음)
+    // 2026-12-15 점검기준은 있는데 판정방식이 빈값이면 해석 못 한 기준 (자동판정 안 함)
     for (var i = 0; i < ItsGrid.Length('grid3'); i++) {
-        ItsGrid.SetValue('grid3', i, 'STDRANGE', STDRANGE_TEXT({
-            STDTP: ItsGrid.GetValue('grid3', i, 'STDTP'),
-            MINVAL: ItsGrid.GetValue('grid3', i, 'MINVAL'),
-            MAXVAL: ItsGrid.GetValue('grid3', i, 'MAXVAL')
-        }));
+        var stdTp = ItsGrid.GetValue('grid3', i, 'STDTP');
+        ItsGrid.SetValue('grid3', i, 'STDRANGE', (!stdTp && $.trim(ItsGrid.GetValue('grid3', i, 'CHKSTD') || '') != '')
+            ? STDRANGE_NOPARSE
+            : STDRANGE_TEXT({
+                STDTP: stdTp,
+                MINVAL: ItsGrid.GetValue('grid3', i, 'MINVAL'),
+                MAXVAL: ItsGrid.GetValue('grid3', i, 'MAXVAL')
+            }));
     }
 };
 
@@ -228,8 +233,11 @@ ItsGrid.Event('grid3').onChanged = function (rowIndex, field, newValue, oldValue
     ItsGrid.SetValue('grid3', rowIndex, 'STDTP', r.STDTP);
     ItsGrid.SetValue('grid3', rowIndex, 'MINVAL', r.MINVAL);
     ItsGrid.SetValue('grid3', rowIndex, 'MAXVAL', r.MAXVAL);
-    ItsGrid.SetValue('grid3', rowIndex, 'STDRANGE', r.ERROR ? '⚠ 해석 불가' : STDRANGE_TEXT(r));
+    ItsGrid.SetValue('grid3', rowIndex, 'STDRANGE', r.ERROR ? STDRANGE_NOPARSE : STDRANGE_TEXT(r));
 };
+
+// 2026-12-15 해석 못 한 점검기준의 판정범위 표시 (저장은 되고, 자동판정은 안 함)
+var STDRANGE_NOPARSE = '⚠ 해석 불가 (판정 안 함)';
 
 // 2026-12-07 REV 의 위치사진 열 더블클릭 → 위치사진 팝업 (점검항목 사진 열은 삭제)
 ItsGrid.Event('grid_EQM_REV').onDoubleClick = function (rowIndex, field) {
@@ -282,17 +290,13 @@ ItsButton.Event('bdiv3_btn_SAVE').onClick = function () {
         }
         hasChecked = true;
 
-        // 저장 전에 점검기준을 다시 해석 (해석 못 하는 기준·점검값구분과 안 맞는 기준은 저장 안 함)
+        // 저장 전에 점검기준을 다시 해석
+        // 2026-12-15 해석 못 하는 기준도 저장: 점검기준 글자만 저장하고 판정방식·하한·상한은 빈값 (자동판정 안 함)
         var r = CHKSTD_PARSE(ItsGrid.GetValue('grid3', i, 'CHKSTD'), ItsGrid.GetValue('grid3', i, 'CHKVALTP'));
-        if (r.ERROR) {
-            ItsMsg.Alert('점검기준을 해석할 수 없습니다.\n\n- 점검명: ' + ItsGrid.GetValue('grid3', i, 'CHKKNDNM')
-                + '\n- 점검기준: ' + ItsGrid.GetValue('grid3', i, 'CHKSTD') + '\n\n' + r.ERROR);
-            return;
-        }
         ItsGrid.SetValue('grid3', i, 'STDTP', r.STDTP);
         ItsGrid.SetValue('grid3', i, 'MINVAL', r.MINVAL);
         ItsGrid.SetValue('grid3', i, 'MAXVAL', r.MAXVAL);
-        ItsGrid.SetValue('grid3', i, 'STDRANGE', STDRANGE_TEXT(r));
+        ItsGrid.SetValue('grid3', i, 'STDRANGE', r.ERROR ? STDRANGE_NOPARSE : STDRANGE_TEXT(r));
     }
 
     if (!hasChecked) {

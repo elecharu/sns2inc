@@ -9,12 +9,12 @@
 <%-- SEARCH --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
-        <Its:dateRange runat="server" Label="출고일자" ID="date_SEARCH" FieldFrom="SDATE" FieldTo="EDATE" />
-        <Its:combo runat="server" Label="설비그룹" Field="EQMGRP" GPCD="*FM116" ID="cmb_GRP" />
-        <Its:find runat="server" Label="설비" Field="EQMCD" GPCD="EQMCD" ID="find_EQMCD" InputWidth="80" NameWidth="120" />
-        <Its:combo runat="server" Label="작업장" Field="LINECD" ID="cmb_LINECD" REF01="07" GPCD="*LINECD" />
-        <Its:combo runat="server" Label="공정" Field="EQMTP" ID="cmb_EQMTP" GPCD="*EQMTP" />
-        <Its:combo runat="server" Label="라인" Field="EQMGROUP1" ID="cmb_EQMGROUP1" GPCD="*EQMGROUP1" />
+        <Its:dateRange runat="server" Label="출고일자" ID="date_SEARCH" FieldFrom="SDATE" FieldTo="EDATE" LabelWidth="60" />
+        <Its:combo runat="server" Label="설비그룹" Field="EQMGRP" GPCD="*FM116" ID="cmb_GRP" LabelWidth="60" />
+        <Its:find runat="server" Label="설비" Field="EQMCD" GPCD="EQMCD" ID="find_EQMCD" LabelWidth="40" InputWidth="80" NameWidth="120" />
+        <Its:combo runat="server" Label="작업장" Field="LINECD" ID="cmb_LINECD" REF01="07" GPCD="*LINECD" LabelWidth="50" />
+        <Its:combo runat="server" Label="공정" Field="EQMTP" ID="cmb_EQMTP" GPCD="*EQMTP" LabelWidth="40" />
+        <Its:combo runat="server" Label="라인" Field="EQMGROUP1" ID="cmb_EQMGROUP1" GPCD="*EQMGROUP1" LabelWidth="40" />
     </Its:div>
 </asp:Content>
 
