@@ -1,8 +1,12 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD6001_R01(
 -- *****************************************************************************
 -- Comment: 설비 일상점검 항목 등록 (EQM1001_R02 정기점검 항목 등록과 동일, CHKTP = '01' 일상점검)
 -- Create: 2026-10-23 10:10:
+-- Modify: 2026-12-14 신정수 SAVE_MSTCHKKND: 설비점검계획에 등록된 항목도 수정 가능 (계획·실적은 등록 당시 값을 따로 저장해서 영향 없음,
+--                           고친 값은 이후 계획에 추가하는 항목부터 적용). 파라미터 변경 없음
+--         2026-12-14 신정수 DELETE_MSTCHKKND: 계획 등록·점검실적 있는 항목도 삭제 가능 (계획·실적은 등록 당시 값을 따로 저장)
+--                           ADD_MSTCHKKND: 지운 코드가 계획·실적에 남아 있으면 같은 코드로 다시 등록 못 함 (다른 뜻의 항목과 섞이지 않게). 파라미터 변경 없음
 -- *****************************************************************************
   IN $CHKTP         VARCHAR(20),
   IN $CHKKNDCD      VARCHAR(100),
@@ -75,6 +79,13 @@ WHEN 'ADD_MSTCHKKND' THEN
       LEAVE PROC;
   END IF;
 
+  -- 2026-12-14 지운 점검코드가 설비점검계획·점검실적에 남아 있으면 다시 쓰지 않음 (예전 계획·실적과 다른 뜻의 항목이 같은 코드로 섞임)
+  IF EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE CHKKNDCD = $CHKKNDCD LIMIT 1)
+     OR EXISTS (SELECT 1 FROM CHKRSTEQMKND WHERE CHKKNDCD = $CHKKNDCD LIMIT 1) THEN
+      CALL COMERR('설비점검계획이나 점검실적에 남아 있는 점검코드입니다. 다른 점검코드를 입력하세요.');
+      LEAVE PROC;
+  END IF;
+
   IF $CHKLOC = '' THEN
     CALL COMERR('점검항목을 선택하세요.');
     LEAVE PROC;
@@ -122,11 +133,7 @@ WHEN 'SAVE_MSTCHKKND' THEN
     CALL COMSPLIT($USEYN_LIST, _$USEYN);
     CALL COMSPLIT($REMARK_LIST, _$REMARK);
 
-    IF EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE CHKKNDCD = _$CHKKNDCD) THEN
-      CALL COMERR('설비점검계획에 등록된 항목은 수정이 불가능 합니다.');
-      LEAVE PROC;
-    END IF;
-
+    -- 2026-12-14 설비점검계획에 등록된 항목도 수정 가능 (계획 MSTEQMREV_DETAIL·실적 CHKRSTEQMKND 는 등록 당시 점검명·점검항목 등을 따로 저장)
     UPDATE MSTCHKKND SET
       CHKLOC = _$CHKLOC,
       CHKKNDNM = _$CHKKNDNM,
@@ -151,16 +158,8 @@ WHEN 'DELETE_MSTCHKKND' THEN
 
     CALL COMSPLIT($CHKKNDCD_LIST, _$CHKKNDCD);
 
-    IF EXISTS (SELECT 1 FROM MSTEQMREV_DETAIL WHERE CHKKNDCD = _$CHKKNDCD) THEN
-      CALL COMERR('설비점검계획에 등록된 항목은 삭제 할 수 없습니다.');
-      LEAVE PROC;
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM CHKRSTEQMKND WHERE CHKKNDCD = _$CHKKNDCD) THEN
-      CALL COMERR('점검실적이 있는 항목은 삭제 할 수 없습니다.');
-      LEAVE PROC;
-    END IF;
-
+    -- 2026-12-14 설비점검계획에 등록된 항목·점검실적이 있는 항목도 삭제 가능
+    --            (계획·실적은 등록 당시 점검명 등을 따로 저장. 이미 등록된 계획은 계속 쓰고, 계획에 새로 추가만 못 함)
     DELETE FROM MSTCHKKND WHERE CHKKNDCD = _$CHKKNDCD AND CHKTP = '01';
 
   END WHILE;

@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.PRD6001_S04(
 --            NG = 점검값 NG, 또는 그 점검에 쓴 계획 REV 의 판정범위(MSTEQMREV_DETAIL.MINVAL ~ MAXVAL) 밖
 --            점검값이 비어 있으면 판정 없음
 -- Create: 2026-12-08 신정수
+-- Modify: 2026-12-14 신정수 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 계획 판정범위 연결을 점검코드 + 순번으로. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),      -- 점검일자 시작
   IN $EDATE       VARCHAR(10),      -- 점검일자 종료
@@ -94,6 +95,7 @@ WHEN 'LIST' THEN  -- 점검 1회 × 점검항목 줄
           , CHKRSTEQMKND.PLANTP
           , CHKRSTEQMKND.SORTNO
           , CHKRSTEQMKND.CHKKNDCD
+          , CHKRSTEQMKND.CHKSEQ   -- 2026-12-14
         FROM CHKRSTEQM
         INNER JOIN CHKRSTEQMKND
           ON CHKRSTEQMKND.CHKRSTKEY = CHKRSTEQM.CHKRSTKEY
@@ -107,6 +109,7 @@ WHEN 'LIST' THEN  -- 점검 1회 × 점검항목 줄
         LEFT JOIN MSTEQMREV_DETAIL   -- 그 점검에 쓴 계획 REV 의 점검기준·판정범위
           ON MSTEQMREV_DETAIL.REVCD = IF(CHKRSTEQMKND.PLANTP = 'G', CHKRSTEQM.GRPREVCD, CHKRSTEQM.REVCD)
          AND MSTEQMREV_DETAIL.CHKKNDCD = CHKRSTEQMKND.CHKKNDCD
+         AND MSTEQMREV_DETAIL.CHKSEQ = CHKRSTEQMKND.CHKSEQ   -- 2026-12-14
         LEFT JOIN MSTEMP
           ON MSTEMP.EMPCD = CHKRSTEQM.EMPCD
         WHERE CHKRSTEQM.CHKTP = '01'
@@ -118,7 +121,7 @@ WHEN 'LIST' THEN  -- 점검 1회 × 점검항목 줄
        ) AS RST
   WHERE (IFNULL($NGONLY, '') <> 'Y' OR RST.NGYN = 'Y')
   ORDER BY RST.BASEDATE, RST.CHKTIME_FULL, RST.LINECD, RST.EQMTP, RST.EQMGROUP1, RST.FANO, RST.CHKRSTKEY,
-           (RST.PLANTP = 'G') DESC, RST.SORTNO, RST.CHKKNDCD
+           (RST.PLANTP = 'G') DESC, RST.SORTNO, RST.CHKKNDCD, RST.CHKSEQ
   ;
 
 END CASE;

@@ -3,6 +3,8 @@
 // 점검값 입력 팝업(pop_NUM / pop_OK)을 등록(grid3)·수정(grid4)이 같이 쓰므로, 값을 넣을 그리드를 기억한다
 var KEYPAD_GRID = 'grid3';
 
+// 2026-12-14 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 등록·수정 때 점검코드 + 순번을 보냄
+
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
@@ -31,6 +33,7 @@ ItsPage.Load = function () {
         //column.create('순번', 'SORTNO', { width: 60, align: 'center' }),
         column.create('계획구분', 'PLANTP', { width: 60, hidden: true }),
         column.create('점검코드', 'CHKKNDCD', { width: 60, hidden: true }),
+        column.create('순번', 'CHKSEQ', { hidden: true }),   // 2026-12-14
         column.create('점검명', 'CHKKNDNM', { width: 150, align: 'center' }),
         column.create('점검항목', 'CHKLOC', { width: 130, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKLOC' }),
         column.create('점검방법', 'CHKMTH', { width: 110, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKMTH' }),
@@ -49,6 +52,7 @@ ItsPage.Load = function () {
         //column.create('순번', 'SORTNO', { width: 60, align: 'center' }),
         column.create('계획구분', 'PLANTP', { width: 60, hidden: true }),
         column.create('점검코드', 'CHKKNDCD', { width: 60, hidden: true }),
+        column.create('순번', 'CHKSEQ', { hidden: true }),   // 2026-12-14
         column.create('점검명', 'CHKKNDNM', { width: 150, align: 'center' }),
         column.create('점검항목', 'CHKLOC', { width: 130, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKLOC' }),
         column.create('점검방법', 'CHKMTH', { width: 110, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKMTH' }),
@@ -303,6 +307,7 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
     for (var i = 0; i < ItsGrid.Length('grid3'); i++) {
         maria.AddList('PLANTP_LIST', ItsGrid.GetValue('grid3', i, 'PLANTP'));
         maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid3', i, 'CHKKNDCD'));
+        maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid3', i, 'CHKSEQ'));
         maria.AddList('CHKVALUE_LIST', ItsGrid.GetValue('grid3', i, 'CHKVALUE'));
         maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid3', i, 'REMARK'));
     }
@@ -373,6 +378,7 @@ ItsPop.Event('pop2').onAddBtnClick = function () {
     for (var i = 0; i < ItsGrid.Length('grid4'); i++) {
         maria.AddList('PLANTP_LIST', ItsGrid.GetValue('grid4', i, 'PLANTP'));
         maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid4', i, 'CHKKNDCD'));
+        maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid4', i, 'CHKSEQ'));
         maria.AddList('CHKVALUE_LIST', ItsGrid.GetValue('grid4', i, 'CHKVALUE'));
         maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid4', i, 'REMARK'));
     }

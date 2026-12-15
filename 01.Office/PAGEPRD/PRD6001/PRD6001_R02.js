@@ -3,6 +3,7 @@
 // 2026-11-26 설비그룹 점검계획 탭 삭제 (설비별 점검계획만 씀, 프로시저 PLANTP = 'E')
 //            점검주기는 이 화면에서 선택, 점검기준(글자) 입력 → 판정범위 자동 해석 (CHKSTD_PARSE), 점검항목 위치사진
 // 2026-12-07 위치사진: 점검항목별 → 리비전당 1장 (개정 이력 줄 [위치사진], LIST_REVIMG / SAVE_REVIMG / DEL_REVIMG)
+// 2026-12-14 같은 점검코드를 판정범위만 달리해 여러 줄 등록 (순번 CHKSEQ, 저장·삭제는 점검코드 + 순번)
 
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
@@ -40,6 +41,7 @@ ItsPage.Load = function () {
     // 2026-12-07 위치사진 장수 열 삭제 (위치사진은 리비전당 1장)
     ItsGrid.Create('grid3', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center' }),
+        column.create('순번', 'CHKSEQ', { width: 45, align: 'center' }),   // 2026-12-14 같은 점검코드 여러 줄
         column.create('점검명', 'CHKKNDNM', { width: 220 }),
         column.create('점검항목', 'CHKLOCNM', { width: 110, align: 'center' }),
         column.create('점검방법', 'CHKMTHNM', { width: 90, align: 'center' }),
@@ -85,6 +87,7 @@ ItsPage.Load = function () {
         column.create('점검항목', 'CHKLOCNM', { width: 130, align: 'center' }),
         column.create('점검방법', 'CHKMTHNM', { width: 100, align: 'center' }),
         column.create('점검값구분', 'CHKVALTPNM', { width: 90, align: 'center' }),
+        column.create('등록', 'REGCNT', { width: 50, align: 'center' }),   // 2026-12-14 이미 등록된 줄 수 (또 추가하면 다음 순번)
         column.split()
     ]);
 
@@ -306,6 +309,7 @@ ItsButton.Event('bdiv3_btn_SAVE').onClick = function () {
         for (var i = 0; i < ItsGrid.Length('grid3'); i++) {
             if (ItsGrid.IsChecked('grid3', i)) {
                 maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid3', i, 'CHKKNDCD'));
+                maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid3', i, 'CHKSEQ'));
                 maria.AddList('SORTNO_LIST', ItsGrid.GetValue('grid3', i, 'SORTNO'));
                 maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid3', i, 'REMARK'));
                 maria.AddList('CHKCYCLE_LIST', ItsGrid.GetValue('grid3', i, 'CHKCYCLE'));
@@ -361,6 +365,7 @@ ItsButton.Event('bdiv3_btn_DEL').onClick = function () {
         for (var i = 0; i < ItsGrid.Length('grid3'); i++) {
             if (ItsGrid.IsChecked('grid3', i)) {
                 maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid3', i, 'CHKKNDCD'));
+                maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid3', i, 'CHKSEQ'));
             }
         }
 

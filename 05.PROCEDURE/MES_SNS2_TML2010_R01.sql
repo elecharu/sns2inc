@@ -46,6 +46,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-04 신정수 PRINT_LABEL 영문주소가 비면 CUSTADDR2 대신 빈칸 (사용자 지시). 파라미터 변경 없음
 --         2026-12-10 김영철 DEL_RST 예외처리 보강 - 작업일이 어제·오늘인 실적만 삭제(LIST_RST 와 같은 기준), 부적합 판정(TQMJUDGE)·재작업(TQMREWORK) 이력이 있는 실적로트 삭제 차단,
 --           실적 행 잠금(FOR UPDATE, 동시 삭제 방지), 투입로트 재고 행이 없으면 복원이 조용히 건너뛰어 재고가 사라지므로 차단. 파라미터 변경 없음
+--         2026-12-14 신정수 CHK_DONE: 일상점검 미점검 확인을 점검코드 + 순번(CHKSEQ)으로 (같은 점검코드 여러 줄). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -903,6 +904,7 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
                                 AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(_$CHKWD, INTERVAL 8 DAY), '%Y-%m-%d')
                                 AND DONE_K.PLANTP = MSTEQMREV_HEADER.PLANTP
                                 AND DONE_K.CHKKNDCD = MSTEQMREV_DETAIL.CHKKNDCD
+                                AND DONE_K.CHKSEQ = MSTEQMREV_DETAIL.CHKSEQ   -- 2026-12-14 같은 점검코드 여러 줄
                                 AND TRIM(DONE_K.CHKVALUE) <> ''
                                 AND (   (MSTEQMREV_DETAIL.CHKCYCLE = '01'
                                          AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$CHKWD
