@@ -352,7 +352,7 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock x:Name="txt_CALLEMP_NAMES" FontSize="20" FontWeight="Bold" Foreground="#263238" TextWrapping="Wrap"/>
-                                        <TextBlock x:Name="txt_CALLEMP_ERROR" FontSize="15" Foreground="#E53935" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                        <TextBlock x:Name="txt_CALLEMP_FAIL" FontSize="20" FontWeight="Bold" Foreground="#E53935" TextWrapping="Wrap" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Border>

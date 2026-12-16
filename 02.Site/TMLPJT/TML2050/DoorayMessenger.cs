@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -93,42 +92,21 @@ namespace TML2050
             return first.Success ? first.Groups[1].Value : "";
         }
 
-        // 메신저 ID 로 메시지 전송 ('' = 정상 전송, 그 외 = 두레이가 거절한 오류 원문): POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
-        public static string SendDirect(string token, string memberId, string text)
+        // 메신저 ID 로 메시지 전송 (true = 정상 전송): POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
+        public static bool SendDirect(string token, string memberId, string text)
         {
             string body = "{\"text\":\"" + Escape(text) + "\",\"organizationMemberId\":\"" + memberId + "\"}";
             try
             {
                 string json = Request(token, "/messenger/v1/channels/direct-send", body);
-                return Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*false") ? json : "";
+                return !Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*false");
             }
             catch (WebException ex)
             {
                 // 400번대 응답은 두레이가 거절한 것(전송 안 됨), 그 외 통신 오류는 전송 여부를 알 수 없음
                 HttpWebResponse response = ex.Response as HttpWebResponse;
-                if (response != null && (int)response.StatusCode >= 400 && (int)response.StatusCode < 500) return GetErrorText(ex);
+                if (response != null && (int)response.StatusCode >= 400 && (int)response.StatusCode < 500) return false;
                 throw;
-            }
-        }
-
-        // 통신 오류 원문: 오류 메시지 + 두레이 응답 본문
-        public static string GetErrorText(Exception ex)
-        {
-            string text = ex.Message;
-            if (ex.InnerException != null) text += " (" + ex.InnerException.Message + ")";
-
-            WebException wex = ex as WebException;
-            if (wex == null || wex.Response == null) return text;
-            try
-            {
-                using (StreamReader sr = new StreamReader(wex.Response.GetResponseStream(), Encoding.UTF8))
-                {
-                    return (text + " " + sr.ReadToEnd()).Trim();
-                }
-            }
-            catch (Exception)
-            {
-                return text;
             }
         }
 

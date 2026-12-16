@@ -87,6 +87,7 @@ namespace TML2050
         private string sendCallKey = ""; //알림 전송 중인 호출키
         private Window lockWindow = null; //알림 전송 중 조작을 막은 창
         private int callEmpCnt = 0; //호출 대상 인원 (등록된 생기팀 호출사원 전원)
+        private Dictionary<string, string> callEmpNmDic = new Dictionary<string, string>(); //호출 대상 사원코드 → 이름
         private bool isPopupOpen = false;
         private Dictionary<string, string> eqmtpNmDic = new Dictionary<string, string>();
         private Dictionary<string, string> eqmgroup1NmDic = new Dictionary<string, string>();
@@ -582,13 +583,12 @@ namespace TML2050
                 selCardKey = eqmcallkey + "|"; //새 호출 카드 선택
                 sendCallKey = eqmcallkey;
                 callStep = STEP_SENDING;
-                string noticeError = SendCallNotice(eqmcallkey);
-                if (noticeError == "")
+                if (SendCallNotice(eqmcallkey))
                 {
                     LockScreen(); //결과가 오면 ShowSent 에서 풀고 표시
                     return;
                 }
-                ShowSent(eqmcallkey, new List<string>(), noticeError);
+                ShowSent(eqmcallkey, new List<string>(), callEmpNmDic.Values.ToList());
             }
         }
 
@@ -1351,18 +1351,18 @@ namespace TML2050
             if (isCalled) LoadCalls(true); //호출을 등록했으면 현황판 새로고침
         }
 
-        //정상 전송된 사람 이름과 전송 오류 원문 표시 → [확인]을 누르면 팝업 닫힘
-        private void ShowSent(string eqmcallkey, List<string> sentNames, string errorText)
+        //정상 전송된 사람, 실패한 사람 이름 표시 → [확인]을 누르면 팝업 닫힘
+        private void ShowSent(string eqmcallkey, List<string> sentNames, List<string> failNames)
         {
             UnlockScreen();
             if (callStep != STEP_SENDING || sendCallKey != eqmcallkey) return;
 
             callStep = STEP_SENT;
-            txt_CALLEMP_TITLE.Text = sentNames.Count == 0 ? "호출되었습니다. (두레이 알림 오류)" : "알림 보낸 사람";
+            txt_CALLEMP_TITLE.Text = sentNames.Count == 0 ? "호출되었습니다." : "알림 보낸 사람";
             txt_CALLEMP_NAMES.Text = string.Join(", ", sentNames.ToArray());
             txt_CALLEMP_NAMES.Visibility = sentNames.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            txt_CALLEMP_ERROR.Text = errorText;
-            txt_CALLEMP_ERROR.Visibility = errorText == "" ? Visibility.Collapsed : Visibility.Visible;
+            txt_CALLEMP_FAIL.Text = "호출 실패 : " + string.Join(", ", failNames.ToArray());
+            txt_CALLEMP_FAIL.Visibility = failNames.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             btn_PREV.Visibility = Visibility.Hidden;
             btn_CLOSE_CALL.Visibility = Visibility.Hidden;
             btn_NEXT.Label = "확인";
@@ -1423,10 +1423,11 @@ namespace TML2050
         private void LoadCallEmp()
         {
             callEmpCnt = 0;
+            callEmpNmDic.Clear();
             txt_CALLEMP_TITLE.Text = "호출 대상 (등록된 생기팀 호출사원 전원을 호출합니다)";
             txt_CALLEMP_NAMES.Text = "";
             txt_CALLEMP_NAMES.Visibility = Visibility.Visible;
-            txt_CALLEMP_ERROR.Visibility = Visibility.Collapsed;
+            txt_CALLEMP_FAIL.Visibility = Visibility.Collapsed;
             txt_CALLEMP_EMPTY.Visibility = Visibility.Collapsed;
 
             ItsMaria.Set("TML2050_R01", "LIST_CALLEMP");
@@ -1442,6 +1443,7 @@ namespace TML2050
             for (int i = 0; i < dt.Rows.Count; i++)
             {
                 names.Add(ItsData.GetText(dt, i, "EMPNM"));
+                callEmpNmDic[ItsData.GetText(dt, i, "EMPCD")] = ItsData.GetText(dt, i, "EMPNM");
             }
             callEmpCnt = names.Count;
             txt_CALLEMP_NAMES.Text = callEmpCnt == 0 ? "" : string.Join(", ", names.ToArray()) + "  (" + callEmpCnt + "명)";
@@ -1501,14 +1503,13 @@ namespace TML2050
 
         //두레이 메신저 알림: 등록된 생기팀 호출사원 전원(MSTEMP 이메일)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
         //1) 사원 이메일 조회(LIST_NOTICE)  2) 저장해 둔 메신저 ID (없으면 GET /common/v1/members?userCode=이메일 @ 앞 계정)  3) POST /messenger/v1/channels/direct-send (ID + text)
-        //반환값 '' = 전송 시작 (결과는 ShowSent 로 받음), 그 외 = 전송하지 못한 이유
-        private string SendCallNotice(string eqmcallkey)
+        //반환값 true = 전송 시작 (결과는 ShowSent 로 받음), false = 보낼 수 없음
+        private bool SendCallNotice(string eqmcallkey)
         {
             try
             {
-                string error;
-                DataSet dsNotice = LoadNotice(out error);
-                if (dsNotice == null) return error;
+                DataSet dsNotice = LoadNotice();
+                if (dsNotice == null) return false;
                 DataTable dt = dsNotice.Tables[0];
 
                 string token = ItsData.GetText(dsNotice.Tables[1], 0, "TOKEN");
@@ -1523,41 +1524,45 @@ namespace TML2050
 
                 List<string> names = new List<string>();
                 List<string> emails = new List<string>();
+                Dictionary<string, string> noEmailDic = new Dictionary<string, string>(callEmpNmDic); //호출 대상 중 이메일이 없는 사람 (LIST_NOTICE 에서 빠짐)
                 for (int i = 0; i < dt.Rows.Count; i++)
                 {
                     names.Add(ItsData.GetText(dt, i, "EMPNM"));
                     emails.Add(ItsData.GetText(dt, i, "EMAIL"));
+                    noEmailDic.Remove(ItsData.GetText(dt, i, "EMPCD"));
+                }
+                foreach (string empnm in noEmailDic.Values)
+                {
+                    names.Add(empnm);
+                    emails.Add("");
                 }
 
                 //통신이 늦어도 화면이 멈추지 않게 백그라운드로 전송하고, 끝나면 화면 스레드에서 결과 표시
                 ThreadPool.QueueUserWorkItem(delegate
                 {
-                    string errorText;
-                    List<string> sentNames = SendDooray(token, names, emails, text, out errorText);
-                    Dispatcher.BeginInvoke(new Action(() => ShowSent(eqmcallkey, sentNames, errorText)));
+                    List<string> failNames;
+                    List<string> sentNames = SendDooray(token, names, emails, text, out failNames);
+                    Dispatcher.BeginInvoke(new Action(() => ShowSent(eqmcallkey, sentNames, failNames)));
                 });
-                return "";
+                return true;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
-                return ex.Message;
+                return false;
             }
         }
 
-        //알림 받는 사람과 토큰 조회 (null = 보낼 수 없음, error = 이유)
-        private DataSet LoadNotice(out string error)
+        //알림 받는 사람과 토큰 조회 (null = 보낼 수 없음)
+        private DataSet LoadNotice()
         {
-            error = "";
             ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
             ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
             ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP);   //호출자(단말기 작업자) 이름을 알림에 넣기 위해 보냄
             DataSet ds = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01) + 호출자 이름
-            if (ItsMaria.IsError) error = ItsMaria.ErrMessage;
-            else if (ds.Tables.Count < 2) error = "알림 대상 조회(LIST_NOTICE) 결과가 없습니다.";
-            else if (ds.Tables[0].Rows.Count == 0) error = "이메일이 등록된 호출사원이 없습니다.";
-            else if (ds.Tables[1].Rows.Count == 0) error = "두레이 API 토큰이 없습니다. (공통코드 DOORAY / APIKEY)";
-            return error == "" ? ds : null;
+            if (ItsMaria.IsError || ds.Tables.Count < 2) return null;
+            if (ds.Tables[0].Rows.Count == 0 || ds.Tables[1].Rows.Count == 0) return null;
+            return ds;
         }
 
         //화면을 열 때 받는 사람의 두레이 메신저 ID 를 백그라운드로 미리 저장 (호출할 때는 전송만 하도록)
@@ -1565,8 +1570,7 @@ namespace TML2050
         {
             try
             {
-                string error;
-                DataSet ds = LoadNotice(out error);
+                DataSet ds = LoadNotice();
                 if (ds == null) return;
 
                 string token = ItsData.GetText(ds.Tables[1], 0, "TOKEN");
@@ -1612,60 +1616,31 @@ namespace TML2050
             return done;
         }
 
-        //두레이 전송 (백그라운드 실행: 화면 컨트롤·ItsMaria 사용 금지). 여러 명에게 동시에 보내고 정상 전송된 사람 이름과 오류 원문(errorText)을 돌려줌
-        private static List<string> SendDooray(string token, List<string> names, List<string> emails, string text, out string errorText)
+        //두레이 전송 (백그라운드 실행: 화면 컨트롤·ItsMaria 사용 금지). 여러 명에게 동시에 보내고 정상 전송된 사람 이름과 실패한 사람 이름(failNames)을 돌려줌
+        private static List<string> SendDooray(string token, List<string> names, List<string> emails, string text, out List<string> failNames)
         {
-            string[] results = new string[emails.Count]; //null = 응답 전, '' = 정상 전송, 그 외 = 오류
+            bool[] sent = new bool[emails.Count];
             CountdownEvent done = RunParallel(emails.Count, delegate(int idx)
             {
-                string step = "계정 조회";
-                string result = "";
-                try
-                {
-                    string memberId = DoorayMessenger.FindMemberId(token, emails[idx]);   //이메일 → 두레이 메신저 ID
-                    if (memberId == "")
-                    {
-                        results[idx] = "[계정 조회] 두레이에 없는 계정입니다.";
-                        return;
-                    }
-                    step = "메시지 전송";
-                    result = DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
-                    if (result != "")
-                    {
-                        //두레이가 거절하면 ID 를 다시 조회해서 바뀐 경우에만 다시 전송
-                        DoorayMessenger.ForgetMemberId(emails[idx]);
-                        string newId = DoorayMessenger.FindMemberId(token, emails[idx]);
-                        if (newId != "" && newId != memberId) result = DoorayMessenger.SendDirect(token, newId, text);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (result == "") result = DoorayMessenger.GetErrorText(ex); //먼저 받은 거절 사유가 있으면 그대로 유지
-                }
-                results[idx] = result == "" ? "" : "[" + step + "] " + result;
+                string memberId = DoorayMessenger.FindMemberId(token, emails[idx]);   //이메일 → 두레이 메신저 ID
+                if (memberId == "") return;
+                sent[idx] = DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
+                if (sent[idx]) return;
+
+                //두레이가 거절하면 ID 를 다시 조회해서 바뀐 경우에만 다시 전송
+                DoorayMessenger.ForgetMemberId(emails[idx]);
+                string newId = DoorayMessenger.FindMemberId(token, emails[idx]);
+                if (newId != "" && newId != memberId) sent[idx] = DoorayMessenger.SendDirect(token, newId, text);
             });
             done.Wait(SEND_WAIT_MS);   //최대 시간이 지나면 화면 잠금을 풀고, 남은 사람은 백그라운드에서 계속 전송
 
             List<string> sentNames = new List<string>();
-            List<string> errors = new List<string>();
-            List<string> errorNames = new List<string>(); //같은 오류는 이름을 묶어서 한 번만 표시
-            for (int i = 0; i < results.Length; i++)
+            failNames = new List<string>();
+            for (int i = 0; i < sent.Length; i++)
             {
-                string result = results[i] ?? (SEND_WAIT_MS / 1000) + "초 안에 응답이 없습니다.";
-                if (result == "")
-                {
-                    sentNames.Add(names[i]);
-                    continue;
-                }
-                int k = errors.IndexOf(result);
-                if (k >= 0) errorNames[k] += ", " + names[i];
-                else
-                {
-                    errors.Add(result);
-                    errorNames.Add(names[i]);
-                }
+                if (sent[i]) sentNames.Add(names[i]);
+                else failNames.Add(names[i]);
             }
-            errorText = string.Join("\n", errors.Select((error, k) => error + "\n→ " + errorNames[k]).ToArray());
             return sentNames;
         }
 
