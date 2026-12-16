@@ -371,5 +371,24 @@
                 </Grid>
             </its:WrapContent>
         </UserControl>
+
+        <!--호출 중 안내창 (알림 전송 결과가 올 때까지 화면을 어둡게 하고 가운데에 표시)-->
+        <UserControl x:Name="SENDING_LAYER" Canvas.Left="0" Canvas.Top="0" Width="1176" Height="576" Background="#99141C20" Visibility="Collapsed">
+            <Border Width="500" Height="280" Background="#FFFFFF" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center">
+                    <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                        <Ellipse Stroke="#FFCDD2" StrokeThickness="10"/>
+                        <Path Stroke="#E53935" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M 69.5,10.8 A 43,43 0 0 1 68.5,85.8">
+                            <Path.RenderTransform>
+                                <RotateTransform x:Name="SENDING_ROTATE" CenterX="48" CenterY="48"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Grid>
+                    <TextBlock Text="호출 중입니다" FontSize="32" FontWeight="Bold" Foreground="#263238" HorizontalAlignment="Center" Margin="0 16 0 0"/>
+                    <TextBlock x:Name="txt_SENDING" FontSize="19" Foreground="#546E7A" HorizontalAlignment="Center" Margin="0 6 0 0"/>
+                </StackPanel>
+            </Border>
+        </UserControl>
     </Canvas>
 </its:ItsPageTml>

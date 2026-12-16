@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML1020_R08(
 -- Modify: 2026-11-18: ERP D 전송(WORK_10 D, DLV D) → 반출 CSM_RETURN I 한 건으로 변경 (ERP 수신 정의서 V1.3)
 -- Modify: 2026-11-23: 납품등록이 거래명세서(01) 를 만들지 않으므로 반출 = 입고확인(이동)·사내창고 입고·납품 LOT·자재이동(거래명세서 05) 삭제
 -- Modify: 2026-12-15 김영철 반출일자가 입고확인 일자보다 앞서면 차단
+-- Modify: 2026-12-16 김영철 반출로 함께 지워지는 납품·구매입고·입고확인(이동)의 원래 일자가 ERP 마감 일자거나, LOT 가 매입 마감(PPJ)이면 반출 차단
 -- *****************************************************************************
   IN $MOVEDATE        VARCHAR(10),
   IN $BARCODE         VARCHAR(100),
@@ -40,6 +41,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$LOTLIST      MEDIUMTEXT;
   DECLARE _$INKEY        VARCHAR(100);
   DECLARE _$QTY2         DECIMAL(20, 8);
+  DECLARE _$MAGAMDT      VARCHAR(10);
 
 -- ****************************************************************************
 CASE $CALLTYPE
@@ -214,6 +216,49 @@ WHEN 'ADD_MOVEOUT' THEN -- 반출 (LOT 단위) : 그 LOT 의 입고확인 이동
 
   IF _$LOTKEY IS NOT NULL THEN
     CALL COMERR(CONCAT('자재투입창고 재고가 입고확인 수량보다 적어 반출할 수 없습니다. (이미 사용됨)', '\n- 로트번호: ', _$LOTKEY));
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-16 반출로 함께 지워지는 납품(자재이동 거래명세서)·입고확인(이동)·구매입고의 원래 일자가 ERP 마감 일자면 반출할 수 없다
+  --            (반출은 DLV D 를 따로 보내지 않고 CSM_RETURN 한 건으로 지우므로, 지워지는 일자의 마감을 여기서 확인)
+  SET _$MAGAMDT = (SELECT MIN(LEFT(H.INVOICEDATE, 10))
+                     FROM TEMP_OUT AS T
+                    INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = T.INVOICEKEY
+                    INNER JOIN MSTMAGAM_PRD ON MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = LEFT(H.INVOICEDATE, 10));
+
+  IF _$MAGAMDT IS NOT NULL THEN
+    CALL COMERR(CONCAT('ERP에서 마감된 일자의 납품이 있어 반출할 수 없습니다.', '\n- 납품(자재이동) 일자: ', _$MAGAMDT));
+    LEAVE PROC;
+  END IF;
+
+  SET _$MAGAMDT = (SELECT MIN(LEFT(MTRIN.INDATE, 10))
+                     FROM TEMP_OUT AS T
+                    INNER JOIN MTRIN ON MTRIN.INVOICEKEY = T.INVOICEKEY
+                    INNER JOIN MSTMAGAM_PRD ON MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = LEFT(MTRIN.INDATE, 10));
+
+  IF _$MAGAMDT IS NOT NULL THEN
+    CALL COMERR(CONCAT('ERP에서 마감된 일자의 구매입고가 있어 반출할 수 없습니다.', '\n- 구매입고 일자: ', _$MAGAMDT));
+    LEAVE PROC;
+  END IF;
+
+  SET _$MAGAMDT = (SELECT MIN(LEFT(COMOUT.OUTDATE, 10))
+                     FROM TEMP_OUT AS T
+                    INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = T.INVOICEKEY
+                    INNER JOIN COMOUT ON COMOUT.GROUPKEY = H.MOVEGROUPKEY
+                    INNER JOIN MSTMAGAM_PRD ON MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = LEFT(COMOUT.OUTDATE, 10)
+                   WHERE IFNULL(H.MOVEGROUPKEY, '') <> '');
+
+  IF _$MAGAMDT IS NOT NULL THEN
+    CALL COMERR(CONCAT('ERP에서 마감된 일자의 입고확인(이동)이 있어 반출할 수 없습니다.', '\n- 입고확인 일자: ', _$MAGAMDT));
+    LEAVE PROC;
+  END IF;
+
+  SET _$LOTKEY = (SELECT MIN(T.LOTKEY)
+                    FROM TEMP_OUT AS T
+                   INNER JOIN MSTMAGAM_MON ON MSTMAGAM_MON.LOTEKEY = T.LOTKEY AND MSTMAGAM_MON.MAGAMTP = 'PPJ');
+
+  IF _$LOTKEY IS NOT NULL THEN
+    CALL COMERR(CONCAT('ERP에서 매입 마감된 LOT 입니다.', '\n- 로트번호: ', _$LOTKEY));
     LEAVE PROC;
   END IF;
 

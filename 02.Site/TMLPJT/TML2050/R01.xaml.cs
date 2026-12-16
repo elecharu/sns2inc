@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -10,6 +10,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
@@ -80,7 +81,7 @@ namespace TML2050
         private string selCardKey = ""; //선택한 카드 (호출키|설비코드)
 
         //호출 팝업
-        private const int STEP_SENDING = 4; //알림 전송 결과 대기 (화면은 그대로)
+        private const int STEP_SENDING = 4; //알림 전송 결과 대기 (호출 중 안내창 표시)
         private const int STEP_SENT = 5; //알림 보낸 사람 표시
         private const int SEND_WAIT_MS = 21000; //알림 전송 결과를 기다리는 최대 시간 (전송 자체는 20초에 중단: DoorayMessenger.LIMIT_MS)
         private int callStep = 1;
@@ -1368,9 +1369,15 @@ namespace TML2050
             btn_NEXT.Label = "확인";
         }
 
-        //알림 전송 중에는 창 전체(메뉴·닫기 포함)의 터치·마우스·키보드 입력을 막음
+        //알림 전송 중에는 호출 중 안내창을 띄우고 창 전체(메뉴·닫기 포함)의 터치·마우스·키보드 입력을 막음
         private void LockScreen()
         {
+            txt_SENDING.Text = "생산기술팀 " + callEmpCnt + "명에게 알림을 보내고 있습니다.";
+            SENDING_LAYER.Visibility = Visibility.Visible;
+            DoubleAnimation rotate = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1));
+            rotate.RepeatBehavior = RepeatBehavior.Forever;
+            SENDING_ROTATE.BeginAnimation(RotateTransform.AngleProperty, rotate);
+
             lockWindow = Window.GetWindow(this);
             if (lockWindow == null) return;
             ((UIElement)lockWindow.Content).IsHitTestVisible = false;
@@ -1379,6 +1386,9 @@ namespace TML2050
 
         private void UnlockScreen()
         {
+            SENDING_LAYER.Visibility = Visibility.Collapsed;
+            SENDING_ROTATE.BeginAnimation(RotateTransform.AngleProperty, null);
+
             if (lockWindow == null) return;
             ((UIElement)lockWindow.Content).IsHitTestVisible = true;
             lockWindow.PreviewKeyDown -= LockWindow_PreviewKeyDown;
