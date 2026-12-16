@@ -82,9 +82,10 @@ namespace TML2050
         //호출 팝업
         private const int STEP_SENDING = 4; //알림 전송 결과 대기 (화면은 그대로)
         private const int STEP_SENT = 5; //알림 보낸 사람 표시
-        private const int SEND_WAIT_MS = 10000; //알림 전송 결과를 기다리는 최대 시간
+        private const int SEND_WAIT_MS = 60000; //알림 전송 결과를 기다리는 최대 시간
         private int callStep = 1;
         private string sendCallKey = ""; //알림 전송 중인 호출키
+        private Window lockWindow = null; //알림 전송 중 조작을 막은 창
         private int callEmpCnt = 0; //호출 대상 인원 (등록된 생기팀 호출사원 전원)
         private bool isPopupOpen = false;
         private Dictionary<string, string> eqmtpNmDic = new Dictionary<string, string>();
@@ -580,7 +581,11 @@ namespace TML2050
                 selCardKey = eqmcallkey + "|"; //새 호출 카드 선택
                 sendCallKey = eqmcallkey;
                 callStep = STEP_SENDING;
-                if (SendCallNotice(eqmcallkey)) return; //결과가 오면 ShowSent 에서 표시
+                if (SendCallNotice(eqmcallkey))
+                {
+                    LockScreen(); //결과가 오면 ShowSent 에서 풀고 표시
+                    return;
+                }
 
                 CloseCallPop();
                 ShowMessageBox("", "호출되었습니다.");
@@ -1349,6 +1354,7 @@ namespace TML2050
         //정상 전송된 사람 이름 표시 → [확인]을 누르면 팝업 닫힘 (보낸 사람이 없으면 바로 닫음)
         private void ShowSent(string eqmcallkey, List<string> sentNames)
         {
+            UnlockScreen();
             if (callStep != STEP_SENDING || sendCallKey != eqmcallkey) return;
 
             if (sentNames.Count == 0)
@@ -1364,6 +1370,28 @@ namespace TML2050
             btn_PREV.Visibility = Visibility.Hidden;
             btn_CLOSE_CALL.Visibility = Visibility.Hidden;
             btn_NEXT.Label = "확인";
+        }
+
+        //알림 전송 중에는 창 전체(메뉴·닫기 포함)의 터치·마우스·키보드 입력을 막음
+        private void LockScreen()
+        {
+            lockWindow = Window.GetWindow(this);
+            if (lockWindow == null) return;
+            ((UIElement)lockWindow.Content).IsHitTestVisible = false;
+            lockWindow.PreviewKeyDown += LockWindow_PreviewKeyDown;
+        }
+
+        private void UnlockScreen()
+        {
+            if (lockWindow == null) return;
+            ((UIElement)lockWindow.Content).IsHitTestVisible = true;
+            lockWindow.PreviewKeyDown -= LockWindow_PreviewKeyDown;
+            lockWindow = null;
+        }
+
+        private void LockWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            e.Handled = true;
         }
 
         private void ShowStep(int step)

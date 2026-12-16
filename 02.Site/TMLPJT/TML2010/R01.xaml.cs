@@ -1055,7 +1055,8 @@ namespace TML2010
             base.EventPageLoaded();
 
             // 2026-12-02 실적삭제 버튼은 로그인 ID 에 admin 이 들어간 계정에만 보임 (사용자 지시)
-            BTN_DELRST.Visibility = IsAdminUser() ? Visibility.Visible : Visibility.Collapsed;
+            // 2026-12-15 실적삭제 버튼 숨김 (사용자 지시, admin 계정도 안 보임). 다시 보이게 하려면 아래 줄을 IsAdminUser() ? Visible : Collapsed 로 되돌린다
+            BTN_DELRST.Visibility = Visibility.Collapsed;
 
             //팝업이 Collapsed 로 시작해서 템플릿을 먼저 만들어야 제목이 들어간다
             POPUP_A1.ApplyTemplate();

@@ -13,7 +13,7 @@ namespace TML2050
     public static class DoorayMessenger
     {
         private const string BASE_URL = "https://api.dooray.com";
-        private const int TIMEOUT_MS = 5000;
+        private const int TIMEOUT_MS = 30000;
 
         // 응답 대기시간을 제한한 WebClient (기본값은 100초)
         private class TimeoutWebClient : WebClient

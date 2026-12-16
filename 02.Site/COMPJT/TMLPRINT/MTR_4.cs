@@ -13,7 +13,7 @@ namespace TMLPRINT
     ///   Tables[1] 머리글 1행 (MOVENO, MOVEDATE, EMPNM,
     ///             S* = S&amp;S INC 2공장 : SNM, SPRES, SNUM, SADDR, STEL, SFAX, STYPE, SKIND
     ///             C* = 외주처       : CNM, CPRES, CNUM, CADDR, CTEL, CFAX, CTYPE, CKIND)
-    ///   Tables[2] LOT 목록 (ITEMCD, ITEMNM, ITEMSPEC, HEATNO, LOTKEY, QTY, QTYNUM)
+    ///   Tables[2] LOT 목록 (ITEMCD, ITEMNM, ITEMSPEC, HEATNO, LOTKEY, QTY, QTYNUM, REMARK[2026-12-15 LOT 별 비고, 없으면 빈칸])
     /// // 2026-11-19 양식은 MTR_4.Designer.cs (디자이너)에 있다. 여기는 제목·당사자·합계 값 채우기와 LOT 목록 연결만.
     /// 한 부(MTR_4 1개)가 한 장 양식이고, Print 가 두 부를 이어서 한 번에 인쇄한다
     /// </summary>
@@ -53,12 +53,12 @@ namespace TMLPRINT
 
             // LOT 목록 (GRP = 칸 이름 줄을 쪽마다 되풀이하기 위한 묶음 값)
             DataTable data = new DataTable();
-            foreach (string col in new string[] { "GRP", "LOTKEY", "ITEMCD", "ITEMNM", "ITEMSPEC", "HEATNO", "QTY" }) data.Columns.Add(col, typeof(string));
+            foreach (string col in new string[] { "GRP", "LOTKEY", "ITEMCD", "ITEMNM", "ITEMSPEC", "HEATNO", "QTY", "REMARK" }) data.Columns.Add(col, typeof(string));
             foreach (DataRow r in lots.Rows)
             {
                 DataRow d = data.NewRow();
                 d["GRP"] = "1";
-                foreach (string col in new string[] { "LOTKEY", "ITEMCD", "ITEMNM", "ITEMSPEC", "HEATNO", "QTY" }) d[col] = S(r, col);
+                foreach (string col in new string[] { "LOTKEY", "ITEMCD", "ITEMNM", "ITEMSPEC", "HEATNO", "QTY", "REMARK" }) d[col] = S(r, col);
                 data.Rows.Add(d);
             }
             this.DataSource = data;

@@ -817,6 +817,7 @@
             this.xrTableCell57.Multiline = true;
             this.xrTableCell57.CanGrow = false;
             this.xrTableCell57.Weight = 66D;
+            this.xrTableCell57.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "REMARK") });
             this.xrTableCell58.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
             this.xrTableCell58.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell58.Borders = DevExpress.XtraPrinting.BorderSide.All;

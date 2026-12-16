@@ -80,6 +80,7 @@
                     <its:Column Width="70" Header="이동량" FieldName="MOVEQTY" DecimalPoint="0"/>
                     <its:Column Width="70" Header="등록자" FieldName="EMPNM" ALGIN="Center"/>
                     <its:Column Width="140" Header="등록시간" FieldName="RTIME" ALGIN="Center"/>
+                    <its:Column Width="160" Header="비고" FieldName="REMARK"/>
                     <its:Column Width="80" Header="입고창고현재고" FieldName="INLOTQTY" Visible="False"/>
                     <its:Column Width="80" Header="GROUPKEY" FieldName="GROUPKEY" Visible="False"/>
                     <its:Column Width="80" Header="품목ID" FieldName="ITEMID" Visible="False"/>

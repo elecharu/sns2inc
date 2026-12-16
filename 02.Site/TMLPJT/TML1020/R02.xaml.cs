@@ -224,6 +224,7 @@ namespace TML1020
                 {
                     ItsMaria.AddList("LOTKEY_LIST", MODEL_G1.GetText(i, "LOTKEY"));
                     ItsMaria.AddList("MOVEQTY_LIST", MODEL_G1.GetDecimal(i, "MOVEQTY"));
+                    ItsMaria.AddList("REMARK_LIST", MODEL_G1.GetText(i, "REMARK"));   // 2026-12-15 LOT 별 비고 (외주반출증 출력)
                 }
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
