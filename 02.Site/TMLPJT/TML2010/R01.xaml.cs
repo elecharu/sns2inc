@@ -127,6 +127,9 @@ namespace TML2010
             KEY_DRAG.MouseLeftButtonUp += KeyDrag_MouseUp;
             KEY_ZOOMIN.Click += (s, e) => KeyZoom(0.1);    // 숫자 입력 팝업 크기 조절
             KEY_ZOOMOUT.Click += (s, e) => KeyZoom(-0.1);
+            // 2026-12-16 키패드가 떠 있어도 뒤 팝업을 닫을 수 있으므로, 자주검사(POPUP_A10)·일상점검(POPUP_A6) 팝업이 닫히면 키패드도 닫음
+            POPUP_A10.IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue && POPUP_A13.Visibility == Visibility.Visible) KeyPadHide(); };
+            POPUP_A6.IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue && POPUP_A13.Visibility == Visibility.Visible) KeyPadHide(); };
             MODEL_G10.Binding(GRID_G10);
             MODEL_G10.EventValueChanged += MODEL_G10_EventValueChanged;           // 자주검사 검사값 입력 → 판정
             (GRID_G10.View as TableView).ShowingEditor += GRID_G10_ShowingEditor;  // 입력 못 하는 칸 막기
@@ -704,15 +707,33 @@ namespace TML2010
             }
             catch { }
 
-            if (POPUP_A13.Visibility != Visibility.Visible) PANEL_A13.Show();
+            if (POPUP_A13.Visibility != Visibility.Visible) KeyPadShow();
             KeyDragHookTitleBar();   // 상단바 끌어서 옮기기
+        }
+
+        // 2026-12-16 키패드는 뒤 팝업(자주검사·일상점검)을 보며 누르는 경우가 많아서 예외로 함 (사용자 요청)
+        //   공통 PANEL_A13.Show()/Close() 는 화면의 다른 팝업을 모두 IsEnabled = false 로 바꿔 흐리게·안 눌리게 하므로
+        //   키패드만 보이고 숨김 (뒤 팝업은 그대로 보이고 눌림). 키패드 상단 X 는 공통 Close() 그대로 (다른 팝업을 다시 살리기만 함)
+        private void KeyPadShow()
+        {
+            POPUP_A13.Visibility = Visibility.Visible;
+            POPUP_A13.IsEnabled = true;
+            POPUP_A13.MaxHeight = 5000;
+            POPUP_A13.MaxWidth = 5000;
+        }
+
+        private void KeyPadHide()
+        {
+            POPUP_A13.Visibility = Visibility.Hidden;
+            POPUP_A13.MaxHeight = 0;
+            POPUP_A13.MaxWidth = 0;
         }
 
         private void KeyPadPress(string key)
         {
             if (_keyRow < 0 || _keyField == "") return;
             ItsModelGrid model = _keyTarget == "PRC" ? MODEL_G10 : MODEL_G9;
-            if (_keyRow >= model.Rows.Count) { PANEL_A13.Close(); return; }
+            if (_keyRow >= model.Rows.Count) { KeyPadHide(); return; }
 
             if (key == "ENTER") { KeyPadNext(); return; }
 
@@ -774,7 +795,7 @@ namespace TML2010
                     return;
                 }
             }
-            PANEL_A13.Close();   // 마지막 칸
+            KeyPadHide();   // 마지막 칸
         }
 
         //----- 숫자 입력 팝업 끌어서 옮기기 (2026-11-26) -----
@@ -810,7 +831,7 @@ namespace TML2010
         }
 
         //크기 조절: 팝업 전체를 배율로 키우고 줄임 (0.7 ~ 1.6배). 커진 만큼 화면 밖으로 나가면 안쪽으로 당김
-        private double _keyScale = 1.0;
+        private double _keyScale = 0.7;   // 2026-12-16 기본 0.7배 (R01.xaml POPUP_A13 LayoutTransform 과 같게)
         private void KeyZoom(double step)
         {
             _keyScale = Math.Round(Math.Max(0.7, Math.Min(1.6, _keyScale + step)), 1);
@@ -917,7 +938,7 @@ namespace TML2010
             else if (e.Key == Key.Enter) key = "ENTER";
             else if (e.Key == Key.O) key = "OK";   // OK/NG 항목: O = OK, N = NG
             else if (e.Key == Key.N) key = "NG";
-            else if (e.Key == Key.Escape) { PANEL_A13.Close(); e.Handled = true; return; }
+            else if (e.Key == Key.Escape) { KeyPadHide(); e.Handled = true; return; }
 
             if (key == null) return;
             KeyPadPress(key);
@@ -987,7 +1008,7 @@ namespace TML2010
                 }
             }
 
-            if (POPUP_A13.Visibility == Visibility.Visible) PANEL_A13.Close();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
+            if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
             NoSort(GRID_G10);   // L·R 줄 순서·병합이 깨지지 않게 정렬 끄기
             PrcApplyMerge();
             _prcJudging = true;
@@ -1598,6 +1619,7 @@ namespace TML2010
                 MODEL_A10.SetValue("EQMCD", MODEL_S1.GetText("EQMCD"));
                 MODEL_A10.SetValue("TQMDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A10.SetValue("TQMTIME", DateTime.Now.ToString("HH:mm"));
+                MODEL_A10.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 검사자 기본값 = 로그인 사원 (돋보기로 바꿀 수 있음)
                 MODEL_G10.InitData();
 
                 // 검사항목 조회가 오류(생산품·자주검사 기준 없음 등)면 메시지만 띄우고 팝업은 열지 않음
@@ -1764,8 +1786,9 @@ namespace TML2010
                 MODEL_A6.SetValue("BASEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A6.SetValue("DATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A6.SetValue("BASETIME", DateTime.Now.ToString("HH:mm"));
+                MODEL_A6.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 점검자 기본값 = 로그인 사원 (새 점검만, 수정은 저장된 점검자)
                 MODEL_A6.SetValue("CHKRSTKEY", "");
-                if (POPUP_A13.Visibility == Visibility.Visible) PANEL_A13.Close();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
+                if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
                 NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
                 MODEL_G9.SetData(ds.Tables[0]);
                 ChkDefaultOk();    // 새 점검: OK/NG 항목은 OK 미리 입력
@@ -1825,7 +1848,7 @@ namespace TML2010
                 MODEL_A6.SetValue("EMPCD", ItsData.GetText(ds.Tables[0], 0, "EMPCD"));
                 MODEL_A6.SetValue("CHKRSTKEY", chkrstkey);
                 MODEL_A6.SetValue("REVTEXT", ds.Tables[0].Columns.Contains("REVTEXT") ? ItsData.GetText(ds.Tables[0], 0, "REVTEXT") : "");   // 2026-11-26 계획 리비전번호
-                if (POPUP_A13.Visibility == Visibility.Visible) PANEL_A13.Close();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
+                if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
                 NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
                 MODEL_G9.SetData(ds.Tables[0]);
                 JudgeAll(MODEL_G9);
@@ -1876,6 +1899,7 @@ namespace TML2010
                 }
                 ItsMaria.AddListGridAll("PLANTP_LIST", MODEL_G9, "PLANTP");
                 ItsMaria.AddListGridAll("CHKKNDCD_LIST", MODEL_G9, "CHKKNDCD");
+                ItsMaria.AddListGridAll("CHKSEQ_LIST", MODEL_G9, "CHKSEQ");   // 2026-12-14 같은 점검코드 여러 줄 (순번)
                 ItsMaria.AddListGridAll("CHKVALUE_LIST", MODEL_G9, "CHKVALUE");
                 ItsMaria.AddListGridAll("REMARK_LIST", MODEL_G9, "REMARK");
                 ItsMaria.Call();

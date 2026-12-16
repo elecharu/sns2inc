@@ -47,6 +47,8 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-10 김영철 DEL_RST 예외처리 보강 - 작업일이 어제·오늘인 실적만 삭제(LIST_RST 와 같은 기준), 부적합 판정(TQMJUDGE)·재작업(TQMREWORK) 이력이 있는 실적로트 삭제 차단,
 --           실적 행 잠금(FOR UPDATE, 동시 삭제 방지), 투입로트 재고 행이 없으면 복원이 조용히 건너뛰어 재고가 사라지므로 차단. 파라미터 변경 없음
 --         2026-12-14 신정수 CHK_DONE: 일상점검 미점검 확인을 점검코드 + 순번(CHKSEQ)으로 (같은 점검코드 여러 줄). 파라미터 변경 없음
+--         2026-12-16 신정수 LIST_EMP: 이 라인에 등록된 작업자는 생산팀·근무 조건에 안 맞아도 목록에 보이고 체크 (저장 때 빠지지 않게). 파라미터 변경 없음
+--         2026-12-16 신정수 SAVE_LINEBAD: 불량상세 확인 글자를 검사항목명 + 세부공정명 + 세부항목 + (판정기준) 으로 (DC_COMBO BADDETAIL 과 같게). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -757,10 +759,25 @@ WHEN 'LIST_EMP' THEN  -- 작업자 선택용 사원 목록 (이 라인 작업자
    AND PRDLINEEMP.LINECD = $LINECD
    AND PRDLINEEMP.PRCCD = $PRCCD
    AND PRDLINEEMP.EQMCD = $EQMCD
-  WHERE MSTEMP.FACTORYCD = '07'    -- 2공장
-    AND MSTEMP.DEPTCD = '44F20'    -- 생산팀
-    AND MSTEMP.STATBC = 'HR125100' -- 근무
-  ORDER BY MSTEMP.EMPNM
+  WHERE (MSTEMP.FACTORYCD = '07'    -- 2공장
+         AND MSTEMP.DEPTCD = '44F20'    -- 생산팀
+         AND MSTEMP.STATBC = 'HR125100') -- 근무
+     OR PRDLINEEMP.EMPCD IS NOT NULL   -- 2026-12-16 이 라인에 등록된 작업자는 조건과 상관없이 표시 (예: 로그인 사원 관리자)
+
+  UNION ALL
+
+  -- 2026-12-16 사원정보(MSTEMP)에 없는 등록 작업자도 표시 (이름 자리에 사원코드)
+  SELECT
+      'Y' AS ISCHECKED
+    , PRDLINEEMP.EMPCD
+    , PRDLINEEMP.EMPCD AS EMPNM
+  FROM PRDLINEEMP
+  WHERE PRDLINEEMP.LINECD = $LINECD
+    AND PRDLINEEMP.PRCCD = $PRCCD
+    AND PRDLINEEMP.EQMCD = $EQMCD
+    AND NOT EXISTS (SELECT 1 FROM MSTEMP WHERE MSTEMP.EMPCD = PRDLINEEMP.EMPCD)
+
+  ORDER BY EMPNM
   ;
 -- ****************************************************************************
 WHEN 'SAVE_LINEEMP' THEN  -- 라인 작업자 저장 (체크한 사원으로 교체)
@@ -1232,7 +1249,7 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
 
   -- 2026-11-27 불량상세: 검사항목이 연결된 불량코드(MSTBAD_STD, 외경·내경 같은 치수 불량)는
   --   생산품의 자주검사 기준 줄(DC_COMBO 'BADDETAIL' 목록)에서 고른 값만 저장. 연결이 없는 불량코드는 불량상세 없이 저장
-  --   목록 글자 식(검사항목명 + 세부항목 + (기준값))은 DC_COMBO 'BADDETAIL' 과 같게 유지할 것
+  --   목록 글자 식(검사항목명 + 세부공정명 + 세부항목 + (판정기준), 2026-12-16)은 DC_COMBO 'BADDETAIL' 과 같게 유지할 것
   IF EXISTS (SELECT 1 FROM MSTBAD_STD WHERE MSTBAD_STD.BADCD = $BADCD) THEN
 
     IF IFNULL($ITEMID, 0) = 0 THEN
@@ -1266,10 +1283,13 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
                              ON MSTBAD_STD.BADCD = $BADCD
                             AND MSTBAD_STD.STDCD = MSTRPTREV_DETAIL.STDCD
                     WHERE MSTRPTREV_DETAIL.REVCD = _$PRCREVCD
+                      -- 2026-12-16 글자 = 검사항목명 + 세부공정명 + 세부항목 + (판정기준) (DC_COMBO 'BADDETAIL' 과 같게)
                       AND LEFT(CONCAT(MSTRPTREV_DETAIL.STDNM
+                                    , IF(IFNULL(MSTRPTREV_DETAIL.PRCDETAIL, '') <> ''
+                                       , CONCAT(' ', COALESCE(NULLIF(GPCD('PRCDETAIL', MSTRPTREV_DETAIL.PRCDETAIL), ''), MSTRPTREV_DETAIL.PRCDETAIL)), '')
                                     , IF(MSTRPTREV_DETAIL.STDPART <> '', CONCAT(' ', MSTRPTREV_DETAIL.STDPART), '')
-                                    , IF(MSTRPTREV_DETAIL.STDVAL <> 0
-                                       , CONCAT(' (', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(MSTRPTREV_DETAIL.STDVAL AS CHAR))), ')'), '')), 100)
+                                    , IF(TRIM(IFNULL(MSTRPTREV_DETAIL.STDJUDGE, '')) <> ''
+                                       , CONCAT(' (', TRIM(REPLACE(REPLACE(MSTRPTREV_DETAIL.STDJUDGE, '\r', ''), '\n', ' ')), ')'), '')), 100)
                           = IFNULL($BADDETAIL, '')) THEN
       CALL COMERR('불량상세를 선택하세요.');
       LEAVE PROC;

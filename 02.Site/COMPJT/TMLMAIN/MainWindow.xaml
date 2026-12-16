@@ -220,6 +220,15 @@
                                 <Label Content="메뉴얼" FontSize="5" Margin="7 2 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White"/>
                             </Canvas>
                             
+                            <!-- 2026-12-16 로그인 사원 (메뉴줄 오른쪽 끝, 사용자 요청). 메뉴를 읽을 때(SetMenu) 채움 -->
+                            <Border x:Name="LOGIN_USER_BOX" DockPanel.Dock="Right" BorderBrush="#EF9F27" BorderThickness="0.5" CornerRadius="1.5"
+                                    Margin="0 1.5 6 1.5" Padding="3 0 4 0" VerticalAlignment="Center" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="5" Foreground="White" VerticalAlignment="Center" Margin="0 0 2 0"/>
+                                    <TextBlock x:Name="LOGIN_USER" FontSize="5.5" Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
                             <!--경진에서는 자동발행 주석처리-->
                             <Canvas DockPanel.Dock="Right" Width="34" Height="11" HorizontalAlignment="Right" >
                                 <CheckBox x:Name="AUTOPRINT" Width="6" Height="6.5" Content="" FontSize="7"  FontFamily="Fonts/#Roboto Medium.ttf"
@@ -467,7 +476,10 @@
                     <StackPanel Margin="10 7 10 10">
                         <TextBlock Foreground="White" FontWeight="Medium" FontFamily="Global User Interface" FontSize="12">Message</TextBlock>
                         <UserControl Margin="-10 4 -10 6" Background="White" Height="2" Opacity="0.4"/>
-                        <TextBlock x:Name="TEXT_MSG" Foreground="White" TextWrapping="Wrap" FontFamily="Global User Interface" FontSize="10">저장하시겠습니까?</TextBlock>
+                        <!-- 2026-12-16 글이 길면 이 칸만 위아래로 스크롤 (버튼이 화면 밖으로 밀려나지 않게). 손가락으로 끌어도 스크롤 -->
+                        <ScrollViewer x:Name="MSG_SCROLL" MaxHeight="200" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                            <TextBlock x:Name="TEXT_MSG" Foreground="White" TextWrapping="Wrap" FontFamily="Global User Interface" FontSize="10">저장하시겠습니까?</TextBlock>
+                        </ScrollViewer>
                     </StackPanel>
                 </Border>
 

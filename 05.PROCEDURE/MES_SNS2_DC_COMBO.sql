@@ -691,14 +691,20 @@ PROC: BEGIN
     -- 2026-11-27 불량상세 (현장 불량등록 TML2010_R01): REF01 = 생산품 ITEMID, REF02 = 불량코드
     --   생산품의 사용중인 자주검사 리비전(PRCTEST, USEYN = Y, 최신 REVNUM) 줄 중 불량코드에 연결된 검사항목(MSTBAD_STD) 줄
     --   글자 = 검사항목명 + 세부항목 + (기준값). 저장값도 이 글자 (TML2010_R01 SAVE_LINEBAD 의 확인 식과 같게 유지할 것)
+    --   2026-12-16 신정수 글자 = 검사항목명 + 세부공정명 + 세부항목 + (판정기준 STDJUDGE, 줄바꿈은 공백). 세부공정·판정기준이 비면 뺌
+    SELECT A.BADDETAIL AS Label
+         , A.BADDETAIL AS Value
+      FROM (
     SELECT LEFT(CONCAT(MSTRPTREV_DETAIL.STDNM
+                     , IF(IFNULL(MSTRPTREV_DETAIL.PRCDETAIL, '') <> ''
+                        , CONCAT(' ', COALESCE(NULLIF(GPCD('PRCDETAIL', MSTRPTREV_DETAIL.PRCDETAIL), ''), MSTRPTREV_DETAIL.PRCDETAIL)), '')
                      , IF(MSTRPTREV_DETAIL.STDPART <> '', CONCAT(' ', MSTRPTREV_DETAIL.STDPART), '')
-                     , IF(MSTRPTREV_DETAIL.STDVAL <> 0
-                        , CONCAT(' (', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(MSTRPTREV_DETAIL.STDVAL AS CHAR))), ')'), '')), 100) AS Label
-         , LEFT(CONCAT(MSTRPTREV_DETAIL.STDNM
-                     , IF(MSTRPTREV_DETAIL.STDPART <> '', CONCAT(' ', MSTRPTREV_DETAIL.STDPART), '')
-                     , IF(MSTRPTREV_DETAIL.STDVAL <> 0
-                        , CONCAT(' (', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(MSTRPTREV_DETAIL.STDVAL AS CHAR))), ')'), '')), 100) AS Value
+                     , IF(TRIM(IFNULL(MSTRPTREV_DETAIL.STDJUDGE, '')) <> ''
+                        , CONCAT(' (', TRIM(REPLACE(REPLACE(MSTRPTREV_DETAIL.STDJUDGE, '\r', ''), '\n', ' ')), ')'), '')), 100) AS BADDETAIL
+         , MSTRPTREV_DETAIL.SORTNO
+         , MSTRPTREV_DETAIL.STDNM
+         , MSTRPTREV_DETAIL.STDPART
+         , MSTRPTREV_DETAIL.PRCDETAIL
       FROM MSTRPTREV_DETAIL
       INNER JOIN MSTBAD_STD
               ON MSTBAD_STD.BADCD = $REF02
@@ -712,7 +718,8 @@ PROC: BEGIN
                                                AND MSTRPTREV_HEADER.USEYN = 'Y'
                                              ORDER BY MSTRPTREV_HEADER.REVNUM DESC
                                              LIMIT 1), '')
-     ORDER BY MSTRPTREV_DETAIL.SORTNO, MSTRPTREV_DETAIL.STDNM, MSTRPTREV_DETAIL.STDPART;
+           ) A
+     ORDER BY A.SORTNO, A.STDNM, A.STDPART, A.PRCDETAIL;
 
 -- *****************************************************************************  
   ELSEIF $GPCD = 'TMLCD' THEN

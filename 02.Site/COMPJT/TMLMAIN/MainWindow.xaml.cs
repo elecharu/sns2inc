@@ -398,6 +398,12 @@ namespace TMLMAIN
 
         private void SetMenu(string tmlcode)
         {
+            // 2026-12-16 로그인 사원 표시 (메뉴줄 오른쪽 끝): 사원명 (사번), 사원명이 없으면 아이디
+            string empCd = (ItsMemberShip.EMPCD ?? "").Trim();
+            string empNm = (ItsMemberShip.EMPNM ?? "").Trim();
+            LOGIN_USER.Text = empNm != "" ? empNm + (empCd != "" ? " (" + empCd + ")" : "") : (ItsMemberShip.USERID ?? "").Trim();
+            LOGIN_USER_BOX.Visibility = LOGIN_USER.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+
             ItsMaria.Set("TMLMAIN", "LIST_PRG");
             ItsMaria.AddOne("TMLCD", MODEL_CONFIG.GetText("TMLCD"));
             ItsMaria.AddOne("USERID", ItsMemberShip.USERID);
@@ -824,6 +830,7 @@ namespace TMLMAIN
         {
             command = commandName;
             TEXT_MSG.Text = msg;
+            MSG_SCROLL.ScrollToTop();   // 2026-12-16 긴 메시지는 스크롤되므로 새 메시지는 맨 위부터 보이게
 
             if (CURFRAME != null) CURFRAME.IsEnabled = false;
 
