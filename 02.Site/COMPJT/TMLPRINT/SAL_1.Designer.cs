@@ -252,15 +252,15 @@
             this.lblSub.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.lblSub.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.lblSub.Multiline = true;
-            // 2026-12-16 신정수 병행가동 표시 "( 테 스 트 용 )". 위 여백(22)이 좁아 제목 칸 안, "거 래 명 세 서"(xrLabel2) 바로 위에 같은 폭·오른쪽 맞춤
+            // 2026-12-16 신정수 병행가동 표시 "( 테 스 트 용 )". 위 여백(22)이 좁아 제목 칸 안, "거 래 명 세 서"(xrLabel2) 바로 위에 같은 폭·오른쪽 맞춤 → 2026-12-16 출력물(용지 폭 787) 가운데 정렬
             //   TestMark.On() 일 때만 보임 → SAL_1.cs
-            this.lbl_TEST.LocationF = new System.Drawing.PointF(164F, 2F);
-            this.lbl_TEST.SizeF = new System.Drawing.SizeF(191F, 22F);
+            this.lbl_TEST.LocationF = new System.Drawing.PointF(0F, 2F);
+            this.lbl_TEST.SizeF = new System.Drawing.SizeF(787F, 22F);
             this.lbl_TEST.WordWrap = false;
             this.lbl_TEST.Text = "( 테 스 트 용 )";
             this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 12F, System.Drawing.FontStyle.Bold);
-            this.lbl_TEST.ForeColor = System.Drawing.Color.Red;
-            this.lbl_TEST.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomRight;
+            this.lbl_TEST.ForeColor = System.Drawing.Color.Black;
+            this.lbl_TEST.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
             this.lbl_TEST.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.lbl_TEST.Visible = false;
             this.xrTableCell1.Text = "거래일자";

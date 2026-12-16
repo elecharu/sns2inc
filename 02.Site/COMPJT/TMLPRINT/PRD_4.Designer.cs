@@ -56,11 +56,12 @@ namespace TMLPRINT
             // lbl_TEST (2026-12-16 병행가동 표시 "( 테 스 트 용 )", 제목 위 가운데. TestMark.On() 일 때만 보임 → PRD_4.cs)
             //
             this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 20F, System.Drawing.FontStyle.Bold);
-            this.lbl_TEST.ForeColor = System.Drawing.Color.Red;
+            this.lbl_TEST.ForeColor = System.Drawing.Color.Black;
             this.lbl_TEST.LocationFloat = new DevExpress.Utils.PointFloat(0F, 12F);
             this.lbl_TEST.Name = "lbl_TEST";
             this.lbl_TEST.SizeF = new System.Drawing.SizeF(727F, 38F);
             this.lbl_TEST.Text = "( 테 스 트 용 )";
+            this.lbl_TEST.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.lbl_TEST.TextAlignment = TextAlignment.BottomCenter;
             this.lbl_TEST.Visible = false;
             //

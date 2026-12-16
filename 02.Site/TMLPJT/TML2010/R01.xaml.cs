@@ -423,7 +423,7 @@ namespace TML2010
             JudgeAll(MODEL_G8);
         }
 
-        // 2026-11-26 일상점검 자동판정 (화면 표시만, 저장하지 않음. TAL0001_R05 와 같은 규칙)
+        // 2026-11-26 일상점검 자동판정 (TAL0001_R05 와 같은 규칙). 2026-12-16 저장할 때 판정도 저장 (CHKRSTEQMKND.JUDGE)
         //   수치 항목: 계획 판정범위(MINVAL~MAXVAL) 안이면 합격, 밖이면 불합격 / OK·NG: OK 합격, NG 불합격
         //   점검값이 없거나 판정범위가 없는 항목은 빈칸, 불합격 줄은 빨간 글씨
         private static string JudgeText(string val, string stdtp, string min, string max)
@@ -440,9 +440,35 @@ namespace TML2010
             return "합격";
         }
 
+        // 2026-12-16 점검기준을 해석 못 한 숫자 항목 (판정방식 빈값 + 점검기준 있음): 작업자가 판정 칸을 눌러 고름
+        private static bool IsManualJudge(ItsModelGrid model, int row)
+        {
+            if (row < 0 || !model.Columns.Contains("STDTP") || !model.Columns.Contains("CHKSTD") || !model.Columns.Contains("CHKVALTP")) return false;
+            return model.GetText(row, "CHKVALTP") == "01"
+                && model.GetText(row, "STDTP") == ""
+                && model.GetText(row, "CHKSTD").Trim() != "";
+        }
+
+        private const string MANUAL_JUDGE_EMPTY = "선택";   // 아직 판정을 안 고른 직접 판정 칸
+
         private void JudgeRow(ItsModelGrid model, int row)
         {
             if (row < 0 || !model.Columns.Contains("JUDGE")) return;
+
+            // 2026-12-16 직접 판정 항목: 고른 판정 유지 (처음 열 때는 저장된 판정 MANJUDGE Y/N), 안 골랐으면 '선택'
+            if (IsManualJudge(model, row))
+            {
+                string cur = model.GetText(row, "JUDGE");
+                if (cur != "합격" && cur != "불합격")
+                {
+                    string saved = model.Columns.Contains("MANJUDGE") ? model.GetText(row, "MANJUDGE") : "";
+                    cur = saved == "Y" ? "합격" : (saved == "N" ? "불합격" : MANUAL_JUDGE_EMPTY);
+                }
+                model.SetValue(row, "JUDGE", cur);
+                model.SetForeColor(row, cur == "불합격" ? Colors.Red : (cur == MANUAL_JUDGE_EMPTY ? Colors.DarkOrange : Colors.Black));
+                return;
+            }
+
             // 프로시저 반영 전(판정범위 열 없음)이면 OK/NG 만 판정 (없는 열을 읽으면 메시지창이 뜸)
             bool hasRange = model.Columns.Contains("STDTP") && model.Columns.Contains("MINVAL") && model.Columns.Contains("MAXVAL");
             string judge = JudgeText(model.GetText(row, "CHKVALUE"),
@@ -477,12 +503,23 @@ namespace TML2010
         private void GRID_G9_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             TableViewHitInfo hit = (GRID_G9.View as TableView).CalcHitInfo(e.OriginalSource as DependencyObject);
-            if (!hit.InRowCell || hit.Column == null || hit.Column.FieldName != "CHKVALUE") return;
+            if (!hit.InRowCell || hit.Column == null) return;
+            if (hit.Column.FieldName != "CHKVALUE" && hit.Column.FieldName != "JUDGE") return;
 
             DataRowView drv = GRID_G9.GetRow(hit.RowHandle) as DataRowView;
             if (drv == null) return;
             int row = MODEL_G9.Rows.IndexOf(drv.Row);
-            if (row >= 0) KeyPadOpen("CHK", row, "CHKVALUE");
+            if (row < 0) return;
+
+            if (hit.Column.FieldName == "JUDGE")
+            {   // 2026-12-16 직접 판정 항목만: 누를 때마다 합격 ↔ 불합격 (처음 누르면 합격)
+                if (!IsManualJudge(MODEL_G9, row)) return;
+                MODEL_G9.SetValue(row, "JUDGE", MODEL_G9.GetText(row, "JUDGE") == "합격" ? "불합격" : "합격");
+                JudgeRow(MODEL_G9, row);
+                return;
+            }
+
+            KeyPadOpen("CHK", row, "CHKVALUE");
         }
 
         //일상점검 팝업 점검라인·생산품목 (메인에서 고른 생산라인·생산품, 2026-12-07)
@@ -625,22 +662,38 @@ namespace TML2010
         private void PrcSetJudge(int lrow, string judge)
         {
             _prcJudging = true;
+            // 2026-12-16 직접 판정 항목인데 아직 안 골랐으면 '선택' (주황)
+            string nm = judge == "Y" ? "합격" : (judge == "N" ? "불합격" : (PrcIsManual(lrow) ? MANUAL_JUDGE_EMPTY : ""));
+            Color fc = judge == "N" ? Colors.Red : (nm == MANUAL_JUDGE_EMPTY ? Colors.DarkOrange : Colors.Black);
             MODEL_G10.SetValue(lrow, "JUDGE", judge);
-            MODEL_G10.SetValue(lrow, "JUDGENM", judge == "Y" ? "합격" : (judge == "N" ? "불합격" : ""));
-            MODEL_G10.SetForeColor(lrow, judge == "N" ? Colors.Red : Colors.Black);
+            MODEL_G10.SetValue(lrow, "JUDGENM", nm);
+            MODEL_G10.SetForeColor(lrow, fc);
             if (MODEL_G10.GetText(lrow, "LRYN") == "Y" && lrow + 1 < MODEL_G10.Rows.Count && MODEL_G10.GetText(lrow + 1, "ROWTP") == "R")
             {   // R 줄도 같은 판정 (합쳐진 판정 칸이 R 줄 값을 보여줌)
                 MODEL_G10.SetValue(lrow + 1, "JUDGE", judge);
-                MODEL_G10.SetValue(lrow + 1, "JUDGENM", judge == "Y" ? "합격" : (judge == "N" ? "불합격" : ""));
-                MODEL_G10.SetForeColor(lrow + 1, judge == "N" ? Colors.Red : Colors.Black);
+                MODEL_G10.SetValue(lrow + 1, "JUDGENM", nm);
+                MODEL_G10.SetForeColor(lrow + 1, fc);
             }
             _prcJudging = false;
+        }
+
+        // 2026-12-16 직접 판정 항목: 측정인데 판정기준을 해석 못 해 범위가 없는 항목 (프로시저 MANUALYN = Y). 판정 칸을 눌러 합격/불합격
+        private bool PrcIsManual(int lrow)
+        {
+            return lrow >= 0 && lrow < MODEL_G10.Rows.Count && MODEL_G10.Columns.Contains("MANUALYN") && MODEL_G10.GetText(lrow, "MANUALYN") == "Y";
         }
 
         // 자동 판정 (측정·육안): 하나라도 벗어나면(육안은 NG) 불합격, 모든 칸(L/R 항목은 L·R 다)이 차고 다 맞으면 합격, 아니면 빈칸
         private void PrcJudgeItem(int lrow)
         {
             if (lrow < 0) return;
+
+            if (PrcIsManual(lrow))
+            {   // 2026-12-16 직접 판정 항목은 작업자가 고른 판정 유지 (안 골랐으면 '선택')
+                string cur = MODEL_G10.GetText(lrow, "JUDGE");
+                PrcSetJudge(lrow, cur == "Y" || cur == "N" ? cur : "");
+                return;
+            }
 
             List<int> lines = new List<int> { lrow };
             if (MODEL_G10.GetText(lrow, "LRYN") == "Y" && lrow + 1 < MODEL_G10.Rows.Count) lines.Add(lrow + 1);
@@ -978,7 +1031,18 @@ namespace TML2010
         private void GRID_G10_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             TableViewHitInfo hit = (GRID_G10.View as TableView).CalcHitInfo(e.OriginalSource as DependencyObject);
-            if (!hit.InRowCell || hit.Column == null || XNo(hit.Column.FieldName) == 0) return;
+            if (!hit.InRowCell || hit.Column == null) return;
+
+            if (hit.Column.FieldName == "JUDGENM")
+            {   // 2026-12-16 직접 판정 항목만: 판정 칸을 누를 때마다 합격 ↔ 불합격 (처음 누르면 합격)
+                DataRowView jdrv = GRID_G10.GetRow(hit.RowHandle) as DataRowView;
+                if (jdrv == null) return;
+                int lrow = PrcLRow(MODEL_G10.Rows.IndexOf(jdrv.Row));
+                if (!PrcIsManual(lrow)) return;
+                PrcSetJudge(lrow, MODEL_G10.GetText(lrow, "JUDGE") == "Y" ? "N" : "Y");
+                return;
+            }
+            if (XNo(hit.Column.FieldName) == 0) return;
 
             DataRowView drv = GRID_G10.GetRow(hit.RowHandle) as DataRowView;
             if (drv == null) return;
@@ -1045,7 +1109,9 @@ namespace TML2010
             for (int i = 0; i < MODEL_G10.Rows.Count; i++)
             {
                 if (MODEL_G10.GetText(i, "ROWTP") != "L") continue;
-                if (MODEL_G10.GetText(i, "STDCHKTP") != "02" && MODEL_G10.GetText(i, "TQMRSTKEY") == "")
+                if (PrcIsManual(i))
+                    PrcJudgeItem(i);   // 2026-12-16 직접 판정 항목: 저장된 판정 또는 '선택'
+                else if (MODEL_G10.GetText(i, "STDCHKTP") != "02" && MODEL_G10.GetText(i, "TQMRSTKEY") == "")
                     PrcJudgeItem(i);   // OK 를 미리 넣은 육안 항목 판정 (합격)
                 else if (MODEL_G10.GetText(i, "JUDGE") == "N")
                     PrcSetJudge(i, "N");   // 불합격 항목 빨간 글자
@@ -1723,6 +1789,13 @@ namespace TML2010
                         return;
                     }
                     PrcJudgeItem(r);
+                    if (PrcIsManual(r) && MODEL_G10.GetText(r, "JUDGE") != "Y" && MODEL_G10.GetText(r, "JUDGE") != "N")
+                    {   // 2026-12-16 직접 판정 항목은 판정을 골라야 저장
+                        string part = MODEL_G10.GetText(r, "STDPART");
+                        ShowMessageBox("", "[" + MODEL_G10.GetText(r, "STDNM") + (part != "" ? " / " + part : "") + "] 판정을 선택하세요.\n(판정 칸을 누르면 합격 / 불합격)");
+                        MODEL_G10.SelectRow(r);
+                        return;
+                    }
                     targets.Add(r);
                 }
 
@@ -1914,6 +1987,17 @@ namespace TML2010
                 bool isAdd = MODEL_A6.GetText("CHKRSTKEY") == "";
                 string basetime = MODEL_A6.GetText("BASETIME");
 
+                // 2026-12-16 직접 판정 항목은 판정을 골라야 저장
+                for (int i = 0; i < MODEL_G9.Rows.Count; i++)
+                {
+                    string j = MODEL_G9.GetText(i, "JUDGE");
+                    if (IsManualJudge(MODEL_G9, i) && j != "합격" && j != "불합격")
+                    {
+                        ShowMessageBox("", "[" + MODEL_G9.GetText(i, "CHKKNDNM") + "] 판정을 선택하세요.\n(판정 칸을 누르면 합격 / 불합격)");
+                        return;
+                    }
+                }
+
                 ItsMaria.Set("TAL0001_R05", isAdd ? "ADD_CHKRSTEQM" : "SAVE_CHKRSTEQM");
                 ItsMaria.AddOne("EQMCD", FANO_LIST.Value);
                 ItsMaria.AddOne("CHKRSTKEY", MODEL_A6.GetText("CHKRSTKEY"));
@@ -1931,6 +2015,12 @@ namespace TML2010
                 ItsMaria.AddListGridAll("CHKSEQ_LIST", MODEL_G9, "CHKSEQ");   // 2026-12-14 같은 점검코드 여러 줄 (순번)
                 ItsMaria.AddListGridAll("CHKVALUE_LIST", MODEL_G9, "CHKVALUE");
                 ItsMaria.AddListGridAll("REMARK_LIST", MODEL_G9, "REMARK");
+                for (int i = 0; i < MODEL_G9.Rows.Count; i++)
+                {   // 2026-12-16 판정 저장 (자동판정·직접 판정 모두 Y/N, 판정 없는 줄은 빈값)
+                    JudgeRow(MODEL_G9, i);   // 저장 직전 점검값으로 다시 판정 (직접 판정 항목은 고른 값 유지)
+                    string j = MODEL_G9.GetText(i, "JUDGE");
+                    ItsMaria.AddList("JUDGE_LIST", j == "합격" ? "Y" : (j == "불합격" ? "N" : ""));
+                }
                 ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {

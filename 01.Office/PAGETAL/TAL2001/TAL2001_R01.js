@@ -62,8 +62,11 @@ ItsPage.Load = function () {
             e.cell.style.color = usable && v != '' && !IS_OK(item, v) ? 'red' : '';
             e.cell.style.fontWeight = usable && v != '' && !IS_OK(item, v) ? 'bold' : '';
         } else if (field == 'JUDGENM') {
-            e.cell.style.color = item.JUDGE == 'N' ? 'red' : '';
-            e.cell.style.fontWeight = item.JUDGE == 'N' ? 'bold' : '';
+            var manual = IS_MANUAL(L_ROW(e.row));   // 2026-12-16 직접 판정 항목: 노란 바탕, 눌러서 합격/불합격
+            e.cell.style.backgroundColor = manual ? '#FFF3C4' : '';
+            e.cell.style.cursor = manual ? 'pointer' : '';
+            e.cell.style.color = item.JUDGE == 'N' ? 'red' : (item.JUDGENM == MANUAL_JUDGE_EMPTY ? '#E67E00' : '');
+            e.cell.style.fontWeight = item.JUDGE == 'N' || item.JUDGENM == MANUAL_JUDGE_EMPTY ? 'bold' : '';
         }
     });
 
@@ -72,6 +75,14 @@ ItsPage.Load = function () {
         var ht = grid1.hitTest(e);
         if (ht.panel != grid1.cells || ht.row < 0 || ht.col < 0) return;
         var field = grid1.columns[ht.col].binding;
+
+        // 2026-12-16 직접 판정 항목(판정기준 해석 불가): 판정 칸을 누를 때마다 합격 ↔ 불합격 (처음 누르면 합격)
+        if (field == 'JUDGENM') {
+            var lrow = L_ROW(ht.row);
+            if (!IS_MANUAL(lrow)) return;
+            SET_JUDGE(lrow, ItsGrid.GetValue('grid1', lrow, 'JUDGE') == 'Y' ? 'N' : 'Y');
+            return;
+        }
         if (XNO(field) == 0 || !CAN_INPUT(ht.row, field)) return;
 
         var item = grid1.rows[ht.row].dataItem;
@@ -224,6 +235,7 @@ LIST_STD = function () {
     for (var j = 0; j < ItsGrid.Length('grid1'); j++) {
         var it = ItsGrid.Get('grid1').rows[j].dataItem;
         if (it.ROWTP == 'L' && it.STDCHKTP != '02' && TEXT(it.TQMRSTKEY) == '') JUDGE_ITEM(j);
+        else if (it.ROWTP == 'L' && IS_MANUAL(j)) JUDGE_ITEM(j);   // 2026-12-16 직접 판정 항목: 저장된 판정 또는 '선택'
     }
 
     // 시료 칸은 가장 큰 시료수까지만 보임
@@ -320,14 +332,28 @@ L_ROW = function (row) {
 // 판정 표시 (L 줄에만)
 SET_JUDGE = function (lrow, judge) {
     ItsGrid.SetValue('grid1', lrow, 'JUDGE', judge);
-    ItsGrid.SetValue('grid1', lrow, 'JUDGENM', judge == 'Y' ? '합격' : (judge == 'N' ? '불합격' : ''));
+    ItsGrid.SetValue('grid1', lrow, 'JUDGENM', judge == 'Y' ? '합격' : (judge == 'N' ? '불합격' : (IS_MANUAL(lrow) ? MANUAL_JUDGE_EMPTY : '')));
     ItsGrid.Get('grid1').invalidate();
+};
+
+// 2026-12-16 직접 판정 항목: 측정인데 판정기준을 해석 못 해 범위가 없는 항목 (프로시저 MANUALYN = Y). 판정 칸을 눌러 합격/불합격
+var MANUAL_JUDGE_EMPTY = '선택';
+IS_MANUAL = function (lrow) {
+    var grid1 = ItsGrid.Get('grid1');
+    if (lrow < 0 || lrow >= grid1.rows.length) return false;
+    var L = grid1.rows[lrow].dataItem;
+    return L != null && L.ROWTP == 'L' && TEXT(L.MANUALYN) == 'Y';
 };
 
 // 자동 판정 (측정·육안 모두): 하나라도 벗어나면(육안은 NG) 불합격, 모든 칸(L/R 항목은 L·R 다)이 차고 다 맞으면 합격, 아니면 빈칸
 JUDGE_ITEM = function (lrow) {
     var grid1 = ItsGrid.Get('grid1');
     var L = grid1.rows[lrow].dataItem;
+
+    if (IS_MANUAL(lrow)) {   // 2026-12-16 직접 판정 항목은 작업자가 고른 판정 유지 (안 골랐으면 '선택')
+        SET_JUDGE(lrow, L.JUDGE == 'Y' || L.JUDGE == 'N' ? L.JUDGE : '');
+        return;
+    }
 
     var lines = [L];
     if (L.LRYN == 'Y' && lrow + 1 < grid1.rows.length) lines.push(grid1.rows[lrow + 1].dataItem);
@@ -404,6 +430,11 @@ ItsButton.Event('btn_SAVE').onClick = function () {
             return;
         }
         JUDGE_ITEM(r);
+        if (IS_MANUAL(r) && L.JUDGE != 'Y' && L.JUDGE != 'N') {   // 2026-12-16 직접 판정 항목은 판정을 골라야 저장
+            ItsMsg.Alert('[' + L.STDNM + (L.STDPART != '' ? ' / ' + L.STDPART : '') + '] 판정을 선택하세요.\n(판정 칸을 누르면 합격 / 불합격)');
+            grid1.select(r, ItsGrid.$colIndex('grid1', 'JUDGENM'));
+            return;
+        }
         targets.push(r);
     }
 

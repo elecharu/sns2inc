@@ -10,7 +10,8 @@ PROCEDURE MES_SNS2.PRD6001_S04(
 --            점검값이 비어 있으면 판정 없음
 -- Create: 2026-12-08 신정수
 -- Modify: 2026-12-14 신정수 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 계획 판정범위 연결을 점검코드 + 순번으로. 파라미터 변경 없음
---         2026-12-16 신정수 점검기준 해석 불가(판정방식 빈값) 숫자 항목은 작업자가 고른 판정(CHKRSTEQMKND.JUDGE)으로, 안 고른 예전 실적은 판정 빈칸. 파라미터 변경 없음
+--         2026-12-16 신정수 저장된 판정(CHKRSTEQMKND.JUDGE Y/N, 자동판정·직접 판정)이 있으면 그 판정으로. 없는 예전 실적은 점검값으로 다시 판정하고,
+--                            점검기준 해석 불가(판정방식 빈값) 숫자 항목은 판정 빈칸. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE       VARCHAR(10),      -- 점검일자 시작
   IN $EDATE       VARCHAR(10),      -- 점검일자 종료
@@ -78,6 +79,8 @@ WHEN 'LIST' THEN  -- 점검 1회 × 점검항목 줄
           , IFNULL(MSTEQMREV_DETAIL.CHKSTD, '') AS CHKSTD
           , TRIM(CHKRSTEQMKND.CHKVALUE) AS CHKVALUE
           , CASE
+              WHEN CHKRSTEQMKND.JUDGE IN ('Y', 'N') THEN IF(CHKRSTEQMKND.JUDGE = 'N', 'Y', 'N')   -- 2026-12-16 저장된 판정 우선 (자동판정·직접 판정)
+              -- 아래는 판정을 저장하기 전 예전 실적: 점검값으로 다시 판정
               WHEN UPPER(TRIM(CHKRSTEQMKND.CHKVALUE)) IN ('OK', 'NG') THEN IF(UPPER(TRIM(CHKRSTEQMKND.CHKVALUE)) = 'NG', 'Y', 'N')
               -- 2026-12-16 점검기준 해석 불가(판정방식 빈값) 항목은 작업자가 고른 판정 (안 고른 예전 실적은 판정 없음 '-')
               WHEN IFNULL(MSTEQMREV_DETAIL.STDTP, '') = '' AND IFNULL(MSTEQMREV_DETAIL.CHKSTD, '') <> '' THEN

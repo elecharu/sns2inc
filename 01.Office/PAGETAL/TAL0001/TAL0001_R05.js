@@ -4,6 +4,7 @@
 var KEYPAD_GRID = 'grid3';
 
 // 2026-12-14 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 등록·수정 때 점검코드 + 순번을 보냄
+// 2026-12-16 점검기준 해석 불가 숫자 항목은 판정 칸을 눌러 합격/불합격을 직접 고름. 자동판정·직접 판정 모두 저장 (JUDGE_LIST)
 
 /* 페이지 접근 시 수행 */
 ItsPage.Load = function () {
@@ -68,13 +69,35 @@ ItsPage.Load = function () {
     ]);
 
     // 불합격은 빨간 굵은 글씨 (판정 칸)
+    // 2026-12-16 직접 판정 항목(점검기준 해석 불가)의 판정 칸은 노란 바탕, 안 고른 '선택' 은 주황 글씨
     $.each(['grid2', 'grid3', 'grid4'], function (i, id) {
         ItsGrid.Get(id).formatItem.addHandler(function (s, e) {
             if (e.panel != s.cells || s.columns[e.col].binding != 'JUDGE') return;
-            if (ItsGrid.GetValue(id, e.row, 'JUDGE') == '불합격') {
+            var judge = ItsGrid.GetValue(id, e.row, 'JUDGE');
+            if (judge == '불합격') {
                 e.cell.style.color = 'red';
                 e.cell.style.fontWeight = 'bold';
             }
+            if (id != 'grid2' && IS_MANUAL_JUDGE(id, e.row)) {
+                e.cell.style.backgroundColor = '#FFF3C4';
+                e.cell.style.cursor = 'pointer';
+                if (judge == MANUAL_JUDGE_EMPTY) {
+                    e.cell.style.color = '#E67E00';
+                    e.cell.style.fontWeight = 'bold';
+                }
+            }
+        });
+    });
+
+    // 2026-12-16 직접 판정 항목: 판정 칸을 누를 때마다 합격 ↔ 불합격 (처음 누르면 합격)
+    $.each(['grid3', 'grid4'], function (i, id) {
+        var flex = ItsGrid.Get(id);
+        flex.hostElement.addEventListener('click', function (e) {
+            var ht = flex.hitTest(e);
+            if (ht.cellType != wijmo.grid.CellType.Cell || flex.columns[ht.col].binding != 'JUDGE') return;
+            if (!IS_MANUAL_JUDGE(id, ht.row)) return;
+            ItsGrid.SetValue(id, ht.row, 'JUDGE', ItsGrid.GetValue(id, ht.row, 'JUDGE') == '합격' ? '불합격' : '합격');
+            flex.invalidate();
         });
     });
 
@@ -211,7 +234,7 @@ ItsGrid.Event('grid1').onSelect = function (rowIndex) {
     ItsGrid.Get('grid2').autoSizeColumns();
 };
 
-// 2026-11-26 자동판정 (화면 표시만, 저장하지 않음)
+// 2026-11-26 자동판정. 2026-12-16 저장할 때 판정도 저장 (CHKRSTEQMKND.JUDGE)
 //   수치 항목: 계획 판정범위(하한~상한) 안이면 합격, 밖이면 불합격 / OK·NG: OK 합격, NG 불합격
 //   점검값이 없거나 판정범위가 없는 항목은 빈칸
 function JUDGE_TEXT(id, row) {
@@ -231,8 +254,45 @@ function JUDGE_TEXT(id, row) {
     return '합격';
 }
 
+// 2026-12-16 점검기준을 해석 못 한 숫자 항목 (판정방식 빈값 + 점검기준 있음): 작업자가 판정 칸을 눌러 고름
+var MANUAL_JUDGE_EMPTY = '선택';   // 아직 판정을 안 고른 직접 판정 칸
+function IS_MANUAL_JUDGE(id, row) {
+    return ItsGrid.GetValue(id, row, 'CHKVALTP') == '01'
+        && $.trim(String(ItsGrid.GetValue(id, row, 'STDTP') || '')) == ''
+        && $.trim(String(ItsGrid.GetValue(id, row, 'CHKSTD') || '')) != '';
+}
+
 function JUDGE_ROW(id, row) {
+    if (IS_MANUAL_JUDGE(id, row)) {
+        // 고른 판정 유지 (처음 열 때는 저장된 판정 MANJUDGE Y/N), 안 골랐으면 '선택' (조회 그리드 grid2 는 빈칸)
+        var cur = ItsGrid.GetValue(id, row, 'JUDGE');
+        if (cur != '합격' && cur != '불합격') {
+            var saved = ItsGrid.GetValue(id, row, 'MANJUDGE');
+            cur = saved == 'Y' ? '합격' : (saved == 'N' ? '불합격' : (id == 'grid2' ? '' : MANUAL_JUDGE_EMPTY));
+        }
+        ItsGrid.SetValue(id, row, 'JUDGE', cur);
+        return;
+    }
     ItsGrid.SetValue(id, row, 'JUDGE', JUDGE_TEXT(id, row));
+}
+
+// 2026-12-16 저장 전: 직접 판정 항목은 판정을 골라야 함 (안 골랐으면 false)
+function CHECK_MANUAL_JUDGE(id) {
+    for (var i = 0; i < ItsGrid.Length(id); i++) {
+        var j = ItsGrid.GetValue(id, i, 'JUDGE');
+        if (IS_MANUAL_JUDGE(id, i) && j != '합격' && j != '불합격') {
+            ItsMsg.Alert('[' + ItsGrid.GetValue(id, i, 'CHKKNDNM') + '] 판정을 선택하세요.\n(판정 칸을 누르면 합격 / 불합격)');
+            return false;
+        }
+    }
+    return true;
+}
+
+// 2026-12-16 저장할 판정 (자동판정·직접 판정 모두 Y/N, 판정 없는 줄은 빈값)
+function MANUAL_JUDGE_VALUE(id, row) {
+    JUDGE_ROW(id, row);   // 저장 직전 점검값으로 다시 판정 (직접 판정 항목은 고른 값 유지)
+    var j = ItsGrid.GetValue(id, row, 'JUDGE');
+    return j == '합격' ? 'Y' : (j == '불합격' ? 'N' : '');
 }
 
 function JUDGE_ALL(id) {
@@ -287,6 +347,7 @@ ItsButton.Event('pop1_btn_IMG').onClick = function () {
 
 // 점검값 입력: 점검값구분이 숫자(01)면 숫자키패드, 아니면 OK/NG
 ItsGrid.Event('grid3').onDoubleClick = function (rowIndex, field) {
+    if (field == 'JUDGE' && IS_MANUAL_JUDGE('grid3', rowIndex)) return;   // 2026-12-16 직접 판정 칸은 누르기만 (키패드 안 열림)
     KEYPAD_GRID = 'grid3';
 
     if (ItsGrid.GetValue('grid3', rowIndex, 'CHKVALTP') == '01') {
@@ -298,6 +359,8 @@ ItsGrid.Event('grid3').onDoubleClick = function (rowIndex, field) {
 
 // 등록 팝업 저장
 ItsPop.Event('pop1').onAddBtnClick = function () {
+    if (!CHECK_MANUAL_JUDGE('grid3')) return;   // 2026-12-16
+
     var maria = new ItsMaria('TAL0001_R05', 'ADD_CHKRSTEQM');
     maria.AddPanel('pdiv1');
     maria.AddParam('EQMCD', $('.eqm-btn.active').data('eqmcd'));
@@ -310,6 +373,7 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
         maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid3', i, 'CHKSEQ'));
         maria.AddList('CHKVALUE_LIST', ItsGrid.GetValue('grid3', i, 'CHKVALUE'));
         maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid3', i, 'REMARK'));
+        maria.AddList('JUDGE_LIST', MANUAL_JUDGE_VALUE('grid3', i));   // 2026-12-16 직접 판정
     }
 
     maria.CallProc();
@@ -359,6 +423,7 @@ ItsButton.Event('btn_EDIT').onClick = function () {
 
 // 점검값 수정: 점검값구분이 숫자(01)면 숫자키패드, 아니면 OK/NG
 ItsGrid.Event('grid4').onDoubleClick = function (rowIndex, field) {
+    if (field == 'JUDGE' && IS_MANUAL_JUDGE('grid4', rowIndex)) return;   // 2026-12-16 직접 판정 칸은 누르기만 (키패드 안 열림)
     KEYPAD_GRID = 'grid4';
 
     if (ItsGrid.GetValue('grid4', rowIndex, 'CHKVALTP') == '01') {
@@ -370,6 +435,8 @@ ItsGrid.Event('grid4').onDoubleClick = function (rowIndex, field) {
 
 // 수정 팝업 저장
 ItsPop.Event('pop2').onAddBtnClick = function () {
+    if (!CHECK_MANUAL_JUDGE('grid4')) return;   // 2026-12-16
+
     var maria = new ItsMaria('TAL0001_R05', 'SAVE_CHKRSTEQM');
     maria.AddPanel('pdiv2');
     maria.AddParam('EQMCD', $('.eqm-btn.active').data('eqmcd'));
@@ -381,6 +448,7 @@ ItsPop.Event('pop2').onAddBtnClick = function () {
         maria.AddList('CHKSEQ_LIST', ItsGrid.GetValue('grid4', i, 'CHKSEQ'));
         maria.AddList('CHKVALUE_LIST', ItsGrid.GetValue('grid4', i, 'CHKVALUE'));
         maria.AddList('REMARK_LIST', ItsGrid.GetValue('grid4', i, 'REMARK'));
+        maria.AddList('JUDGE_LIST', MANUAL_JUDGE_VALUE('grid4', i));   // 2026-12-16 직접 판정
     }
 
     maria.CallProc();

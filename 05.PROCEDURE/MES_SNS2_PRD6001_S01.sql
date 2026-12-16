@@ -13,7 +13,7 @@ PROCEDURE MES_SNS2.PRD6001_S01(
 --         $SMONTH, $LINECD, $EQMTP, $EQMGROUP1, $FANO_LIST 파라미터 추가
 --         2026-12-07 신정수 PRINT_MONTH_SHEET [2] 위치사진: 점검항목별 → 리비전당 1장(MSTEQMREV_HEADER.IMGFILEKEY). 파라미터 변경 없음
 --         2026-12-14 신정수 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 월간 표·점검표 출력의 항목 줄과 판정범위 연결을 점검코드 + 순번으로. 파라미터 변경 없음
---         2026-12-16 신정수 NG: 점검기준 해석 불가(판정방식 빈값) 항목은 작업자가 고른 판정(CHKRSTEQMKND.JUDGE = 'N')이면 NG. 파라미터 변경 없음
+--         2026-12-16 신정수 NG: 저장된 판정(CHKRSTEQMKND.JUDGE Y/N, 자동판정·직접 판정)이 있으면 그 판정으로, 없는 예전 실적은 점검값으로 다시 판정. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE       VARCHAR(20),      -- 점검일자 시작
   IN $EDATE       VARCHAR(20),      -- 점검일자 끝
@@ -65,8 +65,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       , COALESCE(NULLIF(GPCD('CHKLOC', CHKRSTEQMKND.CHKLOC), ''), CHKRSTEQMKND.CHKLOC)
       , CASE UPPER(TRIM(CHKRSTEQMKND.CHKVALUE)) WHEN 'OK' THEN '○' WHEN 'NG' THEN 'X' ELSE TRIM(CHKRSTEQMKND.CHKVALUE) END
       , CASE
+          WHEN CHKRSTEQMKND.JUDGE IN ('Y', 'N') THEN IF(CHKRSTEQMKND.JUDGE = 'N', 'Y', 'N')   -- 2026-12-16 저장된 판정 우선 (자동판정·직접 판정)
+          -- 아래는 판정을 저장하기 전 예전 실적: 점검값으로 다시 판정
           WHEN UPPER(TRIM(CHKRSTEQMKND.CHKVALUE)) = 'NG' THEN 'Y'
-          WHEN IFNULL(MSTEQMREV_DETAIL.STDTP, '') = '' AND CHKRSTEQMKND.JUDGE = 'N' THEN 'Y'   -- 2026-12-16 해석 불가 항목은 작업자가 고른 판정
           WHEN MSTEQMREV_DETAIL.STDTP = 'RANGE'
            AND TRIM(CHKRSTEQMKND.CHKVALUE) REGEXP '^-?[0-9]+(\\.[0-9]+)?$'
            AND (   (MSTEQMREV_DETAIL.MINVAL IS NOT NULL AND CAST(TRIM(CHKRSTEQMKND.CHKVALUE) AS DECIMAL(20, 6)) < MSTEQMREV_DETAIL.MINVAL)

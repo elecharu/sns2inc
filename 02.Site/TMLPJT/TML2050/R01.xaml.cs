@@ -842,11 +842,12 @@ namespace TML2050
             }
             StyleButtonList(REPEMP_LIST, 20);
 
-            //도착자가 없으면: 1명뿐이면 자동 선택, 로그인 작업자가 후보에 있으면 기본 선택
+            //도착자가 없으면: 1명뿐이면 자동 선택, 로그인 사원(화면 오른쪽 위 표시)이 후보에 있으면 기본 선택
             if (repEmpSel.Count == 0)
             {
+                string loginEmpcd = (ItsMemberShip.EMPCD ?? "").Trim();
                 if (dt.Rows.Count == 1) repEmpSel.Add(repEmpKeys[0]);
-                else if (repEmpKeys.Contains(ItsLocalInfo.TMLEMP)) repEmpSel.Add(ItsLocalInfo.TMLEMP);
+                else if (repEmpKeys.Contains(loginEmpcd)) repEmpSel.Add(loginEmpcd);
             }
             PaintMulti(REPEMP_LIST, repEmpKeys, repEmpSel, COLOR_FILTER, COLOR_FILTER_SELECT);
 
@@ -1340,7 +1341,11 @@ namespace TML2050
 
             EventCommand("LIST_EQMTP");
 
-            Dispatcher.BeginInvoke(new Action(() => ApplyFont(PANEL_A1)), DispatcherPriority.Loaded);
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                ApplyFont(PANEL_A1);
+                PrepareCallNotice();
+            }), DispatcherPriority.Loaded);
         }
 
         private void CloseCallPop()
@@ -1575,7 +1580,7 @@ namespace TML2050
             return ds;
         }
 
-        //화면을 열 때 받는 사람의 두레이 메신저 ID 를 백그라운드로 미리 저장 (호출할 때는 전송만 하도록)
+        //화면과 호출 팝업을 열 때 받는 사람의 두레이 메신저 ID 를 백그라운드로 미리 저장 (호출할 때는 전송만 하도록, 저장된 사람은 다시 조회하지 않음)
         private void PrepareCallNotice()
         {
             try
@@ -1590,7 +1595,7 @@ namespace TML2050
                     emails.Add(ItsData.GetText(ds.Tables[0], i, "EMAIL"));
                 }
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
-                RunParallel(emails.Count, delegate(int idx) { DoorayMessenger.FindMemberId(token, emails[idx], watch); });
+                RunParallel(emails.Count, delegate(int idx) { DoorayMessenger.PrepareMemberId(token, emails[idx], watch); });
             }
             catch (Exception ex)
             {

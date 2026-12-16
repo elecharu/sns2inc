@@ -15,6 +15,8 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 -- Modify: 2026-12-16 신정수 3회/shift(1) 를 근무조 3구간으로 확인: 근무시간(주간 06~16, 야간 16~02)을 시간 단위로 3등분, 앞 두 구간 = 근무시간 ÷ 3 버림, 마지막 = 나머지
 --                    (10시간이면 3·3·4. 야간 02시~다음 주간 시작 전 검사는 마지막 구간). 검사일시가 속한 구간에 이미 했으면 숨김
 --                    진행은 검사한 구간 수 / 3 (한 구간에 여러 번 해도 1). 파라미터 변경 없음
+-- Modify: 2026-12-16 신정수 LIST_STD 판정기준 해석 불가 측정 항목(범위 빈값): 판정기준은 입력 글자 그대로, 직접 판정 여부 MANUALYN 추가
+--                    (현장·태블릿에서 판정 칸을 눌러 합격/불합격, 판정은 지금처럼 $JUDGE 로 저장). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -213,8 +215,10 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
     , MSTRPTREV_DETAIL.STDPOINT
     , MSTRPTREV_DETAIL.STDCYCLE
     , CASE
-        WHEN MSTRPTREV_DETAIL.STDCHKTP = '02' THEN FIND_STDJUDGE_MEASURE(MSTRPTREV_DETAIL.STDRANGE, MSTRPTREV_DETAIL.STDVAL, MSTRPTREV_DETAIL.STDUNIT, MSTRPTREV_DETAIL.STDMINUS, MSTRPTREV_DETAIL.STDPLUS)
-      ELSE MSTRPTREV_DETAIL.STDJUDGE END AS STDJUDGE  -- 판정기준 (측정이면 기준값·공차로 생성)
+        WHEN MSTRPTREV_DETAIL.STDCHKTP = '02' AND IFNULL(MSTRPTREV_DETAIL.STDRANGE, '') <> '' THEN FIND_STDJUDGE_MEASURE(MSTRPTREV_DETAIL.STDRANGE, MSTRPTREV_DETAIL.STDVAL, MSTRPTREV_DETAIL.STDUNIT, MSTRPTREV_DETAIL.STDMINUS, MSTRPTREV_DETAIL.STDPLUS)
+      ELSE MSTRPTREV_DETAIL.STDJUDGE END AS STDJUDGE  -- 판정기준 (측정이면 기준값·공차로 생성, 2026-12-16 범위 없는 해석 불가 기준은 입력한 글자 그대로)
+    -- 2026-12-16 직접 판정 항목: 측정인데 범위가 없고(판정기준 해석 불가) 판정기준 글자는 있음 → 현장·태블릿에서 판정 칸을 눌러 합격/불합격
+    , IF(MSTRPTREV_DETAIL.STDCHKTP = '02' AND IFNULL(MSTRPTREV_DETAIL.STDRANGE, '') = '' AND TRIM(IFNULL(MSTRPTREV_DETAIL.STDJUDGE, '')) <> '', 'Y', 'N') AS MANUALYN
     , MSTRPTREV_DETAIL.SAMPLESIZE
     , MSTRPTREV_DETAIL.REVCD
     , MSTRPTREV_DETAIL.STDCD

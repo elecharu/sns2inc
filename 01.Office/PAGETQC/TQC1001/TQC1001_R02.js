@@ -401,15 +401,32 @@ function JUDGE_RANGE_TEXT(range, val, minus, plus) {
     return '';
 }
 
+// 2026-12-16 자주검사(PRCTEST)는 해석 못 하는 판정기준도 저장 (범위 빈값·기준값·오차 0 = 자동판정 안 함, 현장·태블릿에서 작업자가 판정 칸을 눌러 합격/불합격)
+//   다른 검사구분(출하검사 등)은 지금처럼 저장을 막음. 판정기준 글자가 비어 있으면 자주검사도 막음
+var JUDGERANGE_NOPARSE = '⚠ 해석 불가 (직접 판정)';
+function _isPrcTest() {
+    return ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP') == 'PRCTEST';
+}
+function _allowNoParse(judgeText) {
+    return _isPrcTest() && $.trim(judgeText || '') != '';
+}
+
 // 한 줄 판정기준 글자를 해석해 숨김 칸(기준값·범위·오차·단위)에 넣고 판정범위 표시 (측정 항목만)
 //   해석이 안 되면 판정범위에 '확인 필요' 만 표시 (저장할 때 막음)
+//   2026-12-16 자주검사는 해석이 안 되면 범위 빈값·기준값·오차 0 으로 두고 '해석 불가 (직접 판정)' 표시 (저장됨)
 function _judgeApply(rowIndex) {
     if (rowIndex == undefined || rowIndex < 0 || rowIndex >= ItsGrid.Length('grid4')) return;
 
     _judgeSetting = true;
     if (ItsGrid.GetValue('grid4', rowIndex, 'STDCHKTP') === '02') {
         var r = JUDGE_PARSE(ItsGrid.GetValue('grid4', rowIndex, 'STDJUDGE'));
-        if (r.ERROR == '') {
+        if (r.ERROR != '' && _allowNoParse(ItsGrid.GetValue('grid4', rowIndex, 'STDJUDGE'))) {
+            ItsGrid.SetValue('grid4', rowIndex, 'STDRANGE', '');
+            ItsGrid.SetValue('grid4', rowIndex, 'STDVAL', 0);
+            ItsGrid.SetValue('grid4', rowIndex, 'STDMINUS', 0);
+            ItsGrid.SetValue('grid4', rowIndex, 'STDPLUS', 0);
+            ItsGrid.SetValue('grid4', rowIndex, 'JUDGERANGE', JUDGERANGE_NOPARSE);
+        } else if (r.ERROR == '') {
             ItsGrid.SetValue('grid4', rowIndex, 'STDRANGE', r.STDRANGE);
             ItsGrid.SetValue('grid4', rowIndex, 'STDVAL', r.STDVAL);
             ItsGrid.SetValue('grid4', rowIndex, 'STDMINUS', r.STDMINUS);
@@ -444,6 +461,10 @@ function _judgeRefreshAll() {
             ItsGrid.SetValue('grid4', i, 'STDJUDGE', JUDGE_TEXT(range, val, mi, pl));
         }
         var r = JUDGE_PARSE(ItsGrid.GetValue('grid4', i, 'STDJUDGE'));
+        if (r.ERROR != '' && range == '' && _allowNoParse(ItsGrid.GetValue('grid4', i, 'STDJUDGE'))) {
+            ItsGrid.SetValue('grid4', i, 'JUDGERANGE', JUDGERANGE_NOPARSE);   // 2026-12-16 자주검사 해석 불가 기준 (직접 판정)
+            continue;
+        }
         ItsGrid.SetValue('grid4', i, 'JUDGERANGE', r.ERROR == ''
             ? JUDGE_RANGE_TEXT(r.STDRANGE, r.STDVAL, r.STDMINUS, r.STDPLUS)
             : (range != '' ? JUDGE_RANGE_TEXT(range, val, mi, pl) + ' (확인: ' + r.SHORT + ')' : '확인: ' + r.SHORT));   // 2026-12-01 짧은 원인 표시
@@ -667,7 +688,7 @@ ItsButton.Event('btn_SAVE_DETAIL').onClick = function () {
                 // 2026-12-01 측정 항목은 판정기준 글자를 다시 해석해 기준값·범위·오차·단위를 맞춘 뒤 저장 (해석 안 되면 막음)
                 if (ItsGrid.GetValue('grid4', i, 'STDCHKTP') === '02') {
                     var jr = JUDGE_PARSE(ItsGrid.GetValue('grid4', i, 'STDJUDGE'));
-                    if (jr.ERROR != '') {
+                    if (jr.ERROR != '' && !_allowNoParse(ItsGrid.GetValue('grid4', i, 'STDJUDGE'))) {   // 2026-12-16 자주검사는 해석 불가도 저장
                         ItsGrid.SelectRow('grid4', i);
                         ItsMsg.Alert((i + 1) + '행 판정기준을 확인하세요.'
                             + '\n - 검사항목 : ' + ItsGrid.GetValue('grid4', i, 'STDNM')
@@ -1201,12 +1222,16 @@ function _applyStdExcel(workbook) {
         // 2026-12-01 측정 항목은 판정기준 글자를 해석해 기준값·범위·오차·단위를 채움 (화면 입력과 같은 규칙)
         if (data.STDCHKTP == '02') {
             var jr = JUDGE_PARSE(data.STDJUDGE);
-            if (jr.ERROR != '') {
+            if (jr.ERROR != '' && _allowNoParse(data.STDJUDGE)) {
+                // 2026-12-16 자주검사는 해석 불가 기준도 올림 (범위 빈값 = 현장에서 직접 판정)
+                data.STDRANGE = ''; data.STDVAL = 0; data.STDMINUS = 0; data.STDPLUS = 0;
+            } else if (jr.ERROR != '') {
                 errors.push((r + 1) + '행: 판정기준 ' + (data.STDJUDGE ? "'" + data.STDJUDGE + "' " : '') + '- ' + jr.ERROR.split('\n')[0]);
                 continue;
+            } else {
+                data.STDRANGE = jr.STDRANGE; data.STDVAL = jr.STDVAL; data.STDMINUS = jr.STDMINUS; data.STDPLUS = jr.STDPLUS;
+                if (jr.STDUNIT != '') data.STDUNIT = jr.STDUNIT;
             }
-            data.STDRANGE = jr.STDRANGE; data.STDVAL = jr.STDVAL; data.STDMINUS = jr.STDMINUS; data.STDPLUS = jr.STDPLUS;
-            if (jr.STDUNIT != '') data.STDUNIT = jr.STDUNIT;
         } else {
             data.STDVAL = 0; data.STDMINUS = 0; data.STDPLUS = 0;
         }
