@@ -166,6 +166,7 @@ namespace TML2050
             {
                 ApplyFont(this);
                 if (MODEL_S1.GetText("LINECD") == "") OpenLinePop(); //작업장 필수 → 처음에 바로 선택
+                PrepareCallNotice();
             }), DispatcherPriority.Loaded);
         }
 
@@ -1502,19 +1503,15 @@ namespace TML2050
         }
 
         //두레이 메신저 알림: 등록된 생기팀 호출사원 전원(MSTEMP 이메일)에게 호출 내용 전송 (실패해도 호출 등록에는 영향 없음)
-        //1) 사원 이메일 조회(LIST_NOTICE)  2) GET /common/v1/members?userCode=이메일 @ 앞 계정 → 메신저 ID  3) POST /messenger/v1/channels/direct-send (ID + text)
+        //1) 사원 이메일 조회(LIST_NOTICE)  2) 저장해 둔 메신저 ID (없으면 GET /common/v1/members?userCode=이메일 @ 앞 계정)  3) POST /messenger/v1/channels/direct-send (ID + text)
         //반환값 true = 전송 시작 (결과는 ShowSent 로 받음), false = 보낼 대상 없음
         private bool SendCallNotice(string eqmcallkey)
         {
             try
             {
-                ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
-                ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
-                ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP);   //호출자(단말기 작업자) 이름을 알림에 넣기 위해 보냄
-                DataSet dsNotice = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01) + 호출자 이름
-                if (ItsMaria.IsError || dsNotice.Tables.Count < 2) return false;
+                DataSet dsNotice = LoadNotice();
+                if (dsNotice == null) return false;
                 DataTable dt = dsNotice.Tables[0];
-                if (dt.Rows.Count == 0 || dsNotice.Tables[1].Rows.Count == 0) return false;
 
                 string token = ItsData.GetText(dsNotice.Tables[1], 0, "TOKEN");
                 //2026-12-09 알림 양식: 호출 화면(③ 호출 대상)의 작업장·공정·라인·이유와 같은 항목을 줄마다 나눠서 보냄
@@ -1549,30 +1546,86 @@ namespace TML2050
             }
         }
 
-        //두레이 전송 (백그라운드 실행: 화면 컨트롤·ItsMaria 사용 금지). 사람별로 동시에 보내고 정상 전송된 사람 이름을 돌려줌
+        //알림 받는 사람과 토큰 조회 (null = 보낼 대상 없음)
+        private DataSet LoadNotice()
+        {
+            ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
+            ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
+            ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP);   //호출자(단말기 작업자) 이름을 알림에 넣기 위해 보냄
+            DataSet ds = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01) + 호출자 이름
+            if (ItsMaria.IsError || ds.Tables.Count < 2) return null;
+            if (ds.Tables[0].Rows.Count == 0 || ds.Tables[1].Rows.Count == 0) return null;
+            return ds;
+        }
+
+        //화면을 열 때 받는 사람의 두레이 메신저 ID 를 백그라운드로 미리 저장 (호출할 때는 전송만 하도록)
+        private void PrepareCallNotice()
+        {
+            try
+            {
+                DataSet ds = LoadNotice();
+                if (ds == null) return;
+
+                string token = ItsData.GetText(ds.Tables[1], 0, "TOKEN");
+                List<string> emails = new List<string>();
+                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
+                {
+                    emails.Add(ItsData.GetText(ds.Tables[0], i, "EMAIL"));
+                }
+                RunParallel(emails.Count, delegate(int idx) { DoorayMessenger.FindMemberId(token, emails[idx]); });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("두레이 ID 준비 실패: " + ex.Message);
+            }
+        }
+
+        //0 ~ count-1 작업을 전용 스레드로 동시에 실행 (최대 MAX_CONNECTION 개씩, 끝난 작업 수는 반환값으로 확인)
+        private static CountdownEvent RunParallel(int count, Action<int> work)
+        {
+            CountdownEvent done = new CountdownEvent(count);
+            int next = -1;
+            for (int i = 0; i < Math.Min(count, DoorayMessenger.MAX_CONNECTION); i++)
+            {
+                Thread thread = new Thread(delegate()
+                {
+                    int idx;
+                    while ((idx = Interlocked.Increment(ref next)) < count)
+                    {
+                        try
+                        {
+                            work(idx);
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine("두레이 통신 실패: " + ex.Message);
+                        }
+                        done.Signal();
+                    }
+                });
+                thread.IsBackground = true;
+                thread.Start();
+            }
+            return done;
+        }
+
+        //두레이 전송 (백그라운드 실행: 화면 컨트롤·ItsMaria 사용 금지). 여러 명에게 동시에 보내고 정상 전송된 사람 이름을 돌려줌
         private static List<string> SendDooray(string token, List<string> names, List<string> emails, string text)
         {
             bool[] sent = new bool[emails.Count];
-            CountdownEvent done = new CountdownEvent(emails.Count);
-            for (int i = 0; i < emails.Count; i++)
+            CountdownEvent done = RunParallel(emails.Count, delegate(int idx)
             {
-                int idx = i;
-                ThreadPool.QueueUserWorkItem(delegate
-                {
-                    try
-                    {
-                        string memberId = DoorayMessenger.FindMemberId(token, emails[idx]);   //이메일 → 두레이 메신저 ID (호출할 때마다 두레이에서 받아옴)
-                        if (memberId == "") System.Diagnostics.Debug.WriteLine("두레이 ID 없음: " + emails[idx]);
-                        else sent[idx] = DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine("두레이 알림 실패(" + emails[idx] + "): " + ex.Message);
-                    }
-                    done.Signal();
-                });
-            }
-            done.Wait(SEND_WAIT_MS);   //통신이 안 되면 이 시간까지만 기다림
+                string memberId = DoorayMessenger.FindMemberId(token, emails[idx]);   //이메일 → 두레이 메신저 ID
+                if (memberId == "") return;
+                sent[idx] = DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
+                if (sent[idx]) return;
+
+                //두레이가 거절하면 ID 를 다시 조회해서 바뀐 경우에만 다시 전송
+                DoorayMessenger.ForgetMemberId(emails[idx]);
+                string newId = DoorayMessenger.FindMemberId(token, emails[idx]);
+                if (newId != "" && newId != memberId) sent[idx] = DoorayMessenger.SendDirect(token, newId, text);
+            });
+            done.Wait(SEND_WAIT_MS);   //최대 시간이 지나면 화면 잠금을 풀고, 남은 사람은 백그라운드에서 계속 전송
 
             List<string> sentNames = new List<string>();
             for (int i = 0; i < sent.Length; i++)
