@@ -441,11 +441,11 @@ namespace TMLMAIN
             if (e.LeftButton != MouseButtonState.Pressed) return;
             e.Handled = true;   // 제목줄 끌기(TITLE_BAR_MouseLeftButtonDown)로 넘어가지 않게
 
-            // 화면코드는 제목 "[TML5000_R01] 출하등록" 의 [ ] 안
+            // 화면코드는 제목 "출하등록 [TML5000_R01]" 의 마지막 [ ] 안 (2026-12-16 화면코드가 뒤로 감, 화면명에 [ 가 있어도 되게 LastIndexOf)
             TextBlock title = LABEL_TITLE.Content as TextBlock;
             string text = title == null ? "" : title.Text;
-            int s = text.IndexOf('[');
-            int t = text.IndexOf(']');
+            int s = text.LastIndexOf('[');
+            int t = text.LastIndexOf(']');
             if (PANEL_HOME.Visibility == Visibility.Visible || s < 0 || t <= s)
             {
                 ShowMessageBox("", "메뉴얼을 볼 화면을 먼저 여세요.");
@@ -1415,6 +1415,27 @@ namespace TMLMAIN
         }
 
         // 타일에 적힌 화면명
+        // 2026-12-16 화면 제목 "화면명 [화면코드]" 한 줄, 메뉴줄 로그인 사원 왼쪽 (타일 이름의 줄바꿈은 공백으로)
+        //   화면명은 굵게, 화면코드는 작은 회색. 길면 끝(화면코드 쪽)부터 … 로 줄여 화면명이 먼저 보이게
+        //   메뉴얼 버튼은 Text 의 마지막 [ ] 안에서 화면코드를 읽음 (화면에서 잘려도 Text 는 그대로)
+        private TextBlock TitleText(string prgcd, string menuName)
+        {
+            string name = System.Text.RegularExpressions.Regex.Replace(menuName ?? "", @"\s*[\r\n]+\s*", " ").Trim();
+            TextBlock tb = new TextBlock
+            {
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            tb.Inlines.Add(new System.Windows.Documents.Run(name) { FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new System.Windows.Documents.Run(" [" + prgcd + "]")
+            {
+                FontSize = 5,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xB4, 0xB2, 0xA9))
+            });
+            return tb;
+        }
+
         private string GetMenuName(UserControl menu)
         {
             // 타일 구조 : Viewbox > StackPanel > [아이콘] + 이름(마지막 TextBlock)
@@ -1468,8 +1489,7 @@ namespace TMLMAIN
             HideAllPages();
 
             // TextBlock 로 넣어야 화면코드의 밑줄(_)이 Label 단축키 표시로 먹히지 않는다
-            LABEL_TITLE.Content = new TextBlock { Text = "[" + (sender as UserControl).Tag.ToString().Substring(0, 11)
-            + "] " + menuName };
+            LABEL_TITLE.Content = TitleText((sender as UserControl).Tag.ToString().Substring(0, 11), menuName);
 
             StringBuilder sb = new StringBuilder();
             sb.Append("SELECT REF01 FROM COMTYPE WHERE GPCD = 'GLOBAL' AND TPCD = 'TMLPRGVER';");
@@ -1639,8 +1659,7 @@ namespace TMLMAIN
 
             HideAllPages();
 
-            LABEL_TITLE.Content = new TextBlock { Text = "[" + menu.Tag.ToString().Substring(0, 11)
-                + "] " + menuName };
+            LABEL_TITLE.Content = TitleText(menu.Tag.ToString().Substring(0, 11), menuName);
 
             StringBuilder sb = new StringBuilder();
             sb.Append("SELECT REF01 FROM COMTYPE WHERE GPCD = 'GLOBAL' AND TPCD = 'TMLPRGVER';");

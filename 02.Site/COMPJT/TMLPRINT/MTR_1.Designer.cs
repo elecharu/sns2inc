@@ -31,6 +31,7 @@
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrSubreport1 = new DevExpress.XtraReports.UI.XRSubreport();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
+            this.lbl_TEST = new DevExpress.XtraReports.UI.XRLabel();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
@@ -62,15 +63,31 @@
             this.TopMargin.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
+            this.TopMargin.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.lbl_TEST});
             this.TopMargin.Dpi = 100F;
             this.TopMargin.HeightF = 87.58332F;
             this.TopMargin.Name = "TopMargin";
             this.TopMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.TopMargin.StylePriority.UseBorders = false;
             this.TopMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
-            // 
+            //
+            // lbl_TEST (2026-12-16 신정수 병행가동 표시 "( 테 스 트 용 )". 위 여백 아래쪽, MTR_1_DOC 제목 "거 래 명 세 서"(xrTable7, x 196~565) 바로 위에 오른쪽 맞춤
+            //   장마다(공급자·공급받는자 보관용). TestMark.On() 일 때만 보임 → MTR_1.cs)
+            //
+            this.lbl_TEST.Dpi = 100F;
+            this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 16F, System.Drawing.FontStyle.Bold);
+            this.lbl_TEST.ForeColor = System.Drawing.Color.Red;
+            this.lbl_TEST.LocationFloat = new DevExpress.Utils.PointFloat(196F, 50F);
+            this.lbl_TEST.Name = "lbl_TEST";
+            this.lbl_TEST.SizeF = new System.Drawing.SizeF(355F, 36F);
+            this.lbl_TEST.Text = "( 테 스 트 용 )";
+            this.lbl_TEST.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomRight;
+            this.lbl_TEST.Visible = false;
+            this.lbl_TEST.WordWrap = false;
+            //
             // BottomMargin
-            // 
+            //
             this.BottomMargin.Dpi = 100F;
             this.BottomMargin.HeightF = 50F;
             this.BottomMargin.Name = "BottomMargin";
@@ -100,6 +117,7 @@
 
         private DevExpress.XtraReports.UI.DetailBand Detail;
         private DevExpress.XtraReports.UI.TopMarginBand TopMargin;
+        private DevExpress.XtraReports.UI.XRLabel lbl_TEST;
         private DevExpress.XtraReports.UI.BottomMarginBand BottomMargin;
         //private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
         private DevExpress.XtraReports.UI.XRSubreport xrSubreport1;

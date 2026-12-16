@@ -11,6 +11,7 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel2;
         private DevExpress.XtraReports.UI.XRLabel xrLabel3;
         private DevExpress.XtraReports.UI.XRLabel lblSub;
+        private DevExpress.XtraReports.UI.XRLabel lbl_TEST;
         private DevExpress.XtraReports.UI.XRTable tblInfo;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow1;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell1;
@@ -125,6 +126,7 @@
             this.xrLabel2 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel3 = new DevExpress.XtraReports.UI.XRLabel();
             this.lblSub = new DevExpress.XtraReports.UI.XRLabel();
+            this.lbl_TEST = new DevExpress.XtraReports.UI.XRLabel();
             this.tblInfo = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
             this.xrTableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -250,6 +252,17 @@
             this.lblSub.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.lblSub.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.lblSub.Multiline = true;
+            // 2026-12-16 신정수 병행가동 표시 "( 테 스 트 용 )". 위 여백(22)이 좁아 제목 칸 안, "거 래 명 세 서"(xrLabel2) 바로 위에 같은 폭·오른쪽 맞춤
+            //   TestMark.On() 일 때만 보임 → SAL_1.cs
+            this.lbl_TEST.LocationF = new System.Drawing.PointF(164F, 2F);
+            this.lbl_TEST.SizeF = new System.Drawing.SizeF(191F, 22F);
+            this.lbl_TEST.WordWrap = false;
+            this.lbl_TEST.Text = "( 테 스 트 용 )";
+            this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 12F, System.Drawing.FontStyle.Bold);
+            this.lbl_TEST.ForeColor = System.Drawing.Color.Red;
+            this.lbl_TEST.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomRight;
+            this.lbl_TEST.Borders = DevExpress.XtraPrinting.BorderSide.None;
+            this.lbl_TEST.Visible = false;
             this.xrTableCell1.Text = "거래일자";
             this.xrTableCell1.Font = new System.Drawing.Font("맑은 고딕", 8F);
             this.xrTableCell1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -652,7 +665,7 @@
             this.tblColHead.SizeF = new System.Drawing.SizeF(787F, 37F);
             this.tblColHead.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.tblColHead.BorderWidth = 0.96F;
-            this.PageHeader.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] { this.xrLabel1, this.picLogo, this.xrLabel2, this.xrLabel3, this.lblSub, this.tblInfo, this.xrLabel4, this.tblSupplierMain, this.tblSupplierSub, this.xrLabel5, this.tblBuyerMain, this.tblBuyerSub, this.tblColHead });
+            this.PageHeader.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] { this.xrLabel1, this.picLogo, this.xrLabel2, this.xrLabel3, this.lblSub, this.lbl_TEST, this.tblInfo, this.xrLabel4, this.tblSupplierMain, this.tblSupplierSub, this.xrLabel5, this.tblBuyerMain, this.tblBuyerSub, this.tblColHead });
             this.PageHeader.HeightF = 363F;
             this.xrTableCell44.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
             this.xrTableCell44.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;

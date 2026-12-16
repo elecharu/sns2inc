@@ -32,6 +32,8 @@ namespace TMLPRINT
         {
             InitializeComponent();
 
+            this.lbl_TEST.Visible = TestMark.On();   // 2026-12-16 신정수 병행가동 동안 제목 위 "( 테 스 트 용 )" (공통코드 GLOBAL/TESTPRINT REF01 = Y)
+
             allData = ds;
 
             DataTable dt = new DataTable();

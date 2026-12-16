@@ -16,45 +16,98 @@ namespace TML2050
     public static class DoorayMessenger
     {
         private const string BASE_URL = "https://api.dooray.com";
-        private const int TIMEOUT_MS = 30000;
-        private const int RETRY_MS = 60000;      // 호출 제한(429)일 때 다시 요청하는 최대 시간
+        private const string COMPANY_DOMAIN = "snsinc.co.kr"; // 회사 이메일만 전송 (외부 메일은 @ 앞이 같은 다른 직원에게 갈 수 있음)
+        private const int LIMIT_MS = 20000;      // 알림 한 번에 쓰는 전체 시간 (지나면 남은 사람에게 보내지 않음)
+        private const int MIN_MS = 3000;         // 남은 시간이 이보다 적으면 새로 요청하지 않음
+        private const int FIND_TIMEOUT_MS = 10000; // 계정 조회 1건의 최대 시간
+        private const int SEND_TIMEOUT_MS = 20000; // 메시지 전송 1건의 최대 시간
+        private const int MAX_TRY = 4;           // 일시적인 통신 오류일 때 최대 요청 횟수 (호출 제한 429 는 전체 시간까지)
         private const int RETRY_WAIT_MS = 1000;  // 다시 요청하기 전 대기 (두레이 호출 허용량은 1초마다 보충)
         public const int MAX_CONNECTION = 10;    // 동시에 요청하는 최대 건수 (.NET 기본값은 2)
 
         private static readonly Dictionary<string, string> memberIdDic = new Dictionary<string, string>(); // 저장해 둔 메신저 ID (계정 → ID, 프로그램을 끌 때까지 유지)
 
-        // 응답 대기시간과 동시 연결 수를 지정한 WebClient (기본값은 100초, 2건)
+        // 전송 실패 사유. IsRejected = 두레이가 거절함(확실히 전달 안 됨)
+        private class DoorayException : Exception
+        {
+            public readonly bool IsRejected;
+            public DoorayException(string message, bool isRejected) : base(message) { IsRejected = isRejected; }
+        }
+
+        // 최대 시간과 동시 연결 수를 지정한 WebClient. 시간이 지나면 연결·전송·응답 어느 단계든 중단
         private class TimeoutWebClient : WebClient
         {
+            private readonly int timeoutMs;
+            private volatile WebRequest request;
+            private volatile bool isStopped;
+
+            public TimeoutWebClient(int timeoutMs) { this.timeoutMs = timeoutMs; }
+
+            public void Stop()
+            {
+                isStopped = true;
+                if (request != null) request.Abort();
+            }
+
             protected override WebRequest GetWebRequest(Uri address)
             {
-                WebRequest request = base.GetWebRequest(address);
-                request.Timeout = TIMEOUT_MS;
+                request = base.GetWebRequest(address);
+                request.Timeout = timeoutMs;
                 HttpWebRequest http = request as HttpWebRequest;
                 if (http != null)
                 {
-                    http.ReadWriteTimeout = TIMEOUT_MS;
+                    http.ReadWriteTimeout = timeoutMs;
                     http.ServicePoint.ConnectionLimit = MAX_CONNECTION;
                 }
+                if (isStopped) request.Abort();
                 return request;
             }
         }
 
         // 두레이 API 토큰은 공통코드 DOORAY / APIKEY 의 REF01 에서 읽어 온다 (호출 헤더 'Authorization : dooray-api <토큰>', 접두어 'dooray-api ' 는 아래에서 붙임)
 
+        // 한 사람에게 전송 (true = 보냄). watch = 이번 알림을 시작한 뒤 지난 시간
+        public static bool Send(string token, string email, string text, Stopwatch watch)
+        {
+            try
+            {
+                string memberId = FindMemberId(token, email, watch);
+                try
+                {
+                    SendDirect(token, memberId, text, watch);
+                }
+                catch (DoorayException ex)
+                {
+                    if (!ex.IsRejected) throw;
+
+                    // 두레이가 거절하면 ID 를 다시 조회해서 바뀐 경우에만 다시 전송
+                    ForgetMemberId(email);
+                    string newId = FindMemberId(token, email, watch);
+                    if (newId == memberId) throw;
+                    SendDirect(token, newId, text, watch);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("두레이 알림 실패: " + ex.Message);
+                return false;
+            }
+        }
+
         // 이메일 → 두레이 계정(userCode) = 이메일의 @ 앞 계정 (예: jwyoon1@snsinc.co.kr → jwyoon1)
         private static string GetUserCode(string email)
         {
-            if (string.IsNullOrEmpty(email)) return "";
-            int at = email.IndexOf('@');
-            return (at >= 0 ? email.Substring(0, at) : email).Trim().ToLower();
+            string[] parts = (email ?? "").Trim().ToLower().Split('@');
+            if (parts[0] == "") throw new DoorayException("이메일 없음", false);
+            if (parts.Length != 2 || parts[1] != COMPANY_DOMAIN) throw new DoorayException("회사 이메일(" + COMPANY_DOMAIN + ")이 아님", false);
+            return parts[0];
         }
 
-        // 이메일 → 메신저 ID ('' = 못 찾음). 한 번 찾은 ID 는 저장해 두고 다시 조회하지 않음
-        public static string FindMemberId(string token, string email)
+        // 이메일 → 메신저 ID (못 찾으면 예외). 한 번 찾은 ID 는 저장해 두고 다시 조회하지 않음
+        public static string FindMemberId(string token, string email, Stopwatch watch)
         {
             string userCode = GetUserCode(email);
-            if (userCode == "") return "";
 
             string memberId;
             lock (memberIdDic)
@@ -62,17 +115,14 @@ namespace TML2050
                 if (memberIdDic.TryGetValue(userCode, out memberId)) return memberId;
             }
 
-            string json = Request(token, "/common/v1/members?size=100&userCode=" + Uri.EscapeDataString(userCode), null);
+            string json = Request(token, "/common/v1/members?size=100&userCode=" + Uri.EscapeDataString(userCode), null, watch);
             memberId = ParseMemberId(json, userCode);
-            if (memberId != "")
-            {
-                lock (memberIdDic) memberIdDic[userCode] = memberId;
-            }
+            lock (memberIdDic) memberIdDic[userCode] = memberId;
             return memberId;
         }
 
         // 저장해 둔 메신저 ID 삭제 (다음 FindMemberId 에서 다시 조회)
-        public static void ForgetMemberId(string email)
+        private static void ForgetMemberId(string email)
         {
             lock (memberIdDic) memberIdDic.Remove(GetUserCode(email));
         }
@@ -80,69 +130,95 @@ namespace TML2050
         // userCode 조회는 비슷한 계정도 나오므로 계정이 정확히 같은 사람의 ID 만 사용
         private static string ParseMemberId(string json, string userCode)
         {
-            MatchCollection list = Regex.Matches(json, "\"id\"\\s*:\\s*\"(\\d+)\"(?:(?!\"id\"\\s*:)[\\s\\S])*?\"userCode\"\\s*:\\s*\"([^\"]*)\"");
-            foreach (Match m in list)
+            foreach (Match m in Regex.Matches(json, "\"id\"\\s*:\\s*\"(\\d+)\"(?:(?!\"id\"\\s*:)[\\s\\S])*?\"userCode\"\\s*:\\s*\"([^\"]*)\""))
             {
                 if (string.Equals(m.Groups[2].Value, userCode, StringComparison.OrdinalIgnoreCase)) return m.Groups[1].Value;
             }
-            if (list.Count > 0) return "";
-
-            // 응답에 계정 항목이 없으면 첫 번째 사람
-            Match first = Regex.Match(json, "\"result\"\\s*:\\s*\\[\\s*\\{\\s*\"id\"\\s*:\\s*\"(\\d+)\"");
-            return first.Success ? first.Groups[1].Value : "";
+            throw new DoorayException("두레이 계정 없음 (" + userCode + ")", false);
         }
 
-        // 메신저 ID 로 메시지 전송 (true = 정상 전송): POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
-        public static bool SendDirect(string token, string memberId, string text)
+        // 메신저 ID 로 메시지 전송 (실패하면 예외): POST /messenger/v1/channels/direct-send  body {"text": 메시지, "organizationMemberId": 메신저 ID}
+        private static void SendDirect(string token, string memberId, string text, Stopwatch watch)
         {
-            string body = "{\"text\":\"" + Escape(text) + "\",\"organizationMemberId\":\"" + memberId + "\"}";
-            try
-            {
-                string json = Request(token, "/messenger/v1/channels/direct-send", body);
-                return !Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*false");
-            }
-            catch (WebException ex)
-            {
-                // 400번대 응답은 두레이가 거절한 것(전송 안 됨), 그 외 통신 오류는 전송 여부를 알 수 없음
-                HttpWebResponse response = ex.Response as HttpWebResponse;
-                if (response != null && (int)response.StatusCode >= 400 && (int)response.StatusCode < 500) return false;
-                throw;
-            }
+            Request(token, "/messenger/v1/channels/direct-send", "{\"text\":\"" + Escape(text) + "\",\"organizationMemberId\":\"" + memberId + "\"}", watch);
         }
 
-        // 두레이 요청 (body 가 null 이면 GET, 있으면 POST). 호출 제한(429)으로 거절된 요청만 잠시 뒤 다시 보냄
-        private static string Request(string token, string path, string body)
+        // 두레이 요청 (body 가 null 이면 조회 GET, 있으면 전송 POST). 두레이가 성공(isSuccessful:true)이라고 답한 경우만 응답을 돌려주고, 나머지는 예외
+        private static string Request(string token, string path, string body, Stopwatch watch)
         {
             // .NET 4.0 에는 Tls12 상수가 없어 값(3072)으로 지정 (PC 에 .NET 4.5 이상이 설치돼 있어야 동작)
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
 
-            Stopwatch watch = Stopwatch.StartNew();
-            while (true)
+            bool isFind = body == null;
+            string step = isFind ? "[계정 조회] " : "[메시지 전송] ";
+            DoorayException last = new DoorayException(step + "시간 초과 (요청 안 함)", false);
+            for (int tryCnt = 1; ; tryCnt++)
             {
+                int remain = LIMIT_MS - (int)watch.ElapsedMilliseconds;
+                if (remain < MIN_MS) throw last;
+
+                int wait = RETRY_WAIT_MS;
                 try
                 {
-                    using (WebClient wc = new TimeoutWebClient())
+                    string json;
+                    int timeoutMs = Math.Min(isFind ? FIND_TIMEOUT_MS : SEND_TIMEOUT_MS, remain);
+                    using (TimeoutWebClient wc = new TimeoutWebClient(timeoutMs))
+                    using (new Timer(delegate { wc.Stop(); }, null, timeoutMs, Timeout.Infinite))
                     {
                         wc.Encoding = Encoding.UTF8;
                         wc.Headers[HttpRequestHeader.Authorization] = "dooray-api " + token;
                         wc.Headers[HttpRequestHeader.ContentType] = "application/json";
-                        return body == null ? wc.DownloadString(BASE_URL + path) : wc.UploadString(BASE_URL + path, "POST", body);
+                        json = isFind ? wc.DownloadString(BASE_URL + path) : wc.UploadString(BASE_URL + path, "POST", body);
                     }
+                    if (Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*true")) return json;
+                    if (Regex.IsMatch(json, "\"isSuccessful\"\\s*:\\s*false")) throw new DoorayException(step + "두레이 거절", true);
+                    throw new DoorayException(step + "두레이 응답이 아님", false);
                 }
                 catch (WebException ex)
                 {
+                    int code = 0;
+                    string message = ex.Status.ToString();
                     HttpWebResponse response = ex.Response as HttpWebResponse;
-                    if (response == null || (int)response.StatusCode != 429 || watch.ElapsedMilliseconds >= RETRY_MS) throw;
-                    response.Close();
+                    if (response != null)
+                    {
+                        code = (int)response.StatusCode;
+                        message = code.ToString();
+                        response.Close();
+                    }
+
+                    last = new DoorayException(step + message, code >= 400 && code < 500 && code != 429);
+                    if (code != 429) wait = RETRY_WAIT_MS * tryCnt;
+                    bool isTimeLeft = LIMIT_MS - watch.ElapsedMilliseconds - wait >= MIN_MS; // 기다린 뒤 다시 요청할 시간이 남았는지
+                    if (!isTimeLeft || !CanRetry(isFind, code, ex.Status, tryCnt)) throw last;
                 }
-                Thread.Sleep(RETRY_WAIT_MS);
+                Thread.Sleep(wait);
             }
+        }
+
+        // 다시 요청해도 되는 오류: 전송(POST)은 확실히 전달되지 않은 경우만 (중복 전송 방지), 조회(GET)는 일시적인 오류 모두
+        private static bool CanRetry(bool isFind, int code, WebExceptionStatus status, int tryCnt)
+        {
+            if (code == 429) return true;
+            if (tryCnt >= MAX_TRY) return false;
+            if (code == 503) return true;
+            if (isFind) return code == 0 || code >= 500;
+            return code == 0 && IsNotSent(status);
+        }
+
+        // 서버에 연결하기 전에 실패한 오류 (메시지가 나가지 않음)
+        private static bool IsNotSent(WebExceptionStatus status)
+        {
+            return status == WebExceptionStatus.NameResolutionFailure
+                || status == WebExceptionStatus.ProxyNameResolutionFailure
+                || status == WebExceptionStatus.ConnectFailure
+                || status == WebExceptionStatus.SecureChannelFailure
+                || status == WebExceptionStatus.TrustFailure;
         }
 
         // JSON 문자열 안에 넣을 수 있게 특수문자 처리
         private static string Escape(string s)
         {
-            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
+            return Regex.Replace(s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n"), "[\\x00-\\x1f]", " ");
         }
     }
 }

@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_ITEM_DEL(
 --          입고창고 LOT 에서 이동량을 빼 출고창고 LOT 로 돌려놓고, 그 LOT 의 상세 이력(COMOUTLOT·COMINLOT) 삭제
 --          품목별로 묶인 COMOUT·COMIN 은 이동량만큼 줄이고, 남은 LOT 상세가 없으면 삭제
 -- Create: 2026-12-14 11:55: 신정수
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 -- *****************************************************************************
   IN $OUTKEY_LIST   MEDIUMTEXT,     -- 취소할 출고키 (COMOUTLOT.OUTKEY)
   IN $LOTKEY_LIST   MEDIUMTEXT      -- 취소할 LOT (COMOUTLOT.LOTKEY)
@@ -82,7 +83,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       END IF;
 
       -- ERP 마감 확인 (이동일자)
-      IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$OUTDATE) THEN
+      IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$OUTDATE) THEN
         CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$OUTDATE, ')'));
         LEAVE PROC;
       END IF;

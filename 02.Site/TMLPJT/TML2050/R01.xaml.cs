@@ -82,7 +82,7 @@ namespace TML2050
         //호출 팝업
         private const int STEP_SENDING = 4; //알림 전송 결과 대기 (화면은 그대로)
         private const int STEP_SENT = 5; //알림 보낸 사람 표시
-        private const int SEND_WAIT_MS = 60000; //알림 전송 결과를 기다리는 최대 시간
+        private const int SEND_WAIT_MS = 21000; //알림 전송 결과를 기다리는 최대 시간 (전송 자체는 20초에 중단: DoorayMessenger.LIMIT_MS)
         private int callStep = 1;
         private string sendCallKey = ""; //알림 전송 중인 호출키
         private Window lockWindow = null; //알림 전송 중 조작을 막은 창
@@ -1579,7 +1579,8 @@ namespace TML2050
                 {
                     emails.Add(ItsData.GetText(ds.Tables[0], i, "EMAIL"));
                 }
-                RunParallel(emails.Count, delegate(int idx) { DoorayMessenger.FindMemberId(token, emails[idx]); });
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                RunParallel(emails.Count, delegate(int idx) { DoorayMessenger.FindMemberId(token, emails[idx], watch); });
             }
             catch (Exception ex)
             {
@@ -1620,19 +1621,19 @@ namespace TML2050
         private static List<string> SendDooray(string token, List<string> names, List<string> emails, string text, out List<string> failNames)
         {
             bool[] sent = new bool[emails.Count];
-            CountdownEvent done = RunParallel(emails.Count, delegate(int idx)
+            try
             {
-                string memberId = DoorayMessenger.FindMemberId(token, emails[idx]);   //이메일 → 두레이 메신저 ID
-                if (memberId == "") return;
-                sent[idx] = DoorayMessenger.SendDirect(token, memberId, text);   //ID + 메시지 전송
-                if (sent[idx]) return;
-
-                //두레이가 거절하면 ID 를 다시 조회해서 바뀐 경우에만 다시 전송
-                DoorayMessenger.ForgetMemberId(emails[idx]);
-                string newId = DoorayMessenger.FindMemberId(token, emails[idx]);
-                if (newId != "" && newId != memberId) sent[idx] = DoorayMessenger.SendDirect(token, newId, text);
-            });
-            done.Wait(SEND_WAIT_MS);   //최대 시간이 지나면 화면 잠금을 풀고, 남은 사람은 백그라운드에서 계속 전송
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                CountdownEvent done = RunParallel(emails.Count, delegate(int idx)
+                {
+                    sent[idx] = DoorayMessenger.Send(token, emails[idx], text, watch);
+                });
+                done.Wait(SEND_WAIT_MS);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
+            }
 
             List<string> sentNames = new List<string>();
             failNames = new List<string>();

@@ -49,6 +49,9 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-14 신정수 CHK_DONE: 일상점검 미점검 확인을 점검코드 + 순번(CHKSEQ)으로 (같은 점검코드 여러 줄). 파라미터 변경 없음
 --         2026-12-16 신정수 LIST_EMP: 이 라인에 등록된 작업자는 생산팀·근무 조건에 안 맞아도 목록에 보이고 체크 (저장 때 빠지지 않게). 파라미터 변경 없음
 --         2026-12-16 신정수 SAVE_LINEBAD: 불량상세 확인 글자를 검사항목명 + 세부공정명 + 세부항목 + (판정기준) 으로 (DC_COMBO BADDETAIL 과 같게). 파라미터 변경 없음
+--         2026-12-16 신정수 자주검사 3회/shift(1) 를 작업조 3구간으로 확인 (TAL2001_R01 LIST_STD 와 같은 기준): 근무시간(주간 06~16, 야간 16~02)을 3등분,
+--           앞 두 구간 = 근무시간 ÷ 3 버림, 마지막 = 나머지 (10시간이면 3·3·4). CHK_DONE 한 횟수 = 검사한 구간 수(해야 할 3),
+--           CHK_DUE 해야 할 횟수 = 끝난 구간 수, 한 횟수 = 끝난 구간 중 검사한 구간 수 (야간을 14시간으로 나누던 것도 근무시간 기준으로). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -85,7 +88,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$ITEMID INT(11);
   DECLARE _$LINEITEMID INT(11);    -- 조립공정 스캔: 라인에 이미 정해진 생산품 (없으면 NULL)
   DECLARE _$PDATE VARCHAR(10);
-  DECLARE _$NIGHTEND VARCHAR(5);   -- 야간 종료시간 (PP161102N.REF02, 작업일 경계)
+  DECLARE _$NIGHTEND VARCHAR(5);   -- 야간 종료시간 (PP161102N.REF02, 작업일 경계 / 2026-12-16 CHK_DONE·CHK_DUE 3회/shift 구간 계산에도 씀)
   DECLARE _$EMPCD VARCHAR(100);
   DECLARE _$PRDNONKEY VARCHAR(20);
   DECLARE _$LVL INT;
@@ -115,6 +118,11 @@ DECLARE _$DONEINSKEY VARCHAR(100); -- 2026-12-01 작업완료할 작업조의 �
   DECLARE _$NOWHM VARCHAR(5);        -- 2026-12-01 자주검사 알림(CHK_DUE): 지금 시각 HH:mm
   DECLARE _$ELAPSED INT;             -- 작업조 시작부터 지난 분
   DECLARE _$SHIFTMIN INT;            -- 작업조 길이 (분)
+  DECLARE _$SLOTHRS INT;             -- 2026-12-16 3회/shift 앞 두 구간 길이 (근무시간 ÷ 3 버림, 시간)
+  DECLARE _$SLOTB1 VARCHAR(19);      -- 2026-12-16 3회/shift 구간 경계: ①②, ②③ 사이
+  DECLARE _$SLOTB2 VARCHAR(19);
+  DECLARE _$SLOTEND VARCHAR(19);     -- 2026-12-16 3회/shift 마지막 구간이 끝나야 하는 시각 (근무 종료, 알림용)
+  DECLARE _$SLOTDUE INT;             -- 2026-12-16 지금까지 끝난 구간 수 (알림용)
   DECLARE _$LOTEQMCD VARCHAR(50);    -- 2026-12-01 투입로트 스캔(SCAN_LOT): 스캔한 로트를 생산한 라인
 -- *****************************************************************************
 CASE $CALLTYPE
@@ -964,6 +972,15 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
         SET _$PRCSHIFTED = _$PRCDAYED;
       END IF;
 
+      -- 2026-12-16 3회/shift 구간: 근무시간(주간 = 주간시작~야간시작, 야간 = 야간시작~야간종료 REF02)을 3등분
+      --   앞 두 구간 = 근무시간 ÷ 3 (시간 버림, 최소 1), 마지막 = 나머지 ~ 작업조 끝 (10시간이면 3·3·4)
+      SET _$NIGHTEND = IFNULL(NULLIF((SELECT COMTYPE.REF02 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N' LIMIT 1), ''), '02:00');
+      SET _$SLOTHRS = GREATEST(1, FLOOR(FLOOR(MOD(IF(_$CHKSHIFT = 'D'
+                                                     , TIME_TO_SEC(CONCAT(_$NIGHTSTART, ':00')) - TIME_TO_SEC(CONCAT(_$DAYSTART, ':00'))
+                                                     , TIME_TO_SEC(CONCAT(_$NIGHTEND, ':00')) - TIME_TO_SEC(CONCAT(_$NIGHTSTART, ':00'))) + 86400, 86400) / 3600) / 3));
+      SET _$SLOTB1 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL _$SLOTHRS HOUR), '%Y-%m-%d %H:%i:%s');
+      SET _$SLOTB2 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL _$SLOTHRS * 2 HOUR), '%Y-%m-%d %H:%i:%s');
+
       -- 작업시간 (작업시작~작업종료, 시간 단위 버림, 최소 1)
       SET _$PRCHRS = GREATEST(1, IFNULL(FLOOR(TIMESTAMPDIFF(MINUTE
                          , STR_TO_DATE(CONCAT($WORKSDAY, ' ', LEFT($WORKSTIME, 5)), '%Y-%m-%d %H:%i')
@@ -988,7 +1005,10 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
                   WHEN '4' THEN _$PRCHRS                        -- 1회/1hr
                   WHEN '2' THEN GREATEST(1, FLOOR(_$PRCHRS / 2)) -- 1회/2hr
                 ELSE 0 END AS NEEDCNT
-              , (SELECT COUNT(*)
+              -- 2026-12-16 3회/shift(1) 는 검사한 구간 수 (작업조 3구간, 한 구간에 여러 번 해도 1)
+              , (SELECT IF(MSTRPTREV_DETAIL.STDCYCLE = '1'
+                         , COUNT(DISTINCT CASE WHEN H.FIXTIME < _$SLOTB1 THEN 1 WHEN H.FIXTIME < _$SLOTB2 THEN 2 ELSE 3 END)
+                         , COUNT(*))
                    FROM TQMRSTKND K
                    INNER JOIN TQMRST H
                      ON H.TQMRSTKEY = K.TQMRSTKEY
@@ -1119,6 +1139,20 @@ WHEN 'CHK_DUE' THEN  -- 2026-12-01 자주검사 등록 알림: 선택된 라인�
   SET _$ELAPSED  = GREATEST(0, TIMESTAMPDIFF(MINUTE, STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), NOW()));
   SET _$SHIFTMIN = GREATEST(1, TIMESTAMPDIFF(MINUTE, STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), STR_TO_DATE(_$PRCSHIFTED, '%Y-%m-%d %H:%i:%s')));
 
+  -- 2026-12-16 3회/shift 구간 (CHK_DONE·TAL2001_R01 LIST_STD 와 같은 기준): 근무시간을 3등분, 앞 두 구간 = 근무시간 ÷ 3 버림, 마지막 = 나머지
+  --   지금까지 해야 할 횟수 = 끝난 구간 수 (①② 경계, ②③ 경계, 근무 종료 시각을 지날 때마다 1)
+  SET _$NIGHTEND = IFNULL(NULLIF((SELECT COMTYPE.REF02 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N' LIMIT 1), ''), '02:00');
+  SET _$SHIFTMIN = GREATEST(60, MOD(IF(_$CHKSHIFT = 'D'
+                                      , TIME_TO_SEC(CONCAT(_$NIGHTSTART, ':00')) - TIME_TO_SEC(CONCAT(_$DAYSTART, ':00'))
+                                      , TIME_TO_SEC(CONCAT(_$NIGHTEND, ':00')) - TIME_TO_SEC(CONCAT(_$NIGHTSTART, ':00'))) + 86400, 86400) DIV 60);   -- 근무시간 (분)
+  SET _$SLOTHRS = GREATEST(1, FLOOR(FLOOR(_$SHIFTMIN / 60) / 3));
+  SET _$SLOTB1 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL _$SLOTHRS HOUR), '%Y-%m-%d %H:%i:%s');
+  SET _$SLOTB2 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL _$SLOTHRS * 2 HOUR), '%Y-%m-%d %H:%i:%s');
+  SET _$SLOTEND = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$PRCSHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL _$SHIFTMIN MINUTE), '%Y-%m-%d %H:%i:%s');
+  SET _$SLOTDUE = (DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') >= _$SLOTB1)
+                + (DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') >= _$SLOTB2)
+                + (DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') >= _$SLOTEND);
+
   SELECT
       DUE.STDCD
     , DUE.STDNM
@@ -1138,11 +1172,16 @@ WHEN 'CHK_DUE' THEN  -- 2026-12-01 자주검사 등록 알림: 선택된 라인�
           , MSTRPTREV_DETAIL.SORTNO
           , COALESCE(NULLIF(GPCD('STDCYCLE', MSTRPTREV_DETAIL.STDCYCLE), ''), MSTRPTREV_DETAIL.STDCYCLE) AS STDCYCLENM
           , CASE MSTRPTREV_DETAIL.STDCYCLE
-              WHEN '1' THEN LEAST(3, FLOOR(_$ELAPSED * 3 / _$SHIFTMIN))   -- 3회/shift
+              WHEN '1' THEN _$SLOTDUE                                     -- 3회/shift (2026-12-16 끝난 구간 수)
               WHEN '4' THEN FLOOR(_$ELAPSED / 60)                         -- 1회/1hr
               WHEN '2' THEN FLOOR(_$ELAPSED / 120)                        -- 1회/2hr
             ELSE 0 END AS NEEDCNT
-          , (SELECT COUNT(*)
+          -- 2026-12-16 3회/shift(1) 는 끝난 구간 중 검사한 구간 수 (지금 진행 중인 구간의 검사는 세지 않음)
+          , (SELECT IF(MSTRPTREV_DETAIL.STDCYCLE = '1'
+                     , COUNT(DISTINCT CASE WHEN H.FIXTIME < _$SLOTB1 THEN 1
+                                           WHEN H.FIXTIME < _$SLOTB2 AND _$SLOTDUE >= 2 THEN 2
+                                           WHEN H.FIXTIME >= _$SLOTB2 AND _$SLOTDUE >= 3 THEN 3 END)
+                     , COUNT(*))
                FROM TQMRSTKND K
                INNER JOIN TQMRST H
                  ON H.TQMRSTKEY = K.TQMRSTKEY

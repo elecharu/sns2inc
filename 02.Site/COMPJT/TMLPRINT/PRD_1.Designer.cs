@@ -30,6 +30,7 @@
         {
             DevExpress.XtraPrinting.BarCode.Code128Generator code128Generator1 = new DevExpress.XtraPrinting.BarCode.Code128Generator();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
+            this.lbl_TEST = new DevExpress.XtraReports.UI.XRLabel();
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.lbl_TITLE = new DevExpress.XtraReports.UI.XRLabel();
             this.bar_LOTKEY = new DevExpress.XtraReports.UI.XRBarCode();
@@ -100,8 +101,21 @@
             //
             // TopMargin
             //
+            this.TopMargin.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.lbl_TEST});
             this.TopMargin.HeightF = 50F;
             this.TopMargin.Name = "TopMargin";
+            //
+            // lbl_TEST (2026-12-16 병행가동 표시 "( 테 스 트 용 )", 제목 위 가운데. TestMark.On() 일 때만 보임 → PRD_1.cs)
+            //
+            this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 20F, System.Drawing.FontStyle.Bold);
+            this.lbl_TEST.ForeColor = System.Drawing.Color.Red;
+            this.lbl_TEST.LocationFloat = new DevExpress.Utils.PointFloat(0F, 12F);
+            this.lbl_TEST.Name = "lbl_TEST";
+            this.lbl_TEST.SizeF = new System.Drawing.SizeF(727F, 38F);
+            this.lbl_TEST.Text = "( 테 스 트 용 )";
+            this.lbl_TEST.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
+            this.lbl_TEST.Visible = false;
             //
             // ReportHeader (제목, 생산품정보, 바코드, 생산로트정보, 로트추적 머리)
             //
@@ -821,6 +835,7 @@
         #endregion
 
         private DevExpress.XtraReports.UI.TopMarginBand TopMargin;
+        private DevExpress.XtraReports.UI.XRLabel lbl_TEST;
         private DevExpress.XtraReports.UI.ReportHeaderBand ReportHeader;
         private DevExpress.XtraReports.UI.XRLabel lbl_TITLE;
         private DevExpress.XtraReports.UI.XRBarCode bar_LOTKEY;

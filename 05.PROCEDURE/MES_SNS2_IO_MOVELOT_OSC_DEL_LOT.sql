@@ -6,6 +6,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_OSC_DEL_LOT(
 --          남은 LOT 이 없으면 거래명세서 헤더·출고·입고 헤더도 삭제. ERP 로는 그 LOT 의 I 행만 D 로 송신 (WORK_DEL + @ERP_WORK_LOTKEY)
 --          시편수량이 있는 LOT 은 삭제 불가
 -- Create: 2026-12-02 김영철
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 -- *****************************************************************************
   IN $INVOICEKEY   VARCHAR(100),
   IN $LOTKEY_LIST  MEDIUMTEXT      -- 삭제할 LOT 목록 (COMSPLIT 구분자)
@@ -42,7 +43,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   -- ERP 마감 확인
   SET _$MAGAMDT = (SELECT LEFT(INVOICEDATE, 10) FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY);
 
-  IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+  IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
     CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
     LEAVE PROC;
   END IF;

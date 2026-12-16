@@ -25,6 +25,9 @@ namespace TMLPRINT
         {
             DataTable head = ds.Tables[0];
 
+            // 2026-12-16 병행가동 동안 제목 위 "( 테 스 트 용 )" (공통코드 GLOBAL/TESTPRINT REF01 = Y)
+            this.lbl_TEST.Visible = TestMark.On();
+
             this.C_ITEMCD.Text = ItsData.GetText(head, 0, "ITEMCD");
             this.C_ITEMNM.Text = ItsData.GetText(head, 0, "ITEMNM");
             this.C_ITEMSPEC.Text = ItsData.GetText(head, 0, "ITEMSPEC");

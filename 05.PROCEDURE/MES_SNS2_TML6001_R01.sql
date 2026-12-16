@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.TML6001_R01(
 --          ERP 인터페이스는 보내지 않는다.
 -- Create: 2026-11-20
 -- Modify: 2026-12-03 신정수 ADD_RTN: 공정이동표 로트를 제품불량창고에 새로 만들 때 라벨번호(COMLOT.LABELKEY)도 복사. 파라미터 변경 없음
+-- Modify: 2026-12-16 김영철 ADD_RTN: 반입일자 형식·미래일자 차단, 반입일자가 출하일자보다 앞서면 차단. 파라미터 변경 없음
 -- *****************************************************************************
   IN $RTNDATE       VARCHAR(10),    -- 반입일자
   IN $CUSTCD        VARCHAR(100),   -- 반입 거래처
@@ -188,6 +189,17 @@ WHEN 'ADD_RTN' THEN -- 등록 : 제품불량창고 반입 (COMOUT 출하반품 O
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-16 반입일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+  IF IFNULL(DATE_FORMAT(STR_TO_DATE($RTNDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $RTNDATE THEN
+    CALL COMERR(CONCAT('반입일자 형식이 올바르지 않습니다. [', $RTNDATE, '] YYYY-MM-DD'));
+    LEAVE PROC;
+  END IF;
+
+  IF $RTNDATE > GETDATE() THEN
+    CALL COMERR(CONCAT('반입일자는 오늘보다 미래일 수 없습니다. [', $RTNDATE, ']'));
+    LEAVE PROC;
+  END IF;
+
   IF IFNULL($CUSTCD, '') = '' THEN
     CALL COMERR('거래처를 선택하세요.');
     LEAVE PROC;
@@ -226,6 +238,18 @@ WHEN 'ADD_RTN' THEN -- 등록 : 제품불량창고 반입 (COMOUT 출하반품 O
 
       IF _$SHIPQTY <= 0 THEN
         CALL COMERR(CONCAT('출하 이력이 없는 로트입니다.', '\n- 로트번호: ', _$LOTKEY));
+        LEAVE PROC;
+      END IF;
+
+      -- 2026-12-16 반입일자가 그 로트의 (가장 빠른) 출하일자보다 앞서면 반입할 수 없다
+      IF EXISTS (SELECT 1
+                   FROM SALOUTLOT
+                   INNER JOIN SALOUT ON SALOUT.SALOUTKEY = SALOUTLOT.SALOUTKEY
+                  WHERE SALOUTLOT.LOTKEY = _$LOTKEY
+                    AND SALOUT.OUTYN = 'Y'
+                    AND SALOUT.SALOUTTP IN ('01', '011')
+                  HAVING MIN(LEFT(SALOUT.SALOUTDATE, 10)) > $RTNDATE) THEN
+        CALL COMERR(CONCAT('출하일자보다 앞선 일자로 반입할 수 없습니다.', '\n- 반입일자: ', $RTNDATE, '\n- 로트번호: ', _$LOTKEY));
         LEAVE PROC;
       END IF;
 

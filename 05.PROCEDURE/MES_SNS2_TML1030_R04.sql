@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML1030_R04(
 -- *****************************************************************************
 -- Comment: 현장터미널 생산팀 소모품 출고등록
 -- Create:  2026-12-01 김영철 TML1030_R01 (입출고 겸용) 에서 출고등록·출고이력 분리, 설비부품 출고(TML1010_R05) 형식
+-- Modify: 2026-12-16 김영철 출고일자 형식·미래일자 차단
 --                           재고조회 조건에 업체(CUSTCD)·소모품(ITEMID, FIND 컨트롤) 추가, 구매처(PURCUSTNM) 컬럼 추가
 -- *****************************************************************************
   IN $SDATE      VARCHAR(10),
@@ -102,6 +103,17 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF IFNULL($OUTDATE, '') = '' THEN
       CALL COMERR('출고일자를 입력하십시오.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-16 출고일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+    IF IFNULL(DATE_FORMAT(STR_TO_DATE($OUTDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $OUTDATE THEN
+      CALL COMERR(CONCAT('출고일자 형식이 올바르지 않습니다. [', $OUTDATE, '] YYYY-MM-DD'));
+      LEAVE PROC;
+    END IF;
+
+    IF $OUTDATE > GETDATE() THEN
+      CALL COMERR(CONCAT('출고일자는 오늘보다 미래일 수 없습니다. [', $OUTDATE, ']'));
       LEAVE PROC;
     END IF;
 

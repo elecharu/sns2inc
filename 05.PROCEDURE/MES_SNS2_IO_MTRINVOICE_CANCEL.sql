@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.IO_MTRINVOICE_CANCEL(
 -- Modify: 2026-12-10 김영철 같은 거래명세서를 동시에 취소하지 못하게 헤더 행 잠금, 무상사급(03) 외주처 재고 복원 대상 행이 없으면 막음 (조용히 건너뛰어 재고가 사라지는 것 방지)
 -- Modify: 2026-12-15 김영철 세션변수 @ERP_WORK_LOTKEY 초기화 (남은 값 때문에 입고취소 ERP 송신이 일부 LOT 만 가지 않게)
 -- Modify: 2026-12-15 김영철 외주입고 취소 시 입고 LOT 의 ERP 매입 마감(PPJ) 확인 추가
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 -- *****************************************************************************
   IN $INVOICEKEY      VARCHAR(50)
 -- *****************************************************************************
@@ -48,7 +49,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
     -- ERP 마감 / 전송 확인
     SET _$MAGAMDT = (SELECT MIN(MTRIN.INDATE) FROM MTRIN WHERE MTRIN.INVOICEKEY = $INVOICEKEY);
 
-    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
       CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
       LEAVE PROC;
     END IF;

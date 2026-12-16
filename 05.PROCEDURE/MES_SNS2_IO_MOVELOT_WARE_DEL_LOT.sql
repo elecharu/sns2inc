@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_WARE_DEL_LOT(
 --          ERP 로는 그 LOT 의 I 행만 D 로 다시 송신 (IO_ERP_INTERFACE WORK_DEL + @ERP_WORK_LOTKEY)
 --          $GROUPKEY_LIST 와 $LOTKEY_LIST 는 같은 순서의 쌍 (COMSPLIT 구분자)
 -- Create: 2026-12-02 김영철
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 -- *****************************************************************************
   IN $GROUPKEY_LIST   MEDIUMTEXT,     -- 삭제할 LOT 의 이동 GROUPKEY 목록
   IN $LOTKEY_LIST     MEDIUMTEXT      -- 삭제할 LOT 목록 (GROUPKEY 와 쌍)
@@ -70,7 +71,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
       LEAVE PROC;
     END IF;
 
-    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
       CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
       LEAVE PROC;
     END IF;

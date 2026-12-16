@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R08`(
 --          2026-12-02          한성수  입고 가능 발주상태에 발주(MM110100) 추가
 --          2026-12-08          한성수  재고미관리 품목 자동출고(OUT_99) 연동 및 생기팀(44F30) 발주 필터
 -- Modify: 2026-12-15 김영철 설비부품 입고일자가 발주일자보다 앞서면 차단
+-- Modify: 2026-12-16 김영철 입고일자 형식·미래일자 차단
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE          VARCHAR(10),
@@ -124,6 +125,17 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF IFNULL($INDATE, '') = '' THEN
       CALL COMERR('입고일자를 입력하십시오.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-16 입고일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+    IF IFNULL(DATE_FORMAT(STR_TO_DATE($INDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $INDATE THEN
+      CALL COMERR(CONCAT('입고일자 형식이 올바르지 않습니다. [', $INDATE, '] YYYY-MM-DD'));
+      LEAVE PROC;
+    END IF;
+
+    IF $INDATE > GETDATE() THEN
+      CALL COMERR(CONCAT('입고일자는 오늘보다 미래일 수 없습니다. [', $INDATE, ']'));
       LEAVE PROC;
     END IF;
 

@@ -4,6 +4,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R05`(
 -- Comment: 현장터미널 설비부품 출고등록
 -- Create:  2025-10-27  생성    신정수
 -- Modify:  2026-11-17          한성수  설비부품 출고등록 전용 전환 (입고 TML1010_R08 분리)
+-- Modify: 2026-12-16 김영철 출고일자 형식·미래일자 차단
 --          2026-11-18          한성수  출고취소, 출고 라인·설비 저장 및 로케이션·등급 조건 추가
 --          2026-11-25          한성수  출고 팝업 작업장→라인→설비 연동 선택 추가
 --          2026-12-08          한성수  재고 규격 표시 및 재고미관리 자동출고(OUT_99) 제외
@@ -136,6 +137,17 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF IFNULL($OUTDATE, '') = '' THEN
       CALL COMERR('출고일자를 입력하십시오.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-16 출고일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+    IF IFNULL(DATE_FORMAT(STR_TO_DATE($OUTDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $OUTDATE THEN
+      CALL COMERR(CONCAT('출고일자 형식이 올바르지 않습니다. [', $OUTDATE, '] YYYY-MM-DD'));
+      LEAVE PROC;
+    END IF;
+
+    IF $OUTDATE > GETDATE() THEN
+      CALL COMERR(CONCAT('출고일자는 오늘보다 미래일 수 없습니다. [', $OUTDATE, ']'));
       LEAVE PROC;
     END IF;
 

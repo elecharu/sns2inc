@@ -256,34 +256,63 @@ namespace TML2010
             MODEL_B1.SetValue("GOODQTY", sumqty > 0 && sumqty - badqty >= 0 ? (sumqty - badqty).ToString("#,0") : "");
         }
 
+        //2026-12-16 작업종료일 = 작업시작일, 종료시간이 시작시간보다 이르면(야간 16:00~02:00) 다음날
+        private void SetWorkEDay()
+        {
+            DateTime sday;
+            if (!DateTime.TryParse(MODEL_B1.GetText("WORKSDAY"), out sday)) return;
+
+            string stime = MODEL_B1.GetText("WORKSTIME"), etime = MODEL_B1.GetText("WORKETIME");
+            bool nextDay = stime.Length >= 5 && etime.Length >= 5 && etime.Substring(0, 5).CompareTo(stime.Substring(0, 5)) < 0;
+            MODEL_B1.SetValue("WORKEDAY", sday.AddDays(nextDay ? 1 : 0).ToString("yyyy-MM-dd"));
+        }
+
+        //2026-12-16 주간 시작 시각: 주야구분 콤보의 주간(PP161100N) 이름 예) 주간(06:00~16:00) 에서 읽음, 못 읽으면 06:00
+        private string DayStartTime()
+        {
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view != null)
+                {
+                    foreach (DataRowView row in view)
+                    {
+                        if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                        string nm = Convert.ToString(row["Label"]);
+                        int idx = nm.IndexOf("~");
+                        if (idx >= 5) return nm.Substring(idx - 5, 5);
+                    }
+                }
+            }
+            catch { }
+            return "06:00";
+        }
+
         private void MODEL_B1_EventValueChanged(string fieldName)
         {
             if (fieldName == "DNTP")
             {
-                //야간(PP161102N)이면 작업시작일 전날, 아니면 오늘
-                if (MODEL_B1.GetText("DNTP") == "PP161102N")
-                {
-                    MODEL_B1.SetValue("WORKSDAY", DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"));
-                }
-                else
-                {
-                    MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
-                }
-                ListShift();   // 2026-12-01 작업조가 바뀜 (작업시작일이 같아도 주야가 바뀌면 다른 작업조)
-
                 //주야구분 명칭 예) 야간(16:00~02:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간
+                //  2026-12-16 종료일 계산에 시간이 필요해서 작업일보다 먼저 넣음
                 string dntpnm = CMB_DNTP.SelectedLabel;
                 int idx = dntpnm.IndexOf("~");
-                if (idx < 5 || dntpnm.Length < idx + 6)
+                if (idx >= 5 && dntpnm.Length >= idx + 6)
                 {
-                    return;
+                    MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
+                    MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
                 }
 
-                MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
-                MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
+                //2026-12-16 작업시작일 = 작업일: 야간은 지금이 주간 시작(06:00) 전이면 어제(자정 넘은 야간), 아니면 오늘. 주간은 오늘
+                //  (전에는 야간이면 시각과 상관없이 어제라서 12-16 저녁 야간이 12-15 로 들어갔음)
+                bool night = MODEL_B1.GetText("DNTP") == "PP161102N";
+                bool beforeDay = DateTime.Now.ToString("HH:mm").CompareTo(DayStartTime()) < 0;
+                MODEL_B1.SetValue("WORKSDAY", DateTime.Now.AddDays(night && beforeDay ? -1 : 0).ToString("yyyy-MM-dd"));
+                SetWorkEDay();
+                ListShift();   // 2026-12-01 작업조가 바뀜 (작업시작일이 같아도 주야가 바뀌면 다른 작업조)
             }
             else if (fieldName == "WORKSDAY")
             {   // 2026-12-01 작업조(작업시작일 + 주야구분)가 바뀌면 총 양품·불량수량, 불량실적 탭 다시 조회
+                SetWorkEDay();   // 2026-12-16 작업종료일도 따라감 (야간이면 다음날)
                 ListShift();
             }
         }

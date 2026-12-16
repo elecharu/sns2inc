@@ -18,6 +18,7 @@ PROCEDURE MES_SNS2.TQM2001_R01(
 --            그 화면이 TQMJUDGE.PROCYN 을 'Y' 로 바꾼다.
 -- Create: 2026-11-09
 -- Modify: 2026-11-09 판정상태를 공통코드(JUDGESTT)로 표시 (JUDGESTTNM 제거)
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 --         2026-11-09 품목유형(ITEMCG, 공통코드 DM100) 조회조건·조회컬럼 추가 ($ITEMCG 파라미터 추가)
 --         2026-11-09 여러 로트 일괄판정 SAVE_JUDGE_MULTI 추가 (파라미터 6개 추가)
 --         2026-11-09 판정자를 화면에서 선택 (CALLEMP 대신 $EMPCD_LIST / $EMPCD, 파라미터 2개 추가)
@@ -734,7 +735,7 @@ WHEN 'DELETE_JUDGE' THEN  -- 판정 삭제
       END IF;
 
       -- 기간: ERP 마감된 판정일자는 삭제할 수 없다 (판정 때 이동·기타출고 일자 = 판정일자)
-      IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$JUDGEDATE) THEN
+      IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$JUDGEDATE) THEN
         CALL COMERR(CONCAT('ERP에서 마감된 일자의 판정은 삭제할 수 없습니다. (', _$JUDGEDATE, ')', '\n- 로트번호: ', _$LOTKEY));
         LEAVE PROC;
       END IF;

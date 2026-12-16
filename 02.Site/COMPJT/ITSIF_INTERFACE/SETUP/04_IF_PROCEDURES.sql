@@ -9422,14 +9422,14 @@ PROC: BEGIN
       (
           SELECT 1
           FROM MES_SNS2.MSTMAGAM_PRD
-          WHERE BDVCD = _$CO_CD
+          WHERE COMPANYCD = _$CO_CD
             AND EDT   = LEFT(GETDATETIME(_$END_DT), 10)
       )
       THEN
 
           INSERT INTO MES_SNS2.MSTMAGAM_PRD
           (
-              BDVCD,
+              COMPANYCD,
               EDT,
               RTIME,
               REMP,
@@ -9456,14 +9456,14 @@ PROC: BEGIN
       (
           SELECT 1
           FROM MES_SNS2.MSTMAGAM_PRD
-          WHERE BDVCD = _$CO_CD
+          WHERE COMPANYCD = _$CO_CD
             AND EDT   = LEFT(GETDATETIME(_$END_DT), 10)
       )
       THEN
 
           INSERT INTO MES_SNS2.MSTMAGAM_PRD
           (
-              BDVCD,
+              COMPANYCD,
               EDT,
               RTIME,
               REMP,
@@ -9485,7 +9485,7 @@ PROC: BEGIN
               MTIME = GETTIME(),
               MEMP  = 'ERP',
               MPRG  = 'IF'
-          WHERE BDVCD = _$CO_CD
+          WHERE COMPANYCD = _$CO_CD
             AND EDT   = LEFT(_$END_DT, 10);
 
       END IF;
@@ -9498,7 +9498,7 @@ PROC: BEGIN
 
       DELETE
       FROM MES_SNS2.MSTMAGAM_PRD
-      WHERE BDVCD = _$CO_CD
+      WHERE COMPANYCD = _$CO_CD
         AND EDT   = LEFT(_$END_DT, 10);
 
   END IF;

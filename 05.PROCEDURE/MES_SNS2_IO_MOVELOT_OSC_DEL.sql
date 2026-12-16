@@ -7,6 +7,7 @@ PROCEDURE MES_SNS2.IO_MOVELOT_OSC_DEL(
 -- Create: 2026-11-12
 -- Modify: 2026-11-27 김영철 ERP 전송 여부와 상관없이 삭제 가능, 삭제 시 D 송신 (기존: 미전송 행은 삭제, 전송된 이동은 삭제 불가)
 -- Modify: 2026-12-15 김영철 세션변수 @ERP_WORK_LOTKEY 초기화 (남은 값 때문에 삭제 ERP 송신이 일부 LOT 만 가지 않게)
+-- Modify: 2026-12-16 김영철 ERP 마감 테이블(MSTMAGAM_PRD) 법인 컬럼명 BDVCD → COMPANYCD 변경 반영. 마감 조회 값도 사업장코드 '71' 이 아니라 2공장이 속한 법인코드 '60' 으로 수정 (MSTMAGAM_PRD 는 법인 단위 마감)
 -- *****************************************************************************
   IN $INVOICEKEY   VARCHAR(100)
 -- *****************************************************************************
@@ -49,7 +50,7 @@ IF IFNULL(@ERRMSG, '') = '' THEN
   -- ERP 마감 / 전송 확인
   SET _$MAGAMDT = (SELECT LEFT(INVOICEDATE, 10) FROM MTRCUST_INVOICE_HEADER WHERE INVOICEKEY = $INVOICEKEY);
 
-  IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.BDVCD = '71' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+  IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
     CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
     LEAVE PROC;
   END IF;

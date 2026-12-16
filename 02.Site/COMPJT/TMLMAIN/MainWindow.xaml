@@ -167,10 +167,7 @@
                             <Line X1="3" Y1="7" X2="9" Y2="7" Stroke="White" StrokeThickness="1"></Line>
                         </Canvas>
 
-                        <Canvas DockPanel.Dock="Left" Margin="10 0 90 0" Width="100" >
-                            <Label x:Name="LABEL_TITLE" Content="" Margin="0,8,0,0" Width="250"
-                               FontSize="5" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
-                        </Canvas>
+                        <!-- 2026-12-16 화면 제목(LABEL_TITLE)은 아래 메뉴줄 로그인 사원 왼쪽으로 옮김 (두 줄 이름이 잘려서) -->
                         <Canvas x:Name="PRINT_SETTING" DockPanel.Dock="Right" Width="120" Height="20">
                             <TextBlock Margin="0 6 0 0" Foreground="White" HorizontalAlignment="Center" FontSize="7">프린트</TextBlock>
                             <its:Combo x:Name="COMBO_PRINT" Width="130" FontSize="7" LabelWidth="0" 
@@ -230,7 +227,8 @@
                             </Border>
 
                             <!--경진에서는 자동발행 주석처리-->
-                            <Canvas DockPanel.Dock="Right" Width="34" Height="11" HorizontalAlignment="Right" >
+                            <!-- 2026-12-16 안 쓰는 자동출력 칸이 제목과 사원 사이를 벌려서 접음 (AUTOPRINT 는 그대로 있음) -->
+                            <Canvas DockPanel.Dock="Right" Width="34" Height="11" HorizontalAlignment="Right" Visibility="Collapsed" >
                                 <CheckBox x:Name="AUTOPRINT" Width="6" Height="6.5" Content="" FontSize="7"  FontFamily="Fonts/#Roboto Medium.ttf"
                                        Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White" BorderThickness="0" Margin="0 2 0 0"
                                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Visibility="Collapsed">
@@ -242,6 +240,12 @@
                                 <Label Content="자동출력" FontSize="5" Margin="8 2 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White" Visibility="Collapsed"/>
 
                            </Canvas>
+
+                            <!-- 2026-12-16 화면 제목 "화면명 [화면코드]" (사원 왼쪽, 남은 폭 채움, 오른쪽 정렬). 길면 끝부터 … (TitleText)
+                                 마지막 자식이라 DockPanel 남은 칸을 채움 -->
+                            <Label x:Name="LABEL_TITLE" Content="" Margin="10 0 5 0" Padding="0"
+                                   FontSize="6.5" Foreground="White" VerticalAlignment="Center"
+                                   HorizontalContentAlignment="Right" VerticalContentAlignment="Center"/>
                         </DockPanel>
 
                     </Border>

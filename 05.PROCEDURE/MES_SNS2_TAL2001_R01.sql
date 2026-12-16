@@ -12,6 +12,9 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 --                    L/R 유무(LRYN), 검사값(결과셋 2) 추가 (태블릿 그리드 하나 입력)
 --                    0. 생산품 결과에 자주검사 리비전번호 REVNUM 추가 (화면 표시)
 --                    진행(CYCLEINFO) 모든 주기: 근무조(1회/1일은 작업일) 안 횟수 / 해야 할 횟수 (1hr = 근무조 시간 수, 2hr = 그 절반, 3회/shift = 3, 1회 = 1)
+-- Modify: 2026-12-16 신정수 3회/shift(1) 를 근무조 3구간으로 확인: 근무시간(주간 06~16, 야간 16~02)을 시간 단위로 3등분, 앞 두 구간 = 근무시간 ÷ 3 버림, 마지막 = 나머지
+--                    (10시간이면 3·3·4. 야간 02시~다음 주간 시작 전 검사는 마지막 구간). 검사일시가 속한 구간에 이미 했으면 숨김
+--                    진행은 검사한 구간 수 / 3 (한 구간에 여러 번 해도 1). 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -57,6 +60,10 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$HOUR2ED VARCHAR(19);
   DECLARE _$NIGHTED VARCHAR(5);      -- 야간 종료 (PP161102N.REF02)
   DECLARE _$SHIFTHRS INT DEFAULT 0;  -- 근무조 시간 수 (1회/1hr 진행 분모)
+  DECLARE _$SLOTB1 VARCHAR(19);      -- 2026-12-16 3회/shift 구간 경계: ①②, ②③ 사이
+  DECLARE _$SLOTB2 VARCHAR(19);
+  DECLARE _$SLOTST VARCHAR(19);      -- 2026-12-16 검사일시가 속한 3회/shift 구간 시작·끝
+  DECLARE _$SLOTED VARCHAR(19);
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -158,6 +165,21 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
     ELSE
       SET _$SHIFTHRS = FLOOR(MOD(TIME_TO_SEC(CONCAT(_$NIGHTED, ':00')) - TIME_TO_SEC(CONCAT(_$NIGHTST, ':00')) + 86400, 86400) / 3600);
     END IF;
+
+    -- 2026-12-16 3회/shift 구간: 앞 두 구간 = 근무시간 ÷ 3 (시간 버림, 최소 1시간), 마지막 구간 = 나머지 ~ 근무조 끝 (10시간이면 3·3·4)
+    SET _$SLOTB1 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$SHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL GREATEST(1, FLOOR(_$SHIFTHRS / 3)) HOUR), '%Y-%m-%d %H:%i:%s');
+    SET _$SLOTB2 = DATE_FORMAT(DATE_ADD(STR_TO_DATE(_$SHIFTST, '%Y-%m-%d %H:%i:%s'), INTERVAL GREATEST(1, FLOOR(_$SHIFTHRS / 3)) * 2 HOUR), '%Y-%m-%d %H:%i:%s');
+    SET _$FIXTIME = CONCAT($TQMDATE, ' ', $TQMTIME, ':00');
+    IF _$FIXTIME < _$SLOTB1 THEN
+      SET _$SLOTST = _$SHIFTST;
+      SET _$SLOTED = _$SLOTB1;
+    ELSEIF _$FIXTIME < _$SLOTB2 THEN
+      SET _$SLOTST = _$SLOTB1;
+      SET _$SLOTED = _$SLOTB2;
+    ELSE
+      SET _$SLOTST = _$SLOTB2;
+      SET _$SLOTED = _$SHIFTED;
+    END IF;
   END IF;
 
   -- 0. 생산품
@@ -177,7 +199,7 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
        , CASE WHEN _$CHKTIME IS NULL THEN ''
               WHEN A.STDCYCLE = '4' THEN CONCAT(A.PERIODCNT, '/', _$SHIFTHRS)           -- 1회/1hr: 근무조 안 횟수 / 근무조 시간 수
               WHEN A.STDCYCLE = '2' THEN CONCAT(A.PERIODCNT, '/', FLOOR(_$SHIFTHRS / 2)) -- 1회/2hr
-              WHEN A.STDCYCLE = '1' THEN CONCAT(A.PERIODCNT, '/3')                        -- 3회/shift
+              WHEN A.STDCYCLE = '1' THEN CONCAT(A.PERIODCNT, '/3')                        -- 3회/shift (2026-12-16 검사한 구간 수 / 3)
               WHEN A.STDCYCLE IN ('5', '6') THEN CONCAT(A.PERIODCNT, '/1')                -- 1회/shift, 1회/1일(작업일)
          ELSE '' END AS CYCLEINFO   -- 진행 (2026-11-26 모든 주기, 공구교환·시업시 제외)
   FROM (
@@ -215,15 +237,19 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
                      ON H.TQMRSTKEY = K.TQMRSTKEY
                   WHERE H.LINECD = $EQMCD
                     AND H.FIXTIME <> _$FIXTIME
-                    AND H.FIXTIME >= CASE MSTRPTREV_DETAIL.STDCYCLE WHEN '4' THEN _$HOURST WHEN '2' THEN _$HOUR2ST WHEN '6' THEN _$DAYSTART ELSE _$SHIFTST END
-                    AND H.FIXTIME <  CASE MSTRPTREV_DETAIL.STDCYCLE WHEN '4' THEN _$HOURED WHEN '2' THEN _$HOUR2ED WHEN '6' THEN _$DAYEND ELSE _$SHIFTED END
+                    -- 2026-12-16 3회/shift(1) 는 검사일시가 속한 구간
+                    AND H.FIXTIME >= CASE MSTRPTREV_DETAIL.STDCYCLE WHEN '4' THEN _$HOURST WHEN '2' THEN _$HOUR2ST WHEN '6' THEN _$DAYSTART WHEN '1' THEN _$SLOTST ELSE _$SHIFTST END
+                    AND H.FIXTIME <  CASE MSTRPTREV_DETAIL.STDCYCLE WHEN '4' THEN _$HOURED WHEN '2' THEN _$HOUR2ED WHEN '6' THEN _$DAYEND WHEN '1' THEN _$SLOTED ELSE _$SHIFTED END
                     AND K.STDCD = MSTRPTREV_DETAIL.STDCD
                     AND K.PRCCD = $PRCCD
                     AND K.STDPART = MSTRPTREV_DETAIL.STDPART
                     AND K.PRCDETAIL = MSTRPTREV_DETAIL.PRCDETAIL)
       END AS DONECNT
     , CASE WHEN _$CHKTIME IS NULL THEN 0
-           ELSE (SELECT COUNT(*)
+           -- 2026-12-16 3회/shift(1) 는 검사한 구간 수 (한 구간에 여러 번 해도 1)
+           ELSE (SELECT IF(MSTRPTREV_DETAIL.STDCYCLE = '1'
+                         , COUNT(DISTINCT CASE WHEN H.FIXTIME < _$SLOTB1 THEN 1 WHEN H.FIXTIME < _$SLOTB2 THEN 2 ELSE 3 END)
+                         , COUNT(*))
                    FROM TQMRSTKND K
                    INNER JOIN TQMRST H
                      ON H.TQMRSTKEY = K.TQMRSTKEY
@@ -246,7 +272,7 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
   ) A
   WHERE A.TQMRSTKEY <> ''                                        -- 이 검사일시에 저장한 항목은 수정할 수 있게 표시
      OR (A.STDCYCLE IN ('4', '2', '5', '6') AND A.DONECNT = 0)  -- 1회/1hr·1회/2hr·1회/shift·1회/1일: 이번 주기에 안 했으면
-     OR (A.STDCYCLE = '1' AND A.DONECNT < 3)                    -- 3회/shift: 근무조에 3번 안 했으면
+     OR (A.STDCYCLE = '1' AND A.DONECNT = 0)                    -- 3회/shift: 2026-12-16 검사일시가 속한 구간(근무조 3등분)에 안 했으면
      OR A.STDCYCLE NOT IN ('4', '2', '5', '6', '1')             -- 공구교환(7)·시업시(8)·그 밖: 항상
   ORDER BY A.SORTNO
   ;

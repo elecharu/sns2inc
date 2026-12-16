@@ -4,6 +4,7 @@ PROCEDURE MES_SNS2.TML1030_R01(
 -- Comment: 현장터미널 생산팀 소모품 입고등록
 -- Create:  2026-10-27 17:36 : 김영철
 -- Modify: 2026-11-11: 입고/출고 등록 시 ERP 인터페이스(USEINOUT) 송신 추가
+-- Modify: 2026-12-16 김영철 입고일자 형식·미래일자 차단
 --         2026-12-01 김영철 입고등록 전용으로 분리(출고·출고이력은 TML1030_R04), 설비부품 입고(TML1010_R08) 형식으로 변경
 --                           발주 목록(업체·소모품 FIND 조건)·발주 품목(단가) 조회, 발주 품목별 일괄 입고, 입고 이력 조회
 --         2026-12-14 신정수 입고취소(CANCEL_IN_PRDCONSUM) 추가 : 현재고 확인 → ERP D 송신 → 입고이력 삭제 → 재고 차감 (발주 미입고량은 이력 합계라 자동 복원)
@@ -113,6 +114,17 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 
     IF IFNULL($INDATE, '') = '' THEN
       CALL COMERR('입고일자를 입력하십시오.');
+      LEAVE PROC;
+    END IF;
+
+    -- 2026-12-16 입고일자는 YYYY-MM-DD 형식의 실제 날짜여야 하고, 오늘보다 미래일 수 없다
+    IF IFNULL(DATE_FORMAT(STR_TO_DATE($INDATE, '%Y-%m-%d'), '%Y-%m-%d'), '') <> $INDATE THEN
+      CALL COMERR(CONCAT('입고일자 형식이 올바르지 않습니다. [', $INDATE, '] YYYY-MM-DD'));
+      LEAVE PROC;
+    END IF;
+
+    IF $INDATE > GETDATE() THEN
+      CALL COMERR(CONCAT('입고일자는 오늘보다 미래일 수 없습니다. [', $INDATE, ']'));
       LEAVE PROC;
     END IF;
 
