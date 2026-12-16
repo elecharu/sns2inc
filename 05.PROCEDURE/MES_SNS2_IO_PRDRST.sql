@@ -35,6 +35,8 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --           작업지시 조회 전에 PRDINSKEY 채번 행을 잠가 동시 등록을 한 건씩 처리하고, 잠근 뒤 최신 상태로 작업지시를 다시 읽음
 --         2026-12-16 신정수 생산실적 생산일자(PRDRST.WORKDATE) 저장 = 작업이력 작업일자(PRDWORK.WORKDATE, 작업시작일)
 --           야간조가 자정 넘어 등록해도 실적시간(RSTTIME)·등록시간(RTIME)과 따로 작업조 날짜로 조회하기 위함
+--         2026-12-16 신정수 미래 일자 확인을 작업종료일 → 생산일(작업시작일) 기준으로 변경
+--           야간조(16:00~02:00)는 작업종료일이 다음날이라 근무 중 실적등록이 막혔음. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -366,8 +368,9 @@ PROC: BEGIN
     LEAVE PROC;
   END IF;
 
-  IF $WORKEDAY > GETDATE() THEN
-    CALL COMERR(CONCAT('작업종료일은 오늘보다 미래일 수 없습니다. [', $WORKEDAY, ']'));
+  -- 2026-12-16 생산일(작업시작일) 기준. 야간조는 작업종료일이 다음날이어서 작업종료일로 보면 근무 중 등록이 막힘
+  IF $WORKSDAY > GETDATE() THEN
+    CALL COMERR(CONCAT('생산일은 오늘보다 미래일 수 없습니다. [', $WORKSDAY, ']'));
     LEAVE PROC;
   END IF;
 

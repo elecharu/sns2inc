@@ -372,8 +372,8 @@
             </its:WrapContent>
         </UserControl>
 
-        <!--호출 중 안내창 (알림 전송 결과가 올 때까지 화면을 어둡게 하고 가운데에 표시)-->
-        <UserControl x:Name="SENDING_LAYER" Canvas.Left="0" Canvas.Top="0" Width="1176" Height="576" Background="#99141C20" Visibility="Collapsed">
+        <!--호출 중 안내창 (알림 전송 결과가 올 때까지 화면을 어둡게 하고 가운데에 표시, 팝업은 열릴 때마다 ZIndex 가 올라가므로 항상 맨 앞이 되게 큰 값 지정)-->
+        <UserControl x:Name="SENDING_LAYER" Panel.ZIndex="1000000" Canvas.Left="0" Canvas.Top="0" Width="1176" Height="576" Background="#99141C20" Visibility="Collapsed">
             <Border Width="500" Height="280" Background="#FFFFFF" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel VerticalAlignment="Center">
                     <Grid Width="96" Height="96" HorizontalAlignment="Center">

@@ -28,6 +28,10 @@ namespace XtraRpt
                 label.CanShrink = false;
             }
 
+            // 2026-12-16 ISSUE 사항 칸은 내용만큼 늘어나고 넘치면 다음 장으로 이어진다 (표 칸이라 왼쪽 주간/야간 칸도 같이 늘어남)
+            C_DAYISSUE.CanGrow = true;
+            C_NIGHTISSUE.CanGrow = true;
+
             LoadLogo();
 
             // 매개변수가 없으면 빈 양식만 출력 (레이아웃 확인용)
@@ -77,9 +81,16 @@ namespace XtraRpt
         private void FillReport(DataSet ds)
         {
             DataRow head = ds.Tables[0].Rows[0];
-            foreach (string field in new string[] { "PRDDATE", "DAYTIME", "NIGHTTIME", "DAYEMP", "NIGHTEMP", "EQMNM", "ITEMNM", "ITEMCD", "DAYISSUE", "NIGHTISSUE" })
+            foreach (string field in new string[] { "PRDDATE", "DAYTIME", "NIGHTTIME", "DAYEMP", "NIGHTEMP", "EQMNM", "ITEMNM", "ITEMCD" })
             {
                 SetCell("C_" + field, Value(head, field));
+            }
+
+            // 2026-12-16 ISSUE 사항: 결과 4 (작업조별 설비일상점검·비가동 줄)
+            if (ds.Tables.Count > 4)
+            {
+                SetCell("C_DAYISSUE", IssueText(ds.Tables[4], "DAY"));
+                SetCell("C_NIGHTISSUE", IssueText(ds.Tables[4], "NIGHT"));
             }
 
             // 작업별 비가동 (작업의 첫 줄에만 찍는다)
@@ -201,6 +212,30 @@ namespace XtraRpt
         }
 
         // 이름으로 칸을 찾아 값을 넣는다. 양식에 그 칸이 없으면 조용히 넘어간다.
+        // 2026-12-16 한 작업조의 ISSUE 글. GRP 1 설비일상점검 / 2 비가동 묶음마다 제목(■)을 달고,
+        // LVL 1(설비·비가동 줄)은 "· ", LVL 2(점검항목 비고 줄)는 한 칸 더 들여 쓴다. 내용이 없으면 빈칸.
+        private static string IssueText(DataTable issue, string shift)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            string lastGrp = "";
+            foreach (DataRow r in issue.Rows)
+            {
+                if (Value(r, "SHIFT") != shift) continue;
+
+                string grp = Value(r, "GRP");
+                if (grp != lastGrp)
+                {
+                    if (sb.Length > 0) sb.AppendLine();
+                    sb.AppendLine(grp == "1" ? "■ 설비일상점검" : "■ 비가동");
+                    lastGrp = grp;
+                }
+
+                string text = Value(r, "TXT").Replace("\r", "").Replace("\n", " ");
+                sb.AppendLine(Value(r, "LVL") == "2" ? "        " + text : "  · " + text);
+            }
+            return sb.ToString().TrimEnd();
+        }
+
         private void SetCell(string name, string text)
         {
             XRLabel label = FindControl(name, true) as XRLabel;

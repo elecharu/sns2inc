@@ -492,10 +492,15 @@
             this.C_BAD_SUM_QTY = new DevExpress.XtraReports.UI.XRLabel();
             this.L_ISSUE_H_TP = new DevExpress.XtraReports.UI.XRLabel();
             this.L_ISSUE_H = new DevExpress.XtraReports.UI.XRLabel();
-            this.L_DAYISSUE = new DevExpress.XtraReports.UI.XRLabel();
-            this.C_DAYISSUE = new DevExpress.XtraReports.UI.XRLabel();
-            this.L_NIGHTISSUE = new DevExpress.XtraReports.UI.XRLabel();
-            this.C_NIGHTISSUE = new DevExpress.XtraReports.UI.XRLabel();
+            this.ReportFooter = new DevExpress.XtraReports.UI.ReportFooterBand();
+            this.tbl_ISSUE = new DevExpress.XtraReports.UI.XRTable();
+            this.row_DAYISSUE = new DevExpress.XtraReports.UI.XRTableRow();
+            this.row_NIGHTISSUE = new DevExpress.XtraReports.UI.XRTableRow();
+            this.L_DAYISSUE = new DevExpress.XtraReports.UI.XRTableCell();
+            this.C_DAYISSUE = new DevExpress.XtraReports.UI.XRTableCell();
+            this.L_NIGHTISSUE = new DevExpress.XtraReports.UI.XRTableCell();
+            this.C_NIGHTISSUE = new DevExpress.XtraReports.UI.XRTableCell();
+            ((System.ComponentModel.ISupportInitialize)(this.tbl_ISSUE)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
             // TopMargin
@@ -972,22 +977,54 @@
             this.C_BAD_18_NM,
             this.C_BAD_18_QTY,
             this.L_BAD_SUM,
-            this.C_BAD_SUM_QTY,
-            this.L_ISSUE_H_TP,
-            this.L_ISSUE_H,
-            this.L_DAYISSUE,
-            this.C_DAYISSUE,
-            this.L_NIGHTISSUE,
-            this.C_NIGHTISSUE});
+            this.C_BAD_SUM_QTY});
             this.ReportHeader.Dpi = 100F;
-            this.ReportHeader.HeightF = 725F;
+            this.ReportHeader.HeightF = 505F;
             this.ReportHeader.Name = "ReportHeader";
-            // 
+            //
             // Detail
-            // 
+            //
             this.Detail.Dpi = 100F;
             this.Detail.HeightF = 0F;
             this.Detail.Name = "Detail";
+            //
+            // ReportFooter (2026-12-16 ISSUE 사항. 내용만큼 늘어나고, 넘치면 다음 장으로 이어진다)
+            //
+            this.ReportFooter.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.L_ISSUE_H_TP,
+            this.L_ISSUE_H,
+            this.tbl_ISSUE});
+            this.ReportFooter.Dpi = 100F;
+            this.ReportFooter.HeightF = 216F;
+            this.ReportFooter.Name = "ReportFooter";
+            //
+            // tbl_ISSUE (주간·야간 2줄. 칸 C_DAYISSUE·C_NIGHTISSUE 가 늘어나면 왼쪽 구분 칸도 같은 높이로 늘어남)
+            //
+            this.tbl_ISSUE.Dpi = 100F;
+            this.tbl_ISSUE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 16F);
+            this.tbl_ISSUE.Name = "tbl_ISSUE";
+            this.tbl_ISSUE.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.row_DAYISSUE,
+            this.row_NIGHTISSUE});
+            this.tbl_ISSUE.SizeF = new System.Drawing.SizeF(896F, 200F);
+            //
+            // row_DAYISSUE
+            //
+            this.row_DAYISSUE.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.L_DAYISSUE,
+            this.C_DAYISSUE});
+            this.row_DAYISSUE.Dpi = 100F;
+            this.row_DAYISSUE.Name = "row_DAYISSUE";
+            this.row_DAYISSUE.Weight = 1D;
+            //
+            // row_NIGHTISSUE
+            //
+            this.row_NIGHTISSUE.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.L_NIGHTISSUE,
+            this.C_NIGHTISSUE});
+            this.row_NIGHTISSUE.Dpi = 100F;
+            this.row_NIGHTISSUE.Name = "row_NIGHTISSUE";
+            this.row_NIGHTISSUE.Weight = 1D;
             // 
             // picLogo (이미지는 S01.cs 가 실행할 때 01.Office\images\menu\logo.png 에서 읽음)
             // 
@@ -8442,7 +8479,7 @@
             this.L_ISSUE_H_TP.BorderWidth = 0.5F;
             this.L_ISSUE_H_TP.CanGrow = false;
             this.L_ISSUE_H_TP.Dpi = 100F;
-            this.L_ISSUE_H_TP.LocationFloat = new DevExpress.Utils.PointFloat(0F, 505F);
+            this.L_ISSUE_H_TP.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.L_ISSUE_H_TP.Multiline = true;
             this.L_ISSUE_H_TP.Name = "L_ISSUE_H_TP";
             this.L_ISSUE_H_TP.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
@@ -8458,7 +8495,7 @@
             this.L_ISSUE_H.BorderWidth = 0.5F;
             this.L_ISSUE_H.CanGrow = false;
             this.L_ISSUE_H.Dpi = 100F;
-            this.L_ISSUE_H.LocationFloat = new DevExpress.Utils.PointFloat(60F, 505F);
+            this.L_ISSUE_H.LocationFloat = new DevExpress.Utils.PointFloat(60F, 0F);
             this.L_ISSUE_H.Multiline = true;
             this.L_ISSUE_H.Name = "L_ISSUE_H";
             this.L_ISSUE_H.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
@@ -8472,64 +8509,56 @@
             this.L_DAYISSUE.BorderColor = System.Drawing.Color.Gray;
             this.L_DAYISSUE.Borders = DevExpress.XtraPrinting.BorderSide.All;
             this.L_DAYISSUE.BorderWidth = 0.5F;
-            this.L_DAYISSUE.CanGrow = false;
             this.L_DAYISSUE.Dpi = 100F;
             this.L_DAYISSUE.Font = new System.Drawing.Font("맑은 고딕", 7.5F, System.Drawing.FontStyle.Bold);
-            this.L_DAYISSUE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 521F);
             this.L_DAYISSUE.Multiline = true;
             this.L_DAYISSUE.Name = "L_DAYISSUE";
             this.L_DAYISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.L_DAYISSUE.SizeF = new System.Drawing.SizeF(60F, 100F);
             this.L_DAYISSUE.Text = "주간";
             this.L_DAYISSUE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.L_DAYISSUE.Weight = 60D;
             this.L_DAYISSUE.WordWrap = false;
             // 
-            // C_DAYISSUE
+            // C_DAYISSUE (내용만큼 늘어남 - S01.cs 생성자에서 CanGrow 를 다시 켬)
             // 
             this.C_DAYISSUE.BorderColor = System.Drawing.Color.Gray;
             this.C_DAYISSUE.Borders = DevExpress.XtraPrinting.BorderSide.All;
             this.C_DAYISSUE.BorderWidth = 0.5F;
-            this.C_DAYISSUE.CanGrow = false;
             this.C_DAYISSUE.Dpi = 100F;
-            this.C_DAYISSUE.LocationFloat = new DevExpress.Utils.PointFloat(60F, 521F);
             this.C_DAYISSUE.Multiline = true;
             this.C_DAYISSUE.Name = "C_DAYISSUE";
-            this.C_DAYISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 3, 0, 100F);
-            this.C_DAYISSUE.SizeF = new System.Drawing.SizeF(836F, 100F);
+            this.C_DAYISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 3, 3, 100F);
             this.C_DAYISSUE.Text = "";
             this.C_DAYISSUE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            this.C_DAYISSUE.Weight = 836D;
             // 
             // L_NIGHTISSUE
             // 
             this.L_NIGHTISSUE.BorderColor = System.Drawing.Color.Gray;
             this.L_NIGHTISSUE.Borders = DevExpress.XtraPrinting.BorderSide.All;
             this.L_NIGHTISSUE.BorderWidth = 0.5F;
-            this.L_NIGHTISSUE.CanGrow = false;
             this.L_NIGHTISSUE.Dpi = 100F;
             this.L_NIGHTISSUE.Font = new System.Drawing.Font("맑은 고딕", 7.5F, System.Drawing.FontStyle.Bold);
-            this.L_NIGHTISSUE.LocationFloat = new DevExpress.Utils.PointFloat(0F, 621F);
             this.L_NIGHTISSUE.Multiline = true;
             this.L_NIGHTISSUE.Name = "L_NIGHTISSUE";
             this.L_NIGHTISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 0, 0, 100F);
-            this.L_NIGHTISSUE.SizeF = new System.Drawing.SizeF(60F, 100F);
             this.L_NIGHTISSUE.Text = "야간";
             this.L_NIGHTISSUE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.L_NIGHTISSUE.Weight = 60D;
             this.L_NIGHTISSUE.WordWrap = false;
             // 
-            // C_NIGHTISSUE
+            // C_NIGHTISSUE (내용만큼 늘어남)
             // 
             this.C_NIGHTISSUE.BorderColor = System.Drawing.Color.Gray;
             this.C_NIGHTISSUE.Borders = DevExpress.XtraPrinting.BorderSide.All;
             this.C_NIGHTISSUE.BorderWidth = 0.5F;
-            this.C_NIGHTISSUE.CanGrow = false;
             this.C_NIGHTISSUE.Dpi = 100F;
-            this.C_NIGHTISSUE.LocationFloat = new DevExpress.Utils.PointFloat(60F, 621F);
             this.C_NIGHTISSUE.Multiline = true;
             this.C_NIGHTISSUE.Name = "C_NIGHTISSUE";
-            this.C_NIGHTISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 3, 0, 100F);
-            this.C_NIGHTISSUE.SizeF = new System.Drawing.SizeF(836F, 100F);
+            this.C_NIGHTISSUE.Padding = new DevExpress.XtraPrinting.PaddingInfo(3, 3, 3, 3, 100F);
             this.C_NIGHTISSUE.Text = "";
             this.C_NIGHTISSUE.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            this.C_NIGHTISSUE.Weight = 836D;
             // 
             // S01
             // 
@@ -8537,7 +8566,8 @@
             this.TopMargin,
             this.BottomMargin,
             this.ReportHeader,
-            this.Detail});
+            this.Detail,
+            this.ReportFooter});
             this.Dpi = 100F;
             this.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
             this.Landscape = true;
@@ -8546,6 +8576,7 @@
             this.PageWidth = 1169;
             this.PaperKind = System.Drawing.Printing.PaperKind.A4;
             this.Version = "16.1";
+            ((System.ComponentModel.ISupportInitialize)(this.tbl_ISSUE)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
 
         }
@@ -9018,9 +9049,13 @@
         private DevExpress.XtraReports.UI.XRLabel C_BAD_SUM_QTY;
         private DevExpress.XtraReports.UI.XRLabel L_ISSUE_H_TP;
         private DevExpress.XtraReports.UI.XRLabel L_ISSUE_H;
-        private DevExpress.XtraReports.UI.XRLabel L_DAYISSUE;
-        private DevExpress.XtraReports.UI.XRLabel C_DAYISSUE;
-        private DevExpress.XtraReports.UI.XRLabel L_NIGHTISSUE;
-        private DevExpress.XtraReports.UI.XRLabel C_NIGHTISSUE;
+        private DevExpress.XtraReports.UI.ReportFooterBand ReportFooter;
+        private DevExpress.XtraReports.UI.XRTable tbl_ISSUE;
+        private DevExpress.XtraReports.UI.XRTableRow row_DAYISSUE;
+        private DevExpress.XtraReports.UI.XRTableRow row_NIGHTISSUE;
+        private DevExpress.XtraReports.UI.XRTableCell L_DAYISSUE;
+        private DevExpress.XtraReports.UI.XRTableCell C_DAYISSUE;
+        private DevExpress.XtraReports.UI.XRTableCell L_NIGHTISSUE;
+        private DevExpress.XtraReports.UI.XRTableCell C_NIGHTISSUE;
     }
 }
