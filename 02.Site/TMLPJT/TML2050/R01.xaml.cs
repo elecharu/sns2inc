@@ -570,7 +570,7 @@ namespace TML2050
                 ItsMaria.AddOne("LINECD", MODEL_S1.GetValue("LINECD"));
                 ItsMaria.AddOne("EQMTP", EQMTP_LIST.Value);
                 ItsMaria.AddOne("EQMGROUP1", EQMGROUP1_LIST.Value);
-                ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP); //호출 대상은 등록된 생기팀 호출사원 전원, 호출자는 단말기 작업자
+                ItsMaria.AddOne("EMPCD_CALL", (ItsMemberShip.EMPCD ?? "").Trim()); //호출 대상은 등록된 생기팀 호출사원 전원, 호출자는 로그인 사원(화면 오른쪽 위 표시)
                 ItsMaria.AddOne("REMARK", GetReasonText());
                 ItsMaria.AddOne("EQMCD_LIST", ""); //호출은 라인 단위 (설비는 수리종료에서 선택)
                 DataSet ds = ItsMaria.Call();
@@ -1568,7 +1568,7 @@ namespace TML2050
         {
             ItsMaria.Set("TML2050_R01", "LIST_NOTICE");
             ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
-            ItsMaria.AddOne("EMPCD_CALL", ItsLocalInfo.TMLEMP);   //호출자(단말기 작업자) 이름을 알림에 넣기 위해 보냄
+            ItsMaria.AddOne("EMPCD_CALL", (ItsMemberShip.EMPCD ?? "").Trim());   //호출자(로그인 사원) 이름을 알림에 넣기 위해 보냄
             DataSet ds = ItsMaria.Call();   //[0] 사원 이메일(MSTEMP), [1] 두레이 API 토큰(공통코드 DOORAY/APIKEY REF01) + 호출자 이름
             if (ItsMaria.IsError || ds.Tables.Count < 2) return null;
             if (ds.Tables[0].Rows.Count == 0 || ds.Tables[1].Rows.Count == 0) return null;

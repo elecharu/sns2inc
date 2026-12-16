@@ -33,6 +33,8 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --         2026-12-11 김영철 임시 테이블 DROP 에 TEMPORARY 추가 (DROP TABLE 은 암묵적 COMMIT 이라 조립공정에서 재고 행 잠금이 풀리고 이후 오류 시 롤백이 안 됨)
 --         2026-12-10 김영철 같은 작업조에서 두 단말이 동시에 첫 실적을 등록하면 작업지시(ING)가 2건 만들어지던 것을 방지
 --           작업지시 조회 전에 PRDINSKEY 채번 행을 잠가 동시 등록을 한 건씩 처리하고, 잠근 뒤 최신 상태로 작업지시를 다시 읽음
+--         2026-12-16 신정수 생산실적 생산일자(PRDRST.WORKDATE) 저장 = 작업이력 작업일자(PRDWORK.WORKDATE, 작업시작일)
+--           야간조가 자정 넘어 등록해도 실적시간(RSTTIME)·등록시간(RTIME)과 따로 작업조 날짜로 조회하기 위함
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -538,6 +540,7 @@ PROC: BEGIN
   INSERT INTO PRDRST (
       PRDRSTKEY
     , PRDWORKKEY
+    , WORKDATE
     , RSTTIME
     , ITEMID
     , WARECD
@@ -552,6 +555,7 @@ PROC: BEGIN
   SELECT
       _$PRDRSTKEY
     , _$PRDWORKKEY
+    , PRDWORK.WORKDATE   -- 2026-12-16 생산일자 = 작업이력 작업일자 (작업시작일)
     , CALLTIME()
     , $ITEMID
     , _$INWARECD

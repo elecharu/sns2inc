@@ -13,6 +13,8 @@ PROCEDURE MES_SNS2.PRD2001_S01(
 --         2026-12-07 신정수 LIST_PRDWORK 작업 1건 = 1줄 → 작업지시(PRDINS) 1건 = 1줄 (실적등록마다 PRDWORK 가 생겨서)
 --                    LIST_DETAIL 은 선택 작업의 작업지시에 속한 작업 전체, 생산실적에 PRDRSTKEY·RSTTIME 추가. 파라미터 변경 없음
 --         2026-12-07 신정수 LIST_PRDWORK ISSUE = 비가동 비고 / 불량 비고 / 설비일상점검 비고 (작업조 시간에 등록한 라인 설비 점검). 파라미터 변경 없음
+--         2026-12-16 신정수 PRINT_DAILY ISSUE 사항 = 작업조별 설비일상점검(헤더 문제점·조치사항, 항목 비고) + 생산라인 비가동(비고·문제점·조치사항)
+--                    작업지시 ISSUE(PRDINS.ISSUE) 는 뺌, 머리 결과의 DAYISSUE/NIGHTISSUE 대신 결과 4(ISSUE 줄 목록) 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),        -- 작업일자 시작
   IN $EDATE VARCHAR(10),        -- 작업일자 종료
@@ -31,6 +33,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$PRDINSKEY VARCHAR(100);   -- 2026-12-07 LIST_DETAIL: 선택한 작업의 작업지시
   DECLARE _$DAYSTART VARCHAR(5);      -- 2026-12-07 LIST_PRDWORK ISSUE: 주간 시작 (PP161100N.REF01)
   DECLARE _$NIGHTSTART VARCHAR(5);    -- 야간 시작 (PP161102N.REF01)
+  DECLARE _$DAYFROM VARCHAR(19);      -- 2026-12-16 PRINT_DAILY ISSUE: 생산일 주간 시작 일시
+  DECLARE _$NIGHTFROM VARCHAR(19);    -- 생산일 야간 시작 일시
+  DECLARE _$NIGHTTO VARCHAR(19);      -- 다음날 주간 시작 일시 (야간 끝)
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
@@ -309,7 +314,7 @@ WHEN 'PRINT_DAILY' THEN  -- 생산일보 (선택 작업과 생산일·라인·�
     LEAVE PROC;
   END IF;
 
-  -- 0. 머리 (1행): 생산일, 주·야 작업시간·작업자, 생산라인, 품명·품번, 주·야 ISSUE
+  -- 0. 머리 (1행): 생산일, 주·야 작업시간·작업자, 생산라인, 품명·품번 (2026-12-16 ISSUE 는 결과 4 로 옮김)
   SELECT
       CONCAT(DATE_FORMAT(_$WORKDATE, '%Y년 %m월 %d일'), ' (', ELT(DAYOFWEEK(_$WORKDATE), '일', '월', '화', '수', '목', '금', '토'), '요일)') AS PRDDATE
     , IFNULL(CONCAT(SUBSTRING(MIN(IF(PRDINS.DNTP <> 'NIGHT', PRDWORK.WORKSTIME, NULL)), 12, 5), ' ~ ', SUBSTRING(MAX(IF(PRDINS.DNTP <> 'NIGHT', PRDWORK.WORKETIME, NULL)), 12, 5)), '') AS DAYTIME
@@ -319,8 +324,6 @@ WHEN 'PRINT_DAILY' THEN  -- 생산일보 (선택 작업과 생산일·라인·�
     , IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$EQMCD LIMIT 1), _$EQMCD) AS EQMNM
     , IFNULL((SELECT MSTITEM.ITEMNM FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '') AS ITEMNM
     , IFNULL((SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '') AS ITEMCD
-    , IFNULL(GROUP_CONCAT(DISTINCT IF(PRDINS.DNTP <> 'NIGHT' AND PRDINS.ISSUE <> '', PRDINS.ISSUE, NULL) SEPARATOR '\n'), '') AS DAYISSUE
-    , IFNULL(GROUP_CONCAT(DISTINCT IF(PRDINS.DNTP = 'NIGHT' AND PRDINS.ISSUE <> '', PRDINS.ISSUE, NULL) SEPARATOR '\n'), '') AS NIGHTISSUE
   FROM PRDWORK
   INNER JOIN PRDINS
     ON PRDINS.PRDINSKEY = PRDWORK.PRDINSKEY
@@ -414,6 +417,95 @@ WHEN 'PRINT_DAILY' THEN  -- 생산일보 (선택 작업과 생산일·라인·�
     AND PRDWORK.ITEMID = _$ITEMID
   GROUP BY MSTBAD.BADTP2, PRDRSTBAD.BADCD, MSTBAD.BADNM
   ORDER BY MSTBAD.BADTP2, MSTBAD.BADNM
+  ;
+
+  -- 4. ISSUE 사항 (2026-12-16) - 작업조별 줄 목록. 리포트가 줄을 이어 붙임 (GROUP_CONCAT 1024자 제한을 피하려고 줄 단위로 넘김)
+  --    SHIFT: DAY 주간 / NIGHT 야간,  GRP: 1 설비일상점검 / 2 비가동,  LVL: 1 설비·비가동 줄 / 2 점검항목 비고 줄
+  --    작업조 시간: 주간 = 생산일 주간시작 ~ 생산일 야간시작, 야간 = 생산일 야간시작 ~ 다음날 주간시작 (PP161 REF01, LIST_PRDWORK ISSUE 와 같음)
+  --    설비일상점검: 생산라인 설비(MSTEQM_MATCH)의 일상점검(CHKTP 01) 중 등록시간(CHKTIME)이 작업조 시간 안인 것
+  --                  설비 줄 = 점검 헤더 문제점·조치사항, 항목 줄 = 비고가 있는 항목만. 셋 다 없는 점검은 뺌
+  --    비가동: 생산라인(PRDRSTNON.EQMCD)에서 시작시간이 작업조 시간 안인 것 (품목과 상관없이), 비고·문제점·조치사항이 모두 없으면 뺌
+  SET _$DAYSTART   = IFNULL(NULLIF((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161100N' LIMIT 1), ''), '06:00');
+  SET _$NIGHTSTART = IFNULL(NULLIF((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N' LIMIT 1), ''), '16:00');
+  SET _$DAYFROM    = CONCAT(_$WORKDATE, ' ', _$DAYSTART, ':00');
+  SET _$NIGHTFROM  = CONCAT(_$WORKDATE, ' ', _$NIGHTSTART, ':00');
+  SET _$NIGHTTO    = CONCAT(DATE_FORMAT(DATE_ADD(_$WORKDATE, INTERVAL 1 DAY), '%Y-%m-%d'), ' ', _$DAYSTART, ':00');
+
+  SELECT
+      ISSUE.SHIFT
+    , ISSUE.GRP
+    , ISSUE.LVL
+    , ISSUE.TXT
+  FROM (
+         -- 설비일상점검 설비 줄 (점검 1회 = 1줄): 설비명(설비코드)  문제점: ~ / 조치사항: ~
+         SELECT
+             IF(CHKRSTEQM.CHKTIME >= _$NIGHTFROM, 'NIGHT', 'DAY') AS SHIFT
+           , 1 AS GRP
+           , CONCAT(CHKRSTEQM.CHKTIME, CHKRSTEQM.CHKRSTKEY) AS SORTKEY
+           , 1 AS LVL
+           , 0 AS SORTNO
+           , CONCAT_WS(' / '
+                     , CONCAT(IFNULL(MSTEQM.EQMNM, CHKRSTEQM.EQMCD), '(', CHKRSTEQM.EQMCD, ')')
+                     , IF(TRIM(CHKRSTEQM.PROBLEM) <> '', CONCAT('문제점: ', TRIM(CHKRSTEQM.PROBLEM)), NULL)
+                     , IF(TRIM(CHKRSTEQM.SOLUTION) <> '', CONCAT('조치사항: ', TRIM(CHKRSTEQM.SOLUTION)), NULL)) AS TXT
+         FROM CHKRSTEQM
+         LEFT JOIN MSTEQM
+           ON MSTEQM.FANO = CHKRSTEQM.EQMCD
+          AND MSTEQM.FACTORYCD = '07'
+         WHERE CHKRSTEQM.CHKTP = '01'
+           AND CHKRSTEQM.EQMCD IN (SELECT MSTEQM_MATCH.FANO FROM MSTEQM_MATCH WHERE MSTEQM_MATCH.EQMCD = _$EQMCD)
+           AND CHKRSTEQM.CHKTIME >= _$DAYFROM
+           AND CHKRSTEQM.CHKTIME <  _$NIGHTTO
+           AND (TRIM(CHKRSTEQM.PROBLEM) <> ''
+             OR TRIM(CHKRSTEQM.SOLUTION) <> ''
+             OR EXISTS (SELECT 1 FROM CHKRSTEQMKND WHERE CHKRSTEQMKND.CHKRSTKEY = CHKRSTEQM.CHKRSTKEY AND TRIM(CHKRSTEQMKND.REMARK) <> ''))
+
+         UNION ALL
+
+         -- 설비일상점검 항목 줄 (비고가 있는 항목만): - 점검항목명: 비고
+         SELECT
+             IF(CHKRSTEQM.CHKTIME >= _$NIGHTFROM, 'NIGHT', 'DAY') AS SHIFT
+           , 1 AS GRP
+           , CONCAT(CHKRSTEQM.CHKTIME, CHKRSTEQM.CHKRSTKEY) AS SORTKEY
+           , 2 AS LVL
+           , CHKRSTEQMKND.SORTNO
+           , CONCAT('- ', CHKRSTEQMKND.CHKKNDNM, ': ', TRIM(CHKRSTEQMKND.REMARK)) AS TXT
+         FROM CHKRSTEQM
+         INNER JOIN CHKRSTEQMKND
+           ON CHKRSTEQMKND.CHKRSTKEY = CHKRSTEQM.CHKRSTKEY
+          AND TRIM(CHKRSTEQMKND.REMARK) <> ''
+         WHERE CHKRSTEQM.CHKTP = '01'
+           AND CHKRSTEQM.EQMCD IN (SELECT MSTEQM_MATCH.FANO FROM MSTEQM_MATCH WHERE MSTEQM_MATCH.EQMCD = _$EQMCD)
+           AND CHKRSTEQM.CHKTIME >= _$DAYFROM
+           AND CHKRSTEQM.CHKTIME <  _$NIGHTTO
+
+         UNION ALL
+
+         -- 비가동 줄 (1건 = 1줄): 09:10~09:40 (30분) 비가동명  비고: ~ / 문제점: ~ / 조치사항: ~
+         SELECT
+             IF(PRDRSTNON.NONSTIME >= _$NIGHTFROM, 'NIGHT', 'DAY') AS SHIFT
+           , 2 AS GRP
+           , CONCAT(PRDRSTNON.NONSTIME, PRDRSTNON.PRDNONKEY) AS SORTKEY
+           , 1 AS LVL
+           , 0 AS SORTNO
+           , CONCAT_WS(' / '
+                     , CONCAT(SUBSTRING(PRDRSTNON.NONSTIME, 12, 5), '~'
+                            , IF(PRDRSTNON.NONETIME = '', '(진행 중)'
+                               , CONCAT(SUBSTRING(PRDRSTNON.NONETIME, 12, 5), ' (', TIMESTAMPDIFF(MINUTE, PRDRSTNON.NONSTIME, PRDRSTNON.NONETIME), '분)'))
+                            , ' ', IFNULL(MSTNON.NONNM, PRDRSTNON.NONCD))
+                     , IF(TRIM(PRDRSTNON.REMARK) <> '', CONCAT('비고: ', TRIM(PRDRSTNON.REMARK)), NULL)
+                     , IF(TRIM(PRDRSTNON.PROBLEM) <> '', CONCAT('문제점: ', TRIM(PRDRSTNON.PROBLEM)), NULL)
+                     , IF(TRIM(PRDRSTNON.SOLUTION) <> '', CONCAT('조치사항: ', TRIM(PRDRSTNON.SOLUTION)), NULL)) AS TXT
+         FROM PRDRSTNON
+         LEFT JOIN MSTNON
+           ON MSTNON.LINECD = PRDRSTNON.LINECD
+          AND MSTNON.NONCD = PRDRSTNON.NONCD
+         WHERE PRDRSTNON.EQMCD = _$EQMCD
+           AND PRDRSTNON.NONSTIME >= _$DAYFROM
+           AND PRDRSTNON.NONSTIME <  _$NIGHTTO
+           AND (TRIM(PRDRSTNON.REMARK) <> '' OR TRIM(PRDRSTNON.PROBLEM) <> '' OR TRIM(PRDRSTNON.SOLUTION) <> '')
+       ) AS ISSUE
+  ORDER BY ISSUE.SHIFT, ISSUE.GRP, ISSUE.SORTKEY, ISSUE.LVL, ISSUE.SORTNO
   ;
 
 END CASE;
