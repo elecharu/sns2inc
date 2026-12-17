@@ -31,7 +31,7 @@ namespace TML2050
         private static readonly Dictionary<string, string> memberIdDic = LoadMemberId(); // 저장해 둔 메신저 ID (계정 → ID, 프로그램을 다시 켜도 파일에서 읽음)
         private static readonly Dictionary<string, object> findLockDic = new Dictionary<string, object>(); // 같은 계정을 동시에 두 번 조회하지 않게 하는 잠금
 
-        // 전송 실패 사유. IsRejected = 두레이가 거절함(확실히 전달 안 됨)
+        // 전송 실패 사유. IsRejected = 메신저 ID 가 잘못됐을 수 있는 거절(전달 안 됨). 토큰·허용 IP 문제(401·403)는 ID 와 관계없어 제외
         private class DoorayException : Exception
         {
             public readonly bool IsRejected;
@@ -250,7 +250,7 @@ namespace TML2050
                         response.Close();
                     }
 
-                    last = new DoorayException(step + message, code >= 400 && code < 500 && code != 429);
+                    last = new DoorayException(step + message, code >= 400 && code < 500 && code != 401 && code != 403 && code != 429);
                     if (code != 429) wait = RETRY_WAIT_MS * tryCnt;
                     bool isTimeLeft = limitMs - watch.ElapsedMilliseconds - wait >= MIN_MS; // 기다린 뒤 다시 요청할 시간이 남았는지
                     if (!isTimeLeft || !CanRetry(isFind, code, ex.Status, tryCnt)) throw last;
