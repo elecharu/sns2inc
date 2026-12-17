@@ -4,11 +4,11 @@
 ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: true }, [
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center', readOnly: true }),
-        column.create('점검항목', 'CHKLOC', { width: 130, columnType: enumColumnTypes.combo, gpcd: 'CHKLOC', readOnly: false }),
-        column.create('점검명', 'CHKKNDNM', { width: 300, readOnly: false }),
+        column.create('점검항목', 'CHKKNDNM', { width: 300, readOnly: false }),
+        column.create('점검방법', 'CHKMTHDESC', { width: 300, readOnly: false }),
 
-        column.create('점검방법', 'CHKMTH', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: false }),
-        column.create('점검주기', 'CHKCYCLE', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKCYCLE', readOnly: false }),
+        column.create('판정기준', 'CHKMTH', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: false }),
+        column.create('점검주기', 'CHKCYCLE', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'FM201', readOnly: false }),
         column.create('점검값구분', 'CHKVALTP', { width: 90, columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP', readOnly: false }),
         column.create('사용여부', 'USEYN', { width: 80, columnType: enumColumnTypes.check, readOnly: false }),
         column.create('비고', 'REMARK', { width: 150, readOnly: false }),
@@ -79,8 +79,8 @@ ItsButton.EventSave = function () {
         for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
             if (ItsGrid.IsChecked('grid1', i)) {
                 maria.AddList('CHKKNDCD_LIST', ItsGrid.GetValue('grid1', i, 'CHKKNDCD'));
-                maria.AddList('CHKLOC_LIST', ItsGrid.GetValue('grid1', i, 'CHKLOC'));
                 maria.AddList('CHKKNDNM_LIST', ItsGrid.GetValue('grid1', i, 'CHKKNDNM'));
+                maria.AddList('CHKMTHDESC_LIST', ItsGrid.GetValue('grid1', i, 'CHKMTHDESC'));
                 maria.AddList('CHKCYCLE_LIST', ItsGrid.GetValue('grid1', i, 'CHKCYCLE'));
                 maria.AddList('CHKMTH_LIST', ItsGrid.GetValue('grid1', i, 'CHKMTH'));
                 maria.AddList('CHKVALTP_LIST', ItsGrid.GetValue('grid1', i, 'CHKVALTP'));

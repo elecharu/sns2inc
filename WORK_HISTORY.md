@@ -152,6 +152,42 @@
 - **검증**: SVN r1515 업데이트 후 작업. BOM·CRLF 유지
 - **미확인**: 실제 웹 화면
 
+### 13. EQM1001_R02 정기점검 항목 등록 팝업·그리드 입력칸 변경 (사용자 목업 확인·새 컬럼 선택)
+- **수정 파일**: `01.Office/PAGEEQM/EQM1001/EQM1001_R02.aspx`·`.js`, `05.Procedure/MES_SNS2_EQM1001_R02.sql`, `06.Table/MES_SNS2_MSTCHKKND.sql`
+- **새 파일**: `05.Procedure/MES_SNS2_EQM1001_R02_SYSTEM_PARAMETERS.sql`(파라미터 21건 재등록), `output/ALTER_MSTCHKKND_CHKMTHDESC.sql`(컬럼 추가) — DB 미실행, 사용자가 컬럼 추가 → 프로시저 저장 → 파라미터 등록 순서로 실행
+- **변경**: 점검항목 콤보(CHKLOC) 삭제, 점검명 → 점검항목(CHKKNDNM), 점검방법 텍스트 신규(CHKMTHDESC VARCHAR(1000)), 점검방법 콤보 → 판정기준(CHKMTH, 공통코드 CHKMTH 유지). 팝업과 같은 화면 그리드도 같게 변경, 필수값 안내 문구도 점검항목·판정기준으로 변경
+- **기존 데이터**: CHKLOC 값은 지우지 않고 그대로 둠(저장 때도 안 바꿈), 새로 등록한 항목은 CHKLOC 빈 값. 점검방법 텍스트는 필수 아님
+- **참고(수정 없음)**: R03·R04·R07·S04·PRD6001·TAL0001·TML2010·점검계획서 출력물은 여전히 CHKKNDNM '점검명', CHKLOC '점검항목', CHKMTH '점검방법'으로 표시하고, 계획 복사(MSTEQMREV_DETAIL)에 CHKMTHDESC는 안 넘어감
+- **검증**: SVN r1516 업데이트 후 작업. 격리 DB(11.8, utf8_general_ci)에서 컬럼 추가 2회 실행 오류 없음·기존 행 빈 값, 프로시저 생성, 등록 정상·점검항목 빈값·판정기준 빈값·점검방법 NULL, 저장 2건(CHKLOC 유지·CHKMTHDESC 반영)·판정기준 빈값 오류, 조회 CHKMTHDESC 표시, 파라미터 21건 순서 확인. 시험 DB 삭제. BOM·CRLF 유지
+- **미확인**: 실DB(10.2) 실행, 실제 웹 화면
+
+### 14. EQM1001_R02 점검주기 콤보를 공통코드 FM201(설비점검주기)로 변경
+- **수정 파일**: `01.Office/PAGEEQM/EQM1001/EQM1001_R02.aspx`·`.js`
+- **변경**: 등록 팝업과 같은 화면 그리드의 점검주기 콤보 GPCD CHKCYCLE(1회/Shift·Week·Day) → FM201(일상·주간·월간·년간·수시, ERP 코드 FM201100~FM201800). 프로시저·테이블 변경 없음
+- **확인**: 실DB 정기점검(CHKTP 02) 항목 1건, 점검주기 빈 값이라 바꿀 기존 값 없음. 코드 최대 8자로 MSTCHKKND.CHKCYCLE(100)·MSTEQMREV_DETAIL.CHKCYCLE(10)·프로시저 변수(20)에 들어감. 정기점검 점검주기를 화면에 보여 주는 곳은 R02뿐(R03·R04는 설비등급 주기 CHKCYCLE2). PRD6001·TAL0001·TML2010 일상점검은 CHKCYCLE 그대로
+- **검증**: SVN r1516 업데이트 후 작업. BOM·CRLF 유지
+- **미확인**: 실제 웹 화면
+
+### 15. 위 13·14번 EQM1001_R02 변경의 영향 화면 조사 (수정 없음)
+- **흐름**: R02 항목(MSTCHKKND, CHKTP 02) → R03 계획 복사(MSTEQMREV_DETAIL, CHKMTHDESC 없음) → R04·TAL0001_R08 실적 복사(CHKRSTEQMKND, CHKMTHDESC 없음) → S04 조회·S04A 출력. R07 예방보전은 MSTCHKKND를 직접 읽어 CHKRSTEQMKND에 복사
+- **수정 필요 후보**: R03(그리드 5곳·계획서 R03 출력물·계획 복사 3곳), R04(그리드 2곳·실적 복사), TAL0001_R08(항목 그리드·실적 복사), R07(그리드 2곳·점검항목 CHKLOC 필터 콤보·실적 복사), S04(그리드·S04A 출력물) — 모두 CHKKNDNM '점검명', CHKLOC '점검항목', CHKMTH '점검방법(기기)'로 표시, CHKMTHDESC 미표시. 저장하려면 MSTEQMREV_DETAIL·CHKRSTEQMKND에도 CHKMTHDESC 컬럼 필요
+- **영향 없음**: PRD6001_R01·R02·S01·S04, TAL0001_R05, TML2010, PRD2001_S01(일상점검 CHKTP 01 전용), TOL0003_R05(금형), DC_FIND·DC_POP CHKCD_LIST(호출 화면 없음)
+- **참고**: R03 계획 추가는 점검주기를 'MONTH'로 고정 저장(R02 FM201 값 안 넘어감, 정기점검 주기는 설비등급 CHKCYCLE2 사용)
+- **실DB 확인**: 새 컬럼·화면 반영됨, 정기점검 항목 1건(CHKLOC 빈 값, 판정기준 04, 주기 FM201300, 점검방법 입력됨), 정기점검 계획·실적 0건 → 기존 데이터 영향 없음, 앞으로 등록되는 계획·실적부터 영향
+- **검증**: SVN r1516. 05.Procedure·01.Office·02.Site·04.Report 전체 검색, 프로시저별 CHKTP 조건 집계, 실DB SELECT
+
+### 16. 위 15번 영향 화면 전체 수정 (정기점검 계획·실적·예방보전·이력·출력물을 EQM1001_R02 항목명 기준으로 통일)
+- **표시 기준**: 점검항목 = CHKKNDNM, 점검방법 = CHKMTHDESC(텍스트), 판정기준 = CHKMTH(공통코드 CHKMTH), 점검값구분 그대로. 점검항목 콤보(CHKLOC)는 화면에서 뺌(계획·실적 복사 때는 기존 값 보존용으로 계속 복사)
+- **테이블**: `06.Table/MES_SNS2_MSTEQMREV_DETAIL.sql`·`MES_SNS2_CHKRSTEQMKND.sql`에 CHKMTHDESC VARCHAR(1000) 추가. 새 파일 `output/ALTER_EQMREV_CHKRST_CHKMTHDESC.sql`(컬럼 추가, 여러 번 실행 가능, 일상점검 기존 행은 빈 값) — DB 미실행, 컬럼 추가 → 프로시저 5개 저장 순서. 파라미터 변경 없어 SYSTEM_PARAMETERS 재등록 필요 없음
+- **EQM1001_R03** (js·프로시저): 그리드 5곳(그룹·설비·추가 팝업·복사 팝업 2곳) 점검항목·점검방법·판정기준으로 변경, 조회 7곳 CHKMTHDESC 반환(CHKLOCNM 제거), 계획 복사 3곳(항목 추가·복사·리비전 갱신)에 CHKMTHDESC 추가, 항목 추가 때 점검주기를 'MONTH' 고정 대신 R02 점검주기(FM201) 복사, 계획서 출력 매칭 변경
+- **EQM1001_R04·TAL0001_R08** (js·프로시저): 등록·수정 항목 그리드 이름·필드 변경, 항목 조회·실적 조회에 CHKMTHDESC, 실적 저장 때 CHKMTHDESC 복사
+- **EQM1001_R07** (aspx·js·프로시저): 그리드 2곳 변경, 계획 없는 설비 선택 모드의 점검항목(CHKLOC) 필터 콤보 삭제(R02 새 항목은 CHKLOC가 비어 필터 결과가 항상 0건), 조회 4곳·실적 저장 2곳에 CHKMTHDESC
+- **EQM1001_S04** (js·프로시저): 이력 항목 그리드 변경, 항목 조회에 CHKMTHDESC, 점검시트 출력 매칭 변경, 이력 항목 정렬을 점검시트와 같게(설비그룹 항목 먼저, 기존엔 SORTNO만이라 설비 항목이 먼저 나올 수 있었음)
+- **출력물**: `04.Report/PAGEEQM/EQM1001/R03.Designer.cs`(점검계획서)·`S04A.Designer.cs`(점검시트) 머리글 점검내용 → 점검방법, 점검기기 → 판정기준. 칸 매칭 점검항목=CHKKNDNM, 점검방법=CHKMTHDESC, 판정기준=CHKMTH 명칭, 점검판정은 그대로(계획서 점검값구분, 점검시트 점검값). Release 빌드 후 `04.Report/bin`·`01.Office/Reports`의 EQM1001.exe 교체(MD5 일치, 이전 exe 스크래치 백업)
+- **영향 없음 재확인**: 일상점검(PRD6001·TAL0001_R05·TML2010·PRD2001_S01)은 두 테이블 INSERT가 모두 컬럼 목록 지정이라 컬럼 추가 영향 없음. 실DB 정기점검·예방보전 계획·실적 0건이라 기존 데이터 옮길 것 없음
+- **검증**: SVN r1517 업데이트 후 작업. 격리 DB(11.8, utf8_general_ci)에서 변경 전 테이블에 ALTER 2회 실행 오류 없음·06.Table 정의와 컬럼 일치, 프로시저 6개 생성, R02 등록 → R03 추가 팝업·그룹/설비 계획 등록·조회·리비전 갱신·복사·계획서 출력 → R04 등록·조회 → TAL0001_R08 등록·조회 → R07 계획 있는/없는 설비 등록·조회 → S04 이력·점검시트 출력까지 32회 호출 모두 오류 없음, 점검방법·판정기준·주기가 모든 단계에 같은 값으로 나옴, 일상점검 기존 행 새 컬럼 빈 값. 시험 DB 삭제. JS 6개 문법 검사, 리포트 exe 안에 새 머리글 문구 확인. BOM·CRLF 유지
+- **미확인**: 실DB(10.2) 실행, 실제 웹·태블릿 화면, 출력물 미리보기
+
 ---
 
 ## 🕒 2026-12-16 (수) 작업 내역

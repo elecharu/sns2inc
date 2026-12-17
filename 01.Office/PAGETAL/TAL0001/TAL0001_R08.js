@@ -42,9 +42,9 @@ function CREATE_ITEM_COLUMNS(isEdit) {
         column.create('적용 REV', 'REVNM', { width: 90, align: 'center' }),
         column.create('계획구분', 'PLANTP', { hidden: true }),
         column.create('점검코드', 'CHKKNDCD', { hidden: true }),
-        column.create('점검명', 'CHKKNDNM', { width: 180 }),
-        column.create('점검항목', 'CHKLOC', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKLOC' }),
-        column.create('점검방법', 'CHKMTH', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKMTH' }),
+        column.create('점검항목', 'CHKKNDNM', { width: 180 }),
+        column.create('점검방법', 'CHKMTHDESC', { width: 180 }),
+        column.create('판정기준', 'CHKMTH', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKMTH' }),
         column.create('점검값구분', 'CHKVALTP', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP' }),
         column.create('점검값', 'CHKVALUE', isEdit ? { width: 90, align: 'center', backColor: '#FFFFFF', readOnly: false } : { width: 90, align: 'center' }),   // 2026-12-17 숫자 항목은 칸에 바로 입력
         column.create('특이사항', 'REMARK', { width: 200, readOnly: !isEdit }),

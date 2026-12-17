@@ -383,7 +383,7 @@ namespace XtraRpt
             this.cell_Hdr_CHKCONTENT.Dpi = 100F;
             this.cell_Hdr_CHKCONTENT.Name = "cell_Hdr_CHKCONTENT";
             this.cell_Hdr_CHKCONTENT.StylePriority.UseBackColor = false;
-            this.cell_Hdr_CHKCONTENT.Text = "점검내용";
+            this.cell_Hdr_CHKCONTENT.Text = "점검방법";
             this.cell_Hdr_CHKCONTENT.WidthF = 210F;
 
             // cell_Hdr_CHKDEVICE
@@ -391,7 +391,7 @@ namespace XtraRpt
             this.cell_Hdr_CHKDEVICE.Dpi = 100F;
             this.cell_Hdr_CHKDEVICE.Name = "cell_Hdr_CHKDEVICE";
             this.cell_Hdr_CHKDEVICE.StylePriority.UseBackColor = false;
-            this.cell_Hdr_CHKDEVICE.Text = "점검기기";
+            this.cell_Hdr_CHKDEVICE.Text = "판정기준";
             this.cell_Hdr_CHKDEVICE.WidthF = 68F;
 
             // cell_Hdr_CHKRESULT

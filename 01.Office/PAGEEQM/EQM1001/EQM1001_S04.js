@@ -26,9 +26,9 @@ ItsPage.Load = function () {
     // 노동생산성
     ItsGrid.Create('grid2', { isSubTotalGrid: true }, [
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center' }),
-        column.create('점검명', 'CHKKNDNM', { width: 300, readOnly: true }),
-        column.create('점검항목', 'CHKLOC', { width: 130, columnType: enumColumnTypes.combo, gpcd: "CHKLOC", align: 'center' }),
-        column.create('점검방법', 'CHKMTH', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', align: 'center' }),
+        column.create('점검항목', 'CHKKNDNM', { width: 300, readOnly: true }),
+        column.create('점검방법', 'CHKMTHDESC', { width: 300, readOnly: true }),
+        column.create('판정기준', 'CHKMTH', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', align: 'center' }),
         column.create('점검값구분', 'CHKVALTP', { width: 90, columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP', align: 'center' }),
         column.create('점검값', 'CHKVALUE', { width: 90, align: 'center' }),
         // 2026-11-06 점검항목별 특이사항 표시

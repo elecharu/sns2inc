@@ -29,9 +29,9 @@ ItsPage.Load = function () {
         column.create('구분', 'PLANTPNM', { width: 70, align: 'center', readOnly: true }),
         column.create('적용 REV', 'REVNM', { width: 80, align: 'center', readOnly: true }),
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center', readOnly: true }),
-        column.create('점검명', 'CHKKNDNM', { width: 220, readOnly: true }),
-        column.create('점검항목', 'CHKLOC', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKLOC', readOnly: true }),
-        column.create('점검방법', 'CHKMTH', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: true }),
+        column.create('점검항목', 'CHKKNDNM', { width: 200, readOnly: true }),
+        column.create('점검방법', 'CHKMTHDESC', { width: 200, readOnly: true }),
+        column.create('판정기준', 'CHKMTH', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: true }),
         column.create('점검값구분', 'CHKVALTP', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP', readOnly: true }),
         column.create('점검값', 'CHKVALUE', { width: 80, align: 'center', readOnly: true }),
         column.create('특이사항', 'REMARK', { width: 230, readOnly: true }),
@@ -44,9 +44,9 @@ ItsPage.Load = function () {
         column.create('적용 REV', 'REVNM', { width: 80, align: 'center', readOnly: true }),
         column.create('계획구분키', 'PLANTP', { hidden: true }),
         column.create('점검코드', 'CHKKNDCD', { width: 80, align: 'center', readOnly: true }),
-        column.create('점검명', 'CHKKNDNM', { width: 220, readOnly: true }),
-        column.create('점검항목', 'CHKLOC', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'CHKLOC', readOnly: true }),
-        column.create('점검방법', 'CHKMTH', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: true }),
+        column.create('점검항목', 'CHKKNDNM', { width: 200, readOnly: true }),
+        column.create('점검방법', 'CHKMTHDESC', { width: 200, readOnly: true }),
+        column.create('판정기준', 'CHKMTH', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKMTH', readOnly: true }),
         column.create('점검값구분', 'CHKVALTP', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP', readOnly: true }),
         column.create('점검값', 'CHKVALUE', { width: 80, align: 'center', readOnly: false }),
         column.create('특이사항', 'REMARK', { width: '*', readOnly: false }),
@@ -58,7 +58,7 @@ ItsPage.Load = function () {
     ItsDateRange.SetInitValueTo('date_SEARCH', ItsHelper.GetYearMonthDay());
 };
 
-// 2026-12-03 선택 컬럼 머리글 전체선택 체크박스 (분류 필터로 보이는 항목 기준, 일부 선택은 중간 표시)
+// 2026-12-03 선택 컬럼 머리글 전체선택 체크박스 (일부 선택은 중간 표시)
 function SET_SELALL_HEADER() {
     var grid4 = ItsGrid.Get('grid4');
     grid4.columns[ItsGrid.$colIndex('grid4', 'SELYN')].allowSorting = false;
@@ -230,7 +230,7 @@ ItsButton.Event('btn_PM_ADD').onClick = function () {
     ItsGrid.Get('grid4').autoSizeColumns();
 };
 
-// 점검항목 그리드 모드 (계획 항목: 전부 입력 / 선택 모드: 체크한 항목만 입력·저장, 점검항목 분류 필터·선택 수 표시)
+// 점검항목 그리드 모드 (계획 항목: 전부 입력 / 선택 모드: 체크한 항목만 입력·저장, 선택 수 표시)
 function SET_ITEM_MODE(isSelect, store) {
     var grid4 = ItsGrid.Get('grid4');
     ITEM_SELECT = isSelect;
@@ -242,16 +242,13 @@ function SET_ITEM_MODE(isSelect, store) {
     });
     ItsGrid.SetStore('grid4', store);
     grid4.columns[ItsGrid.$colIndex('grid4', 'SELYN')].visible = isSelect;
-    ItsCombo.SetValue('pdiv2_cmb_CHKLOC', '', false);
 
     if (isSelect) {
         ItsLabel.SetText('pdiv2_lbl_ITEM', '■ 점검항목 선택');
-        ItsCombo.Show('pdiv2_cmb_CHKLOC');
         ItsLabel.Show('pdiv2_lbl_SELCNT');
         SET_SELCNT();
     } else {
         ItsLabel.SetText('pdiv2_lbl_ITEM', '■ 점검항목 (설비 정기점검 계획 항목, OK/NG 항목은 OK·NG, 숫자 항목은 숫자 입력)');
-        ItsCombo.Hide('pdiv2_cmb_CHKLOC');
         ItsLabel.Hide('pdiv2_lbl_SELCNT');
     }
 }
@@ -268,13 +265,6 @@ function SET_SEL_COLOR(row) {
     row.BACKGROUND = row.SELYN === true ? '#E8F1FB' : '';
     row.FOREGROUND = row.SELYN === true ? '' : '#8C8C8C';
 }
-
-// 점검항목 분류 필터 (선택 모드)
-ItsCombo.Event('pdiv2_cmb_CHKLOC').onChanged = function (value, oldValue) {
-    var grid4 = ItsGrid.Get('grid4');
-    grid4.finishEditing();
-    grid4.collectionView.filter = value ? function (row) { return row.CHKLOC == value; } : null;
-};
 
 // 선택한 이력 수정 팝업
 ItsButton.Event('btn_PM_EDIT').onClick = function () {

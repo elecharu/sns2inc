@@ -28,12 +28,13 @@
     <Its:pop runat="server" ID="pop1" Title="정기점검 항목 등록" Type="add" Width="690">
         <Its:div runat="server" Type="SplitSingle" ID="pdiv1">
             <Its:text runat="server" Label="점검코드" Field="CHKKNDCD" />
-            <Its:combo runat="server" Label="점검항목" Field="CHKLOC" GPCD="CHKLOC" />
             <Its:newline runat="server" />
-            <Its:text runat="server" Label="점검명" Field="CHKKNDNM" InputWidth="517" />
+            <Its:text runat="server" Label="점검항목" Field="CHKKNDNM" InputWidth="517" />
             <Its:newline runat="server" />
-            <Its:combo runat="server" Label="점검방법" Field="CHKMTH" GPCD="CHKMTH" />
-            <Its:combo runat="server" Label="점검주기" Field="CHKCYCLE" GPCD="CHKCYCLE" />
+            <Its:text runat="server" Label="점검방법" Field="CHKMTHDESC" InputWidth="517" />
+            <Its:newline runat="server" />
+            <Its:combo runat="server" Label="판정기준" Field="CHKMTH" GPCD="CHKMTH" />
+            <Its:combo runat="server" Label="점검주기" Field="CHKCYCLE" GPCD="FM201" />
             <Its:combo runat="server" Label="점검값구분" Field="CHKVALTP" GPCD="CHKVALTP" />
 
             <Its:check runat="server" Label="사용여부" Field="USEYN" MarginLeft="35" />

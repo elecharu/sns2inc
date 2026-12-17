@@ -11,6 +11,7 @@ PROCEDURE `MES_SNS2`.`EQM1001_S04`(
 --          2026-11-16                한성수  설비 분류·공장 필터, 점검이력 승인·취소 및 개정이력 REV 표시 보완
 --          2026-11-17                한성수  점검이력 정렬 변경, 예방보전 개정이력 REV·작성자 사원명 표시
 --          2026-12-02                신정수  일상점검(CHKTP 01) 제외 및 승인 이력 배경색 표시
+--          2026-12-17                한성수  점검항목 EQM1001_R02 기준 점검방법(CHKMTHDESC) 조회, 점검시트 점검항목·점검방법·판정기준 매칭 변경, 이력 항목을 점검시트와 같은 순서로 정렬
 -- *****************************************************************************
   IN $SDATE          VARCHAR(20),
   IN $EDATE          VARCHAR(20),
@@ -83,7 +84,7 @@ WHEN 'LIST_CHKRSTEQMKND' THEN
     CHKRSTEQMKND.CHKRSTKEY,
     CHKRSTEQMKND.CHKKNDCD,
     CHKRSTEQMKND.CHKKNDNM,
-    CHKRSTEQMKND.CHKLOC,
+    CHKRSTEQMKND.CHKMTHDESC,
     CHKRSTEQMKND.CHKMTH,
     CHKRSTEQMKND.CHKVALTP,
     CHKRSTEQMKND.CHKVALUE,
@@ -92,7 +93,8 @@ WHEN 'LIST_CHKRSTEQMKND' THEN
 
   WHERE CHKRSTEQMKND.CHKRSTKEY = $CHKRSTKEY
 
-  ORDER BY CHKRSTEQMKND.SORTNO
+  -- 점검시트 출력과 같은 순서 (설비그룹 항목 먼저)
+  ORDER BY (CHKRSTEQMKND.PLANTP = 'G') DESC, CHKRSTEQMKND.SORTNO, CHKRSTEQMKND.CHKKNDCD
   ;
 
 -- ****************************************************************************
@@ -198,8 +200,9 @@ WHEN 'CALL_CHKRST_RPT' THEN -- 점검 시트 출력 데이터 조회
 
   -- 점검 시트 항목: 점검실적 항목별 점검값, 특이사항은 점검자가 입력한 점검실적 특이사항
   SELECT ROW_NUMBER() OVER (ORDER BY (CHKRSTEQMKND.PLANTP = 'G') DESC, CHKRSTEQMKND.SORTNO, CHKRSTEQMKND.CHKKNDCD) AS NO,
-         COALESCE(NULLIF(GPCD('CHKLOC', CHKRSTEQMKND.CHKLOC), ''), CHKRSTEQMKND.CHKLOC) AS CHKITEM,
-         CHKRSTEQMKND.CHKKNDNM AS CHKCONTENT,
+         -- 출력 칸: 점검항목(CHKITEM) · 점검방법(CHKCONTENT) · 판정기준(CHKDEVICE) · 점검판정(CHKRESULT), EQM1001_R02 항목명 기준
+         CHKRSTEQMKND.CHKKNDNM AS CHKITEM,
+         CHKRSTEQMKND.CHKMTHDESC AS CHKCONTENT,
          COALESCE(NULLIF(GPCD('CHKMTH', CHKRSTEQMKND.CHKMTH), ''), CHKRSTEQMKND.CHKMTH) AS CHKDEVICE,
          CHKRSTEQMKND.CHKVALUE AS CHKRESULT,
          '' AS CONFIRM,
