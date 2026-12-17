@@ -11,14 +11,27 @@ ItsPage.Load = function () {
         column.create("수리종료 지연시간(분)", "DELAYMIN_REPAIR", { width: 150, align: 'center', columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
     ]);
 
-    ItsGrid.Create('grid2', { isCheckBoxGrid: true, allowSorting: false }, [
-        column.create("사원코드", "EMPCD", { width: 100, align: 'center', hidden: true }),
-        column.create("사원명", "EMPNM", { width: 100, align: 'center' }),
-        column.create("부서명", "DEPTCD", { width: 100, align: 'center' }),
+    ItsGrid.Create('grid2', { isCheckBoxGrid: true, allowSorting: false, selectFirstRowAtSetStore: false }, [
+        column.create("사원코드", "EMPCD", { width: 120, align: 'center' }),
+        column.create("사원명", "EMPNM", { width: 120, align: 'center' }),
+        column.create("부서명", "DEPTCD", { width: '*', align: 'center' }),
     ]);
+    SET_EMP_GRID();
 
     ItsButton.EventSearch();
 };
+
+// 등록 팝업 사원 목록 모양 설정 (행 번호 숨김, 행 높이, 체크한 행 색)
+function SET_EMP_GRID() {
+    var grid2 = ItsGrid.Get('grid2');
+    grid2.headersVisibility = wijmo.grid.HeadersVisibility.Column;
+    grid2.rows.defaultSize = 30;
+    grid2.columnHeaders.rows.defaultSize = 31;
+    grid2.formatItem.addHandler(function (s, e) {
+        if (e.panel !== s.cells) return;
+        e.cell.style.setProperty('background-color', ItsGrid.IsChecked('grid2', e.row) ? '#e8f0fd' : '#fff', 'important');
+    });
+}
 
 /* 조회 */
 ItsButton.EventSearch = function () {
