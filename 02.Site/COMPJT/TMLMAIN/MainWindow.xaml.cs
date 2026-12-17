@@ -222,11 +222,24 @@ namespace TMLMAIN
             MODEL_CONFIG.SetValue("TMLCD", File.ReadAllText(_tmlcdFile, Encoding.UTF8));
 
             if (!File.Exists(_printFile)) File.WriteAllText(_printFile, "");
-            MODEL_CONFIG.SetValue("PRINT", File.ReadAllText(_printFile, Encoding.UTF8));
+
+            // 2026-12-17 저장된 프린터가 없거나 이 PC 에 설치되지 않은 프린터면 Windows 기본 프린터로 정하고 파일에도 저장
+            string savedPrint = File.ReadAllText(_printFile, Encoding.UTF8).Trim();
+            if (savedPrint == "" || !PrinterSettings.InstalledPrinters.Cast<string>().Contains(savedPrint))
+            {
+                string defaultPrint = "";
+                try { defaultPrint = new PrinterSettings().PrinterName; } catch { }
+                if (defaultPrint != "")
+                {
+                    savedPrint = defaultPrint;
+                    File.WriteAllText(_printFile, savedPrint, Encoding.UTF8);
+                }
+            }
+
+            MODEL_CONFIG.SetValue("PRINT", savedPrint);
 
             // 2025-04-09 기존 세팅된 프린트값 지정
-            if (!File.Exists(_printFile)) File.WriteAllText(_printFile, "");
-            MODEL_MAIN.SetValue("PRINT", File.ReadAllText(_printFile, Encoding.UTF8));
+            MODEL_MAIN.SetValue("PRINT", savedPrint);
 
             //if (!File.Exists(_printFileSales1)) File.WriteAllText(_printFileSales1, "");
             //MODEL_CONFIG.SetValue("PRINT_SALES1", File.ReadAllText(_printFileSales1, Encoding.UTF8));

@@ -39,6 +39,20 @@
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
+  <!-- 외주처용 시작 프로그램 (2026-12-17 신정수): /p:Configuration=Outside 로 빌드하면 AAABIN\TMLSTART_OUTSIDE.exe -->
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Outside|AnyCPU' ">
+    <AssemblyName>TMLSTART_OUTSIDE</AssemblyName>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>..\..\AAABIN\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;OUTSIDE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>icon_tml.ico</ApplicationIcon>
   </PropertyGroup>

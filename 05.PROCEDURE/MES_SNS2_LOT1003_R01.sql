@@ -5,6 +5,7 @@ PROCEDURE `MES_SNS2`.`LOT1003_R01`(
 -- Create: 	2024-10-31  	생성 			이대규
 -- Modify: 	2026-11-11 					한성수	재고실사 관리 마이그레이션 및 승인·취소 검증 추가
 -- Modify: 2026-12-10 신정수 차이 수량을 세 그리드 모두 전산 − 실사로 통일 (품목·로트 줄이 실사 − 전산이던 것). 승인자($EMPCD 추가)를 화면에서 고른 사원으로 저장
+-- 2026-12-17 김영철 승인일자($CHKAPPDATE 추가) - 실사 승인 때 입고·출고 일자(수불일자)를 화면에서 고른 날짜로 (전에는 승인한 당일 고정). 비면 오늘, 이후 일자도 지정 가능, ERP 마감일자는 차단
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -17,6 +18,7 @@ PROCEDURE `MES_SNS2`.`LOT1003_R01`(
   IN $CHKDATE         VARCHAR(10),
   IN $CHKKEYLIST      MEDIUMTEXT,
   IN $EMPCD           VARCHAR(20),   -- 승인자 (화면에서 고른 사원)
+  IN $CHKAPPDATE      VARCHAR(10),   -- 승인일자 (수불일자)
 
 -- *****************************************************************************
   IN $CALLTYPE        VARCHAR(50),
@@ -116,6 +118,16 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       LEAVE PROC;
     END IF;
 
+    IF IFNULL($CHKAPPDATE, '') = '' THEN
+      CALL COMERR('승인일자를 선택하세요.');
+      LEAVE PROC;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE COMPANYCD = '60' AND EDT = $CHKAPPDATE) THEN
+      CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', $CHKAPPDATE, ')'));
+      LEAVE PROC;
+    END IF;
+
     SET _$KEYLIST = $CHKKEYLIST;
 
     WHILE LENGTH(_$KEYLIST) > 0 DO
@@ -130,7 +142,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     WHILE LENGTH($CHKKEYLIST) > 0 DO
       CALL COMSPLIT($CHKKEYLIST, _$CHKKEY);
 
-      CALL IO_COMCHK_CONFIRM(_$CHKKEY, $EMPCD);
+      CALL IO_COMCHK_CONFIRM(_$CHKKEY, $EMPCD, $CHKAPPDATE);
     END WHILE;
 
   -- *****************************************************************************

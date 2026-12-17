@@ -208,10 +208,16 @@ ItsButton.Event('btn_CONFIRM_COMCHK').onClick = function () {
         return;
     }
 
-    ItsMsg.Confirm("※ 주의 ※\n- 실사재고가 전산에 반영됩니다.\n- 실사하지 않은 로트는 삭제됩니다.\n\n승인을 하시겠습니까?", function () {
+    if (ItsDate.GetValue('date_CHKAPPDATE') == '') {
+        ItsMsg.Alert('승인일자를 선택하세요.');
+        return;
+    }
+
+    ItsMsg.Confirm("※ 주의 ※\n- 실사재고가 승인일자(" + ItsDate.GetValue('date_CHKAPPDATE') + ")로 전산에 반영됩니다.\n- 실사하지 않은 로트는 삭제됩니다.\n\n승인을 하시겠습니까?", function () {
         var maria = new ItsMaria('LOT1003_R01', 'COMCHK_CONFIRM');
 
         maria.AddParam('EMPCD', ItsFind.GetValue('find_EMPCD'));   // 승인자 (화면에서 고른 사원)
+        maria.AddParam('CHKAPPDATE', ItsDate.GetValue('date_CHKAPPDATE'));   // 승인일자 (실사 입출고·ERP 수불일자)
 
         for (var i = 0; i < ItsGrid.Length('grid2'); i++) {
             if (ItsGrid.IsChecked('grid2', i)) {

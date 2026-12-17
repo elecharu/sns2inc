@@ -24,8 +24,18 @@ namespace TMLSTART
     {
 
         private string serverUrl = "http://mes.optisco.com:8024/TML/";
-        //private string serverUrl = "http://183.106.107.163:8001/TML/";
-        private string localPath = "\\MES_SNS_FAC2_TML\\";
+        //private string serverUrl = "http://192.168.200.221/TML/";
+#if OUTSIDE
+        // 외주처용: 작업 폴더를 따로 쓰고, 처음 실행할 때 환경설정 기본값을 넣는다 (2026-12-17 신정수)
+        private string localPath = "\\MES_SNS2_TML_OUT\\";
+        private const string DEFAULT_BDVCD = "71";     // 사업장: 아이앤씨_보령2공장 (MSTBDV)
+        private const string DEFAULT_TMLCD = "OSC";    // 단말기: 외주처 단말기 (MSTTML)
+#else
+        private string localPath = "\\MES_SNS2_TML\\";
+        // 2026-12-17 일반용도 처음 실행할 때 환경설정 기본값을 넣는다 (신정수)
+        private const string DEFAULT_BDVCD = "71";     // 사업장: 아이앤씨_보령2공장 (MSTBDV)
+        private const string DEFAULT_TMLCD = "PRD";    // 단말기: 생산팀 (MSTTML)
+#endif
         public bool end_flag = false;
 
         public StartWindow()
@@ -52,6 +62,13 @@ namespace TMLSTART
             System.IO.Directory.SetCurrentDirectory(localPath);
             Environment.CurrentDirectory = localPath;
             System.IO.File.WriteAllText(localPath + "ServerUrl.config", serverUrl, Encoding.UTF8);
+            // 설정 파일이 없거나 비어 있을 때(처음 실행)만 기본값을 쓴다. 환경설정에서 바꾼 값은 그대로 둔다.
+            // 2026-12-17 일반용도 같이 적용, 빈 파일도 기본값 (현장 프로그램이 설정 파일을 빈 값으로 먼저 만들어 두는 경우)
+            SetDefaultConfig("ConfigBdvcd.config", DEFAULT_BDVCD);
+            SetDefaultConfig("ConfigTmlcd.config", DEFAULT_TMLCD);
+#if OUTSIDE
+            if (!System.IO.File.Exists(localPath + "ConfigEmpcd.config")) System.IO.File.WriteAllText(localPath + "ConfigEmpcd.config", "", Encoding.UTF8);
+#endif
             //try
             //{
             //    serverUrl = System.IO.File.ReadAllText("ITS_DOWN_URL.xml", Encoding.UTF8);
@@ -66,6 +83,14 @@ namespace TMLSTART
             FullScreenManager.RepairWpfWindowFullScreenBehavior(this);
             this.Loaded += MainWindow_Loaded;
             this.Activated += StartWindow_Activated;
+        }
+
+        // 설정 파일이 없거나 비어 있으면 기본값을 쓴다 (2026-12-17 신정수)
+        private void SetDefaultConfig(string fileName, string defaultValue)
+        {
+            string path = localPath + fileName;
+            if (System.IO.File.Exists(path) && System.IO.File.ReadAllText(path, Encoding.UTF8).Trim() != "") return;
+            System.IO.File.WriteAllText(path, defaultValue, Encoding.UTF8);
         }
 
         public static bool IsConnectedToInternet()

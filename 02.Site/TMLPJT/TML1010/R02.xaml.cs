@@ -61,7 +61,8 @@ namespace TML1010
 
             if (ItsLocalInfo.TMLCUSTCD != "")
             {
-                cb_CUSTCD.Value = ItsLocalInfo.TMLCUSTCD.ToString();
+                // 2026-12-17 거래처 Pop 도 로드된 뒤에 값을 넣음 (바로 넣으면 거래처 계정에서 'SetPopInfo GPCD is empty')
+                InitSearchCust(cb_CUSTCD);
 
                 // 출고창고 : 로그인한 외주처의 창고 (표시만)
                 DataSet dsWare = ItsMaria.Query("SELECT WARECD FROM MSTWARE WHERE FACTORYCD = '07' AND USEYN = 'Y' AND CUSTCD = '" + ItsLocalInfo.TMLCUSTCD.ToString().Replace("'", "''") + "' ORDER BY WARECD LIMIT 1;");
@@ -146,7 +147,7 @@ namespace TML1010
             Pop pop = sender as Pop;
             pop.Loaded -= SetSearchCust;
 
-            ItsModelPanel modelS = pop == pop_CUSTCD_S2 ? MODEL_S2 : MODEL_S3;
+            ItsModelPanel modelS = pop == cb_CUSTCD ? MODEL_S1 : (pop == pop_CUSTCD_S2 ? MODEL_S2 : MODEL_S3);
             modelS.SetValue("CUSTCD", ItsLocalInfo.TMLCUSTCD.ToString());
         }
 
