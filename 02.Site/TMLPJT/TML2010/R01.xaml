@@ -283,6 +283,7 @@
                 <its:Button Label="검사항목 조회" Width="120" Height="35" SetFontSize="14" CommandName="SEARCH_STD" FontWeight="Bold"/>
                 <UserControl Width="20" Height="5"/>
                 <its:Button Label="저    장" Width="150" Height="35" SetFontSize="18" CommandName="SAVE_PRCTEST" FontWeight="Bold"/>
+                <!--2026-12-17 측정 시료 칸(X1~X10)은 키보드로도 직접 입력 (ReadOnly False, 육안·시료수 넘는 칸은 ShowingEditor 에서 막음)-->
                 <!--2026-11-26 그리드 하나로 입력 (TAL2001_R01 과 같음): 검사항목 한 줄, 시료 X1~X10 가로, L/R 유무 항목은 L·R 두 줄
                     측정은 검사값으로 자동 판정, 육안은 판정 칸을 눌러 합격 → 불합격 → 빈칸. 저장은 입력한 항목 전체-->
                 <its:Grid x:Name="GRID_G10" Width="1176" Height="400">
@@ -295,16 +296,16 @@
                         <its:Column Width="45" Header="진행" FieldName="CYCLEINFO" ALGIN="CENTER"/>
                         <its:Column Width="50" Header="시료수" FieldName="SAMPLESIZE" DecimalPoint="0"/>
                         <its:Column Width="40" Header="L/R" FieldName="SIDE" ALGIN="CENTER"/>
-                        <its:Column Width="58" Header="X1" FieldName="X01" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X2" FieldName="X02" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X3" FieldName="X03" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X4" FieldName="X04" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X5" FieldName="X05" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X6" FieldName="X06" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X7" FieldName="X07" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X8" FieldName="X08" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X9" FieldName="X09" ALGIN="RIGHT"/>
-                        <its:Column Width="58" Header="X10" FieldName="X10" ALGIN="RIGHT"/>
+                        <its:Column Width="58" Header="X1" FieldName="X01" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X2" FieldName="X02" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X3" FieldName="X03" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X4" FieldName="X04" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X5" FieldName="X05" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X6" FieldName="X06" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X7" FieldName="X07" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X8" FieldName="X08" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X9" FieldName="X09" ALGIN="RIGHT" ReadOnly="False"/>
+                        <its:Column Width="58" Header="X10" FieldName="X10" ALGIN="RIGHT" ReadOnly="False"/>
                         <its:Column Width="65" Header="판정" FieldName="JUDGENM" ALGIN="CENTER"/>
                         <its:Column Width="60" Header="세부공정" FieldName="PRCDETAIL" Visible="False"/>
                         <its:Column Width="60" Header="합불" FieldName="JUDGE" Visible="False"/>
@@ -350,7 +351,7 @@
                         <its:Column Width="110" Header="점검기준" FieldName="CHKSTD" ALGIN="CENTER"/>
                         <its:Column Width="80" Header="점검주기" FieldName="CHKCYCLE" GPCD="CHKCYCLE"/>
                         <!--2026-11-26 점검값은 그리드에서 바로 입력: 숫자 항목은 칸을 누르면 숫자 입력 팝업(POPUP_A13), OK/NG 항목은 칸을 누를 때마다 OK → NG → 빈칸 ([입력] 버튼·입력 팝업 안 씀)-->
-                        <its:Column Width="110" Header="점검값" FieldName="CHKVALUE" ALGIN="CENTER"/>
+                        <its:Column Width="110" Header="점검값" FieldName="CHKVALUE" ALGIN="CENTER" ReadOnly="False"/>   <!--2026-12-17 숫자 항목은 키보드로도 직접 입력 (OK/NG 항목은 ShowingEditor 에서 막음)-->
                         <its:Column Width="60" Header="판정" FieldName="JUDGE" ALGIN="CENTER"/>
                         <!--<its:Column Width="60" Header="입력" CellType="Button" ButtonText="입력" CommandName="INPUT_CHKVAL"/>-->
                         <its:Column Width="160" Header="비고" FieldName="REMARK" ReadOnly="False"/>

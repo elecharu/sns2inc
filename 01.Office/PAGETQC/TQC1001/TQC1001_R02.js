@@ -1,14 +1,15 @@
 ﻿/// <reference path="../../Script/reference.js" />
 
 /* 페이지 로드 시 수행 */
-ItsPage.Load = function () {
-    // 검사구분 그리드
-    ItsGrid.Create('grid1', { isCheckBoxGrid: false }, [
-        column.create("검사구분코드", "STDTP", { width: 110, align: 'center', hidden: true }),
-        column.create("검사구분", "STDTPNM", { width: 110, align: 'center' }),
-        column.split()
-    ]);
+// 2026-12-17 이 화면은 자주검사(PRCTEST)만 관리 (생산팀). 출하검사는 TQC1001_R03 (품질팀)
+//   검사구분 그리드(grid1)는 뺐고, 조회조건 검사구분 콤보를 자주검사로 고정·수정 불가
+var STDTP_FIX = 'PRCTEST';
+function _fixStdTp() {
+    ItsCombo.SetValue('cmb_STDTP', STDTP_FIX);
+    ItsCombo.Disable('cmb_STDTP');
+}
 
+ItsPage.Load = function () {
     // 품목 리스트 그리드
     ItsGrid.Create('grid2', { isCheckBoxGrid: false }, [
         column.create("등록여부", "EXISTSYN", { width: 70, columnType: enumColumnTypes.check }),
@@ -125,7 +126,12 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 2026-12-17 검사방법·측정기기·측정부위·검사주기 목록 칸 맨 아래 "목록 관리…" → 이 화면에서 목록 추가·수정·삭제 (TQC1001_CODE.js)
+    //   단위 칸은 판정기준 글자에서 정해져 직접 고르지 않으므로 출하검사 기준관리(R03)에서 관리 (목록은 여기도 같이 새로 읽음)
+    CODE_MNG_INIT('grid4', ['grid_STD', 'grid4_COPY']);
+
     ItsCombo.SetValue('cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
+    _fixStdTp();
 };
 
 /* 공장이 정해지면 품목 find 에 법인(REF01)·공장(REF03) 넣기. 법인코드는 공장 콤보 목록 줄의 REF01(DC_COMBO FACTORYCD) */
@@ -136,36 +142,18 @@ ItsCombo.Event('cmb_FACTORYCD').onChanged = function (value) {
     ItsFind.SetRef03('sdiv1_find_ITEMID', value);
 };
 /*********************************************************************************************************************************************************************************/
-/* 조회 */
-//grid1
+/* 조회 - 품목조회 (grid2) */
+//   2026-12-17 검사구분 그리드(grid1)를 빼서 조회하면 바로 자주검사 품목 목록 (검사구분은 조회조건 cmb_STDTP = PRCTEST)
 ItsButton.EventSearch = function () {
-    ItsGrid.Clear('grid2');
+    _fixStdTp();   // 초기화 버튼 등으로 바뀌어도 자주검사로
 
-    var maria = new ItsMaria('TQC1001_R02 ', 'LIST_STDTP');
-
-    maria.AddPanel('sdiv1');
-
-    maria.CallProc();
-
-    if (maria.isError) {
-        maria.ShowErrMsg();
-        return;
-    }
-
-    ItsGrid.SetStore('grid1', maria.store);
-    ItsMsg.Toast(maria.store.Length() + '건이 조회되었습니다.');
-};
-
-// 검사구분 선택시 - 품목조회 (grid2)
-ItsGrid.Event('grid1').onSelect = function (rowIndex, field) {
     ItsGrid.Clear('grid2');
     ItsGrid.Clear('grid3');
     ItsGrid.Clear('grid4');
-    // 품목 조회 
+    // 품목 조회
     var maria = new ItsMaria('TQC1001_R02 ', 'LIST_MSTITEM');
 
-    maria.AddParam('STDTP', ItsGrid.GetValue('grid1', rowIndex, 'STDTP'));
-    maria.AddPanel('sdiv1');
+    maria.AddPanel('sdiv1');   // STDTP 는 조회조건 콤보
 
     maria.CallProc();
 
@@ -176,6 +164,7 @@ ItsGrid.Event('grid1').onSelect = function (rowIndex, field) {
 
     ItsGrid.SetStore('grid2', maria.store.YnToBool('EXISTSYN'));
     ItsGrid.Get('grid2').autoSizeColumns();
+    ItsMsg.Toast(maria.store.Length() + '건이 조회되었습니다.');
 };
 
 // 품목 선택시 - 검사리비전 조회(grid3) (3d측정값 부분 더 필요함)
@@ -186,7 +175,7 @@ ItsGrid.Event('grid2').onSelect = function (rowIndex, field) {
     // 검사리비전 조회 
     var maria = new ItsMaria('TQC1001_R02', 'LIST_RPTREV');
 
-    maria.AddParam('STDTP', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+    maria.AddParam('STDTP', STDTP_FIX);
     maria.AddParam('ITEMID', ItsGrid.GetValue('grid2', ItsGrid.GetCurrentIndex('grid2'), 'ITEMID'));
 
     maria.CallProc();
@@ -224,7 +213,7 @@ ItsGrid.Event('grid3').onSelect = function (rowIndex) {
     _judgeRefreshAll();
 
     // 2026-11-26 L/R 유무 열은 자주검사(PRCTEST)일 때만 보인다
-    var _stdtp = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
+    var _stdtp = STDTP_FIX;
     ItsGrid.Get('grid4').columns[ItsGrid.$colIndex('grid4', 'LRYN')].visible = (_stdtp == 'PRCTEST');
 };
 
@@ -405,7 +394,7 @@ function JUDGE_RANGE_TEXT(range, val, minus, plus) {
 //   다른 검사구분(출하검사 등)은 지금처럼 저장을 막음. 판정기준 글자가 비어 있으면 자주검사도 막음
 var JUDGERANGE_NOPARSE = '⚠ 해석 불가 (직접 판정)';
 function _isPrcTest() {
-    return ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP') == 'PRCTEST';
+    return STDTP_FIX == 'PRCTEST';
 }
 function _allowNoParse(judgeText) {
     return _isPrcTest() && $.trim(judgeText || '') != '';
@@ -478,7 +467,7 @@ ItsButton.Event('btn_RENEW_REV').onClick = function () {
     ItsMsg.Confirm("갱신하시겠습니까?", function () {
         var maria2 = new ItsMaria('TQC1001_R02', 'RENEW_REV');
 
-        maria2.AddParam('STDTP', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+        maria2.AddParam('STDTP', STDTP_FIX);
         maria2.AddParam('ITEMID', ItsGrid.GetValue('grid2', ItsGrid.GetCurrentIndex('grid2'), 'ITEMID'));
         maria2.AddParam('OLDREVCD', ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'));
         maria2.CallProc();
@@ -534,7 +523,7 @@ ItsButton.Event('btn_DEL_REV').onClick = function () {
     // 리비전 삭제
     var maria = new ItsMaria('TQC1001_R02 ', 'DEL_REV');
 
-    maria.AddParam('STDTP', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+    maria.AddParam('STDTP', STDTP_FIX);
     maria.AddParam('ITEMID', ItsGrid.GetValue('grid2', ItsGrid.GetCurrentIndex('grid2'), 'ITEMID'));
     maria.AddParam('REVCD', ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'));
     maria.CallProc();
@@ -554,14 +543,14 @@ ItsButton.Event('btn_DEL_REV').onClick = function () {
 ItsButton.Event('btn_ADD_POP').onClick = function () {
 
     if (ItsGrid.Length('grid3') > 0) {
-        ItsCombo.SetValue('cmb_STDTP_ADDSTD', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+        ItsCombo.SetValue('cmb_STDTP_ADDSTD', STDTP_FIX);
         ItsText.SetValue('txt_ITEMID_ADDSTD', ItsGrid.GetValue('grid2', ItsGrid.GetCurrentIndex('grid2'), 'ITEMCD'));
 
         //ItsGrid.Clear('grid_STD');
 
         var maria = new ItsMaria('TQC1001_R02', 'LIST_STD');
 
-        maria.AddParam('STDTP', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+        maria.AddParam('STDTP', STDTP_FIX);
         maria.AddParam('REVCD', ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'));
 
         maria.CallProc();
@@ -792,7 +781,7 @@ ItsButton.Event('btn_DEL_DETAIL').onClick = function () {
  //검사항목복사 팝업 오픈
 ItsButton.Event('btn_COPY_POP').onClick = function () {
     if (ItsGrid.Length('grid3') > 0) {
-        ItsCombo.SetValue('cmb_STDTP_COPYSTD', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+        ItsCombo.SetValue('cmb_STDTP_COPYSTD', STDTP_FIX);
      
         ItsGrid.Clear('grid2_COPY');
         ItsGrid.Clear('grid3_COPY');
@@ -800,7 +789,7 @@ ItsButton.Event('btn_COPY_POP').onClick = function () {
 
         var maria = new ItsMaria('TQC1001_R02', 'LIST_MSTITEM_COPY');
 
-        maria.AddParam('STDTP', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP'));
+        maria.AddParam('STDTP', STDTP_FIX);
         maria.AddParam('REVCD', ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'));
         maria.CallProc();
 
@@ -872,6 +861,8 @@ ItsButton.Event('btn_COPYSTD').onClick = function () {
     for (var i = 0; i < ItsGrid.Length('grid4_COPY'); i++) {
         if (ItsGrid.IsChecked('grid4_COPY', i)) {
             var data = ItsGrid.GetRowData('grid4_COPY', i);
+            // 2026-12-17 원본 품목의 리비전 코드를 지움 (남아 있으면 저장 전 삭제 때 DB 삭제 대상으로 보여 지금 리비전의 같은 항목이 지워졌음)
+            data.REVCD = '';
 
             ItsGrid.AddRow('grid4', indx, data);
             var sortNo = 1;
@@ -909,8 +900,8 @@ function _openDraw(rowIndex) {
     }
 
     // 선택된 검사구분·품목·리비전 표시
-    var i1 = ItsGrid.GetCurrentIndex('grid1'), i2 = ItsGrid.GetCurrentIndex('grid2');
-    ItsText.SetValue('txt_STDTP_DRAW', ItsGrid.GetValue('grid1', i1, 'STDTPNM') || '');
+    var i2 = ItsGrid.GetCurrentIndex('grid2');
+    ItsText.SetValue('txt_STDTP_DRAW', '자주검사');   // 2026-12-17 자주검사 고정 (검사구분 그리드 뺌)
     ItsText.SetValue('txt_ITEM_DRAW', (ItsGrid.GetValue('grid2', i2, 'ITEMCD') || '') + ' / ' + (ItsGrid.GetValue('grid2', i2, 'ITEMNM') || ''));
     ItsText.SetValue('txt_REVNUM_DRAW', ItsGrid.GetValue('grid3', rowIndex, 'REVNUM'));
     ItsFileManager.Clear('file_DRAW');
@@ -1000,7 +991,7 @@ ItsGrid.Event('grid3').onButtonClick = function (rowIndex, field) {
 
     if (field == 'PRINT') {
          //수입검사, 초중종검사를 따로 구분 할수 있도록
-        var STDTP = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
+        var STDTP = STDTP_FIX;
 
         if (STDTP == 'INTEST') {
             var rpt = new ItsXtraRpt('TQC1001_R02INTEST');
@@ -1138,7 +1129,7 @@ function _applyStdExcel(workbook) {
     }
 
     // 검사항목 마스터 (추가(팝업)과 같은 프로시저)
-    var STDTP = ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'STDTP');
+    var STDTP = STDTP_FIX;
     var maria = new ItsMaria('TQC1001_R02', 'LIST_STD');
     maria.AddParam('STDTP', STDTP);
     maria.AddParam('REVCD', ItsGrid.GetValue('grid3', ItsGrid.GetCurrentIndex('grid3'), 'REVCD'));
@@ -1256,6 +1247,7 @@ function _applyStdExcel(workbook) {
     var sortNo = indx > 0 ? (Number(ItsGrid.GetValue('grid4', indx - 1, 'SORTNO')) || 0) : 0;
     for (var n = 0; n < newRows.length; n++) {
         if (newRows[n].SORTNO === '') newRows[n].SORTNO = ++sortNo; else sortNo = Math.max(sortNo, newRows[n].SORTNO);
+        newRows[n].isRowCheck = true;   // 2026-12-17 체크된 채로 넣음 (저장은 체크한 줄만 보내서, 꺼진 채면 저장을 눌러도 아무것도 저장되지 않았음)
         ItsGrid.AddRow('grid4', indx, newRows[n]);
         indx = ItsGrid.Length('grid4');
     }

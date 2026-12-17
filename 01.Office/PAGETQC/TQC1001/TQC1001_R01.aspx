@@ -9,7 +9,8 @@
 <%-- SEARCH --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" Runat="Server">    
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">         
-        <Its:combo runat="server" Label="검사구분" GPCD="*STDTP" Field="STDTP" ID="cmb_STDTP"/>
+        <%-- 2026-12-17 자주검사(PRCTEST)만 관리. 검사구분은 js 에서 자주검사로 고정·수정 불가 (출하검사 항목은 TQC1001_R03 에서 바로 등록) --%>
+        <Its:combo runat="server" Label="검사구분" GPCD="STDTP" Field="STDTP" ID="cmb_STDTP"/>
         <Its:text runat="server" Label="키워드" Field="KEYWORD" ID ="txt_KEYWORD" />
         <Its:button runat="server" Label="복사" ID="btn_COPY" BackColor="CustomButton2"  MarginLeft="40" />
     </Its:div>

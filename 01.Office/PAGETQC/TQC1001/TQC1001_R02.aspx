@@ -4,12 +4,15 @@
 <%-- HEAD --%>
 <asp:Content ContentPlaceHolderID="CPH_HEAD" runat="Server">
     <script src="https://unpkg.com/xlsx@0.11.18/dist/xlsx.full.min.js"></script>    <%-- XLSX, XLS 엑셀 파일 읽기 --%>
+    <script type="text/javascript" src="TQC1001_CODE.js?ver=<%= BasePage.srcVersion %>"></script>    <%-- 2026-12-17 검사기준 목록 관리 팝업 (R02·R03 공용) --%>
     <script type="text/javascript" src="TQC1001_R02.js?ver=<%= BasePage.srcVersion %>"></script>
 </asp:Content>
 
 <%-- SEARCH --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
+        <%-- 2026-12-17 자주검사(PRCTEST)만 관리. 검사구분은 js 에서 자주검사로 고정·수정 불가 (출하검사는 TQC1001_R03) --%>
+        <Its:combo runat="server" Label="검사구분" GPCD="STDTP" Field="STDTP" ID="cmb_STDTP" InputWidth="100" />
         <Its:combo runat="server" Label="품목유형" GPCD="*DM100" Field="ITEMCG" />
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
         <Its:find runat="server" Label="품목" ID="sdiv1_find_ITEMID" GPCD="ITEMID" Field="ITEMID" InputWidth="130" />
@@ -19,16 +22,9 @@
 <%-- BODY --%>
 <asp:Content ContentPlaceHolderID="CPH_BODY" runat="Server">
     <Its:div runat="server" Type="SplitTop" TopHeightPc="40">
+        <%-- 2026-12-17 검사구분 그리드(grid1) 뺌 → 품목 그리드가 왼쪽 전체 --%>
         <Its:div runat="server" Type="SplitLeft" LeftWidthPc="50">
-            <Its:div runat="server" Type="SplitLeft" LeftWidthPc="20">
-                <Its:grid runat="server" ID="grid1" />
-            </Its:div>
-
-            <Its:split runat="server" Type="Vertical" Resizeable="false" />
-
-            <Its:div runat="server" Type="SplitRight">
-                <Its:grid runat="server" ID="grid2" />
-            </Its:div>
+            <Its:grid runat="server" ID="grid2" />
         </Its:div>
 
         <Its:split runat="server" Type="Vertical" Resizeable="false" />
@@ -106,6 +102,23 @@
 
         <Its:div runat="server" Type="SplitDown">
             <Its:img runat="server" ID="img_DRAW" Height="500" Width="860" />
+        </Its:div>
+    </Its:pop>
+
+    <%-- 2026-12-17 검사기준 목록 관리 팝업 (TQC1001_CODE.js, R03 과 같음): 검사항목 그리드 목록 칸에서 "목록 관리…" 를 고르면 열림 --%>
+    <Its:pop runat="server" ID="pop_CODE" Type="common" Title="검사기준 목록 관리" Width="560" Height="520">
+        <Its:div runat="server" Type="SplitTop" ID="Div_CODE">
+            <Its:text runat="server" Label="목록" ID="txt_CODE_GROUP" ReadOnly="true" LabelWidth="40" InputWidth="90" MarginTop="4" MarginBottom="4" />
+            <Its:button runat="server" Label="삭제" BackColor="CustomButton3" ID="btn_CODE_DEL" Float="right" MarginTop="4" MarginBottom="4" MarginRight="10" />
+            <Its:button runat="server" Label="저장" BackColor="CustomButton" ID="btn_CODE_SAVE" Float="right" MarginTop="4" MarginBottom="4" MarginRight="4" />
+            <Its:button runat="server" Label="행추가" BackColor="CustomButton2" ID="btn_CODE_ADD" Float="right" MarginTop="4" MarginBottom="4" MarginRight="4" />
+            <div id="lbl_CODE_HINT" style="clear:both; padding:2px 6px 4px; font-size:12px; color:#666;"></div>
+        </Its:div>
+
+        <Its:split runat="server" Type="Horizon" Resizeable="false" />
+
+        <Its:div runat="server" Type="SplitDown">
+            <Its:grid runat="server" ID="grid_CODE" />
         </Its:div>
     </Its:pop>
 

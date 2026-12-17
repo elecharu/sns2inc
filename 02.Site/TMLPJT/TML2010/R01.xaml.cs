@@ -288,6 +288,38 @@ namespace TML2010
             return "06:00";
         }
 
+        //2026-12-17 주야구분 자동 선택 (비어 있을 때만): 지금 시각이 주간(PP161100N) 시간 안이면 주간, 아니면 야간(PP161102N)
+        //  주간 시간은 주야구분 콤보 이름 예) 주간(06:00~16:00) 에서 읽음. 02:00~06:00 처럼 어느 근무조에도 안 드는 시간은 야간
+        //  (야간이면 작업시작일은 MODEL_B1_EventValueChanged 가 주간 시작 전이면 어제로 넣음)
+        private void AutoSelectDntp()
+        {
+            if (MODEL_B1.GetText("DNTP") != "") return;
+
+            string dayStart = "", dayEnd = "";
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view == null) return;   // 콤보 목록이 아직 없으면 건너뜀
+                foreach (DataRowView row in view)
+                {
+                    if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                    string nm = Convert.ToString(row["Label"]);
+                    int idx = nm.IndexOf("~");
+                    if (idx >= 5 && nm.Length >= idx + 6)
+                    {
+                        dayStart = nm.Substring(idx - 5, 5);
+                        dayEnd = nm.Substring(idx + 1, 5);
+                    }
+                }
+            }
+            catch { return; }
+            if (dayStart == "" || dayEnd == "") { dayStart = "06:00"; dayEnd = "16:00"; }
+
+            string now = DateTime.Now.ToString("HH:mm");
+            bool isDay = now.CompareTo(dayStart) >= 0 && now.CompareTo(dayEnd) < 0;
+            MODEL_B1.SetValue("DNTP", isDay ? "PP161100N" : "PP161102N");   // EventValueChanged 가 시작·종료시간, 작업일 채움
+        }
+
         private void MODEL_B1_EventValueChanged(string fieldName)
         {
             if (fieldName == "DNTP")
@@ -486,6 +518,7 @@ namespace TML2010
         private void MODEL_G9_EventValueChanged(int rowIndex, string fieldName)
         {
             if (_chkJudging || fieldName != "CHKVALUE" || rowIndex < 0) return;
+            if (_keyTarget == "CHK" && rowIndex == _keyRow && fieldName == _keyField) TXT_KEYVAL.Text = MODEL_G9.GetText(rowIndex, fieldName);   // 2026-12-17 키보드로 친 값을 키패드 값 칸에도
             _chkJudging = true;
             JudgeRow(MODEL_G9, rowIndex);
             _chkJudging = false;
@@ -716,6 +749,7 @@ namespace TML2010
         private void MODEL_G10_EventValueChanged(int rowIndex, string fieldName)
         {
             if (_prcJudging || XNo(fieldName) == 0 || rowIndex < 0) return;
+            if (_keyTarget == "PRC" && rowIndex == _keyRow && fieldName == _keyField) TXT_KEYVAL.Text = MODEL_G10.GetText(rowIndex, fieldName);   // 2026-12-17 키보드로 친 값을 키패드 값 칸에도
             PrcJudgeItem(PrcLRow(rowIndex));
         }
 
@@ -791,6 +825,55 @@ namespace TML2010
 
             if (POPUP_A13.Visibility != Visibility.Visible) KeyPadShow();
             KeyDragHookTitleBar();   // 상단바 끌어서 옮기기
+            KeyEditStart();          // 2026-12-17 숫자 칸은 커서도 넣어 키보드로 직접 입력
+        }
+
+        //----- 2026-12-17 키보드 직접 입력 -----
+        // 숫자 칸(일상점검 숫자 점검값, 자주검사 측정 시료 칸)을 누르면 키패드와 함께 그 칸을 편집 상태로 둔다 (글자 전체 선택 → 치면 바뀜)
+        // 편집 중 Enter = 다음 칸, Esc = 닫기, 글자(A~Z)·띄어쓰기는 막음. 키패드 버튼을 누르면 편집 중인 값을 먼저 확정하고 이어서 씀
+        private TableView KeyView()
+        {
+            return (_keyTarget == "PRC" ? GRID_G10 : GRID_G9).View as TableView;
+        }
+
+        private void KeyEditStart()
+        {
+            if (_keyIsOkNg) return;
+            TableView view = KeyView();
+            if (view == null) return;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    if (POPUP_A13.Visibility != Visibility.Visible) return;
+                    if (view.ActiveEditor == null)
+                    {
+                        view.Focus();
+                        view.ShowEditor();
+                    }
+                    if (view.ActiveEditor != null) view.ActiveEditor.SelectAll();
+                }
+                catch { }
+            }), System.Windows.Threading.DispatcherPriority.Input);
+        }
+
+        // 편집 중인 값 확정 (EventValueChanged 가 판정), 키패드 값 칸도 맞춤
+        private void KeyEditEnd()
+        {
+            TableView view = KeyView();
+            if (view == null || view.ActiveEditor == null) return;
+            try
+            {
+                view.PostEditor();
+                view.CloseEditor();
+            }
+            catch { }
+        }
+
+        private bool KeyEditing()
+        {
+            TableView view = KeyView();
+            return view != null && view.ActiveEditor != null;
         }
 
         // 2026-12-16 키패드는 뒤 팝업(자주검사·일상점검)을 보며 누르는 경우가 많아서 예외로 함 (사용자 요청)
@@ -816,6 +899,10 @@ namespace TML2010
             if (_keyRow < 0 || _keyField == "") return;
             ItsModelGrid model = _keyTarget == "PRC" ? MODEL_G10 : MODEL_G9;
             if (_keyRow >= model.Rows.Count) { KeyPadHide(); return; }
+
+            // 2026-12-17 칸에서 키보드로 치던 값을 먼저 확정하고 키패드 값 칸에 맞춤
+            KeyEditEnd();
+            TXT_KEYVAL.Text = model.GetText(_keyRow, _keyField);
 
             if (key == "ENTER") { KeyPadNext(); return; }
 
@@ -1010,6 +1097,15 @@ namespace TML2010
         {
             if (POPUP_A13.Visibility != Visibility.Visible) return;
 
+            // 2026-12-17 칸 편집 중이면 숫자·지움 등은 칸으로 그대로 보냄. Enter 는 다음 칸, Esc 는 닫기, 글자는 막음
+            if (KeyEditing())
+            {
+                if (e.Key == Key.Enter) { KeyEditEnd(); KeyPadNext(); e.Handled = true; return; }
+                if (e.Key == Key.Escape) { KeyEditEnd(); KeyPadHide(); e.Handled = true; return; }
+                if ((e.Key >= Key.A && e.Key <= Key.Z) || e.Key == Key.Space) { e.Handled = true; return; }
+                return;
+            }
+
             string key = null;
             if (e.Key >= Key.D0 && e.Key <= Key.D9) key = ((int)(e.Key - Key.D0)).ToString();
             else if (e.Key >= Key.NumPad0 && e.Key <= Key.NumPad9) key = ((int)(e.Key - Key.NumPad0)).ToString();
@@ -1189,6 +1285,8 @@ namespace TML2010
 
             MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_B1.SetValue("WORKEDAY", DateTime.Now.ToString("yyyy-MM-dd"));
+            // 2026-12-17 주야구분 자동 선택 (콤보 목록이 다 들어온 뒤)
+            Dispatcher.BeginInvoke(new Action(AutoSelectDntp), System.Windows.Threading.DispatcherPriority.Background);
 
             TXT_SCANLOT.SetFocus();
 
@@ -2731,6 +2829,7 @@ namespace TML2010
                 MODEL_B1.InitData();
                 MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_B1.SetValue("WORKEDAY", DateTime.Now.ToString("yyyy-MM-dd"));
+                AutoSelectDntp();   // 2026-12-17 주야구분 자동 선택
 
                 // 라인 정보가 지워졌으므로 다시 조회 (투입로트·생산품·작업자 비워짐)
                 EventCommand("LIST_INPUT");

@@ -4305,7 +4305,7 @@ CREATE PROCEDURE `MES_IF_MSTEMP_OSC`(
 -- *****************************************************************************
 -- Comment: 외주업체계정 수신
 -- Create: 2024-12-10 : 김영철
--- Modify: 
+-- Modify: 2026-12-17 김영철 1공장 소스를 2공장에 맞게 변경: 접근 DB 이름 MES_SNS → MES_SNS2, MSTEMP_OSC 컬럼(EMPID→USERID, USRTP→USRTY), MSTEMP(EMPSEX→GENDERTP), SYSUSER(USERNM·COMPANYCD·FACTORYCD 없음 → 제외, 비밀번호 해시 접두어 SNS → SB). 등록(I) 때 MSTEMP·MSTTMLEMP·SYSUSER·MSTTML 이 이미 있어도 오류 없이 넘어가게 ON DUPLICATE KEY UPDATE 추가 (같은 사번 재송신 시 Duplicate entry 방지)
 -- *****************************************************************************
   IN $IF_KEY_LIST MEDIUMTEXT,
   IN $IF_TYPE_LIST MEDIUMTEXT,
@@ -4418,13 +4418,13 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
     -- 외주업체계정 입력 부분 ---------------------------------------------------------------
         IF NOT EXISTS (
           SELECT *
-            FROM MES_SNS.MSTEMP_OSC
+            FROM MES_SNS2.MSTEMP_OSC
             WHERE EMPNO = _$EMP_NO
             )
         THEN          
             -- 입고 정보
-            INSERT INTO MES_SNS.MSTEMP_OSC(
-              EMPID, EMPNO, EMPNM, USRTP, 
+            INSERT INTO MES_SNS2.MSTEMP_OSC(
+              USERID, EMPNO, EMPNM, USRTY, 
               CUSTCD, USEYN, BDVCD, FACTORYCD,
               DEPTCD, LINECD, WARECD,
               REMP, RTIME, RPRG)
@@ -4446,60 +4446,82 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
               ); 
         END IF;
             
-            INSERT INTO MES_SNS.MSTEMP(
-              EMPID, EMPCD, EMPNM, EMPSEX,
+            INSERT INTO MES_SNS2.MSTEMP(
+              EMPID, EMPCD, EMPNM, GENDERTP,
               BDVCD, FACTORYCD,
               EMPSTT, EMAIL, REMP)
-            SELECT EMPID, EMPNO, EMPNM, '',
+            SELECT USERID, EMPNO, EMPNM, '',
               BDVCD, FACTORYCD,
               'HR125100', '', REMP
-              FROM MES_SNS.MSTEMP_OSC
-              WHERE EMPNO = _$EMP_NO;
+              FROM MES_SNS2.MSTEMP_OSC
+              WHERE EMPNO = _$EMP_NO
+            ON DUPLICATE KEY UPDATE
+              EMPCD = VALUES(EMPCD),
+              EMPNM = VALUES(EMPNM),
+              BDVCD = VALUES(BDVCD),
+              FACTORYCD = VALUES(FACTORYCD),
+              EMPSTT = VALUES(EMPSTT),
+              REMP = VALUES(REMP);
 
-            INSERT INTO MES_SNS.MSTTMLEMP(
+            INSERT INTO MES_SNS2.MSTTMLEMP(
               TMLCD, EMPCD, 
               REMARK, RTIME, REMP, RPRG)
             SELECT EMPNO, EMPNO,
               '', RTIME, REMP, RPRG
-              FROM MES_SNS.MSTEMP_OSC
-              WHERE EMPNO = _$EMP_NO;
+              FROM MES_SNS2.MSTEMP_OSC
+              WHERE EMPNO = _$EMP_NO
+            ON DUPLICATE KEY UPDATE
+              REMARK = VALUES(REMARK),
+              RTIME = VALUES(RTIME),
+              REMP = VALUES(REMP),
+              RPRG = VALUES(RPRG);
 
-            INSERT INTO MES_SNS.SYSUSER (
-              USERID, USERNM, WEBUSERPASS, EMPCD, 
-              LOCKYN, AUTCD, COMPANYCD, FACTORYCD,
+            INSERT INTO MES_SNS2.SYSUSER (
+              USERID, WEBUSERPASS, EMPCD, 
+              LOCKYN, AUTCD,
               REMARK, RTIME, REMP, RPRG )
             SELECT
-              A.EMPNO, A.EMPNM, SHA2(CONCAT('SNS', UPPER(A.EMPNO)), 256), A.EMPNO, 
-              'N', '', B.COMPANYCD, A.FACTORYCD,
-              '외주처 POP 계정', MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-              FROM MES_SNS.MSTEMP_OSC AS A
-              JOIN MES_SNS.MSTFACTORY AS B ON A.FACTORYCD = B.FACTORYCD
+              A.EMPNO, SHA2(CONCAT('SB', UPPER(A.EMPNO)), 256), A.EMPNO, 
+              'N', '',
+              '외주처 POP 계정', MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+              FROM MES_SNS2.MSTEMP_OSC AS A
               WHERE A.EMPNO = _$EMP_NO
-                AND A.WARECD <> '';
+                AND A.WARECD <> ''
+            ON DUPLICATE KEY UPDATE
+              REMARK = VALUES(REMARK);   -- 이미 있는 계정은 비밀번호 등을 그대로 둔다 (초기화 안 함)
           
-            INSERT INTO MES_SNS.MSTTML (
+            INSERT INTO MES_SNS2.MSTTML (
               TMLCD, TMLNM, LINECD, FACTORYCD, 
               WARECD, OSCYN,
               RTIME, REMP, RPRG )
             SELECT
               EMPNO, EMPNM, LINECD, FACTORYCD,
               WARECD, 'Y',
-              MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-              FROM MES_SNS.MSTEMP_OSC
+              MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+              FROM MES_SNS2.MSTEMP_OSC
               WHERE EMPNO = _$EMP_NO
-                AND WARECD <> '';
+                AND WARECD <> ''
+            ON DUPLICATE KEY UPDATE
+              TMLNM = VALUES(TMLNM),
+              LINECD = VALUES(LINECD),
+              FACTORYCD = VALUES(FACTORYCD),
+              WARECD = VALUES(WARECD),
+              OSCYN = VALUES(OSCYN),
+              RTIME = VALUES(RTIME),
+              REMP = VALUES(REMP),
+              RPRG = VALUES(RPRG);
 
     ELSEIF _$IF_TYPE = 'U' THEN
     -- 품목정보 수정 부분 ------------------------------------------------------
       IF NOT EXISTS (
           SELECT *
-            FROM MES_SNS.MSTEMP_OSC
+            FROM MES_SNS2.MSTEMP_OSC
             WHERE EMPNO = _$EMP_NO
             )
         THEN          
             -- 입고 정보
-            INSERT INTO MES_SNS.MSTEMP_OSC(
-              EMPID, EMPNO, EMPNM, USRTP, 
+            INSERT INTO MES_SNS2.MSTEMP_OSC(
+              USERID, EMPNO, EMPNM, USRTY, 
               CUSTCD, USEYN, BDVCD, FACTORYCD,
               DEPTCD, LINECD, WARECD,
               REMP, RTIME, RPRG)
@@ -4520,55 +4542,54 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
               'IF'        -- 등록프로그램
               );      
             
-            INSERT INTO MES_SNS.MSTEMP(
-              EMPID, EMPCD, EMPNM, EMPSEX,
+            INSERT INTO MES_SNS2.MSTEMP(
+              EMPID, EMPCD, EMPNM, GENDERTP,
               BDVCD, FACTORYCD,
               EMPSTT, EMAIL, REMP)
-            SELECT EMPID, EMPNO, EMPNM, '',
+            SELECT USERID, EMPNO, EMPNM, '',
               BDVCD, FACTORYCD,
               'HR125100', '', REMP
-              FROM MES_SNS.MSTEMP_OSC
+              FROM MES_SNS2.MSTEMP_OSC
               WHERE EMPNO = _$EMP_NO;
 
-            INSERT INTO MES_SNS.MSTTMLEMP(
+            INSERT INTO MES_SNS2.MSTTMLEMP(
               TMLCD, EMPCD, 
               REMARK, RTIME, REMP, RPRG)
             SELECT EMPNO, EMPNO,
               '', RTIME, REMP, RPRG
-              FROM MES_SNS.MSTEMP_OSC
+              FROM MES_SNS2.MSTEMP_OSC
               WHERE EMPNO = _$EMP_NO;
 
-            INSERT INTO MES_SNS.SYSUSER (
-              USERID, USERNM, WEBUSERPASS, EMPCD, 
-              LOCKYN, AUTCD, COMPANYCD, FACTORYCD,
+            INSERT INTO MES_SNS2.SYSUSER (
+              USERID, WEBUSERPASS, EMPCD, 
+              LOCKYN, AUTCD,
               REMARK, RTIME, REMP, RPRG )
             SELECT
-              A.EMPNO, A.EMPNM, SHA2(CONCAT('SNS', UPPER(A.EMPNO)), 256), A.EMPNO, 
-              'N', '', B.COMPANYCD, A.FACTORYCD,
-              '외주처 POP 계정', MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-              FROM MES_SNS.MSTEMP_OSC AS A
-              JOIN MES_SNS.MSTFACTORY AS B ON A.FACTORYCD = B.FACTORYCD
+              A.EMPNO, SHA2(CONCAT('SB', UPPER(A.EMPNO)), 256), A.EMPNO, 
+              'N', '',
+              '외주처 POP 계정', MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+              FROM MES_SNS2.MSTEMP_OSC AS A
               WHERE A.EMPNO = _$EMP_NO
                 AND A.WARECD <> '';
           
-            INSERT INTO MES_SNS.MSTTML (
+            INSERT INTO MES_SNS2.MSTTML (
               TMLCD, TMLNM, LINECD, FACTORYCD, 
               WARECD, OSCYN,
               RTIME, REMP, RPRG )
             SELECT
               EMPNO, EMPNM, LINECD, FACTORYCD,
               WARECD, 'Y',
-              MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-              FROM MES_SNS.MSTEMP_OSC
+              MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+              FROM MES_SNS2.MSTEMP_OSC
               WHERE EMPNO = _$EMP_NO
                 AND WARECD <> '';
       ELSE
-        UPDATE MES_SNS.MSTEMP_OSC
+        UPDATE MES_SNS2.MSTEMP_OSC
          SET
-           EMPID = IF(_$ID <> '', _$ID, EMPID), -- ERP 계정ID
+           USERID = IF(_$ID <> '', _$ID, USERID), -- ERP 계정ID
            EMPNO = IF(_$EMP_NO <> '', _$EMP_NO, EMPNO), -- 사번
            EMPNM = IF(_$EMP_NM <> '', _$EMP_NM, EMPNM), -- 사원명
-           USRTP = IF(_$USR_TY <> '', _$USR_TY, USRTP), -- 유저타입 ("SC700200") = 협력업체
+           USRTY = IF(_$USR_TY <> '', _$USR_TY, USRTY), -- 유저타입 ("SC700200") = 협력업체
            CUSTCD = IF(_$CUST_CD <> '', _$CUST_CD, CUSTCD), -- 거래처코드
            USEYN = IF(_$USE_YN <> '', IF(_$USE_YN = '1', 'Y', 'N'), USEYN), -- 사용여부
            BDVCD = IF(_$BDV_CD <> '', _$BDV_CD, BDVCD), -- 소속 사업장
@@ -4579,15 +4600,15 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
          WHERE EMPNO = _$EMP_NO;
         
         -- 1. MSTEMP 테이블 삽입 또는 갱신
-        INSERT INTO MES_SNS.MSTEMP (
-          EMPID, EMPCD, EMPNM, EMPSEX,
+        INSERT INTO MES_SNS2.MSTEMP (
+          EMPID, EMPCD, EMPNM, GENDERTP,
           BDVCD, FACTORYCD,
           EMPSTT, EMAIL, REMP
         )
-        SELECT EMPID, EMPNO, EMPNM, '',
+        SELECT USERID, EMPNO, EMPNM, '',
           BDVCD, FACTORYCD,
           'HR125100', '', REMP
-        FROM MES_SNS.MSTEMP_OSC
+        FROM MES_SNS2.MSTEMP_OSC
         WHERE EMPNO = _$EMP_NO
         ON DUPLICATE KEY UPDATE 
           EMPCD = VALUES(EMPCD),
@@ -4598,13 +4619,13 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
           REMP = VALUES(REMP);
         
         -- 2. MSTTMLEMP 테이블 삽입 또는 갱신
-        INSERT INTO MES_SNS.MSTTMLEMP (
+        INSERT INTO MES_SNS2.MSTTMLEMP (
           TMLCD, EMPCD, 
           REMARK, RTIME, REMP, RPRG
         )
         SELECT EMPNO, EMPNO,
           '', RTIME, REMP, RPRG
-        FROM MES_SNS.MSTEMP_OSC
+        FROM MES_SNS2.MSTEMP_OSC
         WHERE EMPNO = _$EMP_NO
         ON DUPLICATE KEY UPDATE 
           REMARK = VALUES(REMARK),
@@ -4613,29 +4634,26 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
           RPRG = VALUES(RPRG);
         
         -- 3. SYSUSER 테이블 삽입 또는 갱신
-        INSERT INTO MES_SNS.SYSUSER (
-          USERID, USERNM, WEBUSERPASS, EMPCD, 
-          LOCKYN, AUTCD, COMPANYCD, FACTORYCD,
+        INSERT INTO MES_SNS2.SYSUSER (
+          USERID, WEBUSERPASS, EMPCD, 
+          LOCKYN, AUTCD,
           REMARK, RTIME, REMP, RPRG
         )
         SELECT
-          A.EMPNO, A.EMPNM, SHA2(CONCAT('SNS', UPPER(A.EMPNO)), 256), A.EMPNO, 
-          'N', '', B.COMPANYCD, A.FACTORYCD,
-          '외주처 POP 계정', MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-        FROM MES_SNS.MSTEMP_OSC AS A
-        JOIN MES_SNS.MSTFACTORY AS B ON A.FACTORYCD = B.FACTORYCD
+          A.EMPNO, SHA2(CONCAT('SB', UPPER(A.EMPNO)), 256), A.EMPNO, 
+          'N', '',
+          '외주처 POP 계정', MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+        FROM MES_SNS2.MSTEMP_OSC AS A
         WHERE A.EMPNO = _$EMP_NO
           AND A.WARECD <> ''
         ON DUPLICATE KEY UPDATE 
-          USERNM = VALUES(USERNM),
           WEBUSERPASS = VALUES(WEBUSERPASS),
-          FACTORYCD = VALUES(FACTORYCD),
           RTIME = VALUES(RTIME),
           REMP = VALUES(REMP),
           RPRG = VALUES(RPRG);
         
         -- 4. MSTTML 테이블 삽입 또는 갱신
-        INSERT INTO MES_SNS.MSTTML (
+        INSERT INTO MES_SNS2.MSTTML (
           TMLCD, TMLNM, LINECD, FACTORYCD, 
           WARECD, OSCYN,
           RTIME, REMP, RPRG
@@ -4643,8 +4661,8 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
         SELECT
           EMPNO, EMPNM, LINECD, FACTORYCD,
           WARECD, 'Y',
-          MES_SNS.CALLTIME(), MES_SNS.CALLEMP(), MES_SNS.CALLPRG()
-        FROM MES_SNS.MSTEMP_OSC
+          MES_SNS2.CALLTIME(), MES_SNS2.CALLEMP(), MES_SNS2.CALLPRG()
+        FROM MES_SNS2.MSTEMP_OSC
         WHERE EMPNO = _$EMP_NO
           AND WARECD <> ''
         ON DUPLICATE KEY UPDATE 
@@ -4657,22 +4675,22 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
           REMP = VALUES(REMP),
           RPRG = VALUES(RPRG);
 
---         UPDATE MES_SNS.MSTEMP
+--         UPDATE MES_SNS2.MSTEMP
 --           SET EMPCD = IF(_$EMP_NO <> '', _$EMP_NO, EMPCD),
 --               EMPNM = IF(_$EMP_NM <> '', _$EMP_NM, EMPNM) -- 사원명
 --           WHERE EMPCD = _$EMP_NO;
 -- 
---         UPDATE MES_SNS.MSTTMLEMP
+--         UPDATE MES_SNS2.MSTTMLEMP
 --           SET TMLCD = IF(_$EMP_NO <> '', _$EMP_NO, TMLCD),
 --               EMPCD = IF(_$EMP_NO <> '', _$EMP_NO, TMLCD)
 --           WHERE EMPCD = _$EMP_NO;
 --             
---         UPDATE MES_SNS.SYSUSER
+--         UPDATE MES_SNS2.SYSUSER
 --           SET USERNM = IF(_$EMP_NM <> '', _$EMP_NM, USERNM), -- 사원명
 --               FACTORYCD = IF(_$FAC_CD <> '', _$FAC_CD, FACTORYCD) -- 소속 공장 
 --           WHERE EMPCD = _$EMP_NO;
 -- 
---         UPDATE MES_SNS.MSTTML
+--         UPDATE MES_SNS2.MSTTML
 --           SET TMLNM = IF(_$EMP_NM <> '', _$EMP_NM, TMLNM), -- 사원명
 --               FACTORYCD = IF(_$FAC_CD <> '', _$FAC_CD, FACTORYCD), -- 소속 공장 
 --               LINECD = IF(_$WC_CD <> '', _$WC_CD, LINECD), -- 작업장 코드
@@ -4683,23 +4701,23 @@ DECLARE CONTINUE HANDLER FOR SQLWARNING
     ELSEIF _$IF_TYPE = 'D' THEN
     -- 품목정보 삭제 부분 ------------------------------------------------
       DELETE
-        FROM MES_SNS.MSTEMP_OSC 
+        FROM MES_SNS2.MSTEMP_OSC 
         WHERE EMPNO = _$EMP_NO;
 
       DELETE
-        FROM MES_SNS.MSTEMP
+        FROM MES_SNS2.MSTEMP
         WHERE EMPCD = _$EMP_NO;
 
       DELETE
-        FROM MES_SNS.MSTTMLEMP
+        FROM MES_SNS2.MSTTMLEMP
         WHERE EMPCD = _$EMP_NO;
 
       DELETE
-        FROM MES_SNS.SYSUSER
+        FROM MES_SNS2.SYSUSER
         WHERE EMPCD = _$EMP_NO;
       
       DELETE
-        FROM MES_SNS.MSTTML
+        FROM MES_SNS2.MSTTML
         WHERE TMLCD = _$EMP_NO;
 
     END IF;

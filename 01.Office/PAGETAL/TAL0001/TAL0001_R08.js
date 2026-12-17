@@ -46,7 +46,7 @@ function CREATE_ITEM_COLUMNS(isEdit) {
         column.create('점검항목', 'CHKLOC', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKLOC' }),
         column.create('점검방법', 'CHKMTH', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKMTH' }),
         column.create('점검값구분', 'CHKVALTP', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP' }),
-        column.create('점검값', 'CHKVALUE', isEdit ? { width: 90, align: 'center', backColor: '#FFFFFF' } : { width: 90, align: 'center' }),
+        column.create('점검값', 'CHKVALUE', isEdit ? { width: 90, align: 'center', backColor: '#FFFFFF', readOnly: false } : { width: 90, align: 'center' }),   // 2026-12-17 숫자 항목은 칸에 바로 입력
         column.create('특이사항', 'REMARK', { width: 200, readOnly: !isEdit }),
     ];
 }
@@ -493,14 +493,48 @@ function OPEN_ITEM_INPUT(gridId, rowIndex, field) {
 }
 
 // 점검값 셀 클릭 이벤트 바인딩
+// 2026-12-17 숫자 항목: 한 번 누르면 칸에 바로 입력(커서, 키보드), 두 번 누르면 숫자 키패드
+//            OK/NG 항목(점검값구분 03): 지금처럼 한 번 누르면 OK/NG 팝업 (칸 편집은 막음)
 function BIND_ITEM_INPUT_CLICK(gridId) {
     var grid = ItsGrid.Get(gridId);
+    var isNum = function (row) { return ItsGrid.GetValue(gridId, row, 'CHKVALTP') != '03'; };
+
     grid.hostElement.addEventListener('click', function (e) {
         var ht = grid.hitTest(e);
         if (ht.cellType != wijmo.grid.CellType.Cell) {
             return;
         }
-        OPEN_ITEM_INPUT(gridId, ht.row, grid.columns[ht.col].binding);
+        var field = grid.columns[ht.col].binding;
+        if (field == 'CHKVALUE' && isNum(ht.row)) {
+            if (grid.activeEditor) return;
+            grid.select(ht.row, ht.col);
+            grid.startEditing(true, ht.row, ht.col);   // 태블릿 키보드가 뜨도록 칸을 입력 상태로
+            return;
+        }
+        OPEN_ITEM_INPUT(gridId, ht.row, field);
+    });
+
+    grid.hostElement.addEventListener('dblclick', function (e) {
+        var ht = grid.hitTest(e);
+        if (ht.cellType != wijmo.grid.CellType.Cell || grid.columns[ht.col].binding != 'CHKVALUE' || !isNum(ht.row)) return;
+        grid.finishEditing(false);   // 칸에 치던 값 먼저 확정
+        OPEN_ITEM_INPUT(gridId, ht.row, 'CHKVALUE');
+    });
+
+    grid.beginningEdit.addHandler(function (s, e) {
+        if (s.columns[e.col].binding == 'CHKVALUE' && !isNum(e.row)) e.cancel = true;
+    });
+
+    // 칸에 친 값은 숫자만 (아니면 비움)
+    grid.cellEditEnded.addHandler(function (s, e) {
+        if (s.columns[e.col].binding != 'CHKVALUE') return;
+        var raw = ItsGrid.GetValue(gridId, e.row, 'CHKVALUE');
+        var v = $.trim(raw == null ? '' : String(raw));
+        if (v != '' && !/^-?(\d+\.?\d*|\.\d+)$/.test(v)) {
+            ItsMsg.Alert('점검값은 숫자만 입력하세요.');
+            v = '';
+        }
+        ItsGrid.SetValue(gridId, e.row, 'CHKVALUE', v == '' ? '' : Number(v));
     });
 }
 

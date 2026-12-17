@@ -5,7 +5,7 @@ ItsPage.Load = function () {
     /* 그리드 생성 */
     // 공정검사 그룹
     ItsGrid.Create('grid1', { isCheckBoxGrid: true }, [
-        column.create("검사구분", "STDTP", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDTP', ref01:'Y' , readOnly: false, align: 'center', }),
+        column.create("검사구분", "STDTP", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDTP', ref01:'Y' , readOnly: true, align: 'center', }),   // 2026-12-17 자주검사 고정이라 수정 불가
         column.create("검사항목코드", "STDCD", { width: 100, hidden: true }),
         column.create("검사항목", "STDNM", { width: 200, readOnly: false }),
         column.create("검사방법", "STDCHKTP", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDCHKTP', readOnly: false, align: 'center' }),
@@ -26,10 +26,21 @@ ItsPage.Load = function () {
     // 그리드 Row 높이 자동설정
     ItsGrid.Get('grid1').autoRowHeights = true;
     ItsButton.Hide('btn_COPY')
+
+    _fixStdTp();
 };
+
+// 2026-12-17 검사구분은 자주검사(PRCTEST)로 고정, 수정 불가 (출하검사는 TQC1001_R03 에서 관리)
+var STDTP_FIX = 'PRCTEST';
+function _fixStdTp() {
+    ItsCombo.SetValue('cmb_STDTP', STDTP_FIX);
+    ItsCombo.Disable('cmb_STDTP');
+}
 
 /* 조회 */
 ItsButton.EventSearch = function () {
+    _fixStdTp();   // 초기화 버튼 등으로 바뀌어도 자주검사로
+
     var maria = new ItsMaria('TQC1001_R01 ', 'LIST_MSTSTD');
 
     maria.AddPanel('sdiv1');
@@ -53,6 +64,8 @@ ItsButton.EventSearch = function () {
 ///* 추가 */
 ItsButton.EventAdd = function () {
     ItsPage.InitData('pdiv1');
+    ItsCombo.SetValue('cmb_STDTP_ADD', STDTP_FIX);   // 2026-12-17 자주검사 고정
+    ItsCombo.Disable('cmb_STDTP_ADD');
     ItsPop.Open('pop_ADD_MSTSTD');
 }
 
@@ -206,7 +219,7 @@ ItsButton.Event('btn_COPY').onClick = function () {
                 return;
             }
 
-            ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete());
+            ItsMsg.Toast(ItsMsg.CommonMsg.CopyComplete());   // 2026-12-17 복사 뒤에 '삭제 되었습니다'가 나오던 것 고침
 
             ItsButton.EventSearch();
         }

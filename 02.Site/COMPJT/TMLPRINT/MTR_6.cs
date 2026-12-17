@@ -23,7 +23,7 @@ namespace TMLPRINT
 
         public MTR_6(DataTable dt, bool isPaid) : this()
         {
-            this.lbl_TEST.Visible = TestMark.On();   // 2026-12-16 신정수 병행가동 동안 제목 위 "( 테 스 트 용 )" (공통코드 GLOBAL/TESTPRINT REF01 = Y)
+            TestMark.Apply(this);   // 2026-12-17 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
 
             // 맨 아래 출력자 출력시각 (출력자 + 출력시각, 열이 없으면 현재 시각)
             DataTable data = dt.Copy();

@@ -41,14 +41,8 @@ namespace TMLPRINT
             lblSub.Text = Str(total, "SUBTITLE");
             if (lblSub.Text != "") { xrLabel2.HeightF = 56F; xrLabel3.HeightF = 56F; }  // (유상사급) 줄이 들어갈 자리
 
-            // 2026-12-16 신정수 병행가동 동안 제목 위 "( 테 스 트 용 )" (공통코드 GLOBAL/TESTPRINT REF01 = Y)
-            //   (유상사급) 줄까지 있으면 제목을 테스트용 아래·(유상사급) 위 사이(20~56)로 내림
-            lbl_TEST.Visible = TestMark.On();
-            if (lbl_TEST.Visible && lblSub.Text != "")
-            {
-                xrLabel2.TopF = 20F; xrLabel2.HeightF = 36F;
-                xrLabel3.TopF = 20F; xrLabel3.HeightF = 36F;
-            }
+            // 2026-12-17 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
+            TestMark.Apply(this);
 
             // 거래일자·담당자
             tblInfo.Rows[0].Cells[1].Text = Date(buyer, "SALTIME");

@@ -22,7 +22,7 @@ namespace TMLPRINT
 
         public MTR_3(DataTable dt) : this()
         {
-            this.lbl_TEST.Visible = TestMark.On();   // 2026-12-16 병행가동 동안 제목 위 "( 테 스 트 용 )" (공통코드 GLOBAL/TESTPRINT REF01 = Y)
+            TestMark.Apply(this);   // 2026-12-17 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
             this.DataSource = BuildSheets(dt);
         }
 

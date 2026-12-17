@@ -28,7 +28,6 @@ namespace TMLPRINT
         {
             DevExpress.XtraPrinting.BarCode.Code128Generator code128Generator1 = new DevExpress.XtraPrinting.BarCode.Code128Generator();
             this.TopMargin = new TopMarginBand();
-            this.lbl_TEST = new XRLabel();
             this.ReportHeader = new ReportHeaderBand();
             this.Detail = new DetailBand();
             this.PageFooter = new PageFooterBand();
@@ -48,22 +47,8 @@ namespace TMLPRINT
             //
             // TopMargin
             //
-            this.TopMargin.Controls.AddRange(new XRControl[] {
-            this.lbl_TEST});
             this.TopMargin.HeightF = 50F;
             this.TopMargin.Name = "TopMargin";
-            //
-            // lbl_TEST (2026-12-16 병행가동 표시 "( 테 스 트 용 )", 제목 위 가운데. TestMark.On() 일 때만 보임 → PRD_4.cs)
-            //
-            this.lbl_TEST.Font = new System.Drawing.Font("맑은 고딕", 20F, System.Drawing.FontStyle.Bold);
-            this.lbl_TEST.ForeColor = System.Drawing.Color.Black;
-            this.lbl_TEST.LocationFloat = new DevExpress.Utils.PointFloat(0F, 12F);
-            this.lbl_TEST.Name = "lbl_TEST";
-            this.lbl_TEST.SizeF = new System.Drawing.SizeF(727F, 38F);
-            this.lbl_TEST.Text = "( 테 스 트 용 )";
-            this.lbl_TEST.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.lbl_TEST.TextAlignment = TextAlignment.BottomCenter;
-            this.lbl_TEST.Visible = false;
             //
             // ReportHeader (제목 ~ 상세정보 머리줄)
             //
@@ -235,7 +220,6 @@ namespace TMLPRINT
         }
 
         private TopMarginBand TopMargin;
-        private XRLabel lbl_TEST;
         private ReportHeaderBand ReportHeader;
         private DetailBand Detail;
         private PageFooterBand PageFooter;

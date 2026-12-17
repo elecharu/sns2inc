@@ -331,6 +331,11 @@ ItsGrid.Event('grid2').onKeydownEnter = function (rowIndex, field) {
             ItsGrid.CheckRow('grid2', rowIndex);
         });
     } else if (field == 'OSCCUSTCD') {
+        // 2026-12-17 판정유형이 불량이 아니면 외주처도 고르지 않는다
+        if (ItsGrid.GetValue('grid2', rowIndex, 'JUDGETP') != 'BAD') {
+            ItsMsg.Alert('판정유형이 불량일 때만 외주처를 선택합니다.');
+            return;
+        }
         if (ItsGrid.GetValue('grid2', rowIndex, 'JUDGEBADTP') != 'OSC') {
             ItsMsg.Alert('불량구분이 외주일 때만 외주처를 선택합니다.');
             return;
@@ -343,20 +348,28 @@ ItsGrid.Event('grid2').onKeydownEnter = function (rowIndex, field) {
     }
 };
 
-/* 2026-12-09 불량코드 칸은 판정유형이 불량일 때만 입력할 수 있다 (편집을 시작하지 못하게 막는다) */
+/* 2026-12-09 불량코드 칸은 판정유형이 불량일 때만 입력할 수 있다 (편집을 시작하지 못하게 막는다)
+   2026-12-17 불량구분·외주처코드도 같게 (양품전환 등에 불량 정보가 같이 등록되는 것 방지). 외주처코드는 불량구분이 외주일 때만 */
 ItsGrid.Event('grid2').onBeginningEdit = function (rowIndex, field) {
-    if (field == 'BADCD' && ItsGrid.GetValue('grid2', rowIndex, 'JUDGETP') != 'BAD') {
+    if ((field == 'BADCD' || field == 'JUDGEBADTP' || field == 'OSCCUSTCD')
+        && ItsGrid.GetValue('grid2', rowIndex, 'JUDGETP') != 'BAD') {
+        throw '';
+    }
+    if (field == 'OSCCUSTCD' && ItsGrid.GetValue('grid2', rowIndex, 'JUDGEBADTP') != 'OSC') {
         throw '';
     }
 };
 
 /* 판정자코드·발생내용코드·외주처코드를 지우면 이름도 지움, 불량구분이 외주가 아니게 되면 외주처를 지움 */
 ItsGrid.Event('grid2').onChanged = function (rowIndex, field, newValue) {
-    // 2026-12-09 판정유형이 불량이 아니게 되면 불량코드를 지운다
+    // 2026-12-09 판정유형이 불량이 아니게 되면 불량코드를 지운다 (2026-12-17 불량구분·외주처도 지움)
     if (field == 'JUDGETP') {
         if (newValue != 'BAD') {
             ItsGrid.SetValue('grid2', rowIndex, 'BADCD', '');
             ItsGrid.SetValue('grid2', rowIndex, 'BADNM', '');
+            ItsGrid.SetValue('grid2', rowIndex, 'JUDGEBADTP', '');
+            ItsGrid.SetValue('grid2', rowIndex, 'OSCCUSTCD', '');
+            ItsGrid.SetValue('grid2', rowIndex, 'OSCCUSTNM', '');
         }
         return;
     }

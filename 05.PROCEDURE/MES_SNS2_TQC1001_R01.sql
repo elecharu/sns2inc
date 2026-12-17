@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'localhost'
+CREATE DEFINER = 'root'@'localhost'
 PROCEDURE MES_SNS2.TQC1001_R01(
 -- *****************************************************************************
 -- Comment: 검사항목 관리
 -- Create: 2025-07-16  이대규
--- Modify:
+-- Modify: 2026-12-17  신정수 : DELETE_MSTSTD 불량코드에 연결된(MSTBAD_STD) 검사항목은 삭제 불가
 -- *****************************************************************************
   IN $STDTP     VARCHAR(100), -- 검사구분
   
@@ -239,7 +239,13 @@ WHEN 'DELETE_MSTSTD' THEN -- 검사항목 삭제
         CALL COMERR('해당 검사항목을 사용하는 리비전이 존재하여 삭제할 수 없습니다.');
         LEAVE PROC;
       END IF;
-    
+
+      -- 2026-12-17 불량코드 연결(불량상세)이 있으면 막음 (전에는 지워져 MSTBAD_STD 에 고아 행이 남고 불량코드정보에서 연결이 말없이 사라졌음)
+      IF EXISTS (SELECT 1 FROM MSTBAD_STD WHERE MSTBAD_STD.STDCD = _$STDCD) THEN
+        CALL COMERR('불량코드에 연결된 검사항목이라 삭제할 수 없습니다. 불량코드정보 화면에서 연결을 먼저 해제하세요.');
+        LEAVE PROC;
+      END IF;
+
       DELETE FROM MSTSTD WHERE STDCD = _$STDCD;
   END WHILE;
 

@@ -41,7 +41,7 @@ ItsPage.Load = function () {
         column.create('점검값구분', 'CHKVALTP', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP' }),
         column.create('점검기준', 'CHKSTD', { width: 130, align: 'center' }),
         column.create('점검주기', 'CHKCYCLE', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKCYCLE' }),
-        column.create('점검값', 'CHKVALUE', { width: 100, align: 'center' }),
+        column.create('점검값', 'CHKVALUE', { width: 100, align: 'center', readOnly: false }),   // 2026-12-17 숫자 항목은 칸을 누르면 바로 입력 (OK/NG 는 막음)
         column.create('판정', 'JUDGE', { width: 80, align: 'center' }),
         column.create('비고', 'REMARK', { width: 220, align: 'center', readOnly: false }),
         column.create('판정방식', 'STDTP', { hidden: true }),
@@ -60,7 +60,7 @@ ItsPage.Load = function () {
         column.create('점검값구분', 'CHKVALTP', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKVALTP' }),
         column.create('점검기준', 'CHKSTD', { width: 130, align: 'center' }),
         column.create('점검주기', 'CHKCYCLE', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'CHKCYCLE' }),
-        column.create('점검값', 'CHKVALUE', { width: 100, align: 'center' }),
+        column.create('점검값', 'CHKVALUE', { width: 100, align: 'center', readOnly: false }),   // 2026-12-17 숫자 항목은 칸을 누르면 바로 입력 (OK/NG 는 막음)
         column.create('판정', 'JUDGE', { width: 80, align: 'center' }),
         column.create('비고', 'REMARK', { width: 220, align: 'center', readOnly: false }),
         column.create('판정방식', 'STDTP', { hidden: true }),
@@ -100,6 +100,10 @@ ItsPage.Load = function () {
             flex.invalidate();
         });
     });
+
+    // 2026-12-17 숫자 점검값은 칸을 누르면 바로 입력(키보드), 두 번 누르면 지금처럼 숫자 키패드
+    BIND_CHKVALUE_EDIT('grid3');
+    BIND_CHKVALUE_EDIT('grid4');
 
     // 작업장 '전체'를 기본으로 선택 (onChanged 에서 설비 버튼 조회)
     ItsCombo.SetValueByIndex('cmb_LINECD', 0);
@@ -345,9 +349,39 @@ ItsButton.Event('pop1_btn_IMG').onClick = function () {
     ItsPop.Open('pop_IMGVIEW');
 };
 
+// 2026-12-17 숫자 점검값 칸 직접 입력: 누르면 편집(커서), 숫자만 받고 판정 다시 계산. OK/NG 항목은 편집 막음
+function BIND_CHKVALUE_EDIT(id) {
+    var flex = ItsGrid.Get(id);
+    var isNum = function (row) { return ItsGrid.GetValue(id, row, 'CHKVALTP') == '01'; };
+
+    flex.beginningEdit.addHandler(function (s, e) {
+        if (s.columns[e.col].binding == 'CHKVALUE' && !isNum(e.row)) e.cancel = true;
+    });
+    flex.cellEditEnded.addHandler(function (s, e) {
+        if (s.columns[e.col].binding != 'CHKVALUE') return;
+        var raw = ItsGrid.GetValue(id, e.row, 'CHKVALUE');
+        var v = $.trim(raw == null ? '' : String(raw));
+        if (v != '' && !/^-?(\d+\.?\d*|\.\d+)$/.test(v)) {
+            ItsMsg.Alert('점검값은 숫자만 입력하세요.');
+            v = '';
+        }
+        ItsGrid.SetValue(id, e.row, 'CHKVALUE', v == '' ? '' : Number(v));
+        JUDGE_ROW(id, e.row);
+        flex.invalidate();
+    });
+    flex.hostElement.addEventListener('click', function (e) {
+        var ht = flex.hitTest(e);
+        if (ht.cellType != wijmo.grid.CellType.Cell || flex.columns[ht.col].binding != 'CHKVALUE') return;
+        if (!isNum(ht.row) || flex.activeEditor) return;
+        flex.select(ht.row, ht.col);
+        flex.startEditing(true, ht.row, ht.col);   // 태블릿 키보드가 뜨도록 칸을 입력 상태로
+    });
+}
+
 // 점검값 입력: 점검값구분이 숫자(01)면 숫자키패드, 아니면 OK/NG
 ItsGrid.Event('grid3').onDoubleClick = function (rowIndex, field) {
     if (field == 'JUDGE' && IS_MANUAL_JUDGE('grid3', rowIndex)) return;   // 2026-12-16 직접 판정 칸은 누르기만 (키패드 안 열림)
+    ItsGrid.Get('grid3').finishEditing(false);   // 2026-12-17 칸에 치던 값 먼저 확정
     KEYPAD_GRID = 'grid3';
 
     if (ItsGrid.GetValue('grid3', rowIndex, 'CHKVALTP') == '01') {
@@ -424,6 +458,7 @@ ItsButton.Event('btn_EDIT').onClick = function () {
 // 점검값 수정: 점검값구분이 숫자(01)면 숫자키패드, 아니면 OK/NG
 ItsGrid.Event('grid4').onDoubleClick = function (rowIndex, field) {
     if (field == 'JUDGE' && IS_MANUAL_JUDGE('grid4', rowIndex)) return;   // 2026-12-16 직접 판정 칸은 누르기만 (키패드 안 열림)
+    ItsGrid.Get('grid4').finishEditing(false);   // 2026-12-17 칸에 치던 값 먼저 확정
     KEYPAD_GRID = 'grid4';
 
     if (ItsGrid.GetValue('grid4', rowIndex, 'CHKVALTP') == '01') {
