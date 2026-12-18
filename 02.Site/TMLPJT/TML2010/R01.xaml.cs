@@ -668,14 +668,14 @@ namespace TML2010
         // 글자로 입력하는 칸: 측정검사(02) 항목의 시료 칸
         private bool PrcCanEdit(int row, string field)
         {
-            return PrcCanInput(row, field) && MODEL_G10.GetText(PrcLRow(row), "STDCHKTP") == "02";
+            return PrcCanInput(row, field) && MODEL_G10.GetText(PrcLRow(row), "STDINPUTTP") == "01";
         }
 
         // 검사값이 판정범위 안인지. 범위 코드(STDRANGE): 01 최대, 02 최소, 03 이상, 04 이내, 05 =, 06 ~ (경계값 포함 합격)
         // 육안(측정 아님)은 OK 합격, NG 불합격 (2026-11-26 시료마다 OK/NG)
         private bool PrcIsOk(int lrow, string text)
         {
-            if (MODEL_G10.GetText(lrow, "STDCHKTP") != "02") return text.Trim().ToUpper() == "OK";
+            if (MODEL_G10.GetText(lrow, "STDINPUTTP") != "01") return text.Trim().ToUpper() == "OK";
             decimal v, stdval, stdminus, stdplus;
             if (!decimal.TryParse(text, out v)) return false;
             decimal.TryParse(MODEL_G10.GetText(lrow, "STDVAL"), out stdval);
@@ -796,7 +796,7 @@ namespace TML2010
             ItsModelGrid model = target == "PRC" ? MODEL_G10 : MODEL_G9;
             ITSLIB.Grid grid = target == "PRC" ? GRID_G10 : GRID_G9;
 
-            _keyIsOkNg = target == "PRC" ? MODEL_G10.GetText(PrcLRow(row), "STDCHKTP") != "02"
+            _keyIsOkNg = target == "PRC" ? MODEL_G10.GetText(PrcLRow(row), "STDINPUTTP") != "01"
                                          : MODEL_G9.GetText(row, "CHKVALTP") != "01";
 
             if (target == "PRC")
@@ -1175,7 +1175,8 @@ namespace TML2010
                 maxSample = Math.Max(maxSample, Math.Min((int)ss, PRC_MAXSAMPLE));   // 육안 항목도 시료마다 OK/NG
 
                 // 2026-11-26 육안(OK/NG) 항목인데 이 검사일시에 저장한 값이 없으면 시료 칸에 OK 를 미리 넣음
-                bool okDefault = s["STDCHKTP"].ToString() != "02" && saved.Count == 0 && s["TQMRSTKEY"].ToString() == "";
+                // 2026-12-17 숫자/OK·NG 판단은 검사방법(STDCHKTP 02) 대신 점검구분(STDINPUTTP 01 숫자) - 이 화면 전체 같음
+                bool okDefault = s["STDINPUTTP"].ToString() != "01" && saved.Count == 0 && s["TQMRSTKEY"].ToString() == "";
                 int nOk = Math.Min((int)ss, PRC_MAXSAMPLE);
 
                 DataRow L = dt.NewRow();
@@ -1207,7 +1208,7 @@ namespace TML2010
                 if (MODEL_G10.GetText(i, "ROWTP") != "L") continue;
                 if (PrcIsManual(i))
                     PrcJudgeItem(i);   // 2026-12-16 직접 판정 항목: 저장된 판정 또는 '선택'
-                else if (MODEL_G10.GetText(i, "STDCHKTP") != "02" && MODEL_G10.GetText(i, "TQMRSTKEY") == "")
+                else if (MODEL_G10.GetText(i, "STDINPUTTP") != "01" && MODEL_G10.GetText(i, "TQMRSTKEY") == "")
                     PrcJudgeItem(i);   // OK 를 미리 넣은 육안 항목 판정 (합격)
                 else if (MODEL_G10.GetText(i, "JUDGE") == "N")
                     PrcSetJudge(i, "N");   // 불합격 항목 빨간 글자
@@ -1881,7 +1882,7 @@ namespace TML2010
                     if (empty)
                     {
                         string part = MODEL_G10.GetText(r, "STDPART");
-                        ShowMessageBox("", (MODEL_G10.GetText(r, "STDCHKTP") == "02" ? "검사값을" : "OK/NG 를") + " 시료수만큼 모두 입력하세요." + (isLR ? " (L·R 둘 다)" : "")
+                        ShowMessageBox("", (MODEL_G10.GetText(r, "STDINPUTTP") == "01" ? "검사값을" : "OK/NG 를") + " 시료수만큼 모두 입력하세요." + (isLR ? " (L·R 둘 다)" : "")
                             + "\n - 검사항목 : " + MODEL_G10.GetText(r, "STDNM") + (part != "" ? " / " + part : ""));
                         MODEL_G10.SelectRow(r);
                         return;

@@ -43,6 +43,7 @@ ItsPage.Load = function () {
         column.create("세부공정", "PRCDETAIL", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'PRCDETAIL', readOnly: false, align: 'center' }),
         column.create("특성", "FEATURE", { width: 100, readOnly: false, align: 'center' }),
         column.create("검사방법", "STDCHKTP", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDCHKTP', readOnly: false, align: 'center'}),
+        column.create("점검구분", "STDINPUTTP", { width: 80, columnType: enumColumnTypes.combo, gpcd: 'STDINPUTTP', readOnly: false, align: 'center' }),   // 2026-12-17 검사값 입력 방식 01 숫자 / 02 OK/NG (태블릿·현장 입력, 판정기준 해석은 이 값으로)
         column.create("측정기기", "STDMACHINE", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDMACHINE', readOnly: false, align: 'center'}),
         column.create("측정부위", "STDPOINT", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDPOINT', readOnly: false, align: 'center' }),
         column.create("검사주기", "STDCYCLE", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'STDCYCLE', readOnly: false, align: 'center' }),
@@ -407,7 +408,7 @@ function _judgeApply(rowIndex) {
     if (rowIndex == undefined || rowIndex < 0 || rowIndex >= ItsGrid.Length('grid4')) return;
 
     _judgeSetting = true;
-    if (ItsGrid.GetValue('grid4', rowIndex, 'STDCHKTP') === '02') {
+    if (ItsGrid.GetValue('grid4', rowIndex, 'STDINPUTTP') === '01') {   // 2026-12-17 점검구분 숫자 (전: 검사방법 측정)
         var r = JUDGE_PARSE(ItsGrid.GetValue('grid4', rowIndex, 'STDJUDGE'));
         if (r.ERROR != '' && _allowNoParse(ItsGrid.GetValue('grid4', rowIndex, 'STDJUDGE'))) {
             ItsGrid.SetValue('grid4', rowIndex, 'STDRANGE', '');
@@ -442,7 +443,7 @@ function _judgeRefreshAll() {
         var range = ItsGrid.GetValue('grid4', i, 'STDRANGE');
         var val = ItsGrid.GetValue('grid4', i, 'STDVAL'), mi = ItsGrid.GetValue('grid4', i, 'STDMINUS'), pl = ItsGrid.GetValue('grid4', i, 'STDPLUS');
 
-        if (ItsGrid.GetValue('grid4', i, 'STDCHKTP') !== '02') {
+        if (ItsGrid.GetValue('grid4', i, 'STDINPUTTP') !== '01') {   // 2026-12-17 점검구분 숫자만 해석
             ItsGrid.SetValue('grid4', i, 'JUDGERANGE', '');
             continue;
         }
@@ -577,13 +578,14 @@ ItsButton.Event('btn_ADDSTD').onClick = function () {
     for (var i = 0; i < ItsGrid.Length('grid_STD'); i++) {
         if (ItsGrid.IsChecked('grid_STD', i)) {
             var data = ItsGrid.GetRowData('grid_STD', i);
-            var newSTDCHKTP = data['STDCHKTP'];
-          
+            var newSTDINPUTTP = data['STDCHKTP'] == '02' ? '01' : '02';   // 2026-12-17 점검구분 기본값: 검사방법 측정 = 숫자, 그 밖 = OK/NG (화면에서 바꿀 수 있음)
+
             ItsGrid.AddRow('grid4', indx, data);
 
             ItsGrid.SetValue('grid4', indx, 'SAMPLESIZE', 1);
+            ItsGrid.SetValue('grid4', indx, 'STDINPUTTP', newSTDINPUTTP);
 
-            if (newSTDCHKTP != '02') {   // 2026-12-07 측정(02) 외(육안·밀시트 등)는 OK/NG 판정이라 기준값·공차 0
+            if (newSTDINPUTTP != '01') {   // 2026-12-07 OK/NG 판정이라 기준값·공차 0 (2026-12-17 점검구분 기준)
                 ItsGrid.SetValue('grid4', indx, 'STDVAL', 0);
                 ItsGrid.SetValue('grid4', indx, 'STDMINUS', 0);
                 ItsGrid.SetValue('grid4', indx, 'STDPLUS', 0);
@@ -674,8 +676,13 @@ ItsButton.Event('btn_SAVE_DETAIL').onClick = function () {
                     ItsMsg.Alert('시료수는 1~10 사이의 정수만 입력할 수 있습니다.\n - 검사항목 : ' + ItsGrid.GetValue('grid4', i, 'STDNM'));
                     return;
                 }
+                if ((ItsGrid.GetValue('grid4', i, 'STDINPUTTP') || '') == '') {   // 2026-12-17 점검구분 필수
+                    ItsGrid.SelectRow('grid4', i);
+                    ItsMsg.Alert((i + 1) + '행 점검구분(숫자 / OK/NG)을 선택하세요.\n - 검사항목 : ' + ItsGrid.GetValue('grid4', i, 'STDNM'));
+                    return;
+                }
                 // 2026-12-01 측정 항목은 판정기준 글자를 다시 해석해 기준값·범위·오차·단위를 맞춘 뒤 저장 (해석 안 되면 막음)
-                if (ItsGrid.GetValue('grid4', i, 'STDCHKTP') === '02') {
+                if (ItsGrid.GetValue('grid4', i, 'STDINPUTTP') === '01') {   // 2026-12-17 점검구분 숫자
                     var jr = JUDGE_PARSE(ItsGrid.GetValue('grid4', i, 'STDJUDGE'));
                     if (jr.ERROR != '' && !_allowNoParse(ItsGrid.GetValue('grid4', i, 'STDJUDGE'))) {   // 2026-12-16 자주검사는 해석 불가도 저장
                         ItsGrid.SelectRow('grid4', i);
@@ -693,6 +700,7 @@ ItsButton.Event('btn_SAVE_DETAIL').onClick = function () {
                 maria2.AddList('PRCDETAIL_LIST', ItsGrid.GetValue('grid4', i, 'PRCDETAIL'));   // 세부항목 저장
                 maria2.AddList('FEATURE_LIST', ItsGrid.GetValue('grid4', i, 'FEATURE'));   // 세부항목 저장
                 maria2.AddList('STDCHKTP_LIST', ItsGrid.GetValue('grid4', i, 'STDCHKTP'));
+                maria2.AddList('STDINPUTTP_LIST', ItsGrid.GetValue('grid4', i, 'STDINPUTTP') || '');   // 2026-12-17 점검구분
                 maria2.AddList('STDMACHINE_LIST', ItsGrid.GetValue('grid4', i, 'STDMACHINE'));
                 maria2.AddList('STDPOINT_LIST', ItsGrid.GetValue('grid4', i, 'STDPOINT'));
                 maria2.AddList('STDCYCLE_LIST', ItsGrid.GetValue('grid4', i, 'STDCYCLE'));
@@ -883,7 +891,7 @@ ItsButton.Event('btn_COPYSTD').onClick = function () {
 //   (전에는 범위 선택에 따라 기준값·오차를 정리하던 코드가 있었으나 범위를 글자에서 해석하므로 뺐음)
 ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
     if (_judgeSetting) return;   // 해석 결과를 넣을 때는 건너뜀
-    if (field != 'STDJUDGE' && field != 'STDCHKTP') return;
+    if (field != 'STDJUDGE' && field != 'STDINPUTTP') return;   // 2026-12-17 검사방법 대신 점검구분이 바뀌면 다시 해석
 
     _judgeApply(rowIndex);
 };
@@ -1029,9 +1037,10 @@ ItsGrid.Event('grid3').onButtonClick = function (rowIndex, field) {
 //   검사항목은 검사항목 마스터(MSTSTD) 이름과 같아야 하고, 비워 둔 칸은 마스터 값을 쓴다 (추가(팝업)으로 넣을 때와 같다).
 //   엑셀에서 읽은 줄은 grid4 에 추가만 하고, 확인한 뒤 기존 "저장" 버튼으로 저장한다.
 //   2026-12-01 기준값·범위·오차 열을 빼고 판정기준 글자만 적는다 (측정 항목은 화면 입력과 같이 JUDGE_PARSE 로 해석)
-var XLS_HEAD = ['검사항목', '세부항목', '세부공정', '특성', '검사방법', '측정기기', '측정부위', '검사주기', '단위', '판정기준', '시료수', '정렬순서', '비고'];
-var XLS_FIELD = ['STDNM', 'STDPART', 'PRCDETAIL', 'FEATURE', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT', 'STDJUDGE', 'SAMPLESIZE', 'SORTNO', 'REMARK'];
-var XLS_COMBO = ['PRCDETAIL', 'STDCHKTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT'];   // 이름 또는 코드로 적을 수 있는 칸
+//   2026-12-17 점검구분(숫자 / OK/NG) 열 추가. 비우면 검사방법 측정 = 숫자, 그 밖 = OK/NG
+var XLS_HEAD = ['검사항목', '세부항목', '세부공정', '특성', '검사방법', '점검구분', '측정기기', '측정부위', '검사주기', '단위', '판정기준', '시료수', '정렬순서', '비고'];
+var XLS_FIELD = ['STDNM', 'STDPART', 'PRCDETAIL', 'FEATURE', 'STDCHKTP', 'STDINPUTTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT', 'STDJUDGE', 'SAMPLESIZE', 'SORTNO', 'REMARK'];
+var XLS_COMBO = ['PRCDETAIL', 'STDCHKTP', 'STDINPUTTP', 'STDMACHINE', 'STDPOINT', 'STDCYCLE', 'STDUNIT'];   // 이름 또는 코드로 적을 수 있는 칸
 var XLS_NUM = ['SAMPLESIZE', 'SORTNO'];
 
 // 콤보 칸의 (코드, 이름) 목록
@@ -1046,12 +1055,13 @@ function _xlsOptions(field) {
 ItsButton.Event('btn_XLS_TEMPLATE').onClick = function () {
     var wb = XLSX.utils.book_new();
 
-    var guide = [XLS_HEAD.slice(), ['외경', '', '', '', '측정', '', '', '', '', '82 ±0.05', 1, 1, '']];
+    var guide = [XLS_HEAD.slice(), ['외경', '', '', '', '측정', '숫자', '', '', '', '', '82 ±0.05', 1, 1, '']];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(guide), '입력');
 
     var info = [['칸', '입력할 수 있는 값 (이름 또는 코드)']];
     info.push(['검사항목', '검사항목 마스터에 등록된 이름과 똑같이 적는다. (필수)']);
     info.push(['비워 둔 칸', '검사항목 마스터 값을 쓴다. 시료수는 1, 정렬순서는 맨 뒤 순번.']);
+    info.push(['점검구분', '숫자 = 검사값을 숫자로 입력, OK/NG = OK/NG 로 입력. 비우면 검사방법 측정은 숫자, 그 밖은 OK/NG.']);
     info.push(['판정기준', '측정 항목은 필수. 82 ±0.05 / 82 +0.086/+0.051 / 81.9~82.1 / 2.5 이하(최대) / 2.5 이내 / 30 이상 / 30 최소 / 5. 단위를 적으면(예: 82 ±0.05mm) 그 단위를 쓴다. 관능 항목은 설명 글자.']);
     info.push(['시료수', '1 ~ 10 정수']);
     for (var i = 0; i < XLS_COMBO.length; i++) {
@@ -1170,7 +1180,7 @@ function _applyStdExcel(workbook) {
         // 비워 둔 칸은 마스터 값
         var data = {
             STDCD: std.STDCD, STDNM: std.STDNM, STDPART: cell('STDPART'), FEATURE: cell('FEATURE'), PRCDETAIL: '',
-            STDCHKTP: std.STDCHKTP, STDMACHINE: std.STDMACHINE, STDPOINT: std.STDPOINT, STDCYCLE: std.STDCYCLE,
+            STDCHKTP: std.STDCHKTP, STDINPUTTP: '', STDMACHINE: std.STDMACHINE, STDPOINT: std.STDPOINT, STDCYCLE: std.STDCYCLE,
             STDUNIT: std.STDUNIT, STDRANGE: std.STDRANGE, STDJUDGE: std.STDJUDGE, REMARK: std.REMARK,
             STDVAL: '', STDMINUS: '', STDPLUS: '', SAMPLESIZE: '', SORTNO: ''
         };
@@ -1210,8 +1220,9 @@ function _applyStdExcel(workbook) {
             errors.push((r + 1) + '행: 시료수는 1~10 사이의 정수여야 합니다.');
             continue;
         }
-        // 2026-12-01 측정 항목은 판정기준 글자를 해석해 기준값·범위·오차·단위를 채움 (화면 입력과 같은 규칙)
-        if (data.STDCHKTP == '02') {
+        if (data.STDINPUTTP == '') data.STDINPUTTP = data.STDCHKTP == '02' ? '01' : '02';   // 2026-12-17 점검구분 비우면 검사방법으로
+        // 2026-12-01 측정 항목은 판정기준 글자를 해석해 기준값·범위·오차·단위를 채움 (화면 입력과 같은 규칙, 2026-12-17 점검구분 숫자 기준)
+        if (data.STDINPUTTP == '01') {
             var jr = JUDGE_PARSE(data.STDJUDGE);
             if (jr.ERROR != '' && _allowNoParse(data.STDJUDGE)) {
                 // 2026-12-16 자주검사는 해석 불가 기준도 올림 (범위 빈값 = 현장에서 직접 판정)

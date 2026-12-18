@@ -30,6 +30,7 @@ ItsPage.Load = function () {
     columns.push(column.create('검사자', 'EMPNM', { width: 80, align: 'center', allowMerging: true }));
     columns.push(column.create('리비전', 'REVNUM', { width: 60, align: 'center', allowMerging: true }));
     columns.push(column.create('검사구분', 'STDCHKTP', { width: 60, hidden: true }));
+    columns.push(column.create('점검구분', 'STDINPUTTP', { width: 60, hidden: true }));   // 2026-12-17 01 숫자 / 02 OK/NG (빨간 글자 규칙)
     columns.push(column.create('묶음', 'ROWGRP', { width: 60, hidden: true }));
     columns.push(column.split());
     ItsGrid.Create('grid_TQMRST', { isCheckBoxGrid: false, isSubTotalGrid: false, allowMerging: 'Cells' }, columns);
@@ -104,14 +105,14 @@ ItsButton.EventSearch = function () {
     grid.autoSizeColumns();
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
 
-    // 빨간 글자 (PRD5001_S01 과 같은 규칙): 측정(STDCHKTP 02) 항목이 불합격이면 그 줄 값 전체, 육안은 NG 칸만. 판정 NG 도 빨강
+    // 빨간 글자 (PRD5001_S01 과 같은 규칙): 점검구분 숫자(STDINPUTTP 01, 2026-12-17 전: 검사방법 측정 02) 항목이 불합격이면 그 줄 값 전체, OK/NG 는 NG 칸만. 판정 NG 도 빨강
     // SetCellForeColor 가 호출마다 다시 그리므로 묶어서 한 번에
     grid.deferUpdate(function () {
         for (var r = 0; r < ItsGrid.Length('grid_TQMRST'); r++) {
             var ng = ItsGrid.GetValue('grid_TQMRST', r, 'JUDGENM') == 'NG';
             if (!ng) continue;
             ItsGrid.SetCellForeColor('grid_TQMRST', r, 'JUDGENM', '#FF0000');
-            var measure = ItsGrid.GetValue('grid_TQMRST', r, 'STDCHKTP') == '02';
+            var measure = ItsGrid.GetValue('grid_TQMRST', r, 'STDINPUTTP') == '01';
             for (var k = 1; k <= xCount; k++) {
                 var xf = 'X' + (k < 10 ? '0' : '') + k;
                 var v = ItsHelper.ToString(ItsGrid.GetValue('grid_TQMRST', r, xf)).trim();

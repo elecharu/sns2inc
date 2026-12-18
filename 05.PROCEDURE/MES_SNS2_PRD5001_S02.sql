@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.PRD5001_S02(
 --            검사값 없이 판정만 있는 항목(예전 육안 자료): X01 에 OK / NG
 -- Create: 2026-12-08 신정수
 -- Modify: 2026-12-16 신정수 판정기준 해석 불가 측정 항목(범위 빈값)은 판정기준을 입력 글자 그대로 표시 (판정은 작업자가 고른 저장값). 파라미터 변경 없음
+-- Modify: 2026-12-17 신정수 숫자/OK·NG 를 점검구분(STDINPUTTP 01 숫자)으로 판단, LIST 결과에 STDINPUTTP 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),        -- 검사일자 시작
   IN $EDATE VARCHAR(10),        -- 검사일자 종료
@@ -180,7 +181,7 @@ WHEN 'LIST' THEN  -- 검사 1회 × 검사항목 줄, 시료 = X01~X30
     , MSTRPTREV_DETAIL.STDNM
     , MSTRPTREV_DETAIL.STDPART
     , CASE
-        WHEN MSTRPTREV_DETAIL.STDCHKTP = '02' AND IFNULL(MSTRPTREV_DETAIL.STDRANGE, '') <> '' THEN FIND_STDJUDGE_MEASURE(MSTRPTREV_DETAIL.STDRANGE, MSTRPTREV_DETAIL.STDVAL, MSTRPTREV_DETAIL.STDUNIT, MSTRPTREV_DETAIL.STDMINUS, MSTRPTREV_DETAIL.STDPLUS)
+        WHEN MSTRPTREV_DETAIL.STDINPUTTP = '01' AND IFNULL(MSTRPTREV_DETAIL.STDRANGE, '') <> '' THEN FIND_STDJUDGE_MEASURE(MSTRPTREV_DETAIL.STDRANGE, MSTRPTREV_DETAIL.STDVAL, MSTRPTREV_DETAIL.STDUNIT, MSTRPTREV_DETAIL.STDMINUS, MSTRPTREV_DETAIL.STDPLUS)
       ELSE MSTRPTREV_DETAIL.STDJUDGE END AS STDJUDGE  -- 검사규격 (PRD5001_S01 과 같음)
     , COALESCE(NULLIF(GPCD('STDMACHINE', MSTRPTREV_DETAIL.STDMACHINE), ''), MSTRPTREV_DETAIL.STDMACHINE) AS STDMACHINENM
     , LRSIDE.SIDE AS LRSIDE                                    -- L / R (L/R 유무 항목만)
@@ -220,7 +221,8 @@ WHEN 'LIST' THEN  -- 검사 1회 × 검사항목 줄, 시료 = X01~X30
       ELSE TMP_PRD5001S02_KND.JUDGE END AS JUDGENM
     , IFNULL(MSTEMP.EMPNM, TQMRST.EMPCD) AS EMPNM
     , MSTRPTREV_HEADER.REVNUM
-    , MSTRPTREV_DETAIL.STDCHKTP                                -- 02 = 측정 (불합격이면 그 줄 값 전체 빨강), 그 밖 = 육안 (NG 칸만 빨강)
+    , MSTRPTREV_DETAIL.STDCHKTP                                -- 검사방법
+    , MSTRPTREV_DETAIL.STDINPUTTP                              -- 2026-12-17 점검구분 01 = 숫자 (불합격이면 그 줄 값 전체 빨강), 그 밖 = OK/NG (NG 칸만 빨강)
     , IFNULL(VAL_PIVOT.MAXNO, 0) AS SAMPLECNT                  -- 이 줄의 시료 수
     , CONCAT(TMP_PRD5001S02_KND.TQMRSTKEY, '|', TMP_PRD5001S02_KND.STDCD, '|', TMP_PRD5001S02_KND.PRCCD, '|',
              TMP_PRD5001S02_KND.STDPART, '|', TMP_PRD5001S02_KND.PRCDETAIL) AS ROWGRP   -- 같은 검사·항목의 L·R 줄 묶음 (화면 셀병합)

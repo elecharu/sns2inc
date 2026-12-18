@@ -57,7 +57,7 @@ ItsPage.Load = function () {
 
         if (XNO(field) > 0) {
             var usable = CAN_INPUT(e.row, field);
-            e.cell.style.backgroundColor = !usable ? '#EEEEEE' : (item.STDCHKTP != '02' ? '#EAF3FB' : '');   // 육안 시료 칸: 눌러서 OK/NG
+            e.cell.style.backgroundColor = !usable ? '#EEEEEE' : (item.STDINPUTTP != '01' ? '#EAF3FB' : '');   // 육안 시료 칸: 눌러서 OK/NG
             var v = TEXT(item[field]);
             e.cell.style.color = usable && v != '' && !IS_OK(item, v) ? 'red' : '';
             e.cell.style.fontWeight = usable && v != '' && !IS_OK(item, v) ? 'bold' : '';
@@ -86,7 +86,7 @@ ItsPage.Load = function () {
         if (XNO(field) == 0 || !CAN_INPUT(ht.row, field)) return;
 
         var item = grid1.rows[ht.row].dataItem;
-        if (item == null || item.STDCHKTP == '02') return;
+        if (item == null || item.STDINPUTTP == '01') return;
 
         var v = TEXT(item[field]).toUpperCase();
         ItsGrid.SetValue('grid1', ht.row, field, v == 'OK' ? 'NG' : (v == 'NG' ? '' : 'OK'));
@@ -216,7 +216,7 @@ LIST_STD = function () {
         }
 
         // 2026-11-26 육안(OK/NG) 항목인데 이 검사일시에 저장한 적 없으면 시료 칸에 OK 를 미리 넣음
-        var okDefault = std.STDCHKTP != '02' && values.length == 0 && TEXT(std.TQMRSTKEY) == '';
+        var okDefault = std.STDINPUTTP != '01' && values.length == 0 && TEXT(std.TQMRSTKEY) == '';
         for (var x = 1; x <= MAXSAMPLE; x++) {
             var val = values[x - 1];
             if (okDefault) {
@@ -234,7 +234,7 @@ LIST_STD = function () {
     // OK 를 미리 넣은 육안 항목 판정 (합격)
     for (var j = 0; j < ItsGrid.Length('grid1'); j++) {
         var it = ItsGrid.Get('grid1').rows[j].dataItem;
-        if (it.ROWTP == 'L' && it.STDCHKTP != '02' && TEXT(it.TQMRSTKEY) == '') JUDGE_ITEM(j);
+        if (it.ROWTP == 'L' && it.STDINPUTTP != '01' && TEXT(it.TQMRSTKEY) == '') JUDGE_ITEM(j);
         else if (it.ROWTP == 'L' && IS_MANUAL(j)) JUDGE_ITEM(j);   // 2026-12-16 직접 판정 항목: 저장된 판정 또는 '선택'
     }
 
@@ -297,10 +297,10 @@ CAN_INPUT = function (row, field) {
     return no <= SAMPLE_OF(row);
 };
 
-// 글자로 입력하는 칸: 측정검사(02) 항목의 시료 칸
+// 글자로 입력하는 칸: 점검구분 숫자(STDINPUTTP 01) 항목의 시료 칸 (2026-12-17 전: 검사방법 측정 02. 숫자/OK·NG 판단은 모두 점검구분)
 CAN_EDIT = function (row, field) {
     if (!CAN_INPUT(row, field)) return false;
-    return ItsGrid.Get('grid1').rows[row].dataItem.STDCHKTP == '02';
+    return ItsGrid.Get('grid1').rows[row].dataItem.STDINPUTTP == '01';
 };
 
 // 그 줄 항목의 시료수 (R 줄은 같은 항목 L 줄 값)
@@ -312,7 +312,7 @@ SAMPLE_OF = function (row) {
 
 // 검사값이 판정범위 안인지. 범위 코드(STDRANGE): 01 최대, 02 최소, 03 이상, 04 이내, 05 =, 06 ~ (경계값 포함 합격)
 IS_OK = function (item, text) {
-    if (item.STDCHKTP != '02') return TEXT(text).toUpperCase() == 'OK';   // 육안: OK 합격, NG 불합격
+    if (item.STDINPUTTP != '01') return TEXT(text).toUpperCase() == 'OK';   // 육안: OK 합격, NG 불합격
     var value = Number(text);
     if (isNaN(value)) return false;
     var STDVAL = Number(item.STDVAL), STDMINUS = Number(item.STDMINUS), STDPLUS = Number(item.STDPLUS);
@@ -425,7 +425,7 @@ ItsButton.Event('btn_SAVE').onClick = function () {
         if (!any) continue;   // 입력 안 한 항목은 저장 안 함
 
         if (empty) {
-            ItsMsg.Alert((L.STDCHKTP == '02' ? '검사값을' : 'OK/NG 를') + ' 시료수만큼 모두 입력하세요.' + (R != null ? ' (L·R 둘 다)' : '') + '\n - 검사항목 : ' + L.STDNM + (L.STDPART != '' ? ' / ' + L.STDPART : ''));
+            ItsMsg.Alert((L.STDINPUTTP == '01' ? '검사값을' : 'OK/NG 를') + ' 시료수만큼 모두 입력하세요.' + (R != null ? ' (L·R 둘 다)' : '') + '\n - 검사항목 : ' + L.STDNM + (L.STDPART != '' ? ' / ' + L.STDPART : ''));
             EDIT_FIRST_EMPTY(r);
             return;
         }

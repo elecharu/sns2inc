@@ -10,6 +10,8 @@ PROCEDURE MES_SNS2.TAL0001_R05(
 -- Modify: 2026-12-14 신정수 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 조회·등록·수정·이미 등록한 항목 확인을 점검코드 + 순번으로. $CHKSEQ_LIST 파라미터 추가
 -- Modify: 2026-12-16 신정수 점검기준 해석 불가 숫자 항목은 작업자가 판정을 직접 고름 (판정 칸 누르기): 등록·수정에 모든 항목 판정 저장(CHKRSTEQMKND.JUDGE Y/N, 자동판정 포함),
 --                            실적 항목 조회(LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 MANJUDGE 추가. $JUDGE_LIST 파라미터 추가 (SYSTEM_PARAMETERS 갱신 필요)
+-- Modify: 2026-12-18 신정수 LIST_PLAN_ITEM 점검주기 추가: 04 1회/Month(같은 달이면 뺌), 05 2회/주 (월,수)(월·수요일 작업일에만, 같은 작업일이면 뺌),
+--                            06 1회/공구교환시(항상 표시). 이력 찾는 기간 9일 → 32일. 파라미터 변경 없음
 --         2026-10-23 11:50:      라인 조회조건 제거 (작업장만 사용, LIST_LINEEQM·$LINEEQMCD 삭제)
 --         2026-10-23 15:24:      공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 (DC_COMBO EQMTP·EQMGROUP1 콤보 기준)
 --         2026-11-26:            점검항목 조회(LIST_PLAN_ITEM, LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 점검기준(CHKSTD)·판정범위(STDTP, MINVAL, MAXVAL) 추가
@@ -164,6 +166,8 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
 
   -- 2026-11-26 점검주기별로 이번 기간에 이미 점검값을 등록한 항목은 뺌
   --   01 1회/Shift = 같은 작업일 + 같은 작업조 / 03 1회/Day = 같은 작업일 / 02 1회/Week = 같은 주(월~일) / 그 밖의 값·빈값 = 항상 표시
+  --   2026-12-18 04 1회/Month = 같은 달 / 05 2회/주 (월,수) = 월·수요일 작업일에만 표시, 같은 작업일 / 06 1회/공구교환시 = 항상 표시
+  --              한 달을 보려고 이미 등록한 이력 찾는 기간 9일 → 32일
   --   작업조: 주간 시작(06:00)~야간 시작(16:00) 전 = 그날 주간, 야간 시작 이후 = 그날 야간, 자정~주간 시작 전 = 전날 야간 (공통코드 PP161)
   --   이력 시간은 실적 등록일시(CHKRSTEQM.CHKTIME)
   SET _$DAYSTART   = IFNULL((SELECT COMTYPE.REF01 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161100N' LIMIT 1), '06:00');
@@ -176,13 +180,14 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
   SET _$ITEMCNT = (SELECT COUNT(*)
                      FROM MSTEQMREV_DETAIL
                      WHERE MSTEQMREV_DETAIL.REVCD IN (_$GRPREVCD, _$REVCD)
+                       AND (MSTEQMREV_DETAIL.CHKCYCLE <> '05' OR DAYOFWEEK(_$NOWWD) IN (2, 4))   -- 2026-12-18 2회/주 (월,수): 월·수요일 작업일에만
                        AND NOT EXISTS (SELECT 1
                      FROM CHKRSTEQM AS DONE_H
                      INNER JOIN CHKRSTEQMKND AS DONE_K
                        ON DONE_K.CHKRSTKEY = DONE_H.CHKRSTKEY
                      WHERE DONE_H.EQMCD = $EQMCD
                        AND DONE_H.CHKTP = '01'
-                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 9 DAY), '%Y-%m-%d')
+                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 32 DAY), '%Y-%m-%d')
                        AND DONE_K.PLANTP = IF(MSTEQMREV_DETAIL.REVCD = _$GRPREVCD, 'G', 'E')
                        AND DONE_K.CHKKNDCD = MSTEQMREV_DETAIL.CHKKNDCD
                        AND DONE_K.CHKSEQ = MSTEQMREV_DETAIL.CHKSEQ   -- 2026-12-14
@@ -193,11 +198,15 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '03'   -- 1회/Day: 같은 작업일
                                 AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD)
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '02'   -- 1회/Week: 같은 주 (월~일)
-                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW))));
+                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '04'   -- 2026-12-18 1회/Month: 같은 달 (작업일 기준)
+                                AND LEFT(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 7) = LEFT(_$NOWWD, 7))
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '05'   -- 2026-12-18 2회/주 (월,수): 같은 작업일 (월·수요일에만 목록에 나옴)
+                                AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD))));
 
   IF _$ITEMCNT = 0 THEN
     CALL COMERR(CONCAT('이번 ', IF(_$NOWSHIFT = 'D', '주간', '야간'), ' 작업조(작업일 ', _$NOWWD, ')에 등록할 일상점검 항목이 없습니다.'
-                      , '\n점검주기별로 이미 등록한 항목은 빠집니다. (1회/Shift: 작업조, 1회/Day: 작업일, 1회/Week: 주)'));
+                      , '\n점검주기별로 이미 등록한 항목은 빠집니다. (1회/Shift: 작업조, 1회/Day: 작업일, 1회/Week: 주, 1회/Month: 달, 2회/주 (월,수): 월·수요일만)'));
     LEAVE PROC;
   END IF;
 
@@ -224,13 +233,14 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
     , '' AS REMARK
   FROM MSTEQMREV_DETAIL
   WHERE MSTEQMREV_DETAIL.REVCD = _$GRPREVCD
+    AND (MSTEQMREV_DETAIL.CHKCYCLE <> '05' OR DAYOFWEEK(_$NOWWD) IN (2, 4))   -- 2026-12-18 2회/주 (월,수): 월·수요일 작업일에만
     AND NOT EXISTS (SELECT 1
                      FROM CHKRSTEQM AS DONE_H
                      INNER JOIN CHKRSTEQMKND AS DONE_K
                        ON DONE_K.CHKRSTKEY = DONE_H.CHKRSTKEY
                      WHERE DONE_H.EQMCD = $EQMCD
                        AND DONE_H.CHKTP = '01'
-                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 9 DAY), '%Y-%m-%d')
+                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 32 DAY), '%Y-%m-%d')
                        AND DONE_K.PLANTP = IF(MSTEQMREV_DETAIL.REVCD = _$GRPREVCD, 'G', 'E')
                        AND DONE_K.CHKKNDCD = MSTEQMREV_DETAIL.CHKKNDCD
                        AND DONE_K.CHKSEQ = MSTEQMREV_DETAIL.CHKSEQ   -- 2026-12-14
@@ -241,7 +251,11 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '03'   -- 1회/Day: 같은 작업일
                                 AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD)
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '02'   -- 1회/Week: 같은 주 (월~일)
-                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)))
+                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '04'   -- 2026-12-18 1회/Month: 같은 달 (작업일 기준)
+                                AND LEFT(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 7) = LEFT(_$NOWWD, 7))
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '05'   -- 2026-12-18 2회/주 (월,수): 같은 작업일 (월·수요일에만 목록에 나옴)
+                                AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD)))
 
   UNION ALL
 
@@ -267,13 +281,14 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
     , '' AS REMARK
   FROM MSTEQMREV_DETAIL
   WHERE MSTEQMREV_DETAIL.REVCD = _$REVCD
+    AND (MSTEQMREV_DETAIL.CHKCYCLE <> '05' OR DAYOFWEEK(_$NOWWD) IN (2, 4))   -- 2026-12-18 2회/주 (월,수): 월·수요일 작업일에만
     AND NOT EXISTS (SELECT 1
                      FROM CHKRSTEQM AS DONE_H
                      INNER JOIN CHKRSTEQMKND AS DONE_K
                        ON DONE_K.CHKRSTKEY = DONE_H.CHKRSTKEY
                      WHERE DONE_H.EQMCD = $EQMCD
                        AND DONE_H.CHKTP = '01'
-                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 9 DAY), '%Y-%m-%d')
+                       AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(LEFT(_$NOW, 10), INTERVAL 32 DAY), '%Y-%m-%d')
                        AND DONE_K.PLANTP = IF(MSTEQMREV_DETAIL.REVCD = _$GRPREVCD, 'G', 'E')
                        AND DONE_K.CHKKNDCD = MSTEQMREV_DETAIL.CHKKNDCD
                        AND DONE_K.CHKSEQ = MSTEQMREV_DETAIL.CHKSEQ   -- 2026-12-14
@@ -284,7 +299,11 @@ WHEN 'LIST_PLAN_ITEM' THEN  -- 점검 등록 팝업: 설비그룹·설비의 최
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '03'   -- 1회/Day: 같은 작업일
                                 AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD)
                             OR (MSTEQMREV_DETAIL.CHKCYCLE = '02'   -- 1회/Week: 같은 주 (월~일)
-                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)))
+                                AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$NOWYW)
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '04'   -- 2026-12-18 1회/Month: 같은 달 (작업일 기준)
+                                AND LEFT(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 7) = LEFT(_$NOWWD, 7))
+                            OR (MSTEQMREV_DETAIL.CHKCYCLE = '05'   -- 2026-12-18 2회/주 (월,수): 같은 작업일 (월·수요일에만 목록에 나옴)
+                                AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$NOWWD)))
 
   ORDER BY PLANTP DESC, SORTNO, CHKKNDCD, CHKSEQ
   ;

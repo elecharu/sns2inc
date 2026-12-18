@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.TQM4001_R01(
 -- Create: 2026-11-27 신정수 (SEA TQM3001_R01 참조, 고객사코드 제외 / 품목은 ITEMID / 검사항목 키는 STDCD+STDPART+PRCDETAIL)
 -- Modify: 2026-11-27 신정수 검사구분은 자주검사만, LIST_CPKPPK 에 특성(FEATURE) 추가
 -- Modify: 2026-12-08 신정수 LIST_ITEM·LIST_CPKPPK 에 처음 SPC관리 값(SPC_YN_ORG) 추가(화면에서 바뀐 줄만 저장), LIST_CPKPPK 에 검사규격(STDJUDGE) 추가
+-- Modify: 2026-12-17 신정수 SPC 대상 항목을 검사방법 측정(STDCHKTP 02) 대신 점검구분 숫자(STDINPUTTP 01)로. 파라미터 변경 없음
 -- *****************************************************************************
   IN $STDTP             VARCHAR(100), -- 검사구분
   IN $ITEMCG            VARCHAR(100), -- 품목유형 (조회조건)
@@ -143,7 +144,7 @@ WHEN 'LIST_CPKPPK' THEN -- 사용중 리비전의 측정 검사항목별 CPK, PP
   WHERE MSTRPTREV_HEADER.STDTP = $STDTP
     AND MSTRPTREV_HEADER.USEYN = 'Y'
     AND MSTRPTREV_ITEM.ITEMID = $ITEMID
-    AND MSTRPTREV_DETAIL.STDCHKTP = '02' -- 측정
+    AND MSTRPTREV_DETAIL.STDINPUTTP = '01' -- 점검구분 숫자 (2026-12-17 전: 검사방법 측정 STDCHKTP 02)
   ORDER BY IF(SPC_YN = 'Y', 1, 2)
          , MSTRPTREV_DETAIL.SORTNO;
 

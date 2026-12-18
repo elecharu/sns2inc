@@ -10,6 +10,7 @@ PROCEDURE MES_SNS2.TQC1001_R02(
 -- Modify: 2026-12-03 신정수 리비전 도면 이미지(1장, MSTRPTREV_HEADER.SKETCH_IMAGE = 파일키) - LIST_DRAW / SAVE_DRAW / DEL_DRAW 추가, LIST_RPTREV 에 도면파일명,
 --                       리비전 갱신 시 도면 복사, PRINT_REPORT 이미지는 SKETCH_IMAGE 우선(없으면 기존 MSTRPTREV_IMAGE)
 --                       (화면의 검사항목별 이미지 등록은 뺌. 기존 항목 이미지 데이터·복사·삭제 처리는 그대로). 파라미터 변경 없음
+-- Modify: 2026-12-17 신정수 점검구분(MSTRPTREV_DETAIL.STDINPUTTP 01 숫자 / 02 OK/NG) 조회·저장, 리비전 갱신 시 복사. $STDINPUTTP_LIST 추가 (SYSTEM_PARAMETERS 갱신 필요)
 -- *****************************************************************************
 
   IN $STDTP             VARCHAR(100), -- 검사구분
@@ -40,6 +41,7 @@ PROCEDURE MES_SNS2.TQC1001_R02(
   IN $SORTNO_LIST       MEDIUMTEXT,
   IN $SAMPLESIZE_LIST   MEDIUMTEXT,
   IN $LRYN_LIST         MEDIUMTEXT,   -- L/R 유무 (Y/N, 자주검사) 2026-11-26
+  IN $STDINPUTTP_LIST   MEDIUMTEXT,   -- 점검구분 (01 숫자 / 02 OK/NG, 자주검사) 2026-12-17
 
   IN $REGDATE           VARCHAR(50), -- 개정일 (리비전 저장 UPDATE_REV)
   IN $REVEMPNM          VARCHAR(50),   -- 작성자 (리비전 저장 UPDATE_REV)
@@ -78,6 +80,7 @@ PROC:  BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$SORTNO VARCHAR(100);
   DECLARE _$SAMPLESIZE VARCHAR(100);
   DECLARE _$LRYN VARCHAR(10);
+  DECLARE _$STDINPUTTP VARCHAR(100);
   DECLARE _$PRCDETAIL VARCHAR(100);
   DECLARE _$FEATURE VARCHAR(100);
 
@@ -181,6 +184,7 @@ WHEN 'LIST_MSTRPTREV_DETAIL' THEN -- 검사표준 리비전 디테일정보 조�
     FEATURE,             -- 특성
     STDNM,               -- 검사항목
     STDCHKTP,            -- 검사방법
+    STDINPUTTP,          -- 점검구분 (01 숫자 / 02 OK/NG) 2026-12-17
     STDMACHINE,          -- 측정기기
     STDPOINT,            -- 측정부위
     STDCYCLE,            -- 검사주기
@@ -330,13 +334,13 @@ WHEN 'RENEW_REV' THEN -- 리비전 갱신  (리비전 갱신 버튼)
   );
 
   INSERT INTO MSTRPTREV_DETAIL (
-              REVCD, STDCD, STDNM, STDCHKTP, 
+              REVCD, STDCD, STDNM, STDCHKTP, STDINPUTTP,
               STDPART, PRCDETAIL, FEATURE,
               STDMACHINE, STDPOINT, STDCYCLE, STDVAL, STDRANGE,
               STDMINUS, STDPLUS, STDUNIT, STDJUDGE, NO,
               SORTNO, SAMPLESIZE, LRYN, IMGFILEKEY, REMARK,
               RTIME, REMP, RPRG)
-       SELECT _$REVCD, STDCD, STDNM, STDCHKTP,
+       SELECT _$REVCD, STDCD, STDNM, STDCHKTP, STDINPUTTP,
               STDPART, PRCDETAIL, FEATURE,
               STDMACHINE, STDPOINT, STDCYCLE, STDVAL, STDRANGE,
               STDMINUS, STDPLUS, STDUNIT, STDJUDGE, NO,
@@ -451,6 +455,8 @@ WHEN 'UPDATE_MSTRPTREV_DETAIL' THEN -- 검사표준 리비전 디테일 저장 (
     CALL COMSPLIT($SAMPLESIZE_LIST, _$SAMPLESIZE);
     CALL COMSPLIT($LRYN_LIST, _$LRYN);
     SET _$LRYN = IF(IFNULL(_$LRYN, '') = 'Y', 'Y', 'N');   -- 2026-11-26 L/R 유무 (안 넘어오면 N)
+    CALL COMSPLIT($STDINPUTTP_LIST, _$STDINPUTTP);
+    SET _$STDINPUTTP = IF(IFNULL(_$STDINPUTTP, '') = '', IF(_$STDCHKTP = '02', '01', '02'), _$STDINPUTTP);   -- 2026-12-17 점검구분 (안 넘어오면 검사방법 측정 = 숫자, 그 밖 = OK/NG)
 
     IF _$STDCHKTP = '' THEN
       CALL COMERR('검사항목을 선택하세요.');
@@ -478,6 +484,7 @@ WHEN 'UPDATE_MSTRPTREV_DETAIL' THEN -- 검사표준 리비전 디테일 저장 (
       , PRCDETAIL = _$PRCDETAIL
       , FEATURE = _$FEATURE
       , STDCHKTP = _$STDCHKTP
+      , STDINPUTTP = _$STDINPUTTP
       , STDMACHINE = _$STDMACHINE
       , STDPOINT = _$STDPOINT
       , STDCYCLE = _$STDCYCLE
@@ -509,6 +516,7 @@ WHEN 'UPDATE_MSTRPTREV_DETAIL' THEN -- 검사표준 리비전 디테일 저장 (
         , FEATURE
         , STDNM
         , STDCHKTP
+        , STDINPUTTP
         , STDMACHINE
         , STDPOINT
         , STDCYCLE
@@ -532,6 +540,7 @@ WHEN 'UPDATE_MSTRPTREV_DETAIL' THEN -- 검사표준 리비전 디테일 저장 (
         , _$FEATURE
         , _$STDNM
         , _$STDCHKTP
+        , _$STDINPUTTP
         , _$STDMACHINE
         , _$STDPOINT
         , _$STDCYCLE

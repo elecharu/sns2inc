@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 -- *****************************************************************************
 -- Comment: 생산실적등록 (현장)
 -- Create: 2026-10-26 신정수
+-- Modify: 2026-12-18 신정수 WORK_DONE 일상점검 미점검 확인에 점검주기 04 1회/Month(그 달)·05 2회/주 (월,수)(월·수요일만) 추가, 이력 기간 8일 → 32일. 파라미터 변경 없음
 -- Modify: 2026-12-07 신정수 LIST_FANO 에 LINENM(라인명)·EQMGROUP2NM(설비중분류명) 추가 (일상점검 설비 버튼). 파라미터 변경 없음
 -- Modify: 2026-11-19 16:36 신정수 공정이동표 발행 팝업: 실적로트 조회(LIST_MOVE), 잔량 자재로트(LIST_REMAIN),
 --           PRINT_MOVE 에 $PRINTTP = 'REMAIN'(자재로트 현재고로 출력) 추가
@@ -878,6 +879,7 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
   --   대상: 이 라인에 매칭된 설비(MSTEQM_MATCH) 중 승인된 일상점검 계획(설비 E / 설비그룹 G, 최신 승인 REV)이 있는 설비의 점검항목
   --   이번 작업 = 작업시작일 + 주야구분. 점검주기 01 1회/Shift = 그 작업일·작업조, 03 1회/Day = 그 작업일, 02 1회/Week = 그 주(월~일)
   --   등록 이력의 작업일·작업조는 등록일시(CHKTIME)로 계산 (주간 시작~야간 시작 전 = 주간, 야간 시작 이후 = 야간, 자정~주간 시작 전 = 전날 야간)
+  --   2026-12-18 04 1회/Month = 그 달, 05 2회/주 (월,수) = 월·수요일 작업일에만 그 작업일. 06 1회/공구교환시는 확인 안 함
   --   점검주기가 비었거나 그 밖의 값인 항목은 확인 안 함
   --   2026-12-03 출하검사공정(I2M1400_N)은 일상점검·자주검사 확인 안 함 (전공정 라인을 같이 써서 전공정 설비 점검이 잡힘, 앞공정 실적이 올 때만 작업)
   IF IFNULL($WORKSDAY, '') <> '' AND IFNULL($EQMCD, '') <> '' AND $PRCCD <> 'I2M1400_N' THEN
@@ -918,7 +920,8 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
                                               AND APRV_H.PLANCD = MSTEQMREV_HEADER.PLANCD)
           INNER JOIN MSTEQMREV_DETAIL
             ON MSTEQMREV_DETAIL.REVCD = MSTEQMREV_HEADER.REVCD
-           AND MSTEQMREV_DETAIL.CHKCYCLE IN ('01', '02', '03')
+           AND (   MSTEQMREV_DETAIL.CHKCYCLE IN ('01', '02', '03', '04')   -- 2026-12-18 04 1회/Month 추가
+                OR (MSTEQMREV_DETAIL.CHKCYCLE = '05' AND DAYOFWEEK(_$CHKWD) IN (2, 4)))   -- 2026-12-18 05 2회/주 (월,수): 월·수요일 작업일만
           WHERE MSTEQM_MATCH.EQMCD = $EQMCD
             AND NOT EXISTS (SELECT 1
                               FROM CHKRSTEQM AS DONE_H
@@ -926,7 +929,7 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
                                 ON DONE_K.CHKRSTKEY = DONE_H.CHKRSTKEY
                               WHERE DONE_H.EQMCD = MSTEQM.FANO
                                 AND DONE_H.CHKTP = '01'
-                                AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(_$CHKWD, INTERVAL 8 DAY), '%Y-%m-%d')
+                                AND DONE_H.CHKTIME >= DATE_FORMAT(DATE_SUB(_$CHKWD, INTERVAL 32 DAY), '%Y-%m-%d')   -- 2026-12-18 8일 → 32일 (1회/Month)
                                 AND DONE_K.PLANTP = MSTEQMREV_HEADER.PLANTP
                                 AND DONE_K.CHKKNDCD = MSTEQMREV_DETAIL.CHKKNDCD
                                 AND DONE_K.CHKSEQ = MSTEQMREV_DETAIL.CHKSEQ   -- 2026-12-14 같은 점검코드 여러 줄
@@ -937,7 +940,11 @@ WHEN 'CHK_DONE' THEN  -- 2026-12-01 작업완료 전 확인 (원래 WORK_DONE �
                                      OR (MSTEQMREV_DETAIL.CHKCYCLE = '03'
                                          AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$CHKWD)
                                      OR (MSTEQMREV_DETAIL.CHKCYCLE = '02'
-                                         AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$CHKYW)))
+                                         AND YEARWEEK(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 3) = _$CHKYW)
+                                     OR (MSTEQMREV_DETAIL.CHKCYCLE = '04'   -- 2026-12-18 1회/Month: 같은 달
+                                         AND LEFT(IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)), 7) = LEFT(_$CHKWD, 7))
+                                     OR (MSTEQMREV_DETAIL.CHKCYCLE = '05'   -- 2026-12-18 2회/주 (월,수): 같은 작업일
+                                         AND IF(SUBSTRING(DONE_H.CHKTIME, 12, 5) < _$DAYSTART, DATE_FORMAT(DATE_SUB(LEFT(DONE_H.CHKTIME, 10), INTERVAL 1 DAY), '%Y-%m-%d'), LEFT(DONE_H.CHKTIME, 10)) = _$CHKWD)))
          ) AS MISS;
 
     IF IFNULL(_$CHKMISSCNT, 0) > 0 THEN   -- 2026-12-01 막지 않고 확인 메시지에 담음
