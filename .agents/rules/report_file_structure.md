@@ -1,4 +1,4 @@
----
+﻿---
 trigger: always_on
 ---
 
@@ -62,23 +62,23 @@ namespace XtraRpt
 {
     public partial class R03 : DevExpress.XtraReports.UI.XtraReport
     {
-        // YYYY-MM-DD [리포트명] Visual Studio Report Designer 호환을 위한 기본 생성자
+        // Visual Studio Report Designer 호환을 위한 기본 생성자
         public R03()
         {
             InitializeComponent();
         }
 
-        // YYYY-MM-DD [리포트명] R03 파라미터 수신 및 데이터 조회 바인딩
+        // 파라미터 수신 및 데이터 조회 바인딩
         public R03(Dictionary<string, string> param) : this()
         {
-            // ① 파라미터 수신: ContainsKey 방어 + 기본값
+            // 파라미터 수신 (ContainsKey 방어 + 기본값)
             string planCode = param.ContainsKey("PLANCD") ? param["PLANCD"] : "";
             if (string.IsNullOrEmpty(planCode))
             {
                 throw new InvalidOperationException("설비그룹을 선택해주세요.");
             }
 
-            // ② 프로시저 호출: ItsMaria("{화면ID}_{리포트ID}", "CALL_...") — DB 접속정보 하드코딩 금지
+            // 프로시저 호출 (DB 접속정보 하드코딩 금지)
             ItsMaria maria = new ItsMaria("EQM1001_R03", "CALL_PLAN_RPT");
             maria.AddParam("PLANCD", planCode);
             DataSet dataSet = maria.CallProc();
@@ -87,23 +87,23 @@ namespace XtraRpt
                 throw new InvalidOperationException(maria.ErrMessage);
             }
 
-            // ③ 결과 검증: 데이터 없으면 빈 PDF 대신 안내 메시지
+            // 조회 결과 없으면 빈 PDF 대신 안내 메시지
             if (dataSet == null || dataSet.Tables.Count < 2 || dataSet.Tables[0].Rows.Count == 0)
             {
                 throw new InvalidOperationException("출력할 정기점검 계획이 없습니다.");
             }
 
-            // ④ 결과셋 분리: Tables[0]=헤더(1행), Tables[1]=상세, Tables[2..]=부가(선택)
+            // 결과셋 분리 (Tables[0] 헤더 1행, Tables[1] 상세, Tables[2..] 부가)
             DataRow planHeader = dataSet.Tables[0].Rows[0];
             DataTable planItems = dataSet.Tables[1].Copy();
             DataTable revHistory = dataSet.Tables.Count > 2 ? dataSet.Tables[2] : null;
             AddBlankRows(planItems, 12);   // 양식 고정 행수가 필요한 경우만
 
-            // ⑤ 바인딩 메서드 호출
+            // 화면 바인딩
             BindReportData(planHeader, planItems, revHistory);
         }
 
-        // YYYY-MM-DD [리포트명] 상단 마스터 정보 및 상세 바인딩
+        // 상단 마스터 정보 및 상세 바인딩
         private void BindReportData(DataRow planHeader, DataTable planItems, DataTable revHistory)
         {
             cell_Val_EQMNM.Text = Value(planHeader, "EQMNM");   // 헤더 단건 값: .Text 직접 대입
@@ -142,7 +142,7 @@ namespace XtraRpt
 | 헬퍼 | `Value`(DBNull 방어), `AddBlankRows`(고정 행수) 등 양식 고유 기능만 `private static`으로 최소 정의 |
 | `MODEL_S1` | 클래스 하단에 `public class MODEL_S1 { }` 유지 |
 | 다중 클래스 금지 | 파일 내에 `{리포트ID}` 외의 파생 클래스(`R03A` 등)나 추가 클래스 선언 **절대 금지** (VS 디자이너 로딩 차단 및 크래시 원인) |
-| 주석 | 생성자·메서드 위 `// YYYY-MM-DD [리포트명] 설명` 날짜 주석 ([aspx_cs_comment.md](aspx_cs_comment.md) 2항) |
+| 주석 | 생성자·메서드 위에 날짜 없는 1줄 기능 주석(`// 무엇을 하는지`)만 작성. `// YYYY-MM-DD` 날짜 주석·여러 줄 설명 금지 ([aspx_cs_comment.md](aspx_cs_comment.md) 2항) |
 | 금지 | `BuildReport` 동적 생성, 컨트롤 `new` 생성, 레이아웃 좌표/크기 변경을 `.cs`에서 하는 행위 |
 
 ---
@@ -369,9 +369,10 @@ this.Version = "16.1";   // 프로젝트가 참조하는 DevExpress 버전 (예:
 - [ ] `InitializeComponent()` 첫 줄 `components` 초기화, `BeginInit/EndInit` 대상에 `XRTableRow` 없음
 - [ ] Designer 안에 헬퍼 메서드 호출·반복문 없음, 모든 컴포넌트 필드 선언 완료
 - [ ] 자식 컨트롤을 담는 `XRPanel` 미사용 — 테두리 박스는 빈 `XRLabel` ([report_devexpress.md](report_devexpress.md) 2-4)
-- [ ] VS에서 `{리포트ID}.cs` 디자이너 열기 확인 (빌드 성공만으로 판단하지 않음). 오류 페이지가 나오면 [report_devexpress.md](report_devexpress.md) 2-5 진단 절차대로 호출 스택부터 확보
+- [ ] VS에서 `{리포트ID}.cs` 디자이너 열기 확인 (빌드 성공만으로 판단하지 않음). 오류 페이지가 나오면 [report_devexpress.md](report_devexpress.md) 2-6 진단 절차대로 호출 스택부터 확보
 - [ ] 테이블 셀 폭 합계 = 테이블 폭(기본 731F)
 - [ ] 상세 셀 `DataBindings` 필드명 = 프로시저 결과 컬럼명
-- [ ] `MODEL_S1` 및 필요 시 `{리포트ID}A` 호환 클래스 배치
+- [ ] `MODEL_S1` 배치, `{리포트ID}A` 등 파생·호환 클래스 없음 ([report_devexpress.md](report_devexpress.md) 2-5)
+- [ ] 생성자·메서드 주석에 `// YYYY-MM-DD` 날짜 없음 ([aspx_cs_comment.md](aspx_cs_comment.md) 2항)
 - [ ] UTF-8 with BOM(단일) + CRLF
 - [ ] MSBuild Rebuild 0 Error 확인 후 `{REPORT_BIN}`(예: `01.Office/Reports/`, `04.Report/bin/`)에 배포 ([report_devexpress.md](report_devexpress.md) 6항)

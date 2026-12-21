@@ -18,6 +18,20 @@
 
 ## 🕒 2026-12-21 (월) 작업 내역
 
+### 4. 레포트 파일 구조 규칙의 날짜 주석·호환 클래스 문구를 금지 규칙에 맞춤
+- **수정 파일**: [report_file_structure.md](.agents/rules/report_file_structure.md) (SVN 비관리 `.agents`)
+- **요청**: 규칙 문서 간 충돌 2건을 "금지" 쪽으로 통일
+  - `report_file_structure.md`가 레포트 `.cs` 메서드 위 `// YYYY-MM-DD` 날짜 주석을 요구 ↔ `aspx_cs_comment.md` 2항은 `.cs` 날짜 주석 금지
+  - 같은 문서 체크리스트의 "`{리포트ID}A` 호환 클래스 배치" ↔ `report_devexpress.md` 2-5는 파생·호환 클래스 금지
+- **작업 내용**:
+  - 1. `.cs` 템플릿 예시 주석 3곳 : `// YYYY-MM-DD [리포트명] 설명` → `// 설명` (날짜 없는 1줄 기능 주석)
+  - 2. 2-1 필수 규칙 표 `주석` 행 : 날짜 주석 요구 → 날짜 없는 1줄 기능 주석만, 날짜·여러 줄 설명 금지
+  - 3. 6항 체크리스트 : `MODEL_S1 및 필요 시 {리포트ID}A 호환 클래스 배치` → `MODEL_S1 배치, {리포트ID}A 등 파생·호환 클래스 없음`, `날짜 주석 없음` 항목 추가
+  - 4. `.cs` 템플릿 생성자 내부 번호 주석 5곳 : `// ① 파라미터 수신 …` ~ `// ⑤ 바인딩 메서드 호출` → 번호 없는 1줄 주석 (`Optimization.md`·`coding_convention.md` 번호 주석 금지)
+  - 5. 6항 체크리스트 디자이너 오류 참조 : `report_devexpress.md 2-5 진단 절차` → `2-6 진단 절차` (2-5는 1파일 1클래스 원칙, 진단 절차는 2-6)
+- **검증**: 단일 UTF-8 with BOM·CRLF 확인(기존 BOM 없던 파일에 BOM 추가), 문서 내 날짜 주석·호환 클래스 요구 문구·원문자 번호 주석 0건 재검색
+- **실DB 반영**: 없음
+
 ### 3. 공무작업일지 첨부파일 등 공통 파일 업로드 허용 확장자(.webp·.xlsm) 및 IIS MIME(.hwpx·.webp·.xlsm) 추가
 - **수정 파일**: [FileUpload.aspx.cs](01.Office/CONTROLLER/FileUpload.aspx.cs), [Web.config](01.Office/Web.config) (사용자 명시 요청으로 수정)
 - **요청**: `EQM1001_R01` 사진·첨부파일 탭에서 `.hwp`, `.hwpx`, `.webp`, `.xlsm` 모두 정상 업로드·다운로드되도록 보완 요청
