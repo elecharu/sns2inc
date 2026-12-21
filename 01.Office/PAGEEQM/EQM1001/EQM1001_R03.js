@@ -4,7 +4,7 @@
 ItsPage.Load = function () {
     ItsGrid.Create('grid_GRP1', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
         column.create('설비그룹코드', 'EQMGUBUN', { width: 120, align: 'center' }),
-        column.create('설비그룹', 'EQMGRPNM', { width: 120, align: 'center' }),
+        column.create('설비그룹', 'EQMGRPNM', { width: 160, align: 'center' }),
         column.create('REV', 'REVNM', { width: 100, align: 'center', readOnly: true }),
         column.split()
     ]);
@@ -57,9 +57,9 @@ ItsPage.Load = function () {
         column.create('작업장', 'LINECD', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'LINECD', readOnly: true }),
         column.create('공정', 'EQMTP', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', readOnly: true }),
         column.create('라인', 'EQMGROUP1', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
-        column.create('설비그룹', 'EQMGUBUN', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM116' }),        
-        column.create('설비코드', 'FANO', { width: 80, align: 'center' }),
-        column.create('설비명', 'EQMNM', { width: 200 }),
+        column.create('설비그룹', 'EQMGUBUN', { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM116' }),
+        column.create('설비코드', 'FANO', { width: 100, align: 'center' }),
+        column.create('설비명', 'EQMNM', { width: 180 }),
         // 2026-11-16 [설비별 점검계획 탭] 승인 제거로 승인상태 컬럼 삭제
         column.create('REV', 'REVNM', { width: 100, align: 'center', readOnly: true }),
         column.split()
