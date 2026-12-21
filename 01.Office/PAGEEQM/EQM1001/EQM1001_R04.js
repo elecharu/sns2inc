@@ -156,6 +156,11 @@ var LIST_PLAN_EQM02 = function (EQMCD, YYYYMM) {
     ItsFind.SetValue('pop1_find_EQMCD', EQMCD);
     ItsText.SetValue('txt_YYYYMM', YYYYMM);
 
+    // 새 점검: OK/NG 항목(점검값구분 03)은 OK 를 미리 넣음
+    maria.store.data.forEach(function (row) {
+        if (row.CHKVALTP === '03' && $.trim(String(row.CHKVALUE || '')) === '') row.CHKVALUE = 'OK';
+    });
+
     ItsGrid.SetStore('grid2', maria.store);
     ShowPlanRev(maria.store.data);
     ShowPlanEmp(maria.store.data);

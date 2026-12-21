@@ -21,6 +21,7 @@ namespace TMLPRINT
             DataTable lots = ds.Tables[2];
 
             InitializeComponent();
+            TestMark.Apply(this);   // 2026-12-21 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
 
             // 이동일자·등록자 / 출고 공장·입고 공장
             tblInfo.Rows[0].Cells[1].Text = S(hd, "MOVEDATE");

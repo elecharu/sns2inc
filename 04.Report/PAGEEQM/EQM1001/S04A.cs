@@ -82,7 +82,7 @@ namespace XtraRpt
             // 점검 항목 그리드 바인딩
             this.DataSource = chkItems;
 
-            // 2026-11-09 하단 서명란: 점검자(점검실적), 담당(설비마스터 점검담당사번 사원명, 없으면 사번)
+            // 하단 서명란: 점검자(점검실적), 담당(점검이력 승인자, 승인 전은 빈칸)
             xrLabelInspectorSign.Text = Value(chkHeader, "CHKEMPNM");
             xrLabelManagerSign.Text = Value(chkHeader, "MNGEMPNM");
 

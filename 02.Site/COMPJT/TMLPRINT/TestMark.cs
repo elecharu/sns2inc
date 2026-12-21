@@ -11,7 +11,8 @@ namespace TMLPRINT
     ///   2026-12-17 표시 방식을 제목 위 글씨(lbl_TEST)에서 용지 전체 대각선 워터마크로 바꿈 → Apply(this)
     ///   병행가동이 끝나면 REF01 을 'N' 으로 바꾸면 됨 (exe 재배포 필요 없음)
     ///   적용 양식: PRD_1(생산실적·불량), PRD_4(잔량), MTR_2(재고), MTR_3(외주입고), MTR_6(납품·유상사급 납품),
-    ///             거래명세서 SAL_1(출하), MTR_1(유상사급 납품). 각 양식 생성자에서 TestMark.Apply(this)
+    ///             거래명세서 SAL_1(출하), MTR_1(유상사급 납품),
+    ///             2026-12-21 MTR_4(외주반출증·발주서), MTR_5(사업장간이동 재고이동표). 각 양식 생성자에서 TestMark.Apply(this)
     ///   로트마다 양식을 만들므로 1분 동안은 읽은 값을 다시 씀
     /// </summary>
     public static class TestMark

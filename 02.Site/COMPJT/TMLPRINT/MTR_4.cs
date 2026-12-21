@@ -23,6 +23,7 @@ namespace TMLPRINT
         private MTR_4(DataRow hd, DataTable lots, string title, float titleSize, string sub, bool leftIsSupplier, string leftLabel, string rightLabel)
         {
             InitializeComponent();
+            TestMark.Apply(this);   // 2026-12-21 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
 
             // ----- 머리글 : 제목·부 표시·번호 + 공급자/공급받는자 -----
             lblTitle.Text = title;

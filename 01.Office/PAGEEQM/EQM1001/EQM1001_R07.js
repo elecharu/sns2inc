@@ -218,6 +218,11 @@ ItsButton.Event('btn_PM_ADD').onClick = function () {
     var firstRow = maria.store.data[0] || {};
     var isSelect = !firstRow['GRPREVCD'] && !firstRow['EQMREVCD'];
 
+    // 새 점검: OK/NG 항목(점검값구분 03)은 OK 를 미리 넣음
+    maria.store.data.forEach(function (row) {
+        if (row.CHKVALTP === '03' && $.trim(String(row.CHKVALUE || '')) === '') row.CHKVALUE = 'OK';
+    });
+
     ItsPage.InitData('pdiv1');
     ItsText.SetValue('pop1_txt_EQMCD', GET_EQMCD());
     ItsText.SetValue('pop1_txt_EQMNM', ItsGrid.GetValue('grid1', ItsGrid.GetCurrentIndex('grid1'), 'EQMNM'));
@@ -364,23 +369,6 @@ ItsGrid.Event('grid4').onChanged = function (rowIndex, field) {
     SET_SEL_COLOR(row);
     ItsGrid.Get('grid4').refresh();
     SET_SELCNT();
-};
-
-// OK/NG 항목 중 비어 있는 점검값을 OK로 채움
-// 2026-12-07 선택 모드는 점검값 입력과 같이 OK로 채운 항목 자동 선택 (분류 필터로 보이는 항목만)
-ItsButton.Event('pdiv2_btn_ALL_OK').onClick = function () {
-    var grid4 = ItsGrid.Get('grid4');
-    grid4.finishEditing();
-    grid4.collectionView.items.forEach(function (row) {
-        if (row.CHKVALTP !== '03' || row.CHKVALUE) return;
-        row.CHKVALUE = 'OK';
-        if (ITEM_SELECT) {
-            row.SELYN = true;
-            SET_SEL_COLOR(row);
-        }
-    });
-    grid4.refresh();
-    if (ITEM_SELECT) SET_SELCNT();
 };
 
 // 예방보전 저장 (실적키 없으면 등록, 있으면 수정, 선택 모드는 선택한 항목만, 분류 필터와 관계없이 전체 행 기준)

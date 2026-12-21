@@ -351,6 +351,11 @@ ItsButton.Event('btn_REG').onClick = function () {
         ItsMsg.Toast('주기관리 점검자(' + plan.PLANEMPNM + ')를 사원 목록에서 찾지 못했습니다. 점검자를 직접 선택해주세요.');
     }
 
+    // 새 점검: OK/NG 항목(점검값구분 03)은 OK 를 미리 넣음
+    maria.store.data.forEach(function (row) {
+        if (row.CHKVALTP == '03' && $.trim(String(row.CHKVALUE || '')) == '') row.CHKVALUE = 'OK';
+    });
+
     ItsGrid.SetStore('grid3', maria.store);
     ItsPop.Open('pop1');
     AUTO_SIZE_GRID('grid3');

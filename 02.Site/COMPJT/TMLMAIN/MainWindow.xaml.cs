@@ -456,7 +456,8 @@ namespace TMLMAIN
 
             // 화면코드는 제목 "출하등록 [TML5000_R01]" 의 마지막 [ ] 안 (2026-12-16 화면코드가 뒤로 감, 화면명에 [ 가 있어도 되게 LastIndexOf)
             TextBlock title = LABEL_TITLE.Content as TextBlock;
-            string text = title == null ? "" : title.Text;
+            // 2026-12-21 제목이 Run 조각(TitleText)이라 TextBlock.Text 는 빈값 → 내용 전체를 TextRange 로 읽음
+            string text = title == null ? "" : new System.Windows.Documents.TextRange(title.ContentStart, title.ContentEnd).Text;
             int s = text.LastIndexOf('[');
             int t = text.LastIndexOf(']');
             if (PANEL_HOME.Visibility == Visibility.Visible || s < 0 || t <= s)

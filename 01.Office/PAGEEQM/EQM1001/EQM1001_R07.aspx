@@ -79,7 +79,6 @@
         <Its:div runat="server" Type="SplitDown" ID="pdiv2">
             <Its:label runat="server" Text="■ 점검항목 (설비 정기점검 계획 항목, OK/NG 항목은 OK·NG, 숫자 항목은 숫자 입력)" Bold="true" MarginLeft="10" ID="pdiv2_lbl_ITEM" />
             <Its:label runat="server" Text="" Bold="true" MarginLeft="15" ID="pdiv2_lbl_SELCNT" />
-            <Its:button runat="server" Label="전체 항목 OK" ID="pdiv2_btn_ALL_OK" Float="right" MarginRight="10" BackColor="CustomButton2" />
             <Its:newline runat="server" />
             <Its:grid runat="server" ID="grid4" />
         </Its:div>
