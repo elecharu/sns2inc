@@ -1435,6 +1435,38 @@ namespace TML2010
                 {
                     chgLinecd = ItsData.GetText(ds.Tables[0], 0, "LINECD");
                     chgPrccd = ItsData.GetText(ds.Tables[0], 0, "PRCCD");
+
+                    // 2026-12-21 작업장·공정을 안 골랐을 때 프로시저가 찾은 작업장 또는 공정(AUTOPRC = Y) → 메시지 없이 넣고 같은 로트로 다시 스캔
+                    //   작업장 자동선택이면 공정은 빈값으로 옴 → 다시 스캔하면 프로시저가 공정을 찾음
+                    if (ItsData.GetText(ds.Tables[0], 0, "AUTOPRC") == "Y")
+                    {
+                        string scanLot = MODEL_S1.GetText("SCANLOT");
+
+                        if (chgLinecd != "" && MODEL_S1.GetText("LINECD") != chgLinecd)
+                        {
+                            MODEL_S1.SetValue("LINECD", chgLinecd);   // 공정·라인 콤보 목록이 이 작업장으로 바뀜
+                            if (MODEL_S1.GetText("LINECD") != chgLinecd)
+                            {   // 작업장 콤보에 없어 안 들어갔으면 다시 스캔하지 않음
+                                ShowMessageBox("", "생산작업장을 선택하세요.");
+                                MODEL_S1.SetValue("SCANLOT", "");
+                                TXT_SCANLOT.SetFocus();
+                                return;
+                            }
+                        }
+
+                        MODEL_S1.SetValue("PRCCD", chgPrccd);   // 라인 콤보 목록이 이 공정으로 바뀜 (작업장 자동선택이면 빈값)
+                        if (MODEL_S1.GetText("PRCCD") != chgPrccd)
+                        {   // 공정 콤보에 없어 안 들어갔으면 다시 스캔하지 않음 (같은 결과로 계속 되돌아오지 않게)
+                            ShowMessageBox("", "생산공정을 선택하세요.");
+                            MODEL_S1.SetValue("SCANLOT", "");
+                            TXT_SCANLOT.SetFocus();
+                            return;
+                        }
+                        MODEL_S1.SetValue("SCANLOT", scanLot);
+                        EventCommand("SCAN_LOT");   // 공정이 비었으면 공정 자동선택, 라인이 1개면 SET_EQM 으로 라인도 넣게 함
+                        return;
+                    }
+
                     ShowMessageBox("CHANGE_PRC", ItsData.GetText(ds.Tables[0], 0, "MSG"));
                     return;
                 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Collections.Generic;
 using System.Linq;
@@ -139,8 +139,8 @@ public partial class FileUpload : BasePage
             // 허용 확장자만 받는다.
             // 필요한 형식이 생기면 여기에 추가한다.
             string[] allowExtList = new string[] {
-                ".jpg", ".jpeg", ".png", ".gif", ".bmp",
-                ".pdf", ".xls", ".xlsx", ".csv", ".doc", ".docx", ".ppt", ".pptx", ".hwp", ".hwpx", ".txt",
+                ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp",
+                ".pdf", ".xls", ".xlsx", ".xlsm", ".csv", ".doc", ".docx", ".ppt", ".pptx", ".hwp", ".hwpx", ".txt",
                 ".zip", ".mp4", ".dwg" };
             if (!allowExtList.Contains(FILEEXT))
             {

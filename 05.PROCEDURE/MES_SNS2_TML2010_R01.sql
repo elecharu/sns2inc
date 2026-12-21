@@ -54,6 +54,13 @@ PROCEDURE MES_SNS2.TML2010_R01(
 --         2026-12-16 신정수 자주검사 3회/shift(1) 를 작업조 3구간으로 확인 (TAL2001_R01 LIST_STD 와 같은 기준): 근무시간(주간 06~16, 야간 16~02)을 3등분,
 --           앞 두 구간 = 근무시간 ÷ 3 버림, 마지막 = 나머지 (10시간이면 3·3·4). CHK_DONE 한 횟수 = 검사한 구간 수(해야 할 3),
 --           CHK_DUE 해야 할 횟수 = 끝난 구간 수, 한 횟수 = 끝난 구간 중 검사한 구간 수 (야간을 14시간으로 나누던 것도 근무시간 기준으로). 파라미터 변경 없음
+--         2026-12-21 신정수 SCAN_LOT: 작업장만 고르고 스캔하면 공정 자동선택
+--           투입로트 품목 → BOM 모품목 → 모품목 기본 라우팅 중 고른 작업장의 공정이 1개면 RESULT = 'NO_BOM' + AUTOPRC = 'Y' 로 돌려줌
+--           (새 화면은 메시지 없이 공정을 넣고 다시 스캔, 예전 화면은 기존 NO_BOM 처리대로 메시지 → 확인 → 다시 스캔). 0개·여러 개면 막음
+--           라인을 안 골랐는데 작업장·공정의 라인이 1개면 RESULT = 'SET_EQM' 으로 그 라인을 돌려줌 (화면이 넣고 다시 스캔). 파라미터 변경 없음
+--         2026-12-21 신정수 ADD_INPUT: 투입로트 등록 때 그 라인에 작업자가 없으면 로그인 사원(CALLEMP())을 작업자로 등록. 파라미터 변경 없음
+--         2026-12-21 신정수 SCAN_LOT: 작업장도 안 골랐으면 작업장 자동선택 - 투입로트 품목 → BOM 모품목 → 기본 라우팅의 2공장 사내 작업장(작업장 콤보와 같은 조건)이
+--           1개면 RESULT = 'NO_BOM' + AUTOPRC = 'Y' 로 작업장(공정 빈값)을 돌려줌 → 화면이 넣고 다시 스캔하면 공정·라인 자동선택이 이어짐. 0개·여러 개면 막음. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),       -- 공정
@@ -126,22 +133,159 @@ DECLARE _$DONEINSKEY VARCHAR(100); -- 2026-12-01 작업완료할 작업조의 �
   DECLARE _$SLOTEND VARCHAR(19);     -- 2026-12-16 3회/shift 마지막 구간이 끝나야 하는 시각 (근무 종료, 알림용)
   DECLARE _$SLOTDUE INT;             -- 2026-12-16 지금까지 끝난 구간 수 (알림용)
   DECLARE _$LOTEQMCD VARCHAR(50);    -- 2026-12-01 투입로트 스캔(SCAN_LOT): 스캔한 로트를 생산한 라인
+  DECLARE _$AUTOPRCCNT INT;          -- 2026-12-21 SCAN_LOT 공정 자동선택: 후보 공정 수
+  DECLARE _$AUTOPRCCD VARCHAR(100);  --   후보 공정 (1개일 때)
+  DECLARE _$AUTOPRCNM VARCHAR(1000); --   후보 공정명 목록 (메시지용)
+  DECLARE _$AUTOEQMCD VARCHAR(100);  -- 2026-12-21 SCAN_LOT 라인 자동선택: 작업장·공정의 라인 (1개일 때)
+  DECLARE _$AUTOLINECNT INT;          -- 2026-12-21 SCAN_LOT 작업장 자동선택: 후보 작업장 수
+  DECLARE _$AUTOLINECD VARCHAR(100);  --   후보 작업장 (1개일 때)
+  DECLARE _$AUTOLINENM VARCHAR(1000); --   후보 작업장명 목록 (메시지용)
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
 WHEN 'SCAN_LOT' THEN  -- 투입로트 스캔
-  IF $LINECD = '' THEN
-    CALL COMERR('생산작업장을 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
-  IF $PRCCD = '' THEN
-    CALL COMERR('생산공정을 선택하세요.');
-    LEAVE PROC;
-  END IF;
-
   IF $SCANLOT = '' THEN
     CALL COMERR('로트번호가 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-21 작업장을 안 골랐으면 자동선택: 투입로트 품목 → BOM 모품목 → 모품목 기본 라우팅의 2공장 사내 작업장
+  --   (작업장 콤보 DC_COMBO LINECD REF01 07 과 같은 조건). 1개면 작업장만 돌려주고, 다시 스캔하면 아래 공정 자동선택이 이어짐
+  IF $LINECD = '' THEN
+    SET _$ITEMID = (SELECT COMLOT.ITEMID
+                      FROM COMLOT
+                      WHERE COMLOT.LOTKEY = $SCANLOT
+                      ORDER BY (COMLOT.LOTQTY > 0) DESC
+                      LIMIT 1);
+
+    IF _$ITEMID IS NULL THEN
+      CALL COMERR(CONCAT('재고에 없는 로트번호입니다.'
+                        , '\n- 로트번호: ', $SCANLOT
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    SELECT COUNT(DISTINCT MSTLINE.LINECD)
+         , MIN(MSTLINE.LINECD)
+         , GROUP_CONCAT(DISTINCT MSTLINE.LINENM ORDER BY MSTLINE.LINECD SEPARATOR ', ')
+      INTO _$AUTOLINECNT, _$AUTOLINECD, _$AUTOLINENM
+      FROM MSTBOM
+      INNER JOIN MSTROUT_MATCH
+        ON MSTROUT_MATCH.ITEMID = MSTBOM.MITEMID
+       AND MSTROUT_MATCH.BASEYN = 'Y'
+      INNER JOIN MSTROUT
+        ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
+       AND MSTROUT.USEYN = 'Y'
+      INNER JOIN MSTROUT_DETAIL
+        ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
+      INNER JOIN MSTLINE
+        ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD
+       AND MSTLINE.USEYN = 'Y'
+       AND MSTLINE.EDT = ''
+       AND MSTLINE.FACTORYCD LIKE '%07%'
+       AND MSTLINE.OSCCUSTCD = ''
+      WHERE MSTBOM.CITEMID = _$ITEMID
+        AND MSTBOM.USEYN = 'Y'
+        AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999');
+
+    IF _$AUTOLINECNT = 0 THEN
+      CALL COMERR(CONCAT('이 투입품목으로 생산하는 작업장이 없습니다.'
+                        , '\n생산작업장을 선택하세요.'
+                        , '\n- 품목: ', IFNULL((SELECT CONCAT(MSTITEM.ITEMCD, ' ', MSTITEM.ITEMNM) FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '')
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    IF _$AUTOLINECNT > 1 THEN
+      CALL COMERR(CONCAT('이 투입품목을 쓰는 작업장이 여러 개입니다.'
+                        , '\n생산작업장을 선택하세요.'
+                        , '\n- 작업장: ', _$AUTOLINENM
+                        , '\n- 품목: ', IFNULL((SELECT CONCAT(MSTITEM.ITEMCD, ' ', MSTITEM.ITEMNM) FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '')
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    -- 작업장 1개: 화면의 NO_BOM 처리로 작업장을 넣게 함 (공정은 빈값 → 다시 스캔하면 공정 자동선택)
+    SELECT
+        'NO_BOM' AS RESULT
+      , _$AUTOLINECD AS LINECD
+      , '' AS PRCCD
+      , 'Y' AS AUTOPRC
+      , CONCAT('생산작업장을 [', _$AUTOLINENM, '] (으)로 선택합니다.'
+              , '\n스캔을 다시 진행해주세요.'
+              ) AS MSG;
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-21 공정을 안 골랐으면 자동선택: 투입로트 품목 → BOM 모품목 → 모품목 기본 라우팅 중 고른 작업장의 공정
+  --   (아래 2번 확인과 같은 조건이라, 고른 공정으로 다시 스캔하면 그대로 통과)
+  IF $PRCCD = '' THEN
+    SET _$ITEMID = (SELECT COMLOT.ITEMID
+                      FROM COMLOT
+                      WHERE COMLOT.LOTKEY = $SCANLOT
+                      ORDER BY (COMLOT.LOTQTY > 0) DESC
+                      LIMIT 1);
+
+    IF _$ITEMID IS NULL THEN
+      CALL COMERR(CONCAT('재고에 없는 로트번호입니다.'
+                        , '\n- 로트번호: ', $SCANLOT
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    SELECT COUNT(DISTINCT MSTROUT_DETAIL.PRCCD)
+         , MIN(MSTROUT_DETAIL.PRCCD)
+         , GROUP_CONCAT(DISTINCT IFNULL(MSTPRC.PRCNM, MSTROUT_DETAIL.PRCCD) ORDER BY MSTROUT_DETAIL.PRCCD SEPARATOR ', ')
+      INTO _$AUTOPRCCNT, _$AUTOPRCCD, _$AUTOPRCNM
+      FROM MSTBOM
+      INNER JOIN MSTROUT_MATCH
+        ON MSTROUT_MATCH.ITEMID = MSTBOM.MITEMID
+       AND MSTROUT_MATCH.BASEYN = 'Y'
+      INNER JOIN MSTROUT
+        ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
+       AND MSTROUT.USEYN = 'Y'
+      INNER JOIN MSTROUT_DETAIL
+        ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
+       AND MSTROUT_DETAIL.LINCD = $LINECD
+      LEFT JOIN MSTPRC
+        ON MSTPRC.PRCCD = MSTROUT_DETAIL.PRCCD
+      WHERE MSTBOM.CITEMID = _$ITEMID
+        AND MSTBOM.USEYN = 'Y'
+        AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999');
+
+    IF _$AUTOPRCCNT = 0 THEN
+      CALL COMERR(CONCAT('선택한 작업장에서 이 투입품목으로 생산하는 공정이 없습니다.'
+                        , '\n생산공정을 직접 선택하세요.'
+                        , '\n- 작업장: ', IFNULL((SELECT MSTLINE.LINENM FROM MSTLINE WHERE MSTLINE.LINECD = $LINECD), $LINECD)
+                        , '\n- 품목: ', IFNULL((SELECT CONCAT(MSTITEM.ITEMCD, ' ', MSTITEM.ITEMNM) FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '')
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    IF _$AUTOPRCCNT > 1 THEN
+      CALL COMERR(CONCAT('이 투입품목을 쓰는 공정이 여러 개입니다.'
+                        , '\n생산공정을 선택하세요.'
+                        , '\n- 공정: ', _$AUTOPRCNM
+                        , '\n- 품목: ', IFNULL((SELECT CONCAT(MSTITEM.ITEMCD, ' ', MSTITEM.ITEMNM) FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), '')
+                        )
+                 );
+      LEAVE PROC;
+    END IF;
+
+    -- 공정 1개: 화면의 NO_BOM 처리로 공정을 넣게 함 (AUTOPRC = Y 면 새 화면은 메시지 없이 바로 다시 스캔)
+    SELECT
+        'NO_BOM' AS RESULT
+      , $LINECD AS LINECD
+      , _$AUTOPRCCD AS PRCCD
+      , 'Y' AS AUTOPRC
+      , CONCAT('생산공정을 [', _$AUTOPRCNM, '] (으)로 선택합니다.'
+              , '\n스캔을 다시 진행해주세요.'
+              ) AS MSG;
     LEAVE PROC;
   END IF;
 
@@ -205,6 +349,33 @@ WHEN 'SCAN_LOT' THEN  -- 투입로트 스캔
   END IF;
 
   IF $EQMCD = '' THEN
+    -- 2026-12-21 작업장·공정의 라인이 1개면 그 라인을 돌려줌 → 화면이 생산라인 콤보에 넣고 다시 스캔 (SET_EQM 처리 그대로)
+    IF (SELECT COUNT(*)
+          FROM MSTLINE_EQM
+          INNER JOIN MSTLINE
+            ON MSTLINE.LINECD = MSTLINE_EQM.LINECD
+          WHERE MSTLINE_EQM.USEYN = 'Y'
+            AND MSTLINE.FACTORYCD = '07'
+            AND MSTLINE_EQM.LINECD = $LINECD
+            AND MSTLINE_EQM.PRCCD = $PRCCD) = 1 THEN
+      SELECT MSTLINE_EQM.EQMCD
+        INTO _$AUTOEQMCD
+        FROM MSTLINE_EQM
+        INNER JOIN MSTLINE
+          ON MSTLINE.LINECD = MSTLINE_EQM.LINECD
+        WHERE MSTLINE_EQM.USEYN = 'Y'
+          AND MSTLINE.FACTORYCD = '07'
+          AND MSTLINE_EQM.LINECD = $LINECD
+          AND MSTLINE_EQM.PRCCD = $PRCCD
+        LIMIT 1;
+
+      SELECT
+          'SET_EQM' AS RESULT
+        , _$AUTOEQMCD AS EQMCD
+        , IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$AUTOEQMCD LIMIT 1), _$AUTOEQMCD) AS EQMNM;
+      LEAVE PROC;
+    END IF;
+
     CALL COMERR('생산라인을 선택하세요.');
     LEAVE PROC;
   END IF;
@@ -629,6 +800,28 @@ WHEN 'ADD_INPUT' THEN  -- 투입로트 등록
     , CALLTIME()
     , CALLTIME(), CALLEMP(), CALLPRG()
   );
+
+  -- 2026-12-21 그 라인에 작업자가 없으면 로그인 사원을 작업자로 등록
+  IF IFNULL(CALLEMP(), '') <> ''
+     AND NOT EXISTS (SELECT 1
+                       FROM PRDLINEEMP
+                       WHERE PRDLINEEMP.LINECD = $LINECD
+                         AND PRDLINEEMP.PRCCD = $PRCCD
+                         AND PRDLINEEMP.EQMCD = $EQMCD) THEN
+    INSERT INTO PRDLINEEMP (
+        LINECD
+      , PRCCD
+      , EQMCD
+      , EMPCD
+      , RTIME, REMP, RPRG)
+    VALUES (
+        $LINECD
+      , $PRCCD
+      , $EQMCD
+      , CALLEMP()
+      , CALLTIME(), CALLEMP(), CALLPRG()
+    );
+  END IF;
 -- ****************************************************************************
 WHEN 'DEL_INPUT' THEN  -- 투입로트 삭제
 

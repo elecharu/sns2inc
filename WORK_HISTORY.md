@@ -1,4 +1,4 @@
-# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
+﻿# MES 프로젝트 작업 이력 및 변경 관리 대장 (Work History)
 
 > **문서 목적**: 본 문서는 에이전트 대화 세션 전환이나 브라우저/UI 세션 변경과 무관하게, 지금까지 진행된 작업 내역을 누락 없이 영구 보존하고 이후 작업을 지속적으로 이어서 추적·관리하기 위한 공식 작업 기록 대장입니다.  
 > **최초 작성일**: 2026-09-18  
@@ -17,6 +17,31 @@
 ---
 
 ## 🕒 2026-12-21 (월) 작업 내역
+
+### 3. 공무작업일지 첨부파일 등 공통 파일 업로드 허용 확장자(.webp·.xlsm) 및 IIS MIME(.hwpx·.webp·.xlsm) 추가
+- **수정 파일**: [FileUpload.aspx.cs](01.Office/CONTROLLER/FileUpload.aspx.cs), [Web.config](01.Office/Web.config) (사용자 명시 요청으로 수정)
+- **요청**: `EQM1001_R01` 사진·첨부파일 탭에서 `.hwp`, `.hwpx`, `.webp`, `.xlsm` 모두 정상 업로드·다운로드되도록 보완 요청
+- **작업 내용**:
+  - 1. [FileUpload.aspx.cs](01.Office/CONTROLLER/FileUpload.aspx.cs) : `allowExtList`에 `.webp`, `.xlsm` 추가 (`.hwp`, `.hwpx`는 기존 포함 → 총 21종 허용)
+  - 2. [Web.config](01.Office/Web.config) : `<system.webServer><staticContent>`에 `.hwpx`, `.webp`, `.xlsm` MIME 타입 추가 (IIS 전역 중복 500.19 오류 방지를 위해 `<remove>` + `<mimeMap>` 쌍으로 등록, `.hwp`는 기존 유지)
+- **검증**: SVN r1542 기준 작업. 두 파일 모두 단일 UTF-8 with BOM·CRLF 무결성 확인, `Web.config` XML 파싱 정상 확인. 미확인: 운영 IIS 배포 후 실제 4종 업로드·다운로드 테스트
+- **실DB 반영**: 없음
+
+### 2. EQM1001_R03 교육용 테스트 데이터(EDU 접두어) 생성·삭제 SQL 작성
+- **작성 파일**: [TEST_DATA_EQM1001_R03_EDU.sql](output/TEST_DATA_EQM1001_R03_EDU.sql) (신규, SVN 비관리, 일회성 테스트 SQL — 실행은 사용자)
+- **요청**: `EQM1001_R03` 기준으로 `EDU`로 시작하는 교육용 데이터 생성 및 교육 종료 후 삭제 SQL 작성
+- **작업 내용**:
+  - 1. 생성 데이터 (모두 `EDU` 접두어, 실운영 데이터와 완전 분리)
+    - 1) 설비그룹 : `COMTYPE` (`GPCD = 'FM116'`, `EDU-GRP-01` 계획 등록 · `EDU-GRP-02` 계획 미등록, 10자 길이 제한 준수)
+    - 2) 설비 : `MSTEQM` (`EDU-EQM-01` A등급 2년/1회 · `EDU-EQM-02` B등급 년1회 · `EDU-EQM-03` C등급 년2회, 2공장 `07`, M1 `I2M010_N`, 열전 `FM100I210N`, T1 `FM113I210N`, 생기팀 `44F30`)
+    - 3) 정기점검 항목 : `MSTCHKKND` (`CHKTP = '02'`, `EDU-001` ~ `EDU-005`, OK/NG `03`, 년간 `FM201300`)
+    - 4) 점검계획 REV.0 : `MSTEQMREV_HEADER`·`MSTEQMREV_DETAIL` (그룹 `EDU-GRP-01`에 `EDU-001~003`, 설비 `EDU-EQM-01`에 `EDU-004~005`)
+    - 5) 연간 점검주기 : `CHKPLANEQM_YEARPLAN` (실행 연도 12월 `9999` MES관리자 배정 — `EDU-EQM-01`, `02`, `03`은 미배정)
+    - 6) 설비 담당자 : `MSTEQM_NOTICEEMP` (`EDU-EQM-01` / `9999` MES관리자)
+  - 2. 삭제 SQL (`4번` 주석 구간)
+    - 교육 중 화면에서 추가 생성한 점검실적(`CHKRSTEQMKND`, `CHKRSTEQM`), 주기(`CHKPLANEQM_YEARPLAN`), REV 승인이력·항목·헤더(`CHKPLANEQM_APRV`, `MSTEQMREV_DETAIL`, `MSTEQMREV_HEADER`), 설비 담당자(`MSTEQM_NOTICEEMP`), 점검항목(`MSTCHKKND`), 설비(`MSTEQM`), 설비그룹(`COMTYPE FM116`) 전체를 외래 순서대로 한 트랜잭션에서 일괄 삭제
+- **검증**: SVN r1542 기준 작업. 실DB(SELECT 전용)로 1번·4-1번 확인 쿼리 구문 정상·기존 `EDU%` 0건 및 참조 코드 8종(`MSTLINE`, `FM100`, `FM113`, `FM110`, `FM201`, `CHKMTH`, `CHKVALTP`, `MSTEMP`) 존재 확인. UTF-8(BOM 없음)+CRLF 확인. 실DB 실행은 사용자가 직접 수행
+- **실DB 반영**: 미실행 (사용자 직접 실행)
 
 ### 1. TML1010_R08 납품진행(MM110300) 발주상태 추가 및 MTR0001_R04 취소 발주·품목 구분 개선
 - **수정 파일**: [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql), [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql)
