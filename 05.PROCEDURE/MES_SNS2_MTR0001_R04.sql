@@ -8,6 +8,7 @@ PROCEDURE `MES_SNS2`.`MTR0001_R04`(
 --          2026-12-02          한성수  2공장(07)·생기팀(44F30) 발주 기준 고정 및 총금액 추가
 --          2026-12-09          한성수  입고상태(미납·분납·완납)·입고수량·입고부족 색상 추가, 미사용 파라미터 정리
 --          2026-12-11          한성수  발주서 출력·총금액에서 취소 품목 제외
+--          2026-12-21          한성수  전체 취소 발주 입고상태 '취소' 구분 및 취소 발주·품목 회색 배경 표시
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
@@ -30,7 +31,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            MTRODR.MTRODRKEY,
            MTRODR.MTRODRSTT,
            CASE
-             WHEN ODR_AMT.REMAINCNT = 0 THEN '완납'  -- 잔량 남은 품목 없음 (취소·강제완결 품목만 남은 발주 포함)
+             WHEN ODR_AMT.TOTCNT > 0 AND ODR_AMT.VALIDCNT = 0 THEN '취소'  -- 모든 품목이 취소(MM110900)인 발주
+             WHEN ODR_AMT.REMAINCNT = 0 THEN '완납'  -- 잔량 남은 유효 품목 없음 (취소·강제완결 품목 제외)
              WHEN COALESCE(ODR_AMT.SUMINQTY, 0) = 0 THEN '미납'
              ELSE '분납'
            END AS INSTTNM,
@@ -42,12 +44,18 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              WHEN MTRODR.ODREMPID > 0 THEN CAST(MTRODR.ODREMPID AS CHAR)
              ELSE ''
            END AS ODREMPID,
-           COALESCE(ODR_AMT.TOTAMT, 0) AS TOTAMT
+           COALESCE(ODR_AMT.TOTAMT, 0) AS TOTAMT,
+           CASE
+             WHEN ODR_AMT.TOTCNT > 0 AND ODR_AMT.VALIDCNT = 0 THEN '#E9ECEF'  -- 전체 취소 발주 행 회색 구분
+             ELSE ''
+           END AS BACKGROUND
     FROM MTRODR
     LEFT JOIN (
       SELECT MTRODRD.MTRODRKEY,
+             COUNT(*) AS TOTCNT,  -- 전체 품목 수
+             SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110900' THEN 1 ELSE 0 END) AS VALIDCNT,  -- 취소 제외 유효 품목 수
              SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110900' THEN MTRODRD.MTRODRAMT ELSE 0 END) AS TOTAMT,  -- 취소 품목 제외
-             SUM(COALESCE(INSUM.INQTY, 0)) AS SUMINQTY,  -- MES 입고수량 합
+             SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110900' THEN COALESCE(INSUM.INQTY, 0) ELSE 0 END) AS SUMINQTY,  -- 유효 품목 MES 입고수량 합
              SUM(CASE WHEN COALESCE(MTRODRD.MTRODRSTT, '') NOT IN ('MM110700', 'MM110900')  -- 강제완결·취소 품목 제외
                        AND COALESCE(MTRODRD.ODRQTY, 0) > COALESCE(INSUM.INQTY, 0) THEN 1 ELSE 0 END) AS REMAINCNT  -- 미입고 잔량 남은 품목 수
       FROM MTRODRD
@@ -92,7 +100,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            MTRODRD.MTRODRFPRICE,
            MTRODRD.MTRODRFAMT,
            CASE
-             WHEN COALESCE(MTRODRD.MTRODRSTT, '') NOT IN ('MM110700', 'MM110900')  -- 강제완결·취소 품목 제외 (입고상태 판정과 동일)
+             WHEN COALESCE(MTRODRD.MTRODRSTT, '') = 'MM110900' THEN '#E9ECEF'  -- 취소 품목 행 회색 구분
+             WHEN COALESCE(MTRODRD.MTRODRSTT, '') <> 'MM110700'  -- 강제완결 제외 (입고상태 판정과 동일)
               AND COALESCE(MTRODRD.ODRQTY, 0) > COALESCE(INSUM.INQTY, 0) THEN '#FFC7CE'  -- 입고 부족 행 빨강 (선택 행 연분홍과 구분)
              ELSE ''
            END AS BACKGROUND
