@@ -65,13 +65,10 @@ namespace TMLPRINT
             return (v == null || v == DBNull.Value) ? "" : v.ToString();
         }
 
-        // 확인창·미리보기 없이 지정한 프린터로 바로 인쇄. 2026-12-02 사업장 이동은 보내는 쪽·받는 쪽 보관용으로 2장 출력
+        // 확인창·미리보기 없이 지정한 프린터로 바로 인쇄. 2026-12-02 보내는 쪽·받는 쪽 보관용 2장 → 2026-12-21 같은 양식이라 1장 출력 (현장 요청)
         public void PrintDirect(string printerName)
         {
-            for (int copy = 0; copy < 2; copy++)
-            {
-                RptKit.PrintDirect(this, printerName);
-            }
+            RptKit.PrintDirect(this, printerName);
         }
     }
 }

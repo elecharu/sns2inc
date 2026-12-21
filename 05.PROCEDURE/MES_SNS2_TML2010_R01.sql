@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 -- *****************************************************************************
 -- Comment: 생산실적등록 (현장)
 -- Create: 2026-10-26 신정수
+-- Modify: 2026-12-21 김영철 REG_RST·SAVE_LINEBAD 에서 라인 작업자가 없으면 로그인 사원(개인 아이디)을 작업자로 자동 등록 (작업자 재선택 없이 실적·불량 등록). 파라미터 변경 없음
 -- Modify: 2026-12-18 신정수 WORK_DONE 일상점검 미점검 확인에 점검주기 04 1회/Month(그 달)·05 2회/주 (월,수)(월·수요일만) 추가, 이력 기간 8일 → 32일. 파라미터 변경 없음
 -- Modify: 2026-12-07 신정수 LIST_FANO 에 LINENM(라인명)·EQMGROUP2NM(설비중분류명) 추가 (일상점검 설비 버튼). 파라미터 변경 없음
 -- Modify: 2026-11-19 16:36 신정수 공정이동표 발행 팝업: 실적로트 조회(LIST_MOVE), 잔량 자재로트(LIST_REMAIN),
@@ -1212,6 +1213,14 @@ WHEN 'CHK_DUE' THEN  -- 2026-12-01 자주검사 등록 알림: 선택된 라인�
 WHEN 'REG_RST' THEN  -- 2026-12-01 실적등록 (작업지시·작업이력·생산실적·자재출고·실적로트 입고, 한 작업조에 여러 번)
   --   작업완료된 작업조·다른 품목은 IO_PRDRST 에서 막음
 
+  -- 2026-12-21 라인 작업자가 없으면 로그인한 사원(개인 아이디)을 작업자로 자동 등록 (실적 발행 때 작업자 재선택 안 해도 됨)
+  IF NOT EXISTS (SELECT 1 FROM PRDLINEEMP
+                  WHERE PRDLINEEMP.LINECD = $LINECD AND PRDLINEEMP.PRCCD = $PRCCD AND PRDLINEEMP.EQMCD = $EQMCD)
+     AND EXISTS (SELECT 1 FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP()) THEN
+    INSERT INTO PRDLINEEMP (LINECD, PRCCD, EQMCD, EMPCD, RTIME, REMP, RPRG)
+    VALUES ($LINECD, $PRCCD, $EQMCD, CALLEMP(), CALLTIME(), CALLEMP(), CALLPRG());
+  END IF;
+
   CALL IO_PRDRST($LINECD, $PRCCD, $EQMCD, $ITEMID, $DNTP
                 , $WORKSDAY, $WORKSTIME, $WORKEDAY, $WORKETIME
                 , $LOTKEY_LIST, $USEQTY_LIST);
@@ -1340,6 +1349,14 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
       CALL COMERR('불량상세를 선택하세요.');
       LEAVE PROC;
     END IF;
+  END IF;
+
+  -- 2026-12-21 라인 작업자가 없으면 로그인한 사원(개인 아이디)을 작업자로 자동 등록
+  IF NOT EXISTS (SELECT 1 FROM PRDLINEEMP
+                  WHERE PRDLINEEMP.LINECD = $LINECD AND PRDLINEEMP.PRCCD = $PRCCD AND PRDLINEEMP.EQMCD = $EQMCD)
+     AND EXISTS (SELECT 1 FROM MSTEMP WHERE MSTEMP.EMPCD = CALLEMP()) THEN
+    INSERT INTO PRDLINEEMP (LINECD, PRCCD, EQMCD, EMPCD, RTIME, REMP, RPRG)
+    VALUES ($LINECD, $PRCCD, $EQMCD, CALLEMP(), CALLTIME(), CALLEMP(), CALLPRG());
   END IF;
 
   -- 라인 작업자 중 사원코드가 가장 작은 사람 (IO_PRDRST 의 PRDWORK.EMPCD 와 같은 기준)

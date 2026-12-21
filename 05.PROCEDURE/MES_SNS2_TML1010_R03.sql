@@ -15,6 +15,7 @@ PROCEDURE MES_SNS2.TML1010_R03(
 -- Modify: 2026-12-04 김영철 외주 실적등록 때 사내 생산실적등록(TML2010_R01)처럼 잔량 공정이동표도 출력 - LIST_REMAIN 추가(실적이 쓴 투입로트 중 현재고가 남은 것),
 --                     PRINT_MOVE 에 $KEYWORD = 'REMAIN' 이면 투입로트 현재고로 출력(제목 '잔량'). 파라미터 변경 없음
 -- Modify: 2026-12-18 김영철 SCAN_LOT 모품목(생산품) 조회에서 종료품(MSTITEM.ENDYN = 'Y')은 제외 (생산품목선택에 종료품이 표시되던 문제)
+-- Modify: 2026-12-18 김영철 공정이동표 발행 팝업(사내 POP·TML2010_R01 처럼 양품/잔량 선택 발행)용 LIST_MOVE 추가 - $WORKSDAY~$WORKEDAY 등록일 기간의 실적로트, $KEYWORD = 'Y' 면 재고 없는 로트도. 파라미터 변경 없음
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처 (로그인)
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -494,6 +495,35 @@ WHEN 'DEL_RST' THEN -- 실적삭제 (실적로트를 아직 쓰지 않았을 때
   END WHILE DEL_LOOP;
 
   DROP TEMPORARY TABLE IF EXISTS TEMP_DELRST;
+
+-- ****************************************************************************
+WHEN 'LIST_MOVE' THEN -- 2026-12-18 공정이동표 발행 팝업: 작업장의 등록일($WORKSDAY ~ $WORKEDAY) 기간 실적로트 (재고수량 포함). $KEYWORD = 'Y' 면 재고가 없는 로트도
+
+  IF IFNULL($LINECD, '') = '' THEN
+    CALL COMERR('생산작업장을 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  SELECT
+      IFNULL(NULLIF(GPCD('EMPCD', OSCRST.REMP), ''), IFNULL(MSTCUST.CUSTNM, '')) AS EMPNM
+    , LEFT(OSCRST.RSTTIME, 16) AS RSTTIME
+    , OSCRSTLOT.LOTKEY
+    , MSTITEM.ITEMNM
+    , MSTITEM.ITEMSPEC
+    , MSTITEM.ITEMCD
+    , '' AS HEATNO
+    , OSCRSTLOT.LOTQTY AS GOODQTY
+    , IFNULL((SELECT SUM(COMLOT.LOTQTY) FROM COMLOT WHERE COMLOT.LOTKEY = OSCRSTLOT.LOTKEY), 0) AS GOODSTOCKQTY
+    , OSCRST.OSCRSTKEY
+  FROM OSCRST
+  INNER JOIN OSCRSTLOT ON OSCRSTLOT.OSCRSTKEY = OSCRST.OSCRSTKEY AND OSCRSTLOT.LOTTP = '01'
+  INNER JOIN MSTITEM ON MSTITEM.ITEMID = OSCRST.ITEMID
+  LEFT JOIN MSTCUST ON MSTCUST.CUSTCD = OSCRST.CUSTCD
+  WHERE OSCRST.LINECD = $LINECD
+    AND LEFT(OSCRST.RSTTIME, 10) BETWEEN $WORKSDAY AND $WORKEDAY
+    AND (IFNULL($KEYWORD, '') = 'Y'
+         OR EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = OSCRSTLOT.LOTKEY AND COMLOT.LOTQTY > 0))
+  ORDER BY OSCRST.RSTTIME DESC, OSCRSTLOT.LOTKEY;
 
 -- ****************************************************************************
 WHEN 'LIST_REMAIN' THEN -- 2026-12-04 잔량발행: 실적로트가 사용한 투입로트 중 현재고가 남은 것 (TML2010_R01 LIST_REMAIN 과 같은 방식, 외주 실적)
