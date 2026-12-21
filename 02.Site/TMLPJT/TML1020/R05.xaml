@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:TML1020"
       xmlns:its="clr-namespace:ITSLIB;assembly=ITSLIB"
       Width="1176" Height="576">
-    <!-- 2026-11-12 외주재작업입고: 외주처 창고 → SNS 2공장 사내 창고 재고이동 (재작업). LOT 스캔 → 이동량(기본 현재고) 수정 → 등록 -->
+    <!-- 2026-12-18 외주재작업입고: 협력사가 등록한 외주재작업이동(TML1010_R10) 거래명세서를 스캔(거래명세서번호 또는 LOT) → 등록하면 외주처 창고 → SNS 2공장 사내 창고로 재고 이동 -->
     <TabControl x:Name="TAB_MAIN" Width="1176" Height="576" Padding="0" BorderThickness="0" Background="Silver">
     <TabItem Height="25">
     <TabItem.Header><TextBlock Text="  등 록  " FontSize="14" FontWeight="Bold"/></TabItem.Header>
@@ -14,13 +14,9 @@
 
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
             <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="58">
-                <its:Date Label="이동일자" LabelWidth="70" Width="230" Value="{Binding MOVEDATE}" Foreground="Green" FontWeight="Bold"/>
+                <its:Date Label="입고일자" LabelWidth="70" Width="230" Value="{Binding MOVEDATE}" Foreground="Green" FontWeight="Bold"/>
                 <UserControl Width="40"/>
-                <its:Combo Label="출고창고" LabelWidth="70" Width="330" GPCD="WARECD_OSC" Value="{Binding OUTWARE}"/>
-                <UserControl Width="40"/>
-                <its:Text x:Name="txt_BARCODE" Label="바코드 스캔" LabelWidth="90" Width="420" Value="{Binding SCANLOT}" KeyDown="Text_KeyDown"/>
-                <UserControl Width="270"/>
-                <its:Combo Label="입고창고" LabelWidth="70" Width="330" GPCD="WARECD_HQ" Value="{Binding INWARE}"/>
+                <its:Text x:Name="txt_BARCODE" Label="바코드 스캔(거래명세서·LOT)" LabelWidth="190" Width="560" Value="{Binding SCANLOT}" KeyDown="Text_KeyDown"/>
             </its:WrapContent>
         </UserControl>
 
@@ -28,16 +24,17 @@
             <its:Grid x:Name="GRID_G1" Width="1056" Height="493">
                 <its:Grid.Columns>
                     <its:Column Width="55" Header="삭제" CellType="Button" ButtonText="삭제" CommandName="DEL_ROW"/>
-                    <its:Column Width="140" Header="품목코드" FieldName="ITEMCD"/>
-                    <its:Column Width="170" Header="품명" FieldName="ITEMNM"/>
-                    <its:Column Width="140" Header="규격" FieldName="ITEMSPEC"/>
-                    <its:Column Width="100" Header="HEAT NO" FieldName="HEATNO" ALGIN="Center"/>
-                    <its:Column Width="110" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
-                    <its:Column Width="45" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
-                    <its:Column Width="85" Header="이동량" FieldName="MOVEQTY" CellType="Number" DecimalPoint="0" ShowKeyPad="Y" ReadOnly="False"/>
-                    <its:Column Width="85" Header="잔여재고량" FieldName="LOTQTY" DecimalPoint="0"/>
-                    <its:Column Width="80" Header="비고" FieldName="REMARK" ReadOnly="False"/>
-                    <its:Column Width="80" Header="품목ID" FieldName="ITEMID" Visible="False"/>
+                    <its:Column Width="125" Header="거래명세번호" FieldName="INVOICEKEY" ALGIN="Center"/>
+                    <its:Column Width="90" Header="출고창고" FieldName="OUTWARENM" ALGIN="Center"/>
+                    <its:Column Width="90" Header="입고창고" FieldName="INWARENM" ALGIN="Center"/>
+                    <its:Column Width="100" Header="품목코드" FieldName="ITEMCD"/>
+                    <its:Column Width="120" Header="품명" FieldName="ITEMNM"/>
+                    <its:Column Width="90" Header="규격" FieldName="ITEMSPEC"/>
+                    <its:Column Width="70" Header="HEAT NO" FieldName="HEATNO" ALGIN="Center"/>
+                    <its:Column Width="105" Header="LOT NO" FieldName="LOTKEY" ALGIN="Center"/>
+                    <its:Column Width="40" Header="단위" FieldName="UNITNM" ALGIN="Center"/>
+                    <its:Column Width="75" Header="입고수량" FieldName="MOVEQTY" DecimalPoint="0"/>
+                    <its:Column Width="85" Header="출고창고재고" FieldName="LOTQTY" DecimalPoint="0"/>
                 </its:Grid.Columns>
             </its:Grid>
         </UserControl>

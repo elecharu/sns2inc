@@ -119,6 +119,12 @@
     <Compile Include="R02.xaml.cs">
       <DependentUpon>R02.xaml</DependentUpon>
     </Compile>
+    <Compile Include="R09.xaml.cs">
+      <DependentUpon>R09.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="R10.xaml.cs">
+      <DependentUpon>R10.xaml</DependentUpon>
+    </Compile>
     <Compile Include="R03.xaml.cs">
       <DependentUpon>R03.xaml</DependentUpon>
     </Compile>
@@ -182,6 +188,14 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="R02.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="R09.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="R10.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

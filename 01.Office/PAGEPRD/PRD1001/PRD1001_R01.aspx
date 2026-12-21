@@ -20,6 +20,8 @@
         <%--<Its:combo runat="server" Label="법인" InputWidth="130" Field="COMPANYCD" GPCD="COMPANYCD" ID="sdiv1_cmb_COMPANYCD" />--%>
         <Its:combo runat="server" Label="공장" Field="FACTORYCD" GPCD="FACTORYCD" ID="sdiv1_cmb_FACTORYCD" ReadOnly="true" Value="07"/>
         <Its:label runat="server" Text="부하율 100% 초과" BackColorHex="Pink" Align="center" MarginLeft="20"/>
+        <%-- 2026-12-18 공용라인 작업장(M4) 생산라인수·근무시간·CAPA 수량·부하율·근무일수 병합 표시 --%>
+        <Its:check runat="server" Label="M4 병합" ID="chk_MERGE" Field="MERGEYN" Value="N" MarginLeft="20"/>
         <Its:label runat="server" Text="" ID="label_INFO" MarginLeft="100" Bold="true" FontSize="16"/>
     </Its:div>
 </asp:Content>

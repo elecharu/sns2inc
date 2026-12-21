@@ -8,6 +8,9 @@ PROCEDURE MES_SNS2.PRD4001_S01(
 --         2026-12-03 신정수 LIST_COMLOT 창고 여러 개 선택 ($WARECD = '창고,창고', FIND_IN_SET). $WARECD VARCHAR(25) → VARCHAR(1000)
 --                    INFO_COMLOT 은 고른 줄의 창고 하나(그리드 값)라 그대로
 --         2026-12-07 신정수 LIST_COMLOT: 사용중(MSTWARE.USEYN = 'Y')이고 품목 공장과 같은 공장(MSTWARE.FACTORYCD) 창고 재고만. 파라미터 변경 없음
+--         2026-12-20 신정수 LIST_COMLOT: 공장 조건을 품목 공장 → 창고 공장(MSTWARE.FACTORYCD) 기준으로. 2공장 창고에 있는 1공장(유상사급) 품목 재고도 보이게
+--                    안전·적정재고는 창고 공장의 품목 공장 정보(MSTITEM_FACTORY)에서, 없으면 0
+--                    $ENDYN 추가 (사용여부 콤보): '' 전체, 'N' 사용중 품목 재고만, 'Y' 사용종료 품목 재고만. SYSTEM_PARAMETERS 갱신 필요
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -17,7 +20,8 @@ PROCEDURE MES_SNS2.PRD4001_S01(
  IN $LOTKEY VARCHAR(20),      -- LOT번호
  IN $ITEMCG VARCHAR(10),      -- 품목유형
  IN $FACTORYCD VARCHAR(10),   -- 공장
- IN $CONDITION VARCHAR(1),    -- 안전재고확인 
+ IN $CONDITION VARCHAR(1),    -- 안전재고확인
+ IN $ENDYN VARCHAR(10),       -- 2026-12-20 사용여부 ('' 전체, 'N' 사용중, 'Y' 사용종료)
 
 -- *****************************************************************************
  IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
@@ -33,7 +37,7 @@ WHEN 'LIST_COMLOT' THEN
     , GPCD('WARECD', LOT.WARECD) AS WARENM
     , ITEM.ITEMID
     , ITEM.ITEMCG
-    , SAFT.FACTORYCD
+    , MSTWARE.FACTORYCD                   -- 2026-12-20 창고 공장
     , ITEM.ITEMCD
     , ITEM.ITEMNM
     , ITEM.ITEMUNIT
@@ -48,8 +52,6 @@ WHEN 'LIST_COMLOT' THEN
         ELSE ''
       END                                 AS BACKGROUND
   FROM MSTITEM AS ITEM
-  INNER JOIN MSTITEM_FACTORY AS SAFT
-          ON SAFT.ITEMID = ITEM.ITEMID
   INNER JOIN (
           SELECT
                 WARECD
@@ -66,11 +68,13 @@ WHEN 'LIST_COMLOT' THEN
           GROUP BY WARECD, ITEMID
   ) AS LOT
           ON LOT.ITEMID = ITEM.ITEMID
-  INNER JOIN MSTWARE   -- 2026-12-07 사용중인 창고, 품목 공장과 같은 공장 창고만 (PRD4001_S02 와 같음)
+  INNER JOIN MSTWARE   -- 2026-12-07 사용중인 창고만
           ON MSTWARE.WARECD = LOT.WARECD
          AND MSTWARE.USEYN = 'Y'
-         AND MSTWARE.FACTORYCD = SAFT.FACTORYCD
-  WHERE ($FACTORYCD = '' OR SAFT.FACTORYCD LIKE CONCAT('%', $FACTORYCD, '%'))
+  LEFT JOIN MSTITEM_FACTORY AS SAFT   -- 2026-12-20 창고 공장의 품목 공장 정보(안전·적정재고). 1공장 품목이 2공장 창고에 있으면 없음 → 0
+          ON SAFT.ITEMID = ITEM.ITEMID
+         AND SAFT.FACTORYCD = MSTWARE.FACTORYCD
+  WHERE ($FACTORYCD = '' OR MSTWARE.FACTORYCD LIKE CONCAT('%', $FACTORYCD, '%'))   -- 2026-12-20 창고 공장 기준
     AND ($ITEMCG    = '' OR ITEM.ITEMCG    LIKE CONCAT('%', $ITEMCG, '%'))
     AND ($ITEMID    = '' OR ITEM.ITEMID    LIKE CONCAT('%', $ITEMID, '%'))
     AND (
@@ -80,11 +84,11 @@ WHEN 'LIST_COMLOT' THEN
             AND IFNULL(SAFT.SAFEQTY, 0) <> 0
           )
         )
-    AND ITEM.ENDYN = 'N'
+    AND ($ENDYN = '' OR ITEM.ENDYN = $ENDYN)   -- 2026-12-20 사용여부 ('' 전체)
     AND IFNULL(LOT.LOTQTY, 0) > 0
   ORDER BY LOT.WARECD
          , ITEM.ITEMCG
-         , SAFT.FACTORYCD
+         , MSTWARE.FACTORYCD
          , ITEM.ITEMCD
    ;
       

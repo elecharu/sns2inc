@@ -1,17 +1,21 @@
 CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TML1020_R05(
 -- *****************************************************************************
--- Comment: 외주재작업입고 (외주처 창고 → SNS 2공장 사내 창고 재고이동 (재작업))
---          이동할 LOT 바코드 스캔 → 그리드에 추가 (이동량 기본 = 현재고, 수정 가능) → 등록
---          같은 LOT 번호로 창고별 재고 관리 (IO_MOVELOT_WARE), 입출고구분 02 창고이동
+-- Comment: 외주재작업입고 (외주처가 등록한 외주재작업이동(TML1010_R10) 거래명세서를 받아 SNS 2공장 사내 창고로 입고)
+--          거래명세서번호 또는 LOT 바코드 스캔 → 그 거래명세서의 LOT 목록 → 등록 (이때 재고가 움직임)
+--          같은 LOT 번호로 창고별 재고 관리 (IO_MOVELOT_WARE), 입출고구분 02 창고이동. 입고 여부 = 거래명세서 헤더 MOVEGROUPKEY
 -- Create: 2026-11-12
+-- Modify: 2026-12-18 김영철 협력사가 외주재작업이동(TML1010_R10, 설계자료 14)으로 등록한 거래명세서(INVOICETP 06)를 스캔해 입고하는 방식으로 변경
+--                     - SCAN_LOT 은 거래명세서번호/LOT번호 → 거래명세서 LOT 목록, ADD_MOVE 는 거래명세서 단위(출고창고 = 명세서 LOT 창고, 입고창고 = 명세서 입고창고)
+--                     - 입고하면 헤더 MOVEGROUPKEY 에 이동 GROUPKEY 를 남기고, 이동내역삭제(DEL_MOVE) 하면 비워 다시 입고대기로 되돌림
 -- Modify: 2026-12-02 김영철 DEL_MOVE 를 체크한 LOT 행만 삭제 (IO_MOVELOT_WARE_DEL_LOT, 이동 건 전체 삭제 아님). $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 -- Modify: 2026-11-12: [이동내역삭제] 탭 - LIST_MOVE(조회), DEL_MOVE(삭제, IO_MOVELOT_WARE_DEL) 추가
 -- Modify: 2026-11-12: 등록 후 ERP 인터페이스(WORK_23, 외주재작업입고) 송신 추가
 -- *****************************************************************************
   IN $MOVEDATE      VARCHAR(10),    -- 이동일자
-  IN $OUTWARE       VARCHAR(20),    -- 출고창고 (외주처 창고)
-  IN $INWARE        VARCHAR(20),    -- 입고창고 (사내 창고)
+  IN $OUTWARE       VARCHAR(20),    -- (사용 안 함, 화면 호환용)
+  IN $INWARE        VARCHAR(20),    -- (사용 안 함, 화면 호환용)
+  IN $INVOICEKEY_LIST MEDIUMTEXT,   -- 입고할 거래명세서 목록
   IN $SCANLOT       VARCHAR(100),   -- 스캔 LOT
   IN $LOTKEY_LIST   MEDIUMTEXT,     -- 이동 LOT
   IN $MOVEQTY_LIST  MEDIUMTEXT,     -- LOT 별 이동량
@@ -24,86 +28,150 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- SET @DEBUGLOGYN = 'Y';
 -- *****************************************************************************
 
+  DECLARE _$INVOICEKEY VARCHAR(100);
+  DECLARE _$INWARE     VARCHAR(20);
+  DECLARE _$OUTWARE    VARCHAR(20);
+  DECLARE _$WARELIST   MEDIUMTEXT;
+  DECLARE _$LOTLIST    MEDIUMTEXT;
+  DECLARE _$QTYLIST    MEDIUMTEXT;
+  DECLARE _$LIST       MEDIUMTEXT;
+  DECLARE _$CNT        INT DEFAULT 0;
+
 -- ****************************************************************************
 CASE $CALLTYPE
 
 -- ****************************************************************************
-WHEN 'SCAN_LOT' THEN -- LOT 스캔 : 출고창고에 재고가 있으면 그리드에 추가할 행
+WHEN 'SCAN_LOT' THEN -- 거래명세서번호 또는 LOT번호 스캔 → 그 재작업이동 거래명세서의 LOT 목록 (입고 대기만)
 
-  IF IFNULL($OUTWARE, '') = '' THEN
-    CALL COMERR('출고창고를 선택하세요.');
+  IF TRIM(IFNULL($SCANLOT, '')) = '' THEN
+    CALL COMERR('거래명세서번호 또는 LOT번호를 스캔하세요.');
     LEAVE PROC;
   END IF;
 
-  IF IFNULL($SCANLOT, '') = '' THEN
-    CALL COMERR('로트번호가 없습니다.');
+  -- 거래명세서번호로 먼저 찾고, 없으면 LOT번호로 입고 대기 중인 재작업이동 거래명세서를 찾는다
+  IF EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = TRIM($SCANLOT)) THEN
+    SET _$INVOICEKEY = TRIM($SCANLOT);
+  ELSE
+    SET _$INVOICEKEY = (SELECT D.INVOICEKEY
+                          FROM MTRCUST_INVOICE_DETAIL AS D
+                         INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = D.INVOICEKEY
+                         WHERE D.LOTKEY = TRIM($SCANLOT)
+                           AND H.INVOICETP = '06'
+                           AND IFNULL(H.MOVEGROUPKEY, '') = ''
+                         ORDER BY H.RTIME DESC
+                         LIMIT 1);
+  END IF;
+
+  IF IFNULL(_$INVOICEKEY, '') = '' THEN
+    CALL COMERR(CONCAT('[', TRIM($SCANLOT), '] 입고 대기 중인 재작업이동 거래명세서번호 또는 LOT번호가 아닙니다.'));
     LEAVE PROC;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM COMLOT WHERE COMLOT.LOTKEY = $SCANLOT AND COMLOT.WARECD = $OUTWARE) THEN
-    CALL COMERR(CONCAT('출고창고에 없는 로트번호입니다.'
-                      , '\n- 창고: ', IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = $OUTWARE), $OUTWARE)
-                      , '\n- 로트번호: ', $SCANLOT));
+  IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = _$INVOICEKEY AND H.INVOICETP = '06') THEN
+    CALL COMERR('외주재작업이동 거래명세서가 아닙니다. (외주재작업입고 대상이 아닙니다)');
     LEAVE PROC;
   END IF;
 
-  IF (SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = $SCANLOT AND COMLOT.WARECD = $OUTWARE) <= 0 THEN
-    CALL COMERR(CONCAT('재고수량이 0 입니다.', '\n- 로트번호: ', $SCANLOT));
+  IF EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = _$INVOICEKEY AND IFNULL(H.MOVEGROUPKEY, '') <> '') THEN
+    CALL COMERR(CONCAT('이미 입고된 거래명세서입니다. (', _$INVOICEKEY, ')'));
     LEAVE PROC;
   END IF;
 
   SELECT
-      COMLOT.LOTKEY
-    , CAST(MSTITEM.ITEMID AS CHAR) AS ITEMID
+      D.INVOICEKEY
+    , IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = D.WARECD), D.WARECD) AS OUTWARENM
+    , IFNULL((SELECT MSTWARE.WARENM FROM MSTWARE WHERE MSTWARE.WARECD = H.INWARE), H.INWARE) AS INWARENM
     , MSTITEM.ITEMCD
     , MSTITEM.ITEMNM
     , MSTITEM.ITEMSPEC
-    , IFNULL(COMLOT.HEATNO, '') AS HEATNO
+    , D.LOTKEY
+    , IFNULL(MTRCUSTLOT.HEATNO, '') AS HEATNO
     , IFNULL(GPCD('DM150', MSTITEM.ITEMUNIT), '') AS UNITNM
-    , COMLOT.LOTQTY AS MOVEQTY   -- 이동량 기본 = 현재고
-    , COMLOT.LOTQTY              -- 잔여재고량
+    , D.LOTQTY AS MOVEQTY
+    , IFNULL((SELECT COMLOT.LOTQTY FROM COMLOT WHERE COMLOT.LOTKEY = D.LOTKEY AND COMLOT.WARECD = D.WARECD), 0) AS LOTQTY   -- 출고창고(외주처) 현재고
     , '' AS REMARK
-  FROM COMLOT
-  INNER JOIN MSTITEM ON MSTITEM.ITEMID = COMLOT.ITEMID
-  WHERE COMLOT.LOTKEY = $SCANLOT
-    AND COMLOT.WARECD = $OUTWARE;
+  FROM MTRCUST_INVOICE_DETAIL AS D
+  INNER JOIN MTRCUST_INVOICE_HEADER AS H ON H.INVOICEKEY = D.INVOICEKEY
+  INNER JOIN MSTITEM ON MSTITEM.ITEMID = D.ITEMID
+  LEFT JOIN MTRCUSTLOT ON MTRCUSTLOT.LOTKEY = D.LOTKEY
+  WHERE D.INVOICEKEY = _$INVOICEKEY
+  ORDER BY D.LOTKEY;
 
 -- ****************************************************************************
-WHEN 'ADD_MOVE' THEN -- 등록 : 외주재작업입고 : 외주처 창고 → 사내 창고
+WHEN 'ADD_MOVE' THEN -- 등록 : 외주재작업입고 : 거래명세서의 LOT 를 외주처 창고 → 사내 창고로 이동 (재고 이동)
 
-  IF IFNULL($OUTWARE, '') = '' THEN
-    CALL COMERR('출고창고를 선택하세요.');
+  IF IFNULL($INVOICEKEY_LIST, '') = '' THEN
+    CALL COMERR('입고할 거래명세서번호 또는 LOT번호를 스캔하세요.');
     LEAVE PROC;
   END IF;
 
-  IF IFNULL($INWARE, '') = '' THEN
-    CALL COMERR('입고창고를 선택하세요.');
-    LEAVE PROC;
-  END IF;
+  SET _$CNT = 0;
 
-  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $OUTWARE AND IFNULL(MSTWARE.CUSTCD, '') <> '') THEN
-    CALL COMERR('출고창고는 외주처 창고만 선택할 수 있습니다.');
-    LEAVE PROC;
-  END IF;
+  WHILE LENGTH($INVOICEKEY_LIST) > 0 DO
+    CALL COMSPLIT($INVOICEKEY_LIST, _$INVOICEKEY);
 
-  IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = $INWARE AND IFNULL(MSTWARE.CUSTCD, '') = '') THEN
-    CALL COMERR('입고창고는 사내 창고만 선택할 수 있습니다.');
-    LEAVE PROC;
-  END IF;
+    IF IFNULL(_$INVOICEKEY, '') <> '' THEN
 
-  CALL IO_MOVELOT_WARE($MOVEDATE, $OUTWARE, $INWARE, '02', '02', $LOTKEY_LIST, $MOVEQTY_LIST);
+      IF NOT EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = _$INVOICEKEY AND H.INVOICETP = '06') THEN
+        CALL COMERR(CONCAT('외주재작업이동 거래명세서가 아닙니다. (', _$INVOICEKEY, ')'));
+        LEAVE PROC;
+      END IF;
 
-  IF IFNULL(@ERRMSG, '') <> '' THEN
-    LEAVE PROC;
-  END IF;
+      IF EXISTS (SELECT 1 FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = _$INVOICEKEY AND IFNULL(H.MOVEGROUPKEY, '') <> '') THEN
+        CALL COMERR(CONCAT('이미 입고된 거래명세서입니다. (', _$INVOICEKEY, ')'));
+        LEAVE PROC;
+      END IF;
 
-  -- ERP 인터페이스 (외주재작업입고 : I)
-  CALL IO_ERP_INTERFACE('WORK_23', @MOVEGROUPKEY, 'I');
+      SET _$INWARE = (SELECT H.INWARE FROM MTRCUST_INVOICE_HEADER AS H WHERE H.INVOICEKEY = _$INVOICEKEY);
+      IF IFNULL(_$INWARE, '') = '' THEN
+        CALL COMERR(CONCAT('거래명세서에 입고창고가 없습니다. (', _$INVOICEKEY, ')'));
+        LEAVE PROC;
+      END IF;
 
-  IF IFNULL(@ERRMSG, '') <> '' THEN
-    LEAVE PROC;
-  END IF;
+      IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = _$INWARE AND IFNULL(MSTWARE.CUSTCD, '') = '') THEN
+        CALL COMERR('입고창고는 사내 창고만 선택할 수 있습니다.');
+        LEAVE PROC;
+      END IF;
 
+      -- 출고창고(외주처 창고)별로 이동 (외주재작업이동 화면은 출고창고 1개)
+      SET _$WARELIST = IFNULL((SELECT GROUP_CONCAT(DISTINCT D.WARECD ORDER BY D.WARECD SEPARATOR '»') FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = _$INVOICEKEY), '');
+
+      WHILE LENGTH(_$WARELIST) > 0 DO
+        CALL COMSPLIT(_$WARELIST, _$OUTWARE);
+
+        SET _$LOTLIST = (SELECT GROUP_CONCAT(D.LOTKEY ORDER BY D.LOTKEY SEPARATOR '»') FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = _$INVOICEKEY AND D.WARECD = _$OUTWARE);
+        SET _$QTYLIST = (SELECT GROUP_CONCAT(D.LOTQTY ORDER BY D.LOTKEY SEPARATOR '»') FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = _$INVOICEKEY AND D.WARECD = _$OUTWARE);
+
+        IF NOT EXISTS (SELECT 1 FROM MSTWARE WHERE MSTWARE.WARECD = _$OUTWARE AND IFNULL(MSTWARE.CUSTCD, '') <> '') THEN
+          CALL COMERR('출고창고는 외주처 창고만 선택할 수 있습니다.');
+          LEAVE PROC;
+        END IF;
+
+        CALL IO_MOVELOT_WARE($MOVEDATE, _$OUTWARE, _$INWARE, '02', '02', _$LOTLIST, _$QTYLIST);
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+
+        -- ERP 인터페이스 (외주재작업입고 : I)
+        CALL IO_ERP_INTERFACE('WORK_23', @MOVEGROUPKEY, 'I');
+
+        IF IFNULL(@ERRMSG, '') <> '' THEN
+          LEAVE PROC;
+        END IF;
+
+        -- 입고 처리 표시 (거래명세서 헤더 MOVEGROUPKEY). 이동내역삭제 때 비우면 다시 입고 대기
+        UPDATE MTRCUST_INVOICE_HEADER
+           SET MTRCUST_INVOICE_HEADER.MOVEGROUPKEY = @MOVEGROUPKEY
+         WHERE MTRCUST_INVOICE_HEADER.INVOICEKEY = _$INVOICEKEY
+           AND IFNULL(MTRCUST_INVOICE_HEADER.MOVEGROUPKEY, '') = '';
+      END WHILE;
+
+      SET _$CNT = _$CNT + (SELECT COUNT(*) FROM MTRCUST_INVOICE_DETAIL AS D WHERE D.INVOICEKEY = _$INVOICEKEY);
+    END IF;
+  END WHILE;
+
+  SELECT _$CNT AS LOTCNT;
 -- ****************************************************************************
 WHEN 'LIST_MOVE' THEN -- 이동내역 조회 (이동일자 기간, 이 메뉴로 등록한 이동만, LOT 행 단위)
 
@@ -135,11 +203,20 @@ WHEN 'LIST_MOVE' THEN -- 이동내역 조회 (이동일자 기간, 이 메뉴로
 -- ****************************************************************************
 WHEN 'DEL_MOVE' THEN -- 이동내역 삭제 (체크한 LOT 행만 되돌림, 재고 원복) - $GROUPKEY_LIST·$LOTKEY_LIST 는 같은 순서의 쌍
 
+  SET _$LIST = REPLACE($GROUPKEY_LIST, '»', ',');   -- 삭제 후 입고 표시 비우기용 (COMSPLIT 가 $GROUPKEY_LIST 를 줄여 나감)
+
   CALL IO_MOVELOT_WARE_DEL_LOT($GROUPKEY_LIST, $LOTKEY_LIST);
 
   IF IFNULL(@ERRMSG, '') <> '' THEN
     LEAVE PROC;
   END IF;
+
+  -- 2026-12-18 입고했던 재작업이동 거래명세서는 다시 입고 대기로
+  UPDATE MTRCUST_INVOICE_HEADER
+     SET MTRCUST_INVOICE_HEADER.MOVEGROUPKEY = ''
+   WHERE MTRCUST_INVOICE_HEADER.INVOICETP = '06'
+     AND IFNULL(MTRCUST_INVOICE_HEADER.MOVEGROUPKEY, '') <> ''
+     AND FIND_IN_SET(MTRCUST_INVOICE_HEADER.MOVEGROUPKEY, _$LIST) > 0;
 
 -- ****************************************************************************
 END CASE; END

@@ -13,8 +13,8 @@ using DevExpress.Xpf.Grid;
 namespace TML1020
 {
     /// <summary>
-    /// // 2026-11-12 [외주재작업입고] 외주처 창고 → SNS 2공장 사내 창고 재고이동 (재작업)
-    /// 이동할 LOT 바코드 스캔 → 그리드에 추가 (이동량 기본 = 현재고, 수정 가능) → [등록]
+    /// // 2026-12-18 [외주재작업입고] 협력사가 외주재작업이동(TML1010_R10)으로 등록한 거래명세서를 받아 SNS 2공장 사내 창고로 입고 (이때 재고 이동)
+    /// 거래명세서번호 또는 LOT 바코드 스캔 → 그 거래명세서의 LOT 목록이 그리드에 추가 → [등록]
     /// 같은 LOT 번호로 창고별 재고 관리 (프로시저 TML1020_R05 → IO_MOVELOT_WARE, 입출고구분 02 창고이동)
     /// </summary>
     public partial class R05 : ITSLIB.ItsPageTml
@@ -30,7 +30,6 @@ namespace TML1020
 
             MODEL_S1.Binding(PANEL_S1);
             MODEL_S1.InitData();
-            MODEL_S1.EventValueChanged += MODEL_S1_EventValueChanged;
 
             MODEL_G1.Binding(GRID_G1);
             MODEL_G1.InitData();
@@ -47,22 +46,12 @@ namespace TML1020
             base.EventPageLoaded();
 
             MODEL_S1.SetValue("MOVEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_S1.SetValue("OUTWARE", "");   // 출고창고(외주창고)는 사용자가 선택
             MODEL_S1.SetValue("SCANLOT", "");
 
             MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
 
             txt_BARCODE.Focus();
-        }
-
-        // 출고창고를 바꾸면 스캔한 LOT 는 다른 창고 것이므로 비움
-        private void MODEL_S1_EventValueChanged(string fieldName)
-        {
-            if (fieldName == "OUTWARE" && MODEL_G1.Rows.Count > 0)
-            {
-                MODEL_G1.Clear();
-            }
         }
 
         // ===== [이동내역삭제] 탭 : 이동 이력 조회 / 삭제 (프로시저 TML1020_R05 LIST_MOVE, DEL_MOVE → IO_MOVELOT_WARE_DEL) =====
@@ -170,22 +159,12 @@ namespace TML1020
             {
                 if (MODEL_S1.GetText("MOVEDATE") == "")
                 {
-                    ShowMessageBox("", "이동일자를 선택하세요.");
-                    return;
-                }
-                if (MODEL_S1.GetText("OUTWARE") == "")
-                {
-                    ShowMessageBox("", "출고창고를 선택하세요.");
-                    return;
-                }
-                if (MODEL_S1.GetText("INWARE") == "")
-                {
-                    ShowMessageBox("", "입고창고를 선택하세요.");
+                    ShowMessageBox("", "입고일자를 선택하세요.");
                     return;
                 }
                 if (MODEL_G1.Rows.Count == 0)
                 {
-                    ShowMessageBox("", "이동할 LOT 바코드를 스캔하세요.");
+                    ShowMessageBox("", "입고할 거래명세서번호 또는 LOT 바코드를 스캔하세요.");
                     return;
                 }
 
@@ -193,20 +172,15 @@ namespace TML1020
                 for (int i = 0; i < MODEL_G1.Rows.Count; i++)
                 {
                     decimal moveQty = MODEL_G1.GetDecimal(i, "MOVEQTY");
-                    if (moveQty <= 0)
-                    {
-                        ShowMessageBox("", "이동량을 입력하세요. (" + MODEL_G1.GetText(i, "LOTKEY") + ")");
-                        return;
-                    }
                     if (moveQty > MODEL_G1.GetDecimal(i, "LOTQTY"))
                     {
-                        ShowMessageBox("", "이동량이 잔여재고량보다 많습니다. (" + MODEL_G1.GetText(i, "LOTKEY") + ")");
+                        ShowMessageBox("", "출고창고(외주처) 재고가 입고수량보다 적습니다. (" + MODEL_G1.GetText(i, "LOTKEY") + ")");
                         return;
                     }
                     totQty += moveQty;
                 }
 
-                ShowMessageBox(commandName, MODEL_S1.GetText("MOVEDATE") + " 일자로 LOT " + MODEL_G1.Rows.Count + "개, 총 " + totQty.ToString("#,0") + " 을(를) 외주재작업입고 하시겠습니까?");
+                ShowMessageBox(commandName, MODEL_S1.GetText("MOVEDATE") + " 일자로 거래명세서 " + CountInvoice() + "건, LOT " + MODEL_G1.Rows.Count + "개, 총 " + totQty.ToString("#,0") + " 을(를) 외주재작업입고 하시겠습니까?\n(외주처 창고 재고가 2공장 창고로 이동합니다)");
             }
         }
 
@@ -220,11 +194,14 @@ namespace TML1020
             {
                 ItsMaria.Set("TML1020_R05", "ADD_MOVE");
                 ItsMaria.AddModel(MODEL_S1);
+                // 거래명세서 단위로 입고 (그리드의 LOT 가 속한 거래명세서)
+                List<string> invoiceKeys = new List<string>();
                 for (int i = 0; i < MODEL_G1.Rows.Count; i++)
                 {
-                    ItsMaria.AddList("LOTKEY_LIST", MODEL_G1.GetText(i, "LOTKEY"));
-                    ItsMaria.AddList("MOVEQTY_LIST", MODEL_G1.GetDecimal(i, "MOVEQTY"));
+                    string key = MODEL_G1.GetText(i, "INVOICEKEY");
+                    if (!invoiceKeys.Contains(key)) invoiceKeys.Add(key);
                 }
+                foreach (string key in invoiceKeys) ItsMaria.AddList("INVOICEKEY_LIST", key);
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
@@ -239,6 +216,18 @@ namespace TML1020
             }
         }
 
+        // 그리드의 거래명세서 건수
+        private int CountInvoice()
+        {
+            List<string> keys = new List<string>();
+            for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+            {
+                string key = MODEL_G1.GetText(i, "INVOICEKEY");
+                if (!keys.Contains(key)) keys.Add(key);
+            }
+            return keys.Count;
+        }
+
         // 바코드 스캔 (스캐너가 Enter 를 붙여 보냄)
         private void Text_KeyDown(object sender, KeyEventArgs e)
         {
@@ -250,15 +239,14 @@ namespace TML1020
 
             for (int i = 0; i < MODEL_G1.Rows.Count; i++)
             {
-                if (MODEL_G1.GetText(i, "LOTKEY") == lotKey)
+                if (MODEL_G1.GetText(i, "LOTKEY") == lotKey || MODEL_G1.GetText(i, "INVOICEKEY") == lotKey)
                 {
-                    ShowMessageBox("", "이미 스캔한 LOT 입니다. (" + lotKey + ")");
+                    ShowMessageBox("", "이미 스캔한 거래명세서·LOT 입니다. (" + lotKey + ")");
                     return;
                 }
             }
 
             ItsMaria.Set("TML1020_R05", "SCAN_LOT");
-            ItsMaria.AddOne("OUTWARE", MODEL_S1.GetText("OUTWARE"));
             ItsMaria.AddOne("SCANLOT", lotKey);
             DataSet ds = ItsMaria.Call();
             if (ItsMaria.IsError)
@@ -267,6 +255,17 @@ namespace TML1020
                 return;
             }
             if (ds.Tables[0].Rows.Count == 0) return;
+
+            // LOT 번호로 스캔했어도 그 거래명세서가 이미 그리드에 있으면 중복
+            string scanInvoice = ItsData.GetText(ds.Tables[0], 0, "INVOICEKEY");
+            for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+            {
+                if (MODEL_G1.GetText(i, "INVOICEKEY") == scanInvoice)
+                {
+                    ShowMessageBox("", "이미 스캔한 거래명세서입니다. (" + scanInvoice + ")");
+                    return;
+                }
+            }
 
             if (MODEL_G1.Rows.Count == 0)
             {

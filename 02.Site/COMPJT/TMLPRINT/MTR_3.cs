@@ -20,6 +20,16 @@ namespace TMLPRINT
             InitializeComponent();
         }
 
+        // 2026-12-18 양품 장 제목을 바꿀 수 있음 (외주재작업이동은 "공 정 이 동 표(외주선별)"). 안 주면 기존 "공 정 이 동 표(입고)"
+        private string goodTitle = "공 정 이 동 표(입고)";
+
+        public MTR_3(DataTable dt, string title) : this()
+        {
+            goodTitle = title;
+            TestMark.Apply(this);
+            this.DataSource = BuildSheets(dt);
+        }
+
         public MTR_3(DataTable dt) : this()
         {
             TestMark.Apply(this);   // 2026-12-17 병행가동 동안 용지 전체에 "테 스 트 용" 워터마크 (공통코드 GLOBAL/TESTPRINT REF01 = Y)
@@ -39,7 +49,7 @@ namespace TMLPRINT
             {
                 decimal good = ToDec(r["GOODQTY"]);
                 decimal test = ToDec(r["TESTQTY"]);
-                if (good > 0) AddSheet(sheets, r, "공 정 이 동 표(입고)", r["INWARENM"], good);
+                if (good > 0) AddSheet(sheets, r, goodTitle, r["INWARENM"], good);
                 if (test > 0) AddSheet(sheets, r, "공 정 이 동 표(시편)", r["TESTWARENM"], test);
             }
             return sheets;

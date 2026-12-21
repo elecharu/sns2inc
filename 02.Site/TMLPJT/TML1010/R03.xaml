@@ -14,7 +14,7 @@
             <its:WrapContent x:Name="PANEL_L1" Width="80" Height="576">
                 <its:Button Label="작업완료" Width="75" Height="60" SetFontSize="13" CommandName="WORK_DONE" BackColor="GREEN" FontWeight="Bold"/>
                 <UserControl Width="75" Height="40"/>
-                <its:Button Label="공정&#x0a;이동표" Width="75" Height="60" SetFontSize="13" CommandName="PRINT_MOVE" FontWeight="Bold"/>
+                <its:Button Label="공정&#x0a;이동표" Width="75" Height="60" SetFontSize="13" CommandName="POP_MOVE" FontWeight="Bold"/>
                 <UserControl Width="75" Height="200"/>
                 <its:Button Label="실적삭제" Width="75" Height="60" SetFontSize="13" CommandName="DEL_RST" BackColor="RED" FontWeight="Bold"/>
                 <its:Button Label="초기화" Width="75" Height="60" SetFontSize="13" CommandName="CLEAR_INPUT" FontWeight="Bold"/>
@@ -119,6 +119,47 @@
                         <its:Column Width="80" Header="품목ID" FieldName="ITEMID" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
+            </its:WrapContent>
+        </UserControl>
+
+        <!--공정이동표 발행 팝업 (사내 POP·TML2010_R01 공정이동표 발행과 같은 방식: 양품·잔량·전체 발행. 작업장은 메인 값)-->
+        <UserControl x:Name="POPUP_A11" Style="{DynamicResource TML_POP}" Canvas.Left="0" Canvas.Top="0" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A11" Width="1170" Height="540">
+                <TextBlock x:Name="TXT_MOVE_TITLE" Width="1170" Height="36" FontSize="20" FontWeight="Bold" Padding="10,5,0,0" Text="공정이동표 인쇄"/>
+                <its:Date Label="등록기간" LabelWidth="70" Width="220" Value="{Binding SDATE}"/>
+                <its:Date HidenLabel="Y" Width="140" Value="{Binding EDATE}"/>
+                <UserControl Width="10"/>
+                <its:Button Label="조    회" Width="110" Height="35" SetFontSize="16" CommandName="SEARCH_MOVE" FontWeight="Bold"/>
+                <UserControl Width="20"/>
+                <its:Check Label="실적 조회" Width="120" Value="{Binding ALLYN}"/>
+                <its:Number Label="발행매수(박스 당 수량)" LabelWidth="150" Width="230" Value="{Binding PRINTCNT}" DecimalPoint="0" ShowKeyPad="True"/>
+                <UserControl Width="1170" Height="3"/>
+                <its:Combo Label="프린터" LabelWidth="70" Width="400" Value="{Binding PRINT}" x:Name="CMB_PRINT"/>
+                <UserControl Width="1170" Height="5"/>
+                <its:Grid x:Name="GRID_G12" Width="1040" Height="425">
+                    <its:Grid.Columns>
+                        <its:Column Width="35" Header="..." IsRowCheck="True"/>
+                        <its:Column Width="75" Header="등록자" FieldName="EMPNM"/>
+                        <its:Column Width="125" Header="등록일시" FieldName="RSTTIME" ALGIN="CENTER"/>
+                        <its:Column Width="125" Header="LOTNO" FieldName="LOTKEY" ALGIN="CENTER"/>
+                        <its:Column Width="190" Header="품명" FieldName="ITEMNM"/>
+                        <its:Column Width="130" Header="규격" FieldName="ITEMSPEC"/>
+                        <its:Column Width="110" Header="품번" FieldName="ITEMCD"/>
+                        <its:Column Width="80" Header="HEAT NO" FieldName="HEATNO"/>
+                        <its:Column Width="70" Header="양품수량" FieldName="GOODQTY" DecimalPoint="0"/>
+                        <its:Column Width="85" Header="양품재고수량" FieldName="GOODSTOCKQTY" DecimalPoint="0"/>
+                    </its:Grid.Columns>
+                </its:Grid>
+                <StackPanel Width="125" Height="425">
+                    <WrapPanel Margin="5,0,0,0">
+                        <its:Button Label="▲" Width="55" Height="50" SetFontSize="20" CommandName="MOVE_UP" FontWeight="Bold"/>
+                        <its:Button Label="▼" Width="55" Height="50" SetFontSize="20" CommandName="MOVE_DOWN" FontWeight="Bold"/>
+                    </WrapPanel>
+                    <its:Button Label="전체발행" Width="115" Height="45" SetFontSize="16" CommandName="PRINT_ALL" FontWeight="Bold" Margin="0,8,0,0"/>
+                    <its:Button Label="양품발행" Width="115" Height="45" SetFontSize="16" CommandName="PRINT_GOOD" BackColor="GREEN" FontWeight="Bold" Margin="0,5,0,0"/>
+                    <its:Button Label="잔량발행" Width="115" Height="45" SetFontSize="16" CommandName="PRINT_REMAIN" BackColor="DARKORANGE" FontWeight="Bold" Margin="0,5,0,0"/>
+                    <its:Button Label="취    소" Width="115" Height="45" SetFontSize="16" CommandName="CLOSE_MOVE" BackColor="GRAY" FontWeight="Bold" Margin="0,40,0,0"/>
+                </StackPanel>
             </its:WrapContent>
         </UserControl>
     </Canvas>

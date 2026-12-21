@@ -25,6 +25,8 @@ namespace TML1010
         ItsModelPanel MODEL_S1 = new ItsModelPanel();   // 투입품번정보
         ItsModelPanel MODEL_B1 = new ItsModelPanel();   // 생산실적정보
         ItsModelPanel MODEL_A1 = new ItsModelPanel();   // 생산품목선택 팝업
+        ItsModelPanel MODEL_A11 = new ItsModelPanel();  // 공정이동표 발행 팝업
+        ItsModelGrid MODEL_G12 = new ItsModelGrid();    // 공정이동표 발행 실적로트
 
         ItsModelGrid MODEL_G1 = new ItsModelGrid();     // 투입 LOT
         ItsModelGrid MODEL_G3 = new ItsModelGrid();     // 최근 실적
@@ -53,6 +55,16 @@ namespace TML1010
             MODEL_G1.EventValueChanged += MODEL_G1_EventValueChanged;
             MODEL_G3.Binding(GRID_G3);
             MODEL_G5.Binding(GRID_G5);
+
+            MODEL_A11.Binding(PANEL_A11);
+            MODEL_G12.Binding(GRID_G12);
+
+            // 공정이동표 발행 팝업 프린터 목록 (TMLMAIN 프린터 설정과 같은 방식)
+            CMB_PRINT.ItemClear();
+            foreach (string printer in ItsPrinter.GetPrinterList())
+            {
+                CMB_PRINT.AddItem(printer, printer);
+            }
         }
 
         public override void EventPageLoaded()
@@ -61,10 +73,12 @@ namespace TML1010
 
             POPUP_A1.ApplyTemplate();
             SetTMLPOPTitle(POPUP_A1, "생산품목선택");
+            SetTMLPOPTitle(POPUP_A11, "공정이동표 발행");
 
             MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_B1.SetValue("WORKEDAY", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_B1.SetValue("DNTP", "PP161100N");   // 주간 기본 (시작·종료시간은 MODEL_B1_EventValueChanged 에서)
+            // 2026-12-18 주야구분 자동 선택 (콤보 목록이 다 들어온 뒤. 시작·종료시간, 작업일은 MODEL_B1_EventValueChanged 에서) - 사내 생산실적등록(TML2010_R01)과 같음
+            Dispatcher.BeginInvoke(new Action(AutoSelectDntp), System.Windows.Threading.DispatcherPriority.Background);
 
             // 작업장 = 로그인 외주처의 작업장 : 작업장 콤보(DC_COMBO LINECD) REF02 에 외주처 코드 → 그 외주처 작업장만 나옴, 첫 작업장 선택
             // 2026-11-16 사내 계정(외주처 없음) 은 외주 작업장 전체에서 직접 선택, 외주 계정은 자기 외주처의 작업장
@@ -144,20 +158,92 @@ namespace TML1010
             }
         }
 
+        //2026-12-18 작업종료일 = 작업시작일, 종료시간이 시작시간보다 이르면(야간 16:00~02:00) 다음날
+        private void SetWorkEDay()
+        {
+            DateTime sday;
+            if (!DateTime.TryParse(MODEL_B1.GetText("WORKSDAY"), out sday)) return;
+
+            string stime = MODEL_B1.GetText("WORKSTIME"), etime = MODEL_B1.GetText("WORKETIME");
+            bool nextDay = stime.Length >= 5 && etime.Length >= 5 && etime.Substring(0, 5).CompareTo(stime.Substring(0, 5)) < 0;
+            MODEL_B1.SetValue("WORKEDAY", sday.AddDays(nextDay ? 1 : 0).ToString("yyyy-MM-dd"));
+        }
+
+        //2026-12-18 주간 시작 시각: 주야구분 콤보의 주간(PP161100N) 이름 예) 주간(06:00~16:00) 에서 읽음, 못 읽으면 06:00
+        private string DayStartTime()
+        {
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view != null)
+                {
+                    foreach (DataRowView row in view)
+                    {
+                        if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                        string nm = Convert.ToString(row["Label"]);
+                        int idx = nm.IndexOf("~");
+                        if (idx >= 5) return nm.Substring(idx - 5, 5);
+                    }
+                }
+            }
+            catch { }
+            return "06:00";
+        }
+
+        //2026-12-18 주야구분 자동 선택 (비어 있을 때만): 지금 시각이 주간(PP161100N) 시간 안이면 주간, 아니면 야간(PP161102N)
+        //  주간 시간은 주야구분 콤보 이름 예) 주간(06:00~16:00) 에서 읽음. 02:00~06:00 처럼 어느 근무조에도 안 드는 시간은 야간
+        //  (야간이면 작업시작일은 MODEL_B1_EventValueChanged 가 주간 시작 전이면 어제로 넣음)
+        private void AutoSelectDntp()
+        {
+            if (MODEL_B1.GetText("DNTP") != "") return;
+
+            string dayStart = "", dayEnd = "";
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view == null) return;   // 콤보 목록이 아직 없으면 건너뜀
+                foreach (DataRowView row in view)
+                {
+                    if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                    string nm = Convert.ToString(row["Label"]);
+                    int idx = nm.IndexOf("~");
+                    if (idx >= 5 && nm.Length >= idx + 6)
+                    {
+                        dayStart = nm.Substring(idx - 5, 5);
+                        dayEnd = nm.Substring(idx + 1, 5);
+                    }
+                }
+            }
+            catch { return; }
+            if (dayStart == "" || dayEnd == "") { dayStart = "06:00"; dayEnd = "16:00"; }
+
+            string now = DateTime.Now.ToString("HH:mm");
+            bool isDay = now.CompareTo(dayStart) >= 0 && now.CompareTo(dayEnd) < 0;
+            MODEL_B1.SetValue("DNTP", isDay ? "PP161100N" : "PP161102N");   // EventValueChanged 가 시작·종료시간, 작업일 채움
+        }
+
         private void MODEL_B1_EventValueChanged(string fieldName)
         {
             if (fieldName == "DNTP")
             {
-                // 야간(PP161102N)이면 작업시작일 전날, 아니면 오늘
-                MODEL_B1.SetValue("WORKSDAY", MODEL_B1.GetText("DNTP") == "PP161102N" ? DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"));
-
-                // 주야구분 명칭 예) 주간(06:00~16:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간
+                // 주야구분 명칭 예) 주간(06:00~16:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간 (작업종료일 계산에 필요해서 작업일보다 먼저 넣음)
                 string dntpnm = CMB_DNTP.SelectedLabel ?? "";
                 int idx = dntpnm.IndexOf("~");
-                if (idx < 5 || dntpnm.Length < idx + 6) return;
+                if (idx >= 5 && dntpnm.Length >= idx + 6)
+                {
+                    MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
+                    MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
+                }
 
-                MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
-                MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
+                // 2026-12-18 작업시작일: 야간은 지금이 주간 시작(06:00) 전이면 어제(자정 넘은 야간), 아니면 오늘. 주간은 오늘 (전에는 야간이면 시각과 상관없이 어제)
+                bool night = MODEL_B1.GetText("DNTP") == "PP161102N";
+                bool beforeDay = DateTime.Now.ToString("HH:mm").CompareTo(DayStartTime()) < 0;
+                MODEL_B1.SetValue("WORKSDAY", DateTime.Now.AddDays(night && beforeDay ? -1 : 0).ToString("yyyy-MM-dd"));
+                SetWorkEDay();
+            }
+            else if (fieldName == "WORKSDAY")
+            {
+                SetWorkEDay();   // 작업시작일을 직접 바꾸면 작업종료일도 따라감 (야간이면 다음날)
             }
         }
 
@@ -377,26 +463,140 @@ namespace TML1010
                 ShowMessageBox(commandName, "선택한 실적을 삭제하시겠습니까?\n실적로트 : " + MODEL_G3.GetText(MODEL_G3.CurrentIndex, "LOTKEY")
                     + (grpCnt > 1 ? "\n콤비 실적 " + grpCnt + "건이 같이 삭제됩니다." : ""));
             }
-            else if (commandName == "PRINT_MOVE")
-            {   // 선택한 실적의 공정이동표 재출력
-                if (MODEL_G3.Rows.Count == 0 || MODEL_G3.CurrentIndex < 0)
+            else if (commandName == "POP_MOVE")
+            {   // 공정이동표 발행 팝업 (사내 POP 와 같은 방식: 양품·잔량·전체 발행, 작업장은 메인에서 선택한 값)
+                if (MODEL_S1.GetText("LINECD") == "")
                 {
-                    ShowMessageBox("", "아래 생산실적에서 출력할 실적을 선택하세요.");
+                    ShowMessageBox("", "생산작업장을 선택하세요.");
                     return;
                 }
-                // 콤비는 같은 묶음의 실적로트를 모두 출력
-                string pgrp = MODEL_G3.GetText(MODEL_G3.CurrentIndex, "RSTGROUPKEY");
-                for (int i = 0; i < MODEL_G3.Rows.Count; i++)
+
+                MODEL_A11.InitData();
+                MODEL_A11.SetValue("SDATE", DateTime.Now.AddDays(-5).ToString("yyyy-MM-dd"));
+                MODEL_A11.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+                MODEL_A11.SetValue("PRINTCNT", 1);
+                MODEL_A11.SetValue("PRINT", ItsPrinter.BarcodePrintName);
+                MODEL_G12.InitData();
+
+                EventCommand("SEARCH_MOVE");
+                PANEL_A11.Show();
+            }
+            else if (commandName == "SEARCH_MOVE")
+            {   // 등록기간의 실적로트 (실적 조회 체크 안 하면 현재고가 있는 로트만)
+                TXT_MOVE_TITLE.Text = "공정이동표 인쇄 (기간 : " + MODEL_A11.GetText("SDATE") + " ~ " + MODEL_A11.GetText("EDATE") + ")";
+
+                ItsMaria.Set("TML1010_R03", "LIST_MOVE");
+                ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
+                ItsMaria.AddOne("WORKSDAY", MODEL_A11.GetText("SDATE"));
+                ItsMaria.AddOne("WORKEDAY", MODEL_A11.GetText("EDATE"));
+                ItsMaria.AddOne("KEYWORD", MODEL_A11.GetYn("ALLYN"));
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
                 {
-                    if (MODEL_G3.GetText(i, "RSTGROUPKEY") == pgrp) PrintMove(MODEL_G3.GetText(i, "LOTKEY"));
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
                 }
-                // 2026-12-04 사내 생산실적등록처럼 투입로트 잔량 공정이동표도 같이 출력
-                List<string> rstLots = new List<string>();
-                for (int i = 0; i < MODEL_G3.Rows.Count; i++)
+
+                MODEL_G12.SetData(ds.Tables[0]);
+
+                // 방금 등록한 실적로트는 체크해서 보여줌
+                if (newRstLots.Count > 0)
                 {
-                    if (MODEL_G3.GetText(i, "RSTGROUPKEY") == pgrp) rstLots.Add(MODEL_G3.GetText(i, "LOTKEY"));
+                    for (int i = 0; i < MODEL_G12.Rows.Count; i++)
+                    {
+                        if (newRstLots.Contains(MODEL_G12.GetText(i, "LOTKEY"))) MODEL_G12.SetChecked(i, true);
+                    }
+                    newRstLots.Clear();
                 }
-                PrintRemain(rstLots);
+            }
+            else if (commandName == "MOVE_UP" || commandName == "MOVE_DOWN")
+            {   // 선택한 행을 위·아래로 (체크 상태도 같이 옮김)
+                int row = MODEL_G12.CurrentIndex;
+                int target = commandName == "MOVE_UP" ? row - 1 : row + 1;
+                if (row < 0 || target < 0 || target >= MODEL_G12.Rows.Count)
+                {
+                    return;
+                }
+
+                bool rowChecked = MODEL_G12.IsChecked(row);
+                bool targetChecked = MODEL_G12.IsChecked(target);
+                object[] rowValues = MODEL_G12.Rows[row].ItemArray;
+                MODEL_G12.Rows[row].ItemArray = MODEL_G12.Rows[target].ItemArray;
+                MODEL_G12.Rows[target].ItemArray = rowValues;
+                MODEL_G12.SetChecked(row, targetChecked);
+                MODEL_G12.SetChecked(target, rowChecked);
+                MODEL_G12.SelectRow(target);
+            }
+            else if (commandName == "PRINT_GOOD" || commandName == "PRINT_REMAIN" || commandName == "PRINT_ALL")
+            {   // 양품발행: 실적로트 양품수량, 잔량발행: 실적로트가 사용한 투입로트의 현재고, 전체발행: 로트별로 양품 → 잔량 (체크한 행, 없으면 선택한 행)
+                List<int> rows = new List<int>();
+                for (int i = 0; i < MODEL_G12.Rows.Count; i++)
+                {
+                    if (MODEL_G12.IsChecked(i)) rows.Add(i);
+                }
+                if (rows.Count == 0 && MODEL_G12.Rows.Count > 0 && MODEL_G12.CurrentIndex >= 0)
+                {
+                    rows.Add(MODEL_G12.CurrentIndex);
+                }
+                if (rows.Count == 0)
+                {
+                    ShowMessageBox("", "발행할 실적로트를 선택하세요.");
+                    return;
+                }
+
+                int copies = (int)MODEL_A11.GetDecimal("PRINTCNT");
+                if (copies < 1)
+                {
+                    ShowMessageBox("", "발행매수(박스 당 수량)를 1 이상 입력하세요.");
+                    return;
+                }
+
+                string printer = MODEL_A11.GetText("PRINT") != "" ? MODEL_A11.GetText("PRINT") : ItsPrinter.BarcodePrintName;
+                List<TMLPRINT.PRD_1> reports = new List<TMLPRINT.PRD_1>();   // 모아서 한 번에 인쇄 (인쇄작업 1개)
+                List<TMLPRINT.PRD_4> remainReports = new List<TMLPRINT.PRD_4>();
+                int goodCnt = 0, remainCnt = 0;
+                foreach (int row in rows)
+                {
+                    string lotKey = MODEL_G12.GetText(row, "LOTKEY");
+
+                    if (commandName != "PRINT_REMAIN" && MODEL_G12.GetDecimal(row, "GOODQTY") > 0)
+                    {
+                        if (!AddMoveLot(reports, lotKey, copies)) return;
+                        goodCnt++;
+                    }
+
+                    if (commandName != "PRINT_GOOD")
+                    {
+                        int n = AddRemainLots(remainReports, lotKey, copies);
+                        if (n < 0) return;
+                        remainCnt += n;
+                    }
+                }
+
+                if (goodCnt == 0 && remainCnt == 0)
+                {
+                    ShowMessageBox("", commandName == "PRINT_GOOD" ? "발행할 양품수량이 없습니다."
+                                     : commandName == "PRINT_REMAIN" ? "현재고가 남은 투입로트가 없습니다."
+                                     : "발행할 양품·잔량이 없습니다.");
+                    return;
+                }
+
+                try
+                {
+                    TMLPRINT.PRD_1.PrintDirect(reports, printer);
+                    TMLPRINT.PRD_4.PrintDirect(remainReports, printer);
+                }
+                catch (Exception ex)
+                {
+                    ShowMessageBox("", "공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
+                    return;
+                }
+
+                ShowMessageBox("", "공정이동표 양품 " + goodCnt + "건, 잔량 " + remainCnt + "건을 발행했습니다.");
+            }
+            else if (commandName == "CLOSE_MOVE")
+            {   // 공정이동표 발행 팝업 닫기
+                PANEL_A11.Close();
             }
         }
 
@@ -452,19 +652,17 @@ namespace TML1010
 
                 EventCommand("LIST_INPUT");
 
-                // 2026-12-01 외주실적등록 직후 양품 공정이동표 출력 (외주입고에서 이쪽으로 이동. 이후 재출력은 최근 실적에서 선택)
-                // 콤비는 결과가 2행 (선택한 생산품 + 상대품) → 모두 출력
+                // 2026-12-18 외주실적등록 직후 공정이동표 발행 팝업을 띄움 (사내 POP 와 같음: 양품·잔량 중 골라 발행. 방금 등록한 실적로트는 체크해서 보여줌)
+                //   이전에는 양품·잔량이 자동으로 출력되었음. 콤비는 결과가 2행 (선택한 생산품 + 상대품)
                 string lotKey = "";
-                List<string> rstLots = new List<string>();
+                newRstLots.Clear();
                 for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
                 {
                     string lk = ItsData.GetText(ds.Tables[0], i, "LOTKEY");
                     lotKey += (lotKey == "" ? "" : ", ") + lk;
-                    rstLots.Add(lk);
-                    PrintMove(lk);
+                    newRstLots.Add(lk);
                 }
-                // 2026-12-04 사내 생산실적등록처럼 투입로트 중 현재고가 남은 것은 잔량 공정이동표도 같이 출력
-                PrintRemain(rstLots);
+                EventCommand("POP_MOVE");
                 ShowMessageBox("", "생산실적이 등록되었습니다.\n실적로트: " + lotKey);
             }
             else if (commandName == "DEL_RST")
@@ -483,79 +681,69 @@ namespace TML1010
             }
         }
 
-        // 공정이동표 출력 (A4, 확인창 없이 POP 에서 고른 프린터로 바로 인쇄). 양식은 COMPJT\TMLPRINT 의 PRD_1 (사내 실적과 같은 양식)
-        private void PrintMove(string lotKey)
-        {
-            if (lotKey == "") return;
+        // 공정이동표 발행 팝업이 열릴 때 체크해서 보여줄, 방금 등록한 실적로트
+        private List<string> newRstLots = new List<string>();
 
+        // 양품 공정이동표 한 로트를 발행매수만큼 reports 에 추가 (양식 TMLPRINT.PRD_1, TML2010_R01 PRINT_MOVE 와 같은 결과 구조). 실패하면 메시지 후 false
+        private bool AddMoveLot(List<TMLPRINT.PRD_1> reports, string lotKey, int copies)
+        {
             ItsMaria.Set("TML1010_R03", "PRINT_MOVE");
             ItsMaria.AddOne("LOTKEY", lotKey);
             DataSet ds = ItsMaria.Call();
             if (ItsMaria.IsError)
             {
                 ShowMessageBox("", ItsMaria.ErrMessage);
-                return;
+                return false;
             }
-            if (ds.Tables[0].Rows.Count == 0) return;
+            if (ds.Tables[0].Rows.Count == 0)
+            {
+                ShowMessageBox("", "공정이동표 정보가 없습니다.\n- 로트번호: " + lotKey);
+                return false;
+            }
 
-            try
+            for (int i = 0; i < copies; i++)
             {
-                TMLPRINT.PRD_1 rpt = new TMLPRINT.PRD_1(ds, false);
-                rpt.PrintDirect(ItsPrinter.BarcodePrintName);
+                reports.Add(new TMLPRINT.PRD_1(ds, false));
             }
-            catch (Exception ex)
-            {
-                ShowMessageBox("", "공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-            }
+            return true;
         }
 
-        // 2026-12-04 잔량 공정이동표: 실적로트가 사용한 투입로트 중 현재고가 남은 것마다 1장 (TML2010_R01 잔량발행과 같은 양식 PRD_4, 제목 "(잔량)")
-        // 콤비는 실적로트가 여러 개라 같은 투입로트가 겹치므로 한 번만 출력
-        private void PrintRemain(List<string> rstLots)
+        // 잔량 공정이동표: 실적로트가 사용한 투입로트 중 현재고가 남은 것마다 PRD_4 (TML2010_R01 잔량발행과 같은 양식, 데이터는 TML3000_S01 PRINT_REMAIN)
+        // 반환: 추가한 투입로트 수 (실패하면 메시지 후 -1)
+        private int AddRemainLots(List<TMLPRINT.PRD_4> reports, string rstLot, int copies)
         {
-            List<string> remainLots = new List<string>();
-            foreach (string rstLot in rstLots)
+            ItsMaria.Set("TML1010_R03", "LIST_REMAIN");
+            ItsMaria.AddOne("LOTKEY", rstLot);
+            DataSet dsList = ItsMaria.Call();
+            if (ItsMaria.IsError)
             {
-                ItsMaria.Set("TML1010_R03", "LIST_REMAIN");
-                ItsMaria.AddOne("LOTKEY", rstLot);
-                DataSet ds = ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    string lk = ItsData.GetText(ds.Tables[0], i, "LOTKEY");
-                    if (lk != "" && !remainLots.Contains(lk)) remainLots.Add(lk);
-                }
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return -1;
             }
 
-            foreach (string lk in remainLots)
+            int cnt = 0;
+            for (int i = 0; i < dsList.Tables[0].Rows.Count; i++)
             {
-                // 새 잔량 양식(PRD_4: 입고/출고/재고 + 최근 20건 상세정보)의 데이터는 TML3000_S01 PRINT_REMAIN (생산실적등록 TML2010_R01 잔량발행과 같음)
+                string lk = ItsData.GetText(dsList.Tables[0], i, "LOTKEY");
+                if (lk == "") continue;
+
                 ItsMaria.Set("TML3000_S01", "PRINT_REMAIN");
                 ItsMaria.AddOne("LOTKEY", lk);
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
                     ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
+                    return -1;
                 }
                 if (ds.Tables[0].Rows.Count == 0) continue;
 
-                try
+                for (int c = 0; c < copies; c++)
                 {
-                    TMLPRINT.PRD_4 rpt = new TMLPRINT.PRD_4(ds);
-                    rpt.PrintDirect(ItsPrinter.BarcodePrintName);
+                    reports.Add(new TMLPRINT.PRD_4(ds));
                 }
-                catch (Exception ex)
-                {
-                    ShowMessageBox("", "잔량 공정이동표 출력에 실패했습니다. 프린터를 확인해주세요.\n" + ex.Message);
-                    return;
-                }
+                cnt++;
             }
+            return cnt;
         }
 
         private void TXT_SCANLOT_KeyDown(object sender, KeyEventArgs e)

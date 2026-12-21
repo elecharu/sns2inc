@@ -20,6 +20,8 @@
         <Its:combo runat="server" Label="공장" ID="sdiv1_combo_FACTORYCD" Field="FACTORYCD" GPCD="*FACTORYCD" InputWidth="120"/>        
         <Its:find runat="server" Label="품목" Field="ITEMID" ID="sdiv1_find_ITEMID" InputWidth="120" NameWidth="120" GPCD="ITEMID" LabelWidth="91"/>       
         <Its:combo runat="server" Label="품목유형" Field="ITEMCG" ID="sdiv1_find_ITEMCG" GPCD="*DM100" />
+        <%-- 2026-12-20 사용여부: 전체('') / 사용중(N) / 사용종료(Y). 목록은 js 에서 채움, 기본 전체 --%>
+        <Its:combo runat="server" Label="사용여부" Field="ENDYN" ID="sdiv1_combo_ENDYN" InputWidth="90"/>
     </Its:div>
 </asp:Content>
 

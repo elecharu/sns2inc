@@ -63,7 +63,8 @@ namespace TML1010
 
             MODEL_B1.SetValue("WORKSDAY", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_B1.SetValue("WORKEDAY", DateTime.Now.ToString("yyyy-MM-dd"));
-            MODEL_B1.SetValue("DNTP", "PP161100N");   // 주간 기본 (시작·종료시간은 MODEL_B1_EventValueChanged 에서)
+            // 2026-12-18 주야구분 자동 선택 (콤보 목록이 다 들어온 뒤. 시작·종료시간, 작업일은 MODEL_B1_EventValueChanged 에서) - 사내 생산실적등록(TML2010_R01)과 같음
+            Dispatcher.BeginInvoke(new Action(AutoSelectDntp), System.Windows.Threading.DispatcherPriority.Background);
 
             // 작업장 = 로그인 외주처의 작업장 : 작업장 콤보(DC_COMBO LINECD) REF02 에 외주처 코드 → 그 외주처 작업장만 나옴, 첫 작업장 선택
             // 2026-11-16 사내 계정(외주처 없음) 은 외주 작업장 전체에서 직접 선택, 외주 계정은 자기 외주처의 작업장
@@ -143,20 +144,92 @@ namespace TML1010
             }
         }
 
+        //2026-12-18 작업종료일 = 작업시작일, 종료시간이 시작시간보다 이르면(야간 16:00~02:00) 다음날
+        private void SetWorkEDay()
+        {
+            DateTime sday;
+            if (!DateTime.TryParse(MODEL_B1.GetText("WORKSDAY"), out sday)) return;
+
+            string stime = MODEL_B1.GetText("WORKSTIME"), etime = MODEL_B1.GetText("WORKETIME");
+            bool nextDay = stime.Length >= 5 && etime.Length >= 5 && etime.Substring(0, 5).CompareTo(stime.Substring(0, 5)) < 0;
+            MODEL_B1.SetValue("WORKEDAY", sday.AddDays(nextDay ? 1 : 0).ToString("yyyy-MM-dd"));
+        }
+
+        //2026-12-18 주간 시작 시각: 주야구분 콤보의 주간(PP161100N) 이름 예) 주간(06:00~16:00) 에서 읽음, 못 읽으면 06:00
+        private string DayStartTime()
+        {
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view != null)
+                {
+                    foreach (DataRowView row in view)
+                    {
+                        if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                        string nm = Convert.ToString(row["Label"]);
+                        int idx = nm.IndexOf("~");
+                        if (idx >= 5) return nm.Substring(idx - 5, 5);
+                    }
+                }
+            }
+            catch { }
+            return "06:00";
+        }
+
+        //2026-12-18 주야구분 자동 선택 (비어 있을 때만): 지금 시각이 주간(PP161100N) 시간 안이면 주간, 아니면 야간(PP161102N)
+        //  주간 시간은 주야구분 콤보 이름 예) 주간(06:00~16:00) 에서 읽음. 02:00~06:00 처럼 어느 근무조에도 안 드는 시간은 야간
+        //  (야간이면 작업시작일은 MODEL_B1_EventValueChanged 가 주간 시작 전이면 어제로 넣음)
+        private void AutoSelectDntp()
+        {
+            if (MODEL_B1.GetText("DNTP") != "") return;
+
+            string dayStart = "", dayEnd = "";
+            try
+            {
+                DataView view = CMB_DNTP.ItemsSource as DataView;
+                if (view == null) return;   // 콤보 목록이 아직 없으면 건너뜀
+                foreach (DataRowView row in view)
+                {
+                    if (Convert.ToString(row["Value"]) != "PP161100N") continue;
+                    string nm = Convert.ToString(row["Label"]);
+                    int idx = nm.IndexOf("~");
+                    if (idx >= 5 && nm.Length >= idx + 6)
+                    {
+                        dayStart = nm.Substring(idx - 5, 5);
+                        dayEnd = nm.Substring(idx + 1, 5);
+                    }
+                }
+            }
+            catch { return; }
+            if (dayStart == "" || dayEnd == "") { dayStart = "06:00"; dayEnd = "16:00"; }
+
+            string now = DateTime.Now.ToString("HH:mm");
+            bool isDay = now.CompareTo(dayStart) >= 0 && now.CompareTo(dayEnd) < 0;
+            MODEL_B1.SetValue("DNTP", isDay ? "PP161100N" : "PP161102N");   // EventValueChanged 가 시작·종료시간, 작업일 채움
+        }
+
         private void MODEL_B1_EventValueChanged(string fieldName)
         {
             if (fieldName == "DNTP")
             {
-                // 야간(PP161102N)이면 작업시작일 전날, 아니면 오늘
-                MODEL_B1.SetValue("WORKSDAY", MODEL_B1.GetText("DNTP") == "PP161102N" ? DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"));
-
-                // 주야구분 명칭 예) 주간(06:00~16:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간
+                // 주야구분 명칭 예) 주간(06:00~16:00) → ~ 왼쪽 5자 시작시간, 오른쪽 5자 종료시간 (작업종료일 계산에 필요해서 작업일보다 먼저 넣음)
                 string dntpnm = CMB_DNTP.SelectedLabel ?? "";
                 int idx = dntpnm.IndexOf("~");
-                if (idx < 5 || dntpnm.Length < idx + 6) return;
+                if (idx >= 5 && dntpnm.Length >= idx + 6)
+                {
+                    MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
+                    MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
+                }
 
-                MODEL_B1.SetValue("WORKSTIME", dntpnm.Substring(idx - 5, 5));
-                MODEL_B1.SetValue("WORKETIME", dntpnm.Substring(idx + 1, 5));
+                // 2026-12-18 작업시작일: 야간은 지금이 주간 시작(06:00) 전이면 어제(자정 넘은 야간), 아니면 오늘. 주간은 오늘 (전에는 야간이면 시각과 상관없이 어제)
+                bool night = MODEL_B1.GetText("DNTP") == "PP161102N";
+                bool beforeDay = DateTime.Now.ToString("HH:mm").CompareTo(DayStartTime()) < 0;
+                MODEL_B1.SetValue("WORKSDAY", DateTime.Now.AddDays(night && beforeDay ? -1 : 0).ToString("yyyy-MM-dd"));
+                SetWorkEDay();
+            }
+            else if (fieldName == "WORKSDAY")
+            {
+                SetWorkEDay();   // 작업시작일을 직접 바꾸면 작업종료일도 따라감 (야간이면 다음날)
             }
         }
 

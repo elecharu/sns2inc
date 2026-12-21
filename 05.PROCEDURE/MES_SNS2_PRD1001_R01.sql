@@ -13,6 +13,8 @@ PROCEDURE MES_SNS2.PRD1001_R01(
 --           라인마다 조회월에 적용 중인 최신 기준 1줄을 고른 뒤 그 줄이 단독일 때만 넣음
 --           생산라인수는 따로 세던 ITEMLINE 을 없애고 UPH 를 더한 라인 수(ITEM_UPH 안 COUNT)로 셈. 파라미터 변경 없음
 -- Modify: 2026-12-10 신정수 LIST_MONTHPLAN: 부하율 100% 초과 줄은 배경 분홍(BACKGROUND = 'PINK'), 저장된 월의 확정·저장 색보다 우선. 파라미터 변경 없음
+-- Modify: 2026-12-18 신정수 SAVE_MONTHPLAN: 저장된 줄을 다시 저장할 때 생산라인수·UPH·CAPA 수량(COUNT_LINE, UPH, CAPAQTY)도 갱신
+--           (화면에서 M4 공용라인 제품을 고르면 그 제품의 생산라인수·UPH·CAPA 가 바뀜). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),      -- 조회년월
   IN $FACTORYCD VARCHAR(20),   -- 공장코드
@@ -266,6 +268,9 @@ WHEN 'SAVE_MONTHPLAN' THEN  -- 월생산계획 저장
       UPDATE PRDPLAN_M
       SET PLANQTY = CAST(_$PLANQTY AS DECIMAL(20, 8))
         , STOCKYN = _$STOCKYN
+        , COUNT_LINE = CAST(_$COUNT_LINE AS DECIMAL(20, 8))   -- 2026-12-18 공용라인 선택 반영
+        , UPH = CAST(_$UPH AS DECIMAL(20, 8))                 -- 2026-12-18
+        , CAPAQTY = CAST(_$CAPAQTY AS DECIMAL(20, 8))         -- 2026-12-18
         , MTIME = CALLTIME()
         , MEMP = CALLEMP()
         , MPRG = CALLPRG()

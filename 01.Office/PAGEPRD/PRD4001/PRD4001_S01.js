@@ -28,6 +28,10 @@ ItsPage.Load = function () {
 
     // 공장 기본값 (법인은 공장의 법인코드를 씀)
     ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07');
+
+    // 2026-12-20 사용여부 (MSTITEM.ENDYN): 전체 / 사용중 / 사용종료, 기본 전체
+    ItsCombo.SetListByArr('sdiv1_combo_ENDYN', ['전체', '사용중', '사용종료'], ['', 'N', 'Y']);
+    ItsCombo.SetValue('sdiv1_combo_ENDYN', '');
 };
 
 /* 2026-11-30 김영철 공통매출 창고 (ERP 재고) 조회
@@ -103,6 +107,8 @@ ItsButton.EventSearch = function () {
     var wareList = wareCd == '' ? [] : wareCd.split(',');
     var onlyErp = (wareList.length == 1 && wareList[0] == ERP_WARE);
     var withErp = (wareCd == '' || wareList.indexOf(ERP_WARE) > -1);
+    // 2026-12-20 사용여부 = 사용종료면 사용종료 품목 재고만 → ERP 공통매출창고 재고는 사용종료 여부를 몰라 뺌
+    if (ItsCombo.GetValue('sdiv1_combo_ENDYN') == 'Y') withErp = false;
     var data = [];
 
     if (!onlyErp) {

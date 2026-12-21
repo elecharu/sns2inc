@@ -14,6 +14,7 @@ PROCEDURE MES_SNS2.TML1010_R03(
 -- Modify: 2026-12-03 신정수 PRINT_MOVE 로트추적 줄 작업장: 원자재(DM100300)·상품(DM100200)이면 로트 거래처명(COMLOT.CUSTCD). 파라미터 변경 없음
 -- Modify: 2026-12-04 김영철 외주 실적등록 때 사내 생산실적등록(TML2010_R01)처럼 잔량 공정이동표도 출력 - LIST_REMAIN 추가(실적이 쓴 투입로트 중 현재고가 남은 것),
 --                     PRINT_MOVE 에 $KEYWORD = 'REMAIN' 이면 투입로트 현재고로 출력(제목 '잔량'). 파라미터 변경 없음
+-- Modify: 2026-12-18 김영철 SCAN_LOT 모품목(생산품) 조회에서 종료품(MSTITEM.ENDYN = 'Y')은 제외 (생산품목선택에 종료품이 표시되던 문제)
 -- *****************************************************************************
   IN $CUSTCD       VARCHAR(100),   -- 외주처 (로그인)
   IN $LINECD       VARCHAR(100),   -- 작업장
@@ -95,6 +96,7 @@ WHEN 'SCAN_LOT' THEN -- 투입바코드 스캔 : 재고 확인 → BOM·라우�
                    FROM MSTBOM
                    WHERE MSTBOM.CITEMID = _$ITEMID
                      AND MSTBOM.USEYN = 'Y'
+                     AND EXISTS (SELECT 1 FROM MSTITEM AS PITEM WHERE PITEM.ITEMID = MSTBOM.MITEMID AND PITEM.ENDYN = 'N')
                      AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999')) THEN
     CALL COMERR(CONCAT('BOM에 등록된 모품목이 없습니다.'
                       , '\n- 품목코드: ', (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID)
@@ -112,6 +114,7 @@ WHEN 'SCAN_LOT' THEN -- 투입바코드 스캔 : 재고 확인 → BOM·라우�
                    INNER JOIN MSTROUT ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
                    WHERE MSTBOM.CITEMID = _$ITEMID
                      AND MSTBOM.USEYN = 'Y'
+                     AND EXISTS (SELECT 1 FROM MSTITEM AS PITEM WHERE PITEM.ITEMID = MSTBOM.MITEMID AND PITEM.ENDYN = 'N')
                      AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999')
                      AND MSTROUT_MATCH.BASEYN = 'Y'
                      AND MSTROUT.USEYN = 'Y') THEN
@@ -125,6 +128,7 @@ WHEN 'SCAN_LOT' THEN -- 투입바코드 스캔 : 재고 확인 → BOM·라우�
                      INNER JOIN MSTROUT ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
                      WHERE MSTBOM.CITEMID = _$ITEMID
                        AND MSTBOM.USEYN = 'Y'
+                       AND EXISTS (SELECT 1 FROM MSTITEM AS PITEM WHERE PITEM.ITEMID = MSTBOM.MITEMID AND PITEM.ENDYN = 'N')
                        AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999')
                        AND MSTROUT_MATCH.BASEYN = 'Y'
                        AND MSTROUT.USEYN = 'Y') THEN
@@ -154,6 +158,7 @@ WHEN 'SCAN_LOT' THEN -- 투입바코드 스캔 : 재고 확인 → BOM·라우�
     LEFT JOIN MSTPRC ON MSTPRC.PRCCD = MSTROUT_DETAIL.PRCCD
     WHERE MSTBOM.CITEMID = _$ITEMID
       AND MSTBOM.USEYN = 'Y'
+      AND EXISTS (SELECT 1 FROM MSTITEM AS PITEM WHERE PITEM.ITEMID = MSTBOM.MITEMID AND PITEM.ENDYN = 'N')
       AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999')
       AND MSTROUT_MATCH.BASEYN = 'Y'
       AND MSTROUT.USEYN = 'Y'
@@ -186,6 +191,7 @@ WHEN 'SCAN_LOT' THEN -- 투입바코드 스캔 : 재고 확인 → BOM·라우�
     INNER JOIN MSTROUT ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
     WHERE MSTBOM.CITEMID = _$ITEMID
       AND MSTBOM.USEYN = 'Y'
+      AND EXISTS (SELECT 1 FROM MSTITEM AS PITEM WHERE PITEM.ITEMID = MSTBOM.MITEMID AND PITEM.ENDYN = 'N')
       AND (MSTBOM.USETODT IS NULL OR MSTBOM.USETODT = '' OR LEFT(MSTBOM.USETODT, 4) = '9999')
       AND MSTROUT_MATCH.BASEYN = 'Y'
       AND MSTROUT.USEYN = 'Y'
