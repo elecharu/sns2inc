@@ -40,6 +40,7 @@ ItsPage.Load = function () {
         column.create("작업장", "LINENM", { width: 120, align: 'center', allowMerging: true }),
         column.create("설비구분", "EQMTP", { width: 103, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM100', allowMerging: true }),
         column.create("설비대분류", "EQMGROUP1", { width: 104, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', allowMerging: true }),
+        column.create("설비중분류", "EQMGROUP2", { width: 105, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM114', allowMerging: true }),   // 2026-12-18
         column.create("설비번호", "FANO", { width: 120, align: 'center' }),
         column.create("설비명", "EQMNM", { width: 200 }),
     ]);

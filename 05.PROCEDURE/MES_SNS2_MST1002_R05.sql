@@ -13,6 +13,8 @@ PROCEDURE MES_SNS2.MST1002_R05(
 --           SEL_LINE_EQM 컬럼 추가, SAVE_MONITOR 에서 같이 저장, $SPCMONYN_LIST 추가
 --         2026-11-30: 신정수 주간생산계획 대상 여부(MSTLINE_EQM.WEEKPLANYN)
 --           SEL_LINE_EQM 컬럼 추가, SAVE_MONITOR 에서 같이 저장, $WEEKPLANYN_LIST 추가 (맨 끝)
+--         2026-12-18: 신정수 SEL_EQMMATCH 설비구분·설비대분류·설비중분류(EQMTP, EQMGROUP1, EQMGROUP2) 컬럼 추가
+--           정렬을 설비정보 조회(MST1002_R06)처럼 설비구분 → 대분류 → 중분류 → 설비코드 순으로. 파라미터 변경 없음
 -- *****************************************************************************
 
   IN $FACTORYCD VARCHAR(20),
@@ -156,6 +158,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     SELECT MSTEQM.FANO,
            MSTEQM.EQMNM,
            MSTLINE.LINENM,
+           MSTEQM.EQMTP,       -- 설비구분 (2026-12-18)
+           MSTEQM.EQMGROUP1,   -- 설비대분류 (2026-12-18)
+           MSTEQM.EQMGROUP2,   -- 설비중분류 (2026-12-18)
            IF(MSTEQM_MATCH.EQMCD IS NULL, 'N', 'Y') AS isRowCheck
       FROM MSTEQM
       LEFT JOIN MSTLINE ON MSTLINE.LINECD = MSTEQM.LINECD
@@ -166,7 +171,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
             AND MSTEQM.LINECD = (SELECT MSTLINE_EQM.LINECD FROM MSTLINE_EQM
                                   WHERE MSTLINE_EQM.EQMCD = $EQMCD LIMIT 1))
         OR MSTEQM_MATCH.EQMCD IS NOT NULL -- 작업장이 달라도 이미 매칭된 설비는 보여준다
-     ORDER BY MSTEQM.FANO;
+     ORDER BY MSTLINE.LINENM, MSTEQM.EQMTP, MSTEQM.EQMGROUP1, MSTEQM.EQMGROUP2, MSTEQM.FANO;   -- 2026-12-18 설비정보 조회 순서
 
 -- ****************************************************************************
 

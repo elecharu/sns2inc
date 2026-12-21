@@ -3,6 +3,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`DC_COMBO`(
 -- Comment: COMBOBOX
 -- Create: 2016-11-10 14:45: 
 -- Modify: 2016-11-10 14:45:
+-- Modify: 2026-12-18 김영철 사원코드(EMPCD) 콤보에 MSTEMP 에 없는 외주 사원(MSTEMP_OSC)도 사원명으로 표시
 -- *****************************************************************************
   IN $GPCD VARCHAR(20000),
   IN $REF01 VARCHAR(20),
@@ -659,11 +660,17 @@ PROC: BEGIN
 -- *****************************************************************************  
   ELSEIF $GPCD = 'EMPCD' THEN
 
-    SELECT MSTEMP.EMPNM AS Label, 
-      MSTEMP.EMPCD AS Value,
-      MSTEMP.EMPNM AS Tag
-      FROM MSTEMP
-      ORDER BY MSTEMP.EMPNM;
+    -- 2026-12-18 김영철 외주처 계정은 MSTEMP 에 없어도 MSTEMP_OSC.EMPNM 으로 사원명 표시 (사번 EMPNO = 사원코드)
+    SELECT EMPLIST.Label, EMPLIST.Value, EMPLIST.Tag
+      FROM (SELECT MSTEMP.EMPNM AS Label, MSTEMP.EMPCD AS Value, MSTEMP.EMPNM AS Tag
+              FROM MSTEMP
+             UNION ALL
+            SELECT MIN(MSTEMP_OSC.EMPNM), MSTEMP_OSC.EMPNO, MIN(MSTEMP_OSC.EMPNM)
+              FROM MSTEMP_OSC
+             WHERE MSTEMP_OSC.EMPNO <> ''
+               AND NOT EXISTS (SELECT 1 FROM MSTEMP WHERE MSTEMP.EMPCD = MSTEMP_OSC.EMPNO)
+             GROUP BY MSTEMP_OSC.EMPNO) AS EMPLIST
+      ORDER BY EMPLIST.Label;
 
 -- *****************************************************************************  
   ELSEIF $GPCD = 'DEPTCD' THEN
