@@ -811,13 +811,14 @@ var ItsGrid = {
                         var maria = new ItsMaria('SYSGRID', 'DEL_GRIDSTYLE');
                         maria.AddSessionUserId();
                         maria.AddParam('PRGCD', ItsPage.name);
-                        maria.AddParam('GRIDID', id);
+                        maria.AddParam('GRIDID', ItsGrid.$styleKey(id));
                         maria.CallProcCenter();
                         if (maria.isError) {
                             maria.ShowErrMsg();
                             return;
                         }
                         $obj._$customStyle = undefined;
+                        ItsGrid.$setPageStyle(id, undefined);
 
                         // 콤보박스 컬럼
                         comboColumn.forEach(function (col) {
@@ -1076,7 +1077,7 @@ var ItsGrid = {
         try {
             $obj.refresh();
             if (ItsPage.gridStyle.data.length > 0) {
-                var styleData = ItsPage.gridStyle.data.filterObjects("GRIDID", $params.id);
+                var styleData = ItsPage.gridStyle.data.filterObjects("GRIDID", ItsGrid.$styleKey($params.id));
                 if (styleData.length == 1) {
                     $obj._$customStyle = styleData[0]['STYLEINFO'];
                 }
@@ -1811,6 +1812,24 @@ ItsGrid.$GetRowIndex = function (id) {
         return ItsGrid.GetCurrentIndex(id);
     }
 }
+// 2026-12-22 스타일 저장키: SYSGRID 의 $GRIDID 가 10자라, 10자를 넘는 그리드ID는 짧은 키로 바꾼다 (10자 이하는 그대로)
+// 찾기 팝업은 모든 찾기가 그리드 하나를 같이 써서 찾기 종류(gpcd)별로 키를 나눈다
+ItsGrid.$styleKey = function (id) {
+    var $key = id == 'findPop_COM_grid1' ? id + '_' + ItsPop._paramsCOM.gpcd : id;
+    if ($key.length <= 10) return $key;
+
+    var $hash = 0;
+    for (var i = 0; i < $key.length; i++) {
+        $hash = ($hash * 31 + $key.charCodeAt(i)) % 78364164096; // 36의 7제곱: 36진수 7자리까지 (키 전체 9자 이내)
+    }
+    return 'S_' + $hash.toString(36);
+}
+// 2026-12-22 화면이 들고 있는 스타일 정보도 맞춘다 (찾기 팝업은 열 때마다 그리드를 새로 만들며 이 정보를 적용)
+ItsGrid.$setPageStyle = function (id, styleInfo) {
+    var $key = ItsGrid.$styleKey(id);
+    ItsPage.gridStyle.data = ItsPage.gridStyle.data.filter(function (d) { return d['GRIDID'] != $key; });
+    if (styleInfo != undefined) ItsPage.gridStyle.data.push({ GRIDID: $key, STYLEINFO: styleInfo });
+}
 ItsGrid.$saveStyle = function (id) {
     var $obj = ItsGrid.Get(id);
     var state = {
@@ -1823,7 +1842,7 @@ ItsGrid.$saveStyle = function (id) {
     var maria = new ItsMaria('SYSGRID', 'SAVE_GRIDSTYLE');
     maria.AddSessionUserId();
     maria.AddParam('PRGCD', ItsPage.name);
-    maria.AddParam('GRIDID', id);
+    maria.AddParam('GRIDID', ItsGrid.$styleKey(id));
     maria.AddParam('STYLEINFO', JSON.stringify(state));
     maria.CallProcCenter();
     if (maria.isError) {
@@ -1831,7 +1850,7 @@ ItsGrid.$saveStyle = function (id) {
         return;
     }
     $obj._$customStyle = JSON.stringify(state);
-
+    ItsGrid.$setPageStyle(id, $obj._$customStyle);
 }
 ItsGrid.$print = function (id) {
     var $obj = ItsGrid.Get(id);
