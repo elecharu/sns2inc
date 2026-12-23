@@ -84,7 +84,8 @@ namespace TMLPRINT
                 XRTableRow sumRow = new XRTableRow();
                 sumRow.Weight = 1D;
                 XRTableCell sumLabel = new XRTableCell();
-                sumLabel.Text = " 품목별 수량  ";
+                sumLabel.Text = "품목별 수량";
+                sumLabel.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;   // 2026-12-21 명칭 가운데 정렬 (표 기본은 오른쪽)
                 sumLabel.Weight = 1.4584787252675642D;
                 XRTableCell sumValue = new XRTableCell();
                 sumValue.Weight = 0.54152127473243583D;

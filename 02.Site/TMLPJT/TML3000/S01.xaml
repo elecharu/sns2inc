@@ -12,7 +12,7 @@
         <!-- 조회조건 + 출력 설정 -->
         <UserControl Style="{DynamicResource TML_PANEL}" Canvas.Left="0" Canvas.Top="0">
             <its:WrapContent x:Name="PANEL_S1" Width="1176" Height="94">
-                <its:Combo Label="창고" LabelWidth="70" Width="330" GPCD="*WARECD_FAC2_ALL" Value="{Binding WARECD}"/>
+                <its:Combo Label="창고" LabelWidth="70" Width="330" GPCD="*WARECD_FAC2_ALL" Value="{Binding WARECD}" x:Name="CMB_WARECD"/>
                 <its:Combo Label="품목유형" LabelWidth="70" Width="260" GPCD="*DM100" Value="{Binding ITEMCG}"/>
                 <its:Text Label="키워드" LabelWidth="60" Width="330" Value="{Binding KEYWORD}" x:Name="TXT_KEYWORD" ShowKeyPad="True"/>
                 <its:Button Label="조 회" Width="120" Height="34" CommandName="SEARCH" FontWeight="Bold" BackColor="SteelBlue"/>

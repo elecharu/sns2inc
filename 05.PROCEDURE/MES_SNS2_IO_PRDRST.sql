@@ -19,6 +19,7 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --         2026-11-23 투입로트 창고 = 투입 목록(PRDLINESCAN.WARECD) 의 창고 (반제품 재공품창고 04S131_N / 그 외 자재투입창고 04S111_N)
 --         2026-11-26 조립공정(I2M2000_N): 생산품 BOM 자품목이 모두 투입됐는지, 자품목별 사용량 합계 / BOM투입량이 모두 같은지 확인.
 --           생산수량 = 그 값 (자품목 1개 기준, 다른 공정은 지금처럼 사용량 합계)
+--         2026-12-22 김영철 피스 품목(생산품 CBYN 2 이상)은 생산수량 = 사용량 합계 × CBYN (외주 실적과 같은 방식)
 --         2026-11-30 신정수 채번한 실적로트번호가 이미 재고(COMLOT)에 있으면 알아볼 수 있는 메시지로 막음 (DB 중복키 오류 대신)
 --         2026-12-01 신정수 실적등록/작업완료 분리 (TML2010_R01 REG_RST 에서 호출, 한 작업조에 여러 번)
 --           작업지시는 작업조(작업장 + 공정 + 라인 + 작업시작일 + 주야구분, 12-02 작업장·공정 추가)당 1건: 있으면 그 작업지시에 작업이력·실적만 추가(ERP 작업지시는 처음 만들 때만 I)
@@ -37,6 +38,9 @@ PROCEDURE MES_SNS2.IO_PRDRST(
 --           야간조가 자정 넘어 등록해도 실적시간(RSTTIME)·등록시간(RTIME)과 따로 작업조 날짜로 조회하기 위함
 --         2026-12-16 신정수 미래 일자 확인을 작업종료일 → 생산일(작업시작일) 기준으로 변경
 --           야간조(16:00~02:00)는 작업종료일이 다음날이라 근무 중 실적등록이 막혔음. 파라미터 변경 없음
+--         2026-12-21 신정수 조립공정 전공정 불량: 조립공정에서 전공정 반제품 불량이 발견되면 그 반제품만 사용량을 넣고 등록함 (2공장 결정: 불량재고는 조립품 품목)
+--           BOM 자재 중 일부만 사용량이 있어도 양품 0(불량수량 = 생산수량)이면 허용 → 조립품 품목으로 불량로트, 자재는 사용량 넣은 로트만 차감
+--           양품이 있으면 지금처럼 막음. 자품목별 수량 확인(사용량 / BOM투입량)은 사용량 있는 자품목끼리만. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
   IN $PRCCD VARCHAR(100),      -- 공정
@@ -77,6 +81,7 @@ PROC: BEGIN
   DECLARE _$LABELKEY VARCHAR(20);
   DECLARE _$BASEITEMID INT;            -- 조립 체크: 기준 자품목 (BOM 첫 번째)
   DECLARE _$BASEQTY DECIMAL(20, 8);    -- 조립 체크: 기준 자품목의 생산품 기준 수량 (사용량 합계 / BOM투입량)
+  DECLARE _$CBVAL DECIMAL(20, 8) DEFAULT 0;   -- 생산품 CBYN (0·공란 일반, 2 이상 피스수)
   DECLARE _$DIFFITEMID INT;            -- 조립 체크: 기준과 수량이 다른 자품목
   DECLARE _$BASERATE DECIMAL(20, 8);   -- 조립 체크 메시지: 기준 자품목 BOM투입량
   DECLARE _$BASEUSE DECIMAL(20, 8);    -- 조립 체크 메시지: 기준 자품목 입력수량
@@ -277,20 +282,42 @@ PROC: BEGIN
                           LIMIT 1);
 
     IF _$DIFFITEMID IS NOT NULL THEN
-      CALL COMERR(CONCAT('품목코드 : ', (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$DIFFITEMID)
-                        , '\n품 목 명 : ', (SELECT MSTITEM.ITEMNM FROM MSTITEM WHERE MSTITEM.ITEMID = _$DIFFITEMID)
-                        , '\n\n해당 품목코드를 투입해주세요'
-                        )
-                 );
-      LEAVE PROC;
+      -- 2026-12-21 전공정 불량: 사용량 있는 자품목 기준 생산수량과 라인 불량수량이 같으면(양품 0) 일부 자재만으로 허용
+      SET _$BADQTY = (SELECT IFNULL(SUM(PRDLINEBAD.BADQTY), 0)
+                        FROM PRDLINEBAD
+                        WHERE PRDLINEBAD.LINECD = $LINECD
+                          AND PRDLINEBAD.PRCCD = $PRCCD
+                          AND PRDLINEBAD.EQMCD = $EQMCD);
+
+      SET _$BASEQTY = NULL;
+      SELECT TEMP_PRDRST_BOM.NORMQTY
+      INTO _$BASEQTY
+      FROM TEMP_PRDRST_BOM
+      INNER JOIN MSTITEM
+        ON MSTITEM.ITEMID = TEMP_PRDRST_BOM.ITEMID
+      WHERE TEMP_PRDRST_BOM.USEQTY > 0
+      ORDER BY TEMP_PRDRST_BOM.SEQ, MSTITEM.ITEMCD
+      LIMIT 1;
+
+      IF _$BASEQTY IS NULL OR _$BADQTY = 0 OR _$BADQTY <> _$BASEQTY THEN
+        CALL COMERR(CONCAT('품목코드 : ', (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$DIFFITEMID)
+                          , '\n품 목 명 : ', (SELECT MSTITEM.ITEMNM FROM MSTITEM WHERE MSTITEM.ITEMID = _$DIFFITEMID)
+                          , '\n\n해당 품목코드를 투입해주세요'
+                          , '\n(전공정 불량만 등록할 때는 불량수량을 생산수량과 같게 입력하세요)'
+                          )
+                   );
+        LEAVE PROC;
+      END IF;
     END IF;
 
     -- 2) 자품목별 사용량 합계 / BOM투입량 이 모두 같은지 (기준 = BOM 첫 번째 자품목)
+    --    2026-12-21 사용량 있는 자품목끼리만 (전공정 불량은 일부 자재만 사용량이 있음)
     SELECT TEMP_PRDRST_BOM.ITEMID, TEMP_PRDRST_BOM.NORMQTY, TEMP_PRDRST_BOM.RATE, TEMP_PRDRST_BOM.USEQTY
     INTO _$BASEITEMID, _$BASEQTY, _$BASERATE, _$BASEUSE
     FROM TEMP_PRDRST_BOM
     INNER JOIN MSTITEM
       ON MSTITEM.ITEMID = TEMP_PRDRST_BOM.ITEMID
+    WHERE TEMP_PRDRST_BOM.USEQTY > 0
     ORDER BY TEMP_PRDRST_BOM.SEQ, MSTITEM.ITEMCD
     LIMIT 1;
 
@@ -298,7 +325,8 @@ PROC: BEGIN
                           FROM TEMP_PRDRST_BOM
                           INNER JOIN MSTITEM
                             ON MSTITEM.ITEMID = TEMP_PRDRST_BOM.ITEMID
-                          WHERE TEMP_PRDRST_BOM.NORMQTY <> _$BASEQTY
+                          WHERE TEMP_PRDRST_BOM.USEQTY > 0
+                            AND TEMP_PRDRST_BOM.NORMQTY <> _$BASEQTY
                           ORDER BY TEMP_PRDRST_BOM.SEQ, MSTITEM.ITEMCD
                           LIMIT 1);
 
@@ -325,6 +353,15 @@ PROC: BEGIN
     IF _$BASEQTY IS NOT NULL THEN
       SET _$PRODQTY = _$BASEQTY;
     END IF;
+  END IF;
+
+  -- 2026-12-22 피스 품목(생산품 CBYN 2 이상) : 생산수량 = 투입 기준 수량 × CBYN (외주 실적 IO_PRDRST_OSC_LOT 과 같은 방식, ERP 양품수량 기준). 투입 LOT 차감은 입력한 사용량 그대로
+  SET _$CBVAL = IFNULL((SELECT IF(MSTITEM.CBYN REGEXP '^[0-9]+$', CAST(MSTITEM.CBYN AS DECIMAL(20, 8)), 0)
+                          FROM MSTITEM
+                         WHERE MSTITEM.ITEMID = $ITEMID), 0);
+
+  IF _$CBVAL >= 2 THEN
+    SET _$PRODQTY = _$PRODQTY * _$CBVAL;
   END IF;
 
   -- 불량수량 = 라인 불량 합계, 양품수량 = 생산수량 - 불량수량

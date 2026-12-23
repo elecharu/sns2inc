@@ -14,6 +14,7 @@ ItsPage.Load = function () {
         column.create('작업장', 'LINENM', { width: 80, align: 'center' }),
         column.create('공정', 'EQMTPNM', { width: 60, align: 'center' }),
         column.create('라인', 'EQMGROUP1NM', { width: 60, align: 'center' }),
+        column.create('중분류(공정)', 'EQMGROUP2NM', { width: 90, align: 'center' }),   // 2026-12-22 ERP 설비중분류
         column.create('설비그룹', 'EQMGUBUNNM', { width: 100, align: 'center' }),
         column.create('설비코드', 'FANO', { width: 80, align: 'center' }),
         column.create('설비명', 'EQMNM', { width: 200 }),

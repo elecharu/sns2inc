@@ -216,7 +216,10 @@
                                 <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="4.5" Foreground="White" Margin="0 3.3 0 0"/>
                                 <Label Content="메뉴얼" FontSize="5" Margin="7 2 0 0" Padding="0 0 0 0" VerticalAlignment="Center" Foreground="White"/>
                             </Canvas>
-                            
+
+                            <!-- 2026-12-21 열린 화면 버튼 (메뉴얼 오른쪽). 누르면 그 화면으로 전환, X 는 그 화면 닫기. 버튼은 코드(UpdateOpenTabs)에서 만듦 -->
+                            <StackPanel x:Name="OPEN_TABS" DockPanel.Dock="Left" Orientation="Horizontal" Margin="6 0 0 0" VerticalAlignment="Center"/>
+
                             <!-- 2026-12-16 로그인 사원 (메뉴줄 오른쪽 끝, 사용자 요청). 메뉴를 읽을 때(SetMenu) 채움 -->
                             <Border x:Name="LOGIN_USER_BOX" DockPanel.Dock="Right" BorderBrush="#EF9F27" BorderThickness="0.5" CornerRadius="1.5"
                                     Margin="0 1.5 6 1.5" Padding="3 0 4 0" VerticalAlignment="Center" Visibility="Collapsed">

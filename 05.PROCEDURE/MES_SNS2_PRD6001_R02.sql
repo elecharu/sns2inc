@@ -28,6 +28,7 @@ PROCEDURE MES_SNS2.PRD6001_R02(
 --                                - LIST_CHKKND_ADD 는 이미 등록된 코드도 보여 줌(REGCNT), ADD_PLAN_ITEM 은 그 코드의 다음 순번으로 추가
 --                                - SAVE_PLAN_ITEM/DELETE_PLAN_ITEM 은 점검코드 + 순번으로 줄을 찾음, 새 REV·설비 복사 때 순번도 복사
 --                                $CHKSEQ_LIST 파라미터 추가
+--         2026-12-22 김영철      설비 목록(LIST_MSTEQM)에 ERP 설비중분류(공정, MSTEQM.EQMGROUP2 / FM114) EQMGROUP2NM 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $PLANTP        CHAR(1),          -- 계획구분 (G: 설비그룹, E: 설비)
   IN $PLANCD        VARCHAR(50),      -- 설비그룹코드 또는 설비코드
@@ -121,6 +122,7 @@ WHEN 'LIST_MSTEQM' THEN  -- 설비 목록 (최신 REV 상태)
     , IFNULL(MSTLINE.LINENM, '') AS LINENM
     , GPCD('FM100', MSTEQM.EQMTP) AS EQMTPNM
     , GPCD('FM113', MSTEQM.EQMGROUP1) AS EQMGROUP1NM
+    , IFNULL(GPCD('FM114', MSTEQM.EQMGROUP2), '') AS EQMGROUP2NM   -- 2026-12-22 ERP 설비중분류(공정)
     , GPCD('FM116', MSTEQM.EQMGUBUN) AS EQMGUBUNNM
     , IFNULL(CONCAT('REV.', MSTEQMREV_HEADER.REVNUM), '') AS REVNM
     , CASE

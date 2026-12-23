@@ -943,6 +943,11 @@ namespace TMLMAIN
             {
                 RefreshMenu();
             }
+            else if (command == "__TabClose")   // 2026-12-21 열린 화면 버튼 X
+            {
+                CloseOpenTab(_closingTag);
+                _closingTag = "";
+            }
             else if (command == "__PageClose")
             {
                 ClearAllFrames();
@@ -1358,6 +1363,185 @@ namespace TMLMAIN
         {
             PANEL_HOME.Visibility = Visibility.Visible;
             LABEL_TITLE.Content = "";
+            UpdateOpenTabs();
+        }
+
+        // ------------------------------------------------------------------------------------------
+        // 2026-12-21 열린 화면 버튼 (메뉴줄 메뉴얼 오른쪽, OPEN_TABS)
+        //   열린 순서대로 버튼. 지금 보는 화면은 파란색. 누르면 그 화면으로 전환 (입력 내용 그대로)
+        //   X 는 확인 후 그 화면만 닫음. 칸이 모자라 OPEN_TAB_MAX 개를 넘으면 앞의 것은 "+N" 목록으로 접음
+        // ------------------------------------------------------------------------------------------
+        private const int OPEN_TAB_MAX = 5;
+        private List<string> _openOrder = new List<string>();   // 열린 화면코드 (연 순서)
+        private string _closingTag = "";                        // X 를 눌러 닫기 확인 중인 화면코드
+
+        // 화면코드 → 타일 (없으면 null)
+        private UserControl FindMenuByTag(string tag)
+        {
+            foreach (UserControl m in _menus)
+            {
+                if (Convert.ToString(m.Tag) == tag) return m;
+            }
+            return null;
+        }
+
+        private void UpdateOpenTabs()
+        {
+            if (OPEN_TABS == null) return;
+            OPEN_TABS.Children.Clear();
+
+            // 실제로 열린 화면만 남김 (연 순서 유지), 새로 열린 화면은 뒤에 붙임
+            List<string> openTags = new List<string>();
+            for (int i = 0; i < _menus.Count && i < _pages.Count; i++)
+            {
+                Frame f = _pages[i].Children[0] as Frame;
+                if (f != null && f.Tag != null) openTags.Add(Convert.ToString(_menus[i].Tag));
+            }
+            _openOrder.RemoveAll(t => !openTags.Contains(t));
+            foreach (string t in openTags)
+            {
+                if (!_openOrder.Contains(t)) _openOrder.Add(t);
+            }
+            if (_openOrder.Count == 0) return;
+
+            string curTag = (PANEL_HOME.Visibility != Visibility.Visible && CURFRAME != null && CURFRAME.Tag != null)
+                            ? Convert.ToString(CURFRAME.Tag) : "";
+
+            // 지금 보는 화면이 접힐 자리면 맨 뒤로 옮겨 항상 보이게
+            int hiddenCnt = Math.Max(0, _openOrder.Count - OPEN_TAB_MAX);
+            if (curTag != "" && _openOrder.IndexOf(curTag) >= 0 && _openOrder.IndexOf(curTag) < hiddenCnt)
+            {
+                _openOrder.Remove(curTag);
+                _openOrder.Add(curTag);
+            }
+
+            // 접힌 화면 목록 버튼 "+N"
+            if (hiddenCnt > 0)
+            {
+                ContextMenu more = new ContextMenu();
+                for (int i = 0; i < hiddenCnt; i++)
+                {
+                    string tag = _openOrder[i];
+                    UserControl menu = FindMenuByTag(tag);
+                    if (menu == null) continue;
+                    MenuItem item = new MenuItem { Header = OpenTabName(menu), FontSize = 14 };
+                    item.Click += (s, ev) => SwitchOpenTab(tag);
+                    more.Items.Add(item);
+                }
+                Border moreBtn = OpenTabBorder(false);
+                moreBtn.Child = new TextBlock { Text = "+" + hiddenCnt + " ▾", FontSize = 5.5, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+                moreBtn.ContextMenu = more;
+                moreBtn.MouseUp += (s, ev) =>
+                {
+                    if (ev.ChangedButton != MouseButton.Left) return;
+                    ev.Handled = true;
+                    more.PlacementTarget = moreBtn;
+                    more.IsOpen = true;
+                };
+                OPEN_TABS.Children.Add(moreBtn);
+            }
+
+            for (int i = hiddenCnt; i < _openOrder.Count; i++)
+            {
+                string tag = _openOrder[i];
+                UserControl menu = FindMenuByTag(tag);
+                if (menu == null) continue;
+
+                StackPanel box = new StackPanel { Orientation = Orientation.Horizontal };
+                box.Children.Add(new TextBlock
+                {
+                    Text = OpenTabName(menu),
+                    FontSize = 5.5,
+                    Foreground = Brushes.White,
+                    MaxWidth = 60,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+                TextBlock closeX = new TextBlock
+                {
+                    Text = "\uE711",
+                    FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                    FontSize = 4,
+                    Foreground = Brushes.White,
+                    Margin = new Thickness(3, 0, 0, 0),
+                    Padding = new Thickness(1),
+                    Background = Brushes.Transparent,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                closeX.MouseUp += (s, ev) =>
+                {
+                    if (ev.ChangedButton != MouseButton.Left) return;
+                    ev.Handled = true;
+                    _closingTag = tag;
+                    ShowMessageBox("__TabClose", "[" + OpenTabName(menu) + "] 화면을 닫으시겠습니까?\n(입력 중인 내용은 지워집니다)");
+                };
+                box.Children.Add(closeX);
+
+                Border btn = OpenTabBorder(tag == curTag);
+                btn.Child = box;
+                btn.MouseUp += (s, ev) =>
+                {
+                    if (ev.ChangedButton != MouseButton.Left) return;
+                    ev.Handled = true;
+                    SwitchOpenTab(tag);
+                };
+                OPEN_TABS.Children.Add(btn);
+            }
+        }
+
+        private Border OpenTabBorder(bool isCurrent)
+        {
+            return new Border
+            {
+                Background = new SolidColorBrush(isCurrent ? Color.FromRgb(0x37, 0x8A, 0xDD) : Color.FromRgb(0x3A, 0x42, 0x56)),
+                CornerRadius = new CornerRadius(1.5),
+                Padding = new Thickness(3, 0.5, 2, 0.5),
+                Margin = new Thickness(0, 1.5, 3, 1.5),
+                VerticalAlignment = VerticalAlignment.Center,
+                Cursor = Cursors.Hand
+            };
+        }
+
+        // 버튼에 쓸 화면명 (타일 이름의 줄바꿈은 공백으로)
+        private string OpenTabName(UserControl menu)
+        {
+            return System.Text.RegularExpressions.Regex.Replace(GetMenuName(menu) ?? "", @"\s*[\r\n]+\s*", " ").Trim();
+        }
+
+        // 열린 화면으로 전환 (타일을 누른 것과 같음. 이미 열린 화면이라 새로 불러오지 않음)
+        private void SwitchOpenTab(string tag)
+        {
+            UserControl menu = FindMenuByTag(tag);
+            if (menu == null) return;
+            MENU_MouseUp(menu, null);
+        }
+
+        // 열린 화면 하나 닫기. 보고 있던 화면이면 타일 메뉴로
+        private void CloseOpenTab(string tag)
+        {
+            UserControl menu = FindMenuByTag(tag);
+            DockPanel page;
+            Frame frame;
+            if (menu == null || !GetMenuPage(menu, out page, out frame)) return;
+
+            bool isCurrent = (frame == CURFRAME);
+            frame.Tag = null;
+            frame.Content = null;
+            while (frame.CanGoBack) frame.RemoveBackEntry();
+            page.MaxHeight = 0;
+            _openOrder.Remove(tag);
+
+            if (isCurrent)
+            {
+                HideAllPages();
+                PAGE_MAIN.MaxHeight = 5000;
+                CURFRAME = null;
+                ShowHome();
+            }
+            else
+            {
+                UpdateOpenTabs();
+            }
         }
 
         private void MENU_HOME_MouseUp(object sender, MouseButtonEventArgs e)
@@ -1426,6 +1610,8 @@ namespace TMLMAIN
         private void ClearAllFrames()
         {
             foreach (DockPanel page in _pages) (page.Children[0] as Frame).Tag = null;
+            _openOrder.Clear();   // 2026-12-21 열린 화면 버튼도 비움
+            UpdateOpenTabs();
         }
 
         // 타일에 적힌 화면명
@@ -1577,8 +1763,9 @@ namespace TMLMAIN
             }
             catch (Exception ex)
             { }
-            
+
             WAIT_MSG.Visibility = Visibility.Hidden;
+            UpdateOpenTabs();   // 2026-12-21 열린 화면 버튼
         }
 
         private void PASS_CHECK_Click(object sender, RoutedEventArgs e)
@@ -1764,6 +1951,7 @@ namespace TMLMAIN
             }
 
             WAIT_MSG.Visibility = Visibility.Hidden;
+            UpdateOpenTabs();   // 2026-12-21 열린 화면 버튼
         }
     }
 }

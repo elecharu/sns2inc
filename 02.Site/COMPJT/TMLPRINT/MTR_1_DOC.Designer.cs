@@ -149,7 +149,7 @@
             this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrTable3});
             this.Detail.Dpi = 100F;
-            this.Detail.HeightF = 65.52086F;
+            this.Detail.HeightF = 40F;   // 2026-12-21 품목 줄 높이 65.52 → 40 (생산관리팀 거래명세서 양식 PDF 와 같게)
             this.Detail.Name = "Detail";
             this.Detail.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.Detail.SnapLinePadding = new DevExpress.XtraPrinting.PaddingInfo(10, 10, 10, 0, 100F);
@@ -164,7 +164,7 @@
             this.xrTable3.Name = "xrTable3";
             this.xrTable3.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow3});
-            this.xrTable3.SizeF = new System.Drawing.SizeF(700.0834F, 65.52086F);
+            this.xrTable3.SizeF = new System.Drawing.SizeF(700.0834F, 40F);
             this.xrTable3.StylePriority.UseBorders = false;
             this.xrTable3.StylePriority.UseTextAlignment = false;
             this.xrTable3.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -230,10 +230,10 @@
             new DevExpress.XtraReports.UI.XRBinding("Text", null, "LOTKEY")});
             this.xrBarCode3.Dpi = 100F;
             this.xrBarCode3.Font = new System.Drawing.Font("맑은 고딕", 6.75F,System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrBarCode3.LocationFloat = new DevExpress.Utils.PointFloat(10.00004F, 7.291635F);
+            this.xrBarCode3.LocationFloat = new DevExpress.Utils.PointFloat(10.00004F, 3F);
             this.xrBarCode3.Name = "xrBarCode3";
             this.xrBarCode3.Padding = new DevExpress.XtraPrinting.PaddingInfo(10, 10, 0, 0, 100F);
-            this.xrBarCode3.SizeF = new System.Drawing.SizeF(147.4763F, 48.22923F);
+            this.xrBarCode3.SizeF = new System.Drawing.SizeF(147.4763F, 34F);
             this.xrBarCode3.StylePriority.UseBorders = false;
             this.xrBarCode3.StylePriority.UseFont = false;
             this.xrBarCode3.StylePriority.UseTextAlignment = false;

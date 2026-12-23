@@ -396,7 +396,20 @@ namespace TML1010
                     return;
                 }
 
+                // 2026-12-23 다시 조회하면 사용량이 현재고로 채워지므로, 직접 고친 사용량은 LOT 별로 기억했다가 되돌림
+                Dictionary<string, decimal> edited = new Dictionary<string, decimal>();
+                for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+                {
+                    decimal qty = MODEL_G1.GetDecimal(i, "USEQTY");
+                    if (qty != MODEL_G1.GetDecimal(i, "LOTQTY")) edited[MODEL_G1.GetText(i, "LOTKEY")] = qty;
+                }
+
                 MODEL_G1.SetData(ds.Tables[0]);
+                for (int i = 0; i < MODEL_G1.Rows.Count; i++)
+                {
+                    decimal qty;
+                    if (edited.TryGetValue(MODEL_G1.GetText(i, "LOTKEY"), out qty)) MODEL_G1.SetValue(i, "USEQTY", qty);
+                }
                 SetItem(ds.Tables[1].Rows.Count > 0 ? ds.Tables[1] : null);
                 MODEL_G3.SetData(ds.Tables[2]);
                 CalcGoodQty();
@@ -650,6 +663,7 @@ namespace TML1010
                     return;
                 }
 
+                MODEL_G1.Clear();   // 등록한 사용량은 남기지 않음
                 EventCommand("LIST_INPUT");
 
                 // 2026-12-18 외주실적등록 직후 공정이동표 발행 팝업을 띄움 (사내 POP 와 같음: 양품·잔량 중 골라 발행. 방금 등록한 실적로트는 체크해서 보여줌)
@@ -676,6 +690,7 @@ namespace TML1010
                     ShowMessageBox("", ItsMaria.ErrMessage);
                     return;
                 }
+                MODEL_G1.Clear();   // 재고가 원복되므로 사용량은 다시 채움
                 EventCommand("LIST_INPUT");
                 ShowMessageBox("", "실적이 삭제되었습니다.");
             }

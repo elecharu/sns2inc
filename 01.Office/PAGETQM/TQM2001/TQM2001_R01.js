@@ -45,6 +45,7 @@ ItsPage.Load = function () {
 
     // 판정일자의 판정이력 (2026-12-01 로트별 → 판정일자별, 어느 로트·품목인지 컬럼 추가)
     ItsGrid.Create('grid2', { isCheckBoxGrid: true }, [
+        column.create('삭제', 'DEL_ROW', { width: 50, columnType: enumColumnTypes.button, iconCls: 'fa-trash' }),
         column.create('판정키', 'JUDGEKEY', { width: 80, hidden: true }),
         column.create('불량창고', 'WARENM', { width: 100, align: 'center' }),
         column.create('로트번호', 'LOTKEY', { width: 130, align: 'center' }),
@@ -68,6 +69,13 @@ ItsPage.Load = function () {
         column.create('후처리', 'PROCYN', { width: 55, columnType: enumColumnTypes.check }),
         column.split()
     ]);
+
+    // 삭제 버튼은 저장 전 추가 행에만 표시
+    ItsGrid.Get('grid2').formatItem.addHandler(function (s, e) {
+        if (e.panel == s.cells && s.columns[e.col].binding == 'DEL_ROW' && ItsGrid.GetValue('grid2', e.row, 'JUDGEKEY') != '') {
+            e.cell.innerHTML = '';
+        }
+    });
 
     ItsCombo.SetValue('cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
     // 판정기간 기본값: 오늘 ~ 오늘
@@ -477,7 +485,14 @@ function PrintMove(JUDGEKEYS) {
     }
 }
 
-/* 삭제: 체크된 판정 삭제 (아직 저장 안 한 줄은 다시 조회하면 사라진다) */
+/* 삭제 컬럼: 저장 전 추가 행을 화면에서 삭제 (정렬·필터 상태에서도 누른 행을 찾도록 원본 순번 사용) */
+ItsGrid.Event('grid2').onButtonClick = function (rowIndex, field) {
+    if (field == 'DEL_ROW') {
+        ItsGrid.RemoveRow('grid2', ItsGrid.GetStore('grid2').indexOf(ItsGrid.Get('grid2').rows[rowIndex].dataItem));
+    }
+};
+
+/* 삭제: 체크된 판정 삭제 (저장 전 추가 행은 삭제 컬럼으로 지운다) */
 /* 후처리 완료 판정(2026-12-07): 삭제 권한자(시스템관리 > 사용자ID관리 판정삭제권한)만, 삭제 사유 필수 → 사유 팝업
    재고(창고이동)는 불량창고로 되돌리고 폐기 기타출고는 ERP D 로 취소, ERP 마감된 판정일자·확정된 판정·클레임 등록된 건은 프로시저가 막는다 */
 ItsButton.EventDelete = function () {

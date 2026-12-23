@@ -15,6 +15,9 @@ PROCEDURE MES_SNS2.PRD1001_R01(
 -- Modify: 2026-12-10 신정수 LIST_MONTHPLAN: 부하율 100% 초과 줄은 배경 분홍(BACKGROUND = 'PINK'), 저장된 월의 확정·저장 색보다 우선. 파라미터 변경 없음
 -- Modify: 2026-12-18 신정수 SAVE_MONTHPLAN: 저장된 줄을 다시 저장할 때 생산라인수·UPH·CAPA 수량(COUNT_LINE, UPH, CAPAQTY)도 갱신
 --           (화면에서 M4 공용라인 제품을 고르면 그 제품의 생산라인수·UPH·CAPA 가 바뀜). 파라미터 변경 없음
+-- Modify: 2026-12-21 신정수 LIST_MONTHPLAN(미저장 월): 외주작업장(MSTLINE.OSCCUSTCD)에서만 만드는 제품도 조회 (사용자 요청)
+--           작업장은 기본 라우팅 작업장 중 사내 작업장 먼저, 없으면 외주작업장 (같은 쪽이면 작업장코드 순 첫 번째)
+--           라우팅 작업장을 JOIN 하지 않고 하위쿼리로 골라, 라우팅·공정이 여러 줄이어도 수주수량이 부풀지 않게 함. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SMONTH VARCHAR(10),      -- 조회년월
   IN $FACTORYCD VARCHAR(20),   -- 공장코드
@@ -112,7 +115,7 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
 
     SELECT
         RESULT.LINECD
-      , RESULT.LINENM
+      , IFNULL((SELECT MSTLINE.LINENM FROM MSTLINE WHERE MSTLINE.LINECD = RESULT.LINECD), '') AS LINENM   -- 2026-12-21
       , CAST(RESULT.ITEMID AS CHAR) AS ITEMID
       , RESULT.ITEMCD
       , RESULT.ITEMNM
@@ -135,8 +138,22 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
       , RESULT.SALODRDKEY_LIST
     FROM (
             SELECT
-                MSTLINE.LINECD
-              , MSTLINE.LINENM
+                -- 2026-12-21 기본 라우팅(사용 중)의 작업장 중 사용·조회 공장인 것, 사내 작업장 먼저 없으면 외주작업장
+                (SELECT MSTLINE.LINECD
+                   FROM MSTROUT_MATCH
+                   INNER JOIN MSTROUT
+                     ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
+                    AND MSTROUT.USEYN = 'Y'
+                   INNER JOIN MSTROUT_DETAIL
+                     ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
+                   INNER JOIN MSTLINE
+                     ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD
+                  WHERE MSTROUT_MATCH.ITEMID = SALODRD.ITEMID
+                    AND MSTROUT_MATCH.BASEYN = 'Y'
+                    AND MSTLINE.USEYN = 'Y'
+                    AND MSTLINE.FACTORYCD = $FACTORYCD
+                  ORDER BY IF(IFNULL(MSTLINE.OSCCUSTCD, '') = '', 0, 1), MSTLINE.LINECD
+                  LIMIT 1) AS LINECD
               , SALODRD.ITEMID
               , MSTITEM.ITEMCD
               , MSTITEM.ITEMNM
@@ -161,16 +178,6 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
               ON MSTITEM.ITEMID = SALODRD.ITEMID
             INNER JOIN MSTITEM_FACTORY AS ITEM_FAC
               ON ITEM_FAC.ITEMID = MSTITEM.ITEMID
-            INNER JOIN MSTROUT_MATCH
-              ON MSTROUT_MATCH.ITEMID = SALODRD.ITEMID
-             AND MSTROUT_MATCH.BASEYN = 'Y'
-            INNER JOIN MSTROUT
-              ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
-             AND MSTROUT.USEYN = 'Y'
-            INNER JOIN MSTROUT_DETAIL
-              ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
-            INNER JOIN MSTLINE
-              ON MSTLINE.LINECD = MSTROUT_DETAIL.LINCD             
             LEFT JOIN (
                         SELECT
                             COMLOT.ITEMID
@@ -220,12 +227,11 @@ WHEN 'LIST_MONTHPLAN' THEN  -- 월생산계획 조회
             WHERE LEFT(SALODR.ODRDATE, 7) = $SMONTH
               AND ITEM_FAC.FACTORYCD = $FACTORYCD -- 수주품목이 2공장
               AND MSTITEM.ITEMCG = 'DM100100' -- 제품
-              AND MSTITEM.ITEMSRC = 'DM160100' -- 제조         
-              AND MSTLINE.USEYN = 'Y'
-              AND MSTLINE.FACTORYCD = $FACTORYCD 
-              AND MSTLINE.OSCCUSTCD = ''  -- 외주작업장 제외 
+              AND MSTITEM.ITEMSRC = 'DM160100' -- 제조
+              -- 2026-12-21 작업장 조건(사용·조회 공장)은 위 LINECD 하위쿼리로 옮기고 외주작업장 제외는 뺌
             GROUP BY SALODRD.ITEMID
          ) AS RESULT
+    WHERE RESULT.LINECD IS NOT NULL   -- 2026-12-21 기본 라우팅에 사용 중인 작업장이 없으면 제외 (예전 INNER JOIN 과 같음)
     ORDER BY RESULT.LINECD, RESULT.ITEMCD
     ;
 

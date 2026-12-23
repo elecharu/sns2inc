@@ -1,0 +1,22 @@
+-- *****************************************************************************
+-- Comment: PRD3001_S01 사내/외주 조회조건(GUBUN_BC) 추가 후 호출 파라미터 재등록
+-- Create:  2026-12-22  한성수
+-- *****************************************************************************
+-- PRD3001_S01 프로시저 전체 저장 후 아래 트랜잭션을 실행
+START TRANSACTION;
+DELETE FROM MES_SNS2.SYSTEM_PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'PRD3001_S01';
+
+INSERT INTO MES_SNS2.SYSTEM_PARAMETERS
+SELECT * FROM information_schema.PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'PRD3001_S01';
+COMMIT;
+
+-- 정상 10건: GUBUN_BC 3번, CALLTYPE 9번, KEYWORD 10번
+SELECT ORDINAL_POSITION, PARAMETER_NAME, DATA_TYPE
+FROM MES_SNS2.SYSTEM_PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'PRD3001_S01'
+ORDER BY ORDINAL_POSITION;

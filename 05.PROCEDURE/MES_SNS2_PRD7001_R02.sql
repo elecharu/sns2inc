@@ -1,9 +1,9 @@
-﻿CREATE DEFINER = 'root'@'%'
+CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.PRD7001_R02(
 -- *****************************************************************************
 -- Comment: 단말기별 자업자정보
 -- Create: 2023-11-23 12:00: 김영철
--- Modify: 
+-- Modify: 2026-12-22 한성수 작업자 부서명(MSTDEPT)·상태명(HR125) 조회 오류 수정, 외주 사원 소속부서(MSTEMP_OSC) 표시
 -- *****************************************************************************
   IN $TMLCD         VARCHAR(20),    -- 단말기 코드
   IN $EMPCD         VARCHAR(20),    -- 사원 코드
@@ -43,13 +43,20 @@ WHEN 'LIST_MSTTML' THEN
 WHEN 'LIST_MSTTMLEMP' THEN
 
   SELECT
-    IFNULL(TE.TMLCD, $TMLCD) AS TMLCD,        GPCD('TMLCD', IFNULL(TE.TMLCD, $TMLCD)) AS TMLNM,
+    IFNULL(TE.TMLCD, $TMLCD) AS TMLCD,
+    GPCD('TMLCD', IFNULL(TE.TMLCD, $TMLCD)) AS TMLNM,
     TE.EMPCD,
     ME.EMPNM,
-    GPCD('DEPTCD', ME.DEPTCD) AS DEPTNM,     GPCD('HR151', ME.POSBC) AS COLONELCYNM,
-    GPCD('EMPSTT', ME.EMPSTT) AS EMPSTTNM,    TE.REMARK,    'Y' AS REGYN
+    IFNULL(MSTDEPT.DEPTNM, '') AS DEPTNM,
+    GPCD('HR151', ME.POSBC) AS COLONELCYNM,
+    GPCD('HR125', IF(ME.STATBC <> '', ME.STATBC, ME.EMPSTT)) AS EMPSTTNM, -- 외주 사원은 EMPSTT에 저장
+    TE.REMARK,
+    'Y' AS REGYN
     FROM MSTTMLEMP AS TE
     LEFT JOIN MSTEMP AS ME ON TE.EMPCD = ME.EMPCD
+    LEFT JOIN MSTEMP_OSC ON MSTEMP_OSC.EMPNO = ME.EMPCD
+                        AND MSTEMP_OSC.USERID = ME.EMPID
+    LEFT JOIN MSTDEPT ON MSTDEPT.DEPTCD = IF(ME.DEPTCD <> '', ME.DEPTCD, MSTEMP_OSC.DEPTCD) -- 외주 사원 부서는 MSTEMP_OSC에 저장
     WHERE TE.TMLCD = $TMLCD
     ORDER BY  ME.BDVCD, ME.DEPTCD = '' ASC, 
               ME.DEPTCD, 

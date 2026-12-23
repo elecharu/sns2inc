@@ -152,6 +152,17 @@ namespace TML2010
             }
         }
         /***************************************************************************************************************************************************************/
+        // 2026-12-21 설치된 프린터 중 이름이 같은 것 (띄어쓰기·대소문자 무시). 없으면 윈도우 기본 프린터
+        private string FindPrinterByName(string printerName)
+        {
+            string target = printerName.Replace(" ", "").ToUpper();
+            foreach (string printer in ItsPrinter.GetPrinterList())
+            {
+                if (printer.Replace(" ", "").ToUpper() == target) return printer;
+            }
+            return ItsLocalInfo.DefaultPrintName;
+        }
+        /***************************************************************************************************************************************************************/
         private void MODEL_S1_EventValueChanged(string fieldName)
         {
             if (fieldName == "LINECD")
@@ -1269,7 +1280,8 @@ namespace TML2010
 
             // 2026-12-02 실적삭제 버튼은 로그인 ID 에 admin 이 들어간 계정에만 보임 (사용자 지시)
             // 2026-12-15 실적삭제 버튼 숨김 (사용자 지시, admin 계정도 안 보임). 다시 보이게 하려면 아래 줄을 IsAdminUser() ? Visible : Collapsed 로 되돌린다
-            BTN_DELRST.Visibility = Visibility.Collapsed;
+            // 2026-12-21 다시 admin 계정만 보이게 (사용자 지시)
+            BTN_DELRST.Visibility = IsAdminUser() ? Visibility.Visible : Visibility.Collapsed;
 
             //팝업이 Collapsed 로 시작해서 템플릿을 먼저 만들어야 제목이 들어간다
             POPUP_A1.ApplyTemplate();
@@ -2300,8 +2312,9 @@ namespace TML2010
                 MODEL_A11.SetValue("SDATE", DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"));
                 MODEL_A11.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A11.SetValue("PRINTCNT", 1);
-                MODEL_A11.SetValue("PRINT", ItsPrinter.BarcodePrintName);
-                MODEL_A11.SetValue("LABELPRINT", ItsPrinter.BarcodePrintName);
+                // 2026-12-21 이름이 '공정이동표 프린터' / '라벨프린터' 인 프린터를 찾아 넣음, 없으면 윈도우 기본 프린터
+                MODEL_A11.SetValue("PRINT", FindPrinterByName("공정이동표 프린터"));
+                MODEL_A11.SetValue("LABELPRINT", FindPrinterByName("라벨프린터"));
                 MODEL_G12.InitData();
 
                 EventCommand("SEARCH_MOVE");

@@ -80,6 +80,7 @@ namespace TML1010
             }
 
             MODEL_S1.SetValue("MOVEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+            MODEL_S1.SetValue("INWARE", "04S131_N");   // 2026-12-23 입고창고 초기값 = 재공품창고
             MODEL_S2.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S2.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_S3.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));

@@ -433,8 +433,8 @@ PROC: BEGIN
         AND CUSTCD <> '' -- 외주처 창고인 경우 거래처가 있음
       ORDER BY MSTWARE.WARECD;
 
--- *****************************************************************************  
--- *****************************************************************************  
+-- *****************************************************************************
+-- *****************************************************************************
   ELSEIF $GPCD = 'WARECD_HQ' THEN -- 2026-11-12 사내 수불 창고 (POP 창고이동 콤보: 공정+본사 창고, 본사+제품 창고)
 
     SELECT MSTWARE.WARENM AS Label, MSTWARE.WARECD AS Value
@@ -867,6 +867,7 @@ PROC: BEGIN
     ELSE
       BEGIN
         DECLARE _$LVL INT DEFAULT 0;
+        DECLARE _$PRCCNT INT DEFAULT 0;   -- 2026-12-21 찾은 앞공정 수
 
         DROP TABLE IF EXISTS TEMP_EQMLN_CUR;
         CREATE TEMPORARY TABLE TEMP_EQMLN_CUR (ITEMID INT NOT NULL);
@@ -1016,7 +1017,10 @@ PROC: BEGIN
           SET _$LVL = _$LVL + 1;
         END WHILE;
 
+        SET _$PRCCNT = (SELECT COUNT(*) FROM TEMP_EQMLN_PRC);
+
         -- 3. 찾은 공정의 이 작업장 라인
+        --    2026-12-21 앞공정 라인을 못 찾으면(절단 등 원자재 투입 첫 공정) 이 작업장의 사용 라인 전부
         SELECT MSTLINE_EQM.EQMNM AS Label, MSTLINE_EQM.EQMCD AS Value
           FROM MSTLINE_EQM
           INNER JOIN MSTLINE
@@ -1024,7 +1028,8 @@ PROC: BEGIN
           WHERE MSTLINE_EQM.USEYN = 'Y'
             AND MSTLINE.FACTORYCD = '07'
             AND MSTLINE_EQM.LINECD = $REF01
-            AND MSTLINE_EQM.PRCCD IN (SELECT TEMP_EQMLN_PRC.PRCCD FROM TEMP_EQMLN_PRC)
+            AND (   _$PRCCNT = 0
+                 OR MSTLINE_EQM.PRCCD IN (SELECT TEMP_EQMLN_PRC.PRCCD FROM TEMP_EQMLN_PRC))
           ORDER BY MSTLINE_EQM.EQMNM, MSTLINE_EQM.EQMCD;   -- 2026-11-23 명칭순
 
         DROP TABLE IF EXISTS TEMP_EQMLN_CUR;

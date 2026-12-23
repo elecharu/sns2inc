@@ -15,6 +15,9 @@ PROCEDURE MES_SNS2.PRD1001_R02(
 --         2026-12-10 신정수 LIST_WEEKPLAN: 월계획잔량 = 월생산계획 - 월생산수량 + 추가수주 + 추가생산계획 (추가분을 빼던 것 수정)
 --                    - 추가수주를 제품 기준 그대로 붙이던 것 → 월생산계획처럼 BOM 으로 펼쳐 반제품 줄에 (추가수주만 있는 제품도 대상)
 --                    - 추가수주에 라우팅 공정·작업장을 붙여 합치면서 공정 수만큼 수량이 늘던 결함 수정 (EXISTS 로 확인만). 파라미터 변경 없음
+--         2026-12-21 신정수 LIST_WEEKPLAN: 추가수주 대상에서 외주작업장 제외 조건을 뺌 (월간 PRD1001_R01 과 같이 외주품도 포함, 사용자 요청). 파라미터 변경 없음
+--         2026-12-21 신정수 LIST_WEEKPLAN: 줄을 만드는 라우팅을 기본 라우팅(BASEYN = 'Y')·사용 라우팅(MSTROUT.USEYN)·사용 작업장(MSTLINE.USEYN)만으로
+--                    (기본이 아닌 라우팅의 작업장 줄이 생기던 것, 예: 376408 이 M13 에도 나옴). 월간 PRD1001_R01 과 같은 조건. 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),
   IN $EDATE VARCHAR(10),
@@ -294,7 +297,7 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                    AND MSTROUT_MATCH.BASEYN = 'Y'
                    AND MSTLINE.USEYN = 'Y'
                    AND MSTLINE.FACTORYCD = $FACTORYCD
-                   AND MSTLINE.OSCCUSTCD = ''  -- 외주작업장 제외
+                   -- 2026-12-21 외주작업장 제외(MSTLINE.OSCCUSTCD = '') 뺌 → 외주작업장에서만 만드는 제품도 추가수주 대상
                )
   GROUP BY SALODRD.ITEMID;
 
@@ -576,6 +579,10 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                           INNER JOIN MSTROUT_MATCH
                             ON MSTROUT_MATCH.ITEMID = MSTITEM.ITEMID
                            AND (MSTROUT_MATCH.EDT IS NULL OR MSTROUT_MATCH.EDT = '' OR LEFT(MSTROUT_MATCH.EDT, 4) = '9999')
+                           AND MSTROUT_MATCH.BASEYN = 'Y'   -- 2026-12-21 기본 라우팅만 (월간 PRD1001_R01 과 같이)
+                          INNER JOIN MSTROUT                  -- 2026-12-21 사용 중인 라우팅만
+                            ON MSTROUT.ROUTCD = MSTROUT_MATCH.ROUTCD
+                           AND MSTROUT.USEYN = 'Y'
                           INNER JOIN MSTROUT_DETAIL
                             ON MSTROUT_DETAIL.ROUTCD = MSTROUT_MATCH.ROUTCD
                            AND (MSTROUT_DETAIL.EDT IS NULL OR MSTROUT_DETAIL.EDT = '' OR LEFT(MSTROUT_DETAIL.EDT, 4) = '9999')
@@ -587,6 +594,7 @@ WHEN 'LIST_WEEKPLAN' THEN  -- 주간 생산계획 조회
                             AND MSTPRC.FACTORYCD = '07'
                             AND MSTPRC.WEEKPLANYN = 'Y' -- 주간생산계획 내리는 공정만
                             AND MSTLINE.WEEKPLANYN = 'Y' -- 2026-11-30 주간생산계획 내리는 작업장만 (작업장정보 MST1002_R02)
+                            AND MSTLINE.USEYN = 'Y'      -- 2026-12-21 사용 중인 작업장만 (월간 PRD1001_R01 과 같이)
                           GROUP BY  MSTLINE.LINECD
                                   , TEMP_END.ITEMID            
                        ) AS SUBITEM_LIST

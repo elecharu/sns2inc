@@ -95,7 +95,7 @@ ItsButton.EventAdd = function () {
             ItsGrid.AddRow('grid_TMLEMP', 0, {
                 TMLCD: ItsGrid.GetValue('grid_TML', ItsGrid.GetCurrentIndex('grid_TML'), 'TMLCD'),
                 EMPCD: '',
-                DEPTPNM: '',
+                DEPTNM: '',
                 COLONELCYNM: '',
                 SITEYN: false,
                 EMPSTTNM: '',
@@ -134,9 +134,7 @@ ItsGrid.Event('grid_TMLEMP').onDoubleClick = function (rowIndex, field) {
                     isRowCheck: true,
                     EMPCD: res['CODE'],
                     EMPNM: res['NAME'],
-                    COLONELCYNM: res['REF01'],
-                    DEPTNM: res['REF02'],
-                    EMPSTTNM: res['REF03'],
+                    DEPTNM: res['REF01'],
                     SITEYN: ItsHelper.ToBoolean(res['REF10']),
                     REGYN: 'N'
                 });

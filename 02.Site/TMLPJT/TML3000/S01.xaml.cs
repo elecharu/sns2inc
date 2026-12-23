@@ -17,6 +17,7 @@ namespace TML3000
     {
         ItsModelPanel MODEL_S1 = new ItsModelPanel();   // 조회조건·출력설정
         ItsModelGrid MODEL_G1 = new ItsModelGrid();     // 로트별 재고
+        private bool isCustLogin = false;               // 외주처 계정 여부
 
         public S01()
         {
@@ -43,10 +44,22 @@ namespace TML3000
         {
             base.EventPageLoaded();
 
+            isCustLogin = ItsLocalInfo.TMLCUSTCD != "";
+            if (isCustLogin) LoadCustWare();
+
             MODEL_S1.SetValue("PRINTCNT", 1);
             MODEL_S1.SetValue("PRINT", ItsPrinter.BarcodePrintName);
             MODEL_S1.SetValue("LABELPRINT", ItsPrinter.BarcodePrintName);
             TXT_KEYWORD.SetFocus();
+        }
+
+        // 창고 목록을 로그인 외주처의 창고로 제한하고 첫 창고 선택
+        private void LoadCustWare()
+        {
+            DataTable dt = ItsMaria.Query("SELECT WARENM, WARECD FROM MSTWARE WHERE FACTORYCD = '07' AND USEYN = 'Y' AND CUSTCD = '" + ItsLocalInfo.TMLCUSTCD.Replace("'", "''") + "' ORDER BY WARECD;").Tables[0];
+            CMB_WARECD.ItemClear();
+            CMB_WARECD.AddItem(dt);
+            MODEL_S1.SetValue("WARECD", ItsData.GetText(dt, 0, "WARECD"));
         }
 
         public override void EventCommand(string commandName)
@@ -55,8 +68,15 @@ namespace TML3000
 
             if (commandName == "SEARCH")
             {
+                string wareCd = MODEL_S1.GetText("WARECD");
+                if (isCustLogin && wareCd == "")
+                {
+                    ShowMessageBox("", "외주처의 창고가 없습니다. 창고 관리에서 외주처를 지정하세요.");
+                    return;
+                }
+
                 ItsMaria.Set("TML3000_S01", "LIST_COMLOT");
-                ItsMaria.AddOne("WARECD", MODEL_S1.GetText("WARECD"));
+                ItsMaria.AddOne("WARECD", wareCd);
                 ItsMaria.AddOne("ITEMCG", MODEL_S1.GetText("ITEMCG"));
                 ItsMaria.AddOne("KEYWORD", MODEL_S1.GetText("KEYWORD"));
                 DataSet ds = ItsMaria.Call();

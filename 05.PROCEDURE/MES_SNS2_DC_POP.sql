@@ -3,7 +3,8 @@ PROCEDURE MES_SNS2.DC_POP(
 -- *****************************************************************************
 -- Comment: POPUP
 -- Create: 2016-11-10 14:45: 
--- Modify: 2016-11-10 14:45: 
+-- Modify: 2016-11-10 14:45:
+--         2026-12-22 김영철      EMPCD_LIST 검색어(사원코드·사원명) 조건 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $GPCD VARCHAR(20),
   IN $KEYWORD VARCHAR(1000), -- 키워드
@@ -302,9 +303,12 @@ ELSEIF $GPCD = 'EMPCD_HEAD' THEN
 
 ELSEIF $GPCD = 'EMPCD_LIST' THEN
   
+  -- 2026-12-22 김영철 검색어(사원코드·사원명) 조건 추가 (예전에는 검색어를 무시하고 앞 100명만 나와 검색 불가)
   SELECT MSTEMP.EMPCD AS CODE, MSTEMP.EMPNM AS NAME
     FROM MSTEMP
     WHERE FACTORYCD = '07'
+      AND (MSTEMP.EMPCD LIKE CONCAT('%', $KEYWORD, '%')
+        OR MSTEMP.EMPNM LIKE CONCAT('%', $KEYWORD, '%'))
     LIMIT 100;
 
 ELSEIF $GPCD = 'EMPCD_INFO' THEN

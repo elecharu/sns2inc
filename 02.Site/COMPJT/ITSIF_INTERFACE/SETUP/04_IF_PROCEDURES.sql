@@ -2156,7 +2156,7 @@ PROC: BEGIN
                 IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 _$DRAW_NO,
                 _$ECO_NO,
-                _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+                IF(_$USE_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
                 _$RMKS,
                 GETTIME(),
                 'ERP',
@@ -2220,7 +2220,7 @@ PROC: BEGIN
                 IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 _$DRAW_NO,
                 _$ECO_NO,
-                _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+                IF(_$USE_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
                 _$RMKS,
                 GETTIME(),
                 'ERP',
@@ -2244,7 +2244,7 @@ PROC: BEGIN
                 USETODT = IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
                 DRAWNO  = IF(_$DRAW_NO <> '', _$DRAW_NO, DRAWNO),
                 ECONO   = IF(_$ECO_NO <> '', _$ECO_NO, ECONO),
-                USEYN   = IF(_$USE_YN <> '', _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
+                USEYN   = IF(_$USE_YN <> '', IF(_$USE_YN = '1', 'Y', 'N'), USEYN),  -- [2026-12-21 수정] 비교식(_$USE_YN = IF(..)) 오류 → IF(..) 만 사용
                 REMARK  = IF(_$RMKS <> '', _$RMKS, REMARK),
                 MTIME   = GETTIME(),
                 MEMP    = 'ERP',
@@ -3824,7 +3824,7 @@ PROC: BEGIN
                 _$TREE_YN,
                 IFNULL(CONVERT(_$PRT_SQ, SIGNED), 0),
                 _$FLD_YN,
-                _$USE_YN,
+                IF(_$USE_YN = '', '', IF(_$USE_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 IF(_$FR_DT IS NULL, NULL, LEFT(GETDATETIME(_$FR_DT), 8)),
                 IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 _$AUTO_YN,
@@ -3917,7 +3917,7 @@ PROC: BEGIN
                 _$TREE_YN,
                 IFNULL(CONVERT(_$PRT_SQ, SIGNED), 0),
                 _$FLD_YN,
-                _$USE_YN,
+                IF(_$USE_YN = '', '', IF(_$USE_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 IF(_$FR_DT IS NULL, NULL, LEFT(GETDATETIME(_$FR_DT), 8)),
                 IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 _$AUTO_YN,
@@ -3957,7 +3957,7 @@ PROC: BEGIN
                 TMLYN       = IF(_$TREE_YN <> '', _$TREE_YN, TMLYN),
                 PRTSQ       = IFNULL(CONVERT(_$PRT_SQ, SIGNED), 0),
                 FLDYN       = IF(_$FLD_YN <> '', _$FLD_YN, FLDYN),
-                USEYN       = IF(_$USE_YN <> '', _$USE_YN, USEYN),
+                USEYN       = IF(_$USE_YN <> '', IF(_$USE_YN = '', '', IF(_$USE_YN IN ('1', 'Y'), 'Y', 'N')), USEYN),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 SDT         = IF(_$FR_DT IS NULL, NULL, LEFT(GETDATETIME(_$FR_DT), 8)),
                 EDT         = IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 AUTOYN      = IF(_$AUTO_YN <> '', _$AUTO_YN, AUTOYN),
@@ -8129,8 +8129,8 @@ PROC: BEGIN
                 _$TAG_YN,
                 _$RPT_YN,
                 _$PASS_YN,
-                _$MAIN_YN,
-                _$END_YN,
+                IF(_$MAIN_YN = '', '', IF(_$MAIN_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
+                IF(_$END_YN = '', '', IF(_$END_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 IFNULL(CONVERT(_$DC_RT, DECIMAL(10,2)), 0),
                 GETTIME(),
@@ -8194,8 +8194,8 @@ PROC: BEGIN
                 _$TAG_YN,
                 _$RPT_YN,
                 _$PASS_YN,
-                _$MAIN_YN,
-                _$END_YN,
+                IF(_$MAIN_YN = '', '', IF(_$MAIN_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
+                IF(_$END_YN = '', '', IF(_$END_YN IN ('1', 'Y'), 'Y', 'N')),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 IFNULL(CONVERT(_$DC_RT, DECIMAL(10,2)), 0),
                 GETTIME(),
@@ -8217,8 +8217,8 @@ PROC: BEGIN
                 TAGYN   = IF(_$TAG_YN <> '', _$TAG_YN, TAGYN),
                 RPTYN   = IF(_$RPT_YN <> '', _$RPT_YN, RPTYN),
                 PASSYN  = IF(_$PASS_YN <> '', _$PASS_YN, PASSYN),
-                MAINYN  = IF(_$MAIN_YN <> '', _$MAIN_YN, MAINYN),
-                ENDYN   = IF(_$END_YN <> '', _$END_YN, ENDYN),
+                MAINYN  = IF(_$MAIN_YN <> '', IF(_$MAIN_YN = '', '', IF(_$MAIN_YN IN ('1', 'Y'), 'Y', 'N')), MAINYN),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
+                ENDYN   = IF(_$END_YN <> '', IF(_$END_YN = '', '', IF(_$END_YN IN ('1', 'Y'), 'Y', 'N')), ENDYN),  -- [2026-12-21 수정] ERP 1/0 → Y/N 변환
                 EDT     = IF(_$TO_DT IS NULL, NULL, LEFT(GETDATETIME(_$TO_DT), 8)),
                 DCRT    = IFNULL(CONVERT(_$DC_RT, DECIMAL(10,2)), 0),
                 MTIME   = GETTIME(),
@@ -10469,7 +10469,7 @@ PROC: BEGIN
               IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               _$OLD_CD,
-              _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+              IF(_$USE_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
               _$RMKS,
               GETTIME(),
               'ERP',
@@ -10518,7 +10518,7 @@ PROC: BEGIN
               IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               _$OLD_CD,
-              _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'),
+              IF(_$USE_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
               _$RMKS,
               GETTIME(),
               'ERP',
@@ -10536,7 +10536,7 @@ PROC: BEGIN
               EDT       = IF(_$TO_DT IS NULL, NULL, GETDATETIME(_$TO_DT)),
               ENTID     = IFNULL(CONVERT(_$ENT_ID, SIGNED), 0),
               OLDROUTCD = IF(_$OLD_CD <> '', _$OLD_CD, OLDROUTCD),
-              USEYN     = IF(_$USE_YN <> '', _$USE_YN = IF(_$USE_YN = '1', 'Y', 'N'), USEYN),
+              USEYN     = IF(_$USE_YN <> '', IF(_$USE_YN = '1', 'Y', 'N'), USEYN),  -- [2026-12-21 수정] 비교식(_$USE_YN = IF(..)) 오류 → IF(..) 만 사용
               REMARK    = IF(_$RMKS <> '', _$RMKS, REMARK),
               MTIME     = GETTIME(),
               MEMP      = 'ERP',
@@ -10748,10 +10748,10 @@ PROC: BEGIN
               _$FAC_CD,
               _$WC_CD,
               _$MC_CD,
-              _$ENT_YN = IF(_$ENT_YN = '1', 'Y', 'N'),
-              _$END_YN = IF(_$END_YN = '1', 'Y', 'N'),
-              _$AUTO_YN = IF(_$AUTO_YN = '1', 'Y', 'N'),
-              _$OUT_YN = IF(_$OUT_YN = '1', 'Y', 'N'),
+              IF(_$ENT_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$END_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$AUTO_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$OUT_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
               _$INSP_BC,
               IFNULL(CONVERT(_$LEAD_TM, SIGNED), 0),
               IF(_$FR_DT IS NULL, NULL, GETDATETIME(_$FR_DT)),
@@ -10808,10 +10808,10 @@ PROC: BEGIN
               _$FAC_CD,
               _$WC_CD,
               _$MC_CD,
-              _$ENT_YN = IF(_$ENT_YN = '1', 'Y', 'N'),
-              _$END_YN = IF(_$END_YN = '1', 'Y', 'N'),
-              _$AUTO_YN = IF(_$AUTO_YN = '1', 'Y', 'N'),
-              _$OUT_YN = IF(_$OUT_YN = '1', 'Y', 'N'),
+              IF(_$ENT_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$END_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$AUTO_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
+              IF(_$OUT_YN = '1', 'Y', 'N'),  -- [2026-12-21 수정] 비교식(_$XXX_YN = IF(..)) 오류 → IF(..) 만 사용
               _$INSP_BC,
               IFNULL(CONVERT(_$LEAD_TM, SIGNED), 0),
               IF(_$FR_DT IS NULL, NULL, GETDATETIME(_$FR_DT)),
