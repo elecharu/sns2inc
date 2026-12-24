@@ -515,6 +515,7 @@ namespace TML2050
                     ShowMessageBox("", ItsMaria.ErrMessage);
                     return;
                 }
+                SendRepairNotice(endRepKey, true);
 
                 PANEL_A5.Close();
                 isPopupOpen = false;
@@ -531,12 +532,13 @@ namespace TML2050
                 {
                     ItsMaria.AddList("EMPCD_LIST", empcd);
                 }
-                ItsMaria.Call();
+                DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
                     ShowMessageBox("", ItsMaria.ErrMessage);
                     return;
                 }
+                SendRepairNotice(ItsData.GetText(ds.Tables[0], 0, "EQMREPKEY"), false);
 
                 PANEL_A4.Close();
                 isPopupOpen = false;
@@ -1578,6 +1580,64 @@ namespace TML2050
             if (ItsMaria.IsError || ds.Tables.Count < 2) return null;
             if (ds.Tables[0].Rows.Count == 0 || ds.Tables[1].Rows.Count == 0) return null;
             return ds;
+        }
+
+        //수리시작·수리종료 두레이 알림: 호출자와 생기팀 호출사원 전원에게 백그라운드로 전송 (실패해도 수리 등록에는 영향 없음, 호출 없는 직접 수리는 제외)
+        private void SendRepairNotice(string eqmrepkey, bool isEnd)
+        {
+            try
+            {
+                ItsMaria.Set("TML2050_R01", "LIST_NOTICE_REPAIR");
+                ItsMaria.AddOne("EQMREPKEY", eqmrepkey);
+                DataSet ds = ItsMaria.Call();   //[0] 받는 사람 이메일(MSTEMP), [1] 두레이 API 토큰 + 알림 내용
+                if (ItsMaria.IsError || ds.Tables.Count < 2) return;
+                DataTable dtEmp = ds.Tables[0];
+                DataTable dt = ds.Tables[1];
+                if (dtEmp.Rows.Count == 0 || dt.Rows.Count == 0) return;
+
+                string token = ItsData.GetText(dt, 0, "TOKEN");
+                string repStart = ItsData.GetText(dt, 0, "REPSTIME");
+                int addCnt = ItsData.GetInt(dt, 0, "REPADDCNT");
+                string repEmpNm = ItsData.GetText(dt, 0, "REPEMPNM") + (addCnt > 0 ? " 외 " + addCnt + "명" : "");
+
+                string text;
+                if (isEnd)
+                {
+                    string repEnd = ItsData.GetText(dt, 0, "REPETIME");
+                    int cut = repStart.Substring(0, 10) == repEnd.Substring(0, 10) ? 11 : 5; //같은 날이면 HH:mm, 날짜가 넘어가면 MM-dd HH:mm
+                    text = "[생산기술팀 수리종료]"
+                         + "\n작업장 : " + ItsData.GetText(dt, 0, "LINENM")
+                         + "\n설비 : " + ItsData.GetText(dt, 0, "EQMNM")
+                         + "\n수리자 : " + repEmpNm
+                         + "\n수리시간 : " + repStart.Substring(cut) + " - " + repEnd.Substring(cut) + " (" + ItsData.GetText(dt, 0, "REPMIN") + "분)";
+                }
+                else
+                {
+                    text = "[생산기술팀 수리시작]"
+                         + "\n작업장 : " + ItsData.GetText(dt, 0, "LINENM")
+                         + "\n공정·라인 : " + ItsData.GetText(dt, 0, "EQMTPNM") + " / " + ItsData.GetText(dt, 0, "EQMGROUP1NM")
+                         + "\n호출사유 : " + ItsData.GetText(dt, 0, "REMARK")
+                         + "\n수리자 : " + repEmpNm
+                         + "\n수리시작 : " + repStart.Substring(11) + " (호출 후 " + ItsData.GetText(dt, 0, "WAITMIN") + "분)";
+                }
+
+                List<string> names = new List<string>();
+                List<string> emails = new List<string>();
+                for (int i = 0; i < dtEmp.Rows.Count; i++)
+                {
+                    names.Add(ItsData.GetText(dtEmp, i, "EMPNM"));
+                    emails.Add(ItsData.GetText(dtEmp, i, "EMAIL"));
+                }
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    List<string> failNames;
+                    SendDooray(token, names, emails, text, out failNames);
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("두레이 알림 실패: " + ex.Message);
+            }
         }
 
         //화면과 호출 팝업을 열 때 받는 사람의 두레이 메신저 ID 를 백그라운드로 미리 저장 (호출할 때는 전송만 하도록, 저장된 사람은 다시 조회하지 않음)

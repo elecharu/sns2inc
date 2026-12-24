@@ -11,7 +11,7 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --          2026-11-27  김영철  호출 알림 수신자(호출사원 이메일)·두레이 API 토큰 공통코드 연동
 --          2026-12-01  한성수  라인 단위 호출 전환, 호출사원 전체 조회, 수리종료 설비 필수·중복 차단
 --          2026-12-09  김영철  호출 알림(LIST_NOTICE) 호출자 이름(CALLEMPNM) 추가
---          2026-12-24  한성수  수리종료 시 비가동종료시간(EQMREP.NONETIME) 함께 기록
+--          2026-12-24  한성수  수리종료 시 비가동종료시간(EQMREP.NONETIME) 함께 기록, 수리시작·종료 두레이 알림 (LIST_NOTICE_REPAIR) 추가
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -717,6 +717,53 @@ WHEN 'LIST_NOTICE' THEN -- 호출 알림(두레이 메신저). [0] 받는 사람
      AND T.TPCD = 'APIKEY'
      AND T.USEYN = 'Y'
      AND IFNULL(T.REF01, '') <> '';
+
+-- ****************************************************************************
+WHEN 'LIST_NOTICE_REPAIR' THEN -- 수리시작·수리종료 알림(두레이 메신저). [0] 받는 사람 = 호출자 + 생기팀 호출사원 전원 중 이메일이 있는 사람, [1] 두레이 API 토큰 + 알림 내용 (직접 수리는 호출이 없어 0건)
+
+  SELECT
+    P.EMPNM,
+    P.EMAIL
+  FROM (
+    SELECT C.EMPCD
+    FROM MSTEQM_CALLEMP AS C
+
+    UNION
+
+    SELECT H.EMPCD_CALL
+    FROM EQMREP AS R
+    INNER JOIN EQMCALLEMP AS H ON H.EQMCALLKEY = R.EQMCALLKEY
+    WHERE R.EQMREPKEY = $EQMREPKEY
+  ) AS N
+  INNER JOIN MSTEMP AS P ON P.EMPCD = N.EMPCD
+  WHERE IFNULL(P.EMAIL, '') <> ''
+  ORDER BY P.EMPNM, P.EMPCD;
+
+  -- 수리자 = 대표 수리자 이름 + 나머지 인원수(REPADDCNT)
+  SELECT
+    T.REF01 AS TOKEN,
+    IFNULL(L.LINENM, H.LINECD) AS LINENM,
+    GPCD('FM100', H.EQMTP) AS EQMTPNM,
+    GPCD('FM113', H.EQMGROUP1) AS EQMGROUP1NM,
+    IFNULL(M.EQMNM, R.EQMCD) AS EQMNM,
+    H.REMARK,
+    IFNULL(P.EMPNM, R.EMPCD) AS REPEMPNM,
+    (SELECT COUNT(*) FROM EQMREP_EMP AS W WHERE W.EQMREPKEY = R.EQMREPKEY AND W.EMPCD <> R.EMPCD) AS REPADDCNT,
+    R.REPSTIME,
+    R.REPETIME,
+    TIMESTAMPDIFF(MINUTE, LEFT(H.CALLTIME, 16), R.REPSTIME) AS WAITMIN,
+    IF(R.REPETIME = '', NULL, TIMESTAMPDIFF(MINUTE, R.REPSTIME, R.REPETIME)) AS REPMIN
+  FROM EQMREP AS R
+  INNER JOIN EQMCALLEMP AS H ON H.EQMCALLKEY = R.EQMCALLKEY
+  INNER JOIN COMTYPE AS T ON T.GPCD = 'DOORAY'
+                         AND T.TPCD = 'APIKEY'
+                         AND T.USEYN = 'Y'
+                         AND T.REF01 <> ''
+  LEFT JOIN MSTLINE AS L ON L.LINECD = H.LINECD
+  LEFT JOIN MSTEQM AS M ON M.FANO = R.EQMCD
+                       AND R.EQMCD <> '' -- 라인 호출은 수리종료 전까지 설비 없음
+  LEFT JOIN MSTEMP AS P ON P.EMPCD = R.EMPCD
+  WHERE R.EQMREPKEY = $EQMREPKEY;
 
 -- ****************************************************************************
 END CASE;

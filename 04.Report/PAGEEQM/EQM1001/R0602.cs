@@ -356,7 +356,7 @@ namespace XtraRpt
         }
 
         // 사진: 서버면 웹 폴더(Reports\..\UploadFiles)에서 바로, 없으면 주소로 받아옴
-        private static Image LOAD_IMAGE(string url)
+        internal static Image LOAD_IMAGE(string url)
         {
             if (url == "") return null;
             try

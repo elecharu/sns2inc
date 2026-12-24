@@ -12,6 +12,8 @@ namespace XtraRpt
 {
     public partial class R01 : DevExpress.XtraReports.UI.XtraReport
     {
+        private DataTable photos;
+
         // 공무작업일지 (EQM1001_R01 인쇄), Visual Studio Report Designer 호환을 위한 기본 생성자
         public R01()
         {
@@ -28,21 +30,31 @@ namespace XtraRpt
                 throw new InvalidOperationException("인쇄할 공무작업일지를 선택해주세요.");
             }
 
-            // 첫 일지는 이 리포트에, 나머지는 따로 만들어 페이지를 뒤에 붙인다
+            // 첫 일지는 이 리포트에, 나머지는 따로 만들어 페이지를 뒤에 붙인다 (첨부 사진은 각 일지 바로 뒤)
             SET_DATA(eqmRepKeys[0]);
-            if (eqmRepKeys.Length == 1) return;
-
             CreateDocument();
+            ADD_PHOTO_PAGES(photos);
             for (int i = 1; i < eqmRepKeys.Length; i++)
             {
                 R01 next = new R01();
                 next.SET_DATA(eqmRepKeys[i]);
                 next.CreateDocument();
                 Pages.AddRange(next.Pages);
+                ADD_PHOTO_PAGES(next.photos);
             }
         }
 
-        // [0] 일지, [1] 작업자(대표 작업자 먼저), [2] 사용 자재·부품
+        // 첨부 사진이 있으면 사진 페이지(R01B)를 뒤에 붙임
+        private void ADD_PHOTO_PAGES(DataTable photoList)
+        {
+            if (photoList == null || photoList.Rows.Count == 0) return;
+
+            R01B photoReport = new R01B(photoList);
+            photoReport.CreateDocument();
+            Pages.AddRange(photoReport.Pages);
+        }
+
+        // [0] 일지, [1] 작업자(대표 작업자 먼저), [2] 사용 자재·부품, [3] 첨부 사진
         private void SET_DATA(string eqmRepKey)
         {
             ItsMaria maria = new ItsMaria("EQM1001_R01", "PRINT_WORKLOG");
@@ -62,6 +74,7 @@ namespace XtraRpt
             DataTable workers = dataSet.Tables[1];
             DataTable parts = dataSet.Tables[2].Copy();
             AddBlankRows(parts, 2);
+            photos = dataSet.Tables.Count > 3 && dataSet.Tables[3].Columns.Contains("FILEURL") ? dataSet.Tables[3] : null;
 
             BindReportData(log, workers, parts);
         }

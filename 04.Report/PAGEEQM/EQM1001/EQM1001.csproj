@@ -208,6 +208,12 @@
     <Compile Include="R01.Designer.cs">
       <DependentUpon>R01.cs</DependentUpon>
     </Compile>
+    <Compile Include="R01B.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="R01B.Designer.cs">
+      <DependentUpon>R01B.cs</DependentUpon>
+    </Compile>
     <Compile Include="S01A.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -297,6 +303,9 @@
     <EmbeddedResource Include="Properties\licenses.licx" />
     <EmbeddedResource Include="R01.resx">
       <DependentUpon>R01.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="R01B.resx">
+      <DependentUpon>R01B.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="S01A.resx">
       <DependentUpon>S01A.cs</DependentUpon>
