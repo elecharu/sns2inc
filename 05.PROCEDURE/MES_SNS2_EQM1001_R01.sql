@@ -12,6 +12,7 @@ PROCEDURE `MES_SNS2`.`EQM1001_R01`(
 -- 			2026-12-01 					한성수	부품 선택(LIST_PART) 기등록 출고 부품 제외
 -- 			2026-12-07 					한성수	수리이력 사진(EQMREP_IMG)을 사진·첨부파일로 확장, 공무작업일지 목록 수리시작일시 내림차순
 -- 			2026-12-14 					한성수	다른 공무작업일지에 등록된 출고 부품 중복 저장 차단, 목록·부품 선택 조회 상관 서브쿼리를 조인으로 변경
+-- 			2026-12-24 					한성수	공무작업일지 목록에 사진·첨부파일 개수, 출력에 첨부 사진 추가, 비가동발생·종료를 수리시작·종료 기준으로 변경 및 비가동종료 수정 저장 (생산라인 비가동 자동연결 제거), 작성된 일지 중복 등록 차단, 출고 부품은 출고이력 값으로 저장
 -- *****************************************************************************
   IN $SDATE            VARCHAR(10),     -- 조회 시작일자
   IN $EDATE            VARCHAR(10),     -- 조회 종료일자
@@ -28,9 +29,11 @@ PROCEDURE `MES_SNS2`.`EQM1001_R01`(
   IN $FAILTP           VARCHAR(20),     -- 고장유형 (FM307)
   IN $FAILPART         VARCHAR(20),     -- 고장부위 (FM303)
   IN $STOPTP           VARCHAR(20),     -- 중단구분 (FM304)
-  IN $PRDNONKEY        VARCHAR(20),     -- 비가동키
+  IN $NONEDAY          VARCHAR(10),     -- 비가동 종료일자
+  IN $NONETIME         VARCHAR(5),      -- 비가동 종료시간 (HH:MM)
   IN $CAUSE            VARCHAR(1000),   -- 원인분석
   IN $PREVENT          VARCHAR(1000),   -- 특이사항 및 재발방지대책
+  IN $ADDYN            VARCHAR(1),      -- 등록 여부 (Y 새 일지 등록, N 작성된 일지 수정)
 
   IN $EMPCD_LIST       MEDIUMTEXT,
   IN $EQMREPKEY_LIST   MEDIUMTEXT,      -- 공무작업일지 삭제 수리키 목록
@@ -74,7 +77,9 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$PARTREMARK  VARCHAR(1000);
   DECLARE _$INOUTDATE   VARCHAR(100);
   DECLARE _$SEQ         INT DEFAULT 0;
-  DECLARE _$PRDNONKEY   VARCHAR(20);
+  DECLARE _$REPSTIME    VARCHAR(16);
+  DECLARE _$NONETIME    VARCHAR(20);
+  DECLARE _$WORKTP      VARCHAR(20);
 
 CASE $CALLTYPE
 
@@ -93,9 +98,22 @@ WHEN 'LIST_EQMREP' THEN  -- 공무작업일지 목록 (작성된 일지만)
     SUBSTRING(EQMREP.REPSTIME, 12, 5) AS REPSTIME,-- 수리시작시간
     LEFT(EQMREP.REPETIME, 10) AS REPEDAY,-- 수리종료일자
     SUBSTRING(EQMREP.REPETIME, 12, 5) AS REPETIME,-- 수리종료시간
-    IF(EQMREP.REPETIME = '', 0, TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS REPMIN -- 수리시간(분)
+    IF(EQMREP.REPETIME = '', 0, TIMESTAMPDIFF(MINUTE, EQMREP.REPSTIME, EQMREP.REPETIME)) AS REPMIN,-- 수리시간(분)
+    IFNULL(ATT.ATTCNT, 0) AS ATTCNT,     -- 첨부 개수 (사진 + 파일)
+    IFNULL(ATT.IMGCNT, 0) AS IMGCNT      -- 사진 개수
   FROM EQMREP
   INNER JOIN MSTEQM ON MSTEQM.FANO = EQMREP.EQMCD
+  LEFT JOIN (
+    SELECT
+      REP.EQMREPKEY,
+      COUNT(*) AS ATTCNT,
+      COUNT(IF(COMFILE.FILENAME REGEXP '[.](jpg|jpeg|png|gif|bmp|webp)$', 1, NULL)) AS IMGCNT
+    FROM EQMREP AS REP
+    INNER JOIN EQMREP_IMG ON EQMREP_IMG.EQMREPKEY = REP.EQMREPKEY
+    LEFT JOIN COMFILE ON COMFILE.FILEKEY = EQMREP_IMG.FILEKEY
+    WHERE REP.REGTIME BETWEEN CONCAT($SDATE, ' 00:00') AND CONCAT($EDATE, ' 23:59:59')
+    GROUP BY REP.EQMREPKEY
+  ) AS ATT ON ATT.EQMREPKEY = EQMREP.EQMREPKEY  -- 사진·첨부파일 개수
   LEFT JOIN (SELECT EQMREPKEY FROM EQMREP_EMP WHERE EMPCD = $EMPCD GROUP BY EQMREPKEY) AS EMP ON EMP.EQMREPKEY = EQMREP.EQMREPKEY  -- 작업자 조건
   WHERE EQMREP.REGTIME BETWEEN CONCAT($SDATE, ' 00:00') AND CONCAT($EDATE, ' 23:59:59')
     AND MSTEQM.FACTORYCD = '07'
@@ -126,9 +144,9 @@ WHEN 'LIST_PART' THEN  -- 공무작업일지 부품 선택 목록 = 부품 출�
    AND I.EQMCD = R.EQMCD
    AND I.INOUTDATE BETWEEN LEFT(R.REPSTIME, 10) AND IF(R.REPETIME = '', LEFT(R.REPSTIME, 10), LEFT(R.REPETIME, 10))  -- 수리시작일 ~ 수리종료일
   LEFT JOIN MSTITEM AS T ON T.ITEMID = I.ITEMID
-  LEFT JOIN EQMREP_PART AS P ON P.PARTTP = 'OUT' AND P.INOUTKEY = I.INOUTKEY
+  LEFT JOIN EQMREP_PART AS P ON P.PARTTP = 'OUT' AND P.INOUTKEY = I.INOUTKEY AND P.EQMREPKEY <> R.EQMREPKEY
   WHERE R.EQMREPKEY = $EQMREPKEY
-    AND P.EQMREPKEY IS NULL  -- 이미 공무작업일지에 등록된 출고 부품 제외
+    AND P.EQMREPKEY IS NULL  -- 다른 공무작업일지에 등록된 출고 부품 제외
   ORDER BY I.INOUTKEY;
 
 -- *****************************************************************************
@@ -139,7 +157,6 @@ WHEN 'LIST_REP_WAIT' THEN  -- 공무작업일지 등록할 수리 기록 (수리
     LEFT(R.REPETIME, 16) AS REPETIME,
     TIMESTAMPDIFF(MINUTE, R.REPSTIME, R.REPETIME) AS REPMIN,
     M.LINECD,
-    R.EQMCD,
     IFNULL(M.EQMNM, R.EQMCD) AS EQMNM,
     IF(R.EQMCALLKEY = '', '직접 수리', '호출') AS REPGUBUN,
     IFNULL((SELECT GROUP_CONCAT(IFNULL(P.EMPNM, W.EMPCD) ORDER BY (W.EMPCD = R.EMPCD) DESC, W.RTIME, W.EMPCD SEPARATOR ', ')
@@ -162,24 +179,7 @@ WHEN 'LIST_REP_WAIT' THEN  -- 공무작업일지 등록할 수리 기록 (수리
 
 -- *****************************************************************************
 WHEN 'GET_EQMREP_WORK' THEN  -- 공무작업일지 조회 (화면 가운데 공무작업일지, [0] 수리 기록·작업일지, [1] 작업자, [2] 사용 부품)
-  -- 작업일지 미작성(작업구분 빈값)이고 비가동이 연결되지 않은 수리는 수리 설비 생산라인의 비가동 중 수리시간과 가장 많이 겹친 것을 자동 연결값으로 반환 (NONAUTO = 'Y', 저장해야 반영)
-  SET _$PRDNONKEY = IFNULL((SELECT PRDNONKEY FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY), '');
-  IF _$PRDNONKEY = '' AND EXISTS (SELECT 1 FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY AND WORKTP = '' AND REPETIME <> '') THEN
-    SET _$PRDNONKEY = IFNULL((
-      SELECT N.PRDNONKEY
-        FROM EQMREP AS R
-       INNER JOIN MSTEQM_MATCH AS X ON X.FANO = R.EQMCD
-       INNER JOIN PRDRSTNON AS N ON N.EQMCD = X.EQMCD
-       WHERE R.EQMREPKEY = $EQMREPKEY
-         AND N.NONSTIME < R.REPETIME
-         AND (N.NONETIME = '' OR N.NONETIME > R.REPSTIME)
-       ORDER BY TIMESTAMPDIFF(MINUTE, GREATEST(N.NONSTIME, R.REPSTIME), LEAST(IF(N.NONETIME = '', R.REPETIME, N.NONETIME), R.REPETIME)) DESC,
-                ABS(TIMESTAMPDIFF(MINUTE, N.NONSTIME, R.REPSTIME)), N.PRDNONKEY
-       LIMIT 1), '');
-  END IF;
-
   SELECT
-    R.EQMREPKEY,
     R.EQMCD,
     R.WORKTP,
     R.FAILTP,
@@ -190,31 +190,16 @@ WHEN 'GET_EQMREP_WORK' THEN  -- 공무작업일지 조회 (화면 가운데 공�
     LEFT(R.REPETIME, 10)        AS REPEDAY,
     SUBSTRING(R.REPETIME, 12, 5) AS REPETIME,
     IF(R.REPETIME = '', 0, GREATEST(TIMESTAMPDIFF(MINUTE, R.REPSTIME, R.REPETIME), 0)) AS REPMIN, -- 수리시간(분), 종료가 시작보다 빠르면 0
-    _$PRDNONKEY                 AS PRDNONKEY,
-    IF(R.PRDNONKEY = '' AND _$PRDNONKEY <> '', 'Y', 'N') AS NONAUTO, -- 자동 연결값 (아직 저장 안 됨)
-    IFNULL(NON.NONINFO, '')     AS NONINFO,
-    LEFT(IFNULL(NON.NONSTIME, ''), 10)        AS NONSDAY,  -- 비가동 발생일자
-    SUBSTRING(IFNULL(NON.NONSTIME, ''), 12, 5) AS NONSTIME, -- 비가동 발생시간
-    LEFT(IFNULL(NON.NONETIME, ''), 10)        AS NONEDAY,  -- 비가동 종료일자 (진행 중이면 빈값)
-    SUBSTRING(IFNULL(NON.NONETIME, ''), 12, 5) AS NONETIME, -- 비가동 종료시간
-    IFNULL(NON.STOPMIN, 0)      AS STOPMIN,
+    LEFT(R.REPSTIME, 10)        AS NONSDAY,  -- 비가동 발생일자 (= 수리시작)
+    SUBSTRING(R.REPSTIME, 12, 5) AS NONSTIME, -- 비가동 발생시간
+    LEFT(IF(R.NONETIME = '', R.REPETIME, R.NONETIME), 10)        AS NONEDAY,  -- 비가동 종료일자 (수정하지 않았으면 수리종료)
+    SUBSTRING(IF(R.NONETIME = '', R.REPETIME, R.NONETIME), 12, 5) AS NONETIME, -- 비가동 종료시간
+    IF(R.REPETIME = '', 0, GREATEST(TIMESTAMPDIFF(MINUTE, LEFT(R.REPSTIME, 16), LEFT(IF(R.NONETIME = '', R.REPETIME, R.NONETIME), 16)), 0)) AS STOPMIN, -- 정지시간(분)
     R.MALFUNCTION,
     R.CAUSE,
     R.HANDLE,
     R.PREVENT
   FROM EQMREP AS R
-  LEFT JOIN (
-    SELECT
-      N.PRDNONKEY,
-      CONCAT(IFNULL(MAX(M.NONNM), MAX(N.NONCD)), IF(MAX(N.NONETIME) = '', ' (진행 중)', '')) AS NONINFO, -- 비가동 유형
-      MAX(N.NONSTIME) AS NONSTIME,
-      MAX(N.NONETIME) AS NONETIME,
-      IF(MAX(N.NONETIME) = '', 0, TIMESTAMPDIFF(MINUTE, MAX(N.NONSTIME), MAX(N.NONETIME))) AS STOPMIN
-    FROM PRDRSTNON AS N
-    LEFT JOIN MSTNON AS M ON M.LINECD = N.LINECD AND M.NONCD = N.NONCD
-    WHERE N.PRDNONKEY = _$PRDNONKEY
-    GROUP BY N.PRDNONKEY
-  ) AS NON ON NON.PRDNONKEY = _$PRDNONKEY
   WHERE R.EQMREPKEY = $EQMREPKEY
     AND R.EQMREPTP = 'EQM01';
 
@@ -229,7 +214,6 @@ WHEN 'GET_EQMREP_WORK' THEN  -- 공무작업일지 조회 (화면 가운데 공�
 
   SELECT
     P.PARTTP,
-    CASE P.PARTTP WHEN 'OUT' THEN '출고' WHEN 'PART' THEN '부품' ELSE '스페셜' END AS PARTTPNM,
     P.INOUTKEY,
     P.ITEMID,
     P.INOUTDATE,
@@ -256,6 +240,11 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
     CALL COMERR(CONCAT('수리가 끝나지 않은 기록입니다.', '\n태블릿에서 수리종료 후 등록하세요.'));
     LEAVE PROC;
   END IF;
+  SET _$WORKTP = (SELECT WORKTP FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY FOR UPDATE);  -- 동시 등록 확인을 위해 수리 기록 잠금
+  IF $ADDYN = 'Y' AND _$WORKTP <> '' THEN
+    CALL COMERR(CONCAT('이미 작성된 공무작업일지입니다.', '\n조회 후 왼쪽 목록에서 수정하세요.'));
+    LEAVE PROC;
+  END IF;
 
   IF NOT EXISTS (SELECT 1 FROM COMTYPE WHERE GPCD = 'FM300' AND TPCD = $WORKTP) THEN
     CALL COMERR('작업구분을 선택하세요.');
@@ -274,19 +263,16 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
     LEAVE PROC;
   END IF;
 
-  IF $PRDNONKEY <> '' THEN
-    IF NOT EXISTS (SELECT 1 FROM PRDRSTNON WHERE PRDNONKEY = $PRDNONKEY) THEN
-      CALL COMERR(CONCAT('연결된 비가동 기록을 찾을 수 없습니다.', '\n공무작업일지를 다시 열어 등록하세요.'));
-      LEAVE PROC;
-    END IF;
-    IF NOT EXISTS (SELECT 1
-                     FROM PRDRSTNON AS N
-                    INNER JOIN MSTEQM_MATCH AS X ON X.EQMCD = N.EQMCD
-                    WHERE N.PRDNONKEY = $PRDNONKEY
-                      AND X.FANO = (SELECT EQMCD FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY)) THEN
-      CALL COMERR(CONCAT('수리 설비가 속한 생산라인의 비가동이 아닙니다.', '\n공무작업일지를 다시 열어 등록하세요.'));
-      LEAVE PROC;
-    END IF;
+  SET _$REPSTIME = (SELECT LEFT(REPSTIME, 16) FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY);
+  SET _$NONETIME = CONCAT(TRIM(IFNULL($NONEDAY, '')), ' ', TRIM(IFNULL($NONETIME, '')));
+  IF _$NONETIME NOT REGEXP '^[1-9][0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]$'
+    OR SUBSTRING(_$NONETIME, 9, 2) > DAY(LAST_DAY(CONCAT(LEFT(_$NONETIME, 7), '-01'))) THEN
+    CALL COMERR('비가동종료 일시를 올바르게 입력하세요.');
+    LEAVE PROC;
+  END IF;
+  IF _$NONETIME < _$REPSTIME THEN
+    CALL COMERR(CONCAT('비가동종료가 비가동발생보다 빠릅니다.', '\n- 비가동발생: ', _$REPSTIME));
+    LEAVE PROC;
   END IF;
 
   IF IFNULL($EMPCD_LIST, '') = '' THEN
@@ -367,7 +353,7 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
          FAILTP      = $FAILTP,
          FAILPART    = $FAILPART,
          STOPTP      = $STOPTP,
-         PRDNONKEY   = $PRDNONKEY,
+         NONETIME    = _$NONETIME,
          EMPCD       = _$FIRSTEMP,
          MALFUNCTION = IFNULL($MALFUNCTION, ''),
          CAUSE       = IFNULL($CAUSE, ''),
@@ -415,6 +401,22 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
     CALL COMSPLIT(_$LIST9, _$INOUTDATE);
     SET _$SEQ = _$SEQ + 1;
 
+    IF _$PARTTP = 'OUT' THEN  -- 출고 부품은 비고를 뺀 나머지를 출고이력·품목정보 값으로 저장
+      SELECT
+        I.ITEMID,
+        I.INOUTDATE,
+        IFNULL(T.ITEMNM, ''),
+        IFNULL(T.ITEMSPEC, ''),
+        I.INOUTQTY,
+        IFNULL(T.ITEMUNIT, '')
+      INTO _$ITEMID, _$INOUTDATE, _$PARTNM, _$PARTSPEC, _$PARTQTY, _$PARTUNIT
+      FROM INOUT_EQMPARTS AS I
+      LEFT JOIN MSTITEM AS T ON T.ITEMID = I.ITEMID
+      WHERE I.INOUTKEY = _$INOUTKEY
+        AND I.INOROUT = 'OUT'
+      LIMIT 1;
+    END IF;
+
     INSERT INTO EQMREP_PART (
       EQMREPKEY, SEQ, PARTTP, INOUTKEY, ITEMID, INOUTDATE,
       PARTNM, PARTSPEC, PARTQTY, PARTUNIT, REMARK,
@@ -427,8 +429,6 @@ WHEN 'ADD_EQMREP_WORK' THEN  -- 공무작업일지 저장 = 수리 기록(태블
     );
   END WHILE;
 
-  SELECT $EQMREPKEY AS EQMREPKEY;
-
 -- *****************************************************************************
 WHEN 'DELETE_WORKLOG' THEN  -- 공무작업일지 삭제 = 작업일지 항목·사용 부품만 비움 (태블릿 수리 기록·작업자·사진, 고장현상(호출이유)은 그대로 → 미작성)
   WHILE LENGTH($EQMREPKEY_LIST) > 0 DO
@@ -440,6 +440,7 @@ WHEN 'DELETE_WORKLOG' THEN  -- 공무작업일지 삭제 = 작업일지 항목·
            FAILPART  = '',
            STOPTP    = '',
            PRDNONKEY = '',
+           NONETIME  = '',
            CAUSE     = '',
            HANDLE    = '',
            PREVENT   = '',
@@ -453,7 +454,7 @@ WHEN 'DELETE_WORKLOG' THEN  -- 공무작업일지 삭제 = 작업일지 항목·
   END WHILE;
 
 -- *****************************************************************************
-WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: [0] 일지, [1] 작업자, [2] 사용 자재·부품)
+WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: [0] 일지, [1] 작업자, [2] 사용 자재·부품, [3] 첨부 사진)
 
   IF NOT EXISTS (SELECT 1 FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY AND EQMREPTP = 'EQM01' AND WORKTP <> '') THEN
     CALL COMERR(CONCAT('공무작업일지를 작성하지 않은 수리 기록입니다.', '\n- 문서번호: ', IFNULL($EQMREPKEY, '')));
@@ -471,9 +472,9 @@ WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: 
     , IFNULL(GPCD('FM307', R.FAILTP), '') AS FAILTPNM               -- 고장유형
     , IFNULL(GPCD('FM303', R.FAILPART), '') AS FAILPARTNM           -- 고장부위
     , IFNULL(GPCD('FM304', R.STOPTP), '') AS STOPTPNM               -- 중단구분
-    , IFNULL(NON.NONSTIME, '') AS NONSTIME                          -- 비가동 발생일시
-    , IFNULL(NON.NONETIME, '') AS NONETIME                          -- 비가동 종료일시
-    , IFNULL(NON.STOPMIN, '') AS STOPMIN                            -- 정지시간(분)
+    , LEFT(R.REPSTIME, 16) AS NONSTIME                              -- 비가동 발생일시 (= 수리시작)
+    , LEFT(IF(R.NONETIME = '', R.REPETIME, R.NONETIME), 16) AS NONETIME -- 비가동 종료일시 (수정하지 않았으면 수리종료)
+    , IF(R.REPETIME = '', '', TIMESTAMPDIFF(MINUTE, LEFT(R.REPSTIME, 16), LEFT(IF(R.NONETIME = '', R.REPETIME, R.NONETIME), 16))) AS STOPMIN -- 정지시간(분)
     , LEFT(R.REPSTIME, 16) AS REPSTIME                              -- 수리 시작시간
     , LEFT(R.REPETIME, 16) AS REPETIME                              -- 수리 종료시간
     , IF(R.REPETIME = '', '', TIMESTAMPDIFF(MINUTE, R.REPSTIME, R.REPETIME)) AS REPMIN -- 수리시간(분)
@@ -486,18 +487,6 @@ WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: 
     ON M.FANO = R.EQMCD
   LEFT JOIN MSTLINE AS L
     ON L.LINECD = M.LINECD
-  LEFT JOIN (
-    SELECT
-        N.PRDNONKEY
-      , LEFT(MAX(N.NONSTIME), 16) AS NONSTIME
-      , LEFT(MAX(N.NONETIME), 16) AS NONETIME
-      , IF(MAX(N.NONETIME) = '', '', TIMESTAMPDIFF(MINUTE, MAX(N.NONSTIME), MAX(N.NONETIME))) AS STOPMIN
-    FROM PRDRSTNON AS N
-    WHERE N.PRDNONKEY = (SELECT PRDNONKEY FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY)
-    GROUP BY N.PRDNONKEY
-  ) AS NON
-    ON NON.PRDNONKEY = R.PRDNONKEY
-   AND R.PRDNONKEY <> ''
   WHERE R.EQMREPKEY = $EQMREPKEY;
 
   SELECT
@@ -522,6 +511,16 @@ WHEN 'PRINT_WORKLOG' THEN  -- 공무작업일지 출력 (리포트 EQM1001_R01: 
    AND C.TPCD = P.PARTUNIT
   WHERE P.EQMREPKEY = $EQMREPKEY
   ORDER BY P.SEQ;
+
+  SELECT
+      F.FILENAME                                                    -- 파일명
+    , FILEURL(F.FILEKEY) AS FILEURL                                 -- 사진 주소
+  FROM EQMREP_IMG AS I
+  INNER JOIN COMFILE AS F
+    ON F.FILEKEY = I.FILEKEY
+  WHERE I.EQMREPKEY = $EQMREPKEY
+    AND F.FILENAME REGEXP '[.](jpg|jpeg|png|gif|bmp|webp)$'         -- 사진 파일만
+  ORDER BY I.RTIME, I.FILEKEY;
 
 -- *****************************************************************************
 WHEN 'LIST_EQMREP_IMG' THEN  -- 수리이력 사진·첨부파일 조회

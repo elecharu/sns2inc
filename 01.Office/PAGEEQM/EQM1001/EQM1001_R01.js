@@ -18,12 +18,25 @@ ItsPage.Load = function () {
         column.create('라인', 'EQMGROUP1', { width: 40, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FM113', readOnly: true }),
         column.create('설비코드', 'EQMCD', { width: 72, readOnly: true }),
         column.create('설비명', 'EQMNM', { width: '*', readOnly: true }),
+        column.create('첨부', 'ATTCNT', { width: 82, align: 'center', readOnly: true }),
         column.create('수리시작일자', 'REPSDAY', { width: 82, align: 'center', readOnly: true, columnType: enumColumnTypes.date }),
         column.create('시작시간', 'REPSTIME', { width: 70, align: 'center', readOnly: true, mask: '00:00', hidden: true }),
         column.create('수리종료일자', 'REPEDAY', { width: 100, align: 'center', readOnly: true, columnType: enumColumnTypes.date, hidden: true }),
         column.create('종료시간', 'REPETIME', { width: 70, align: 'center', readOnly: true, mask: '00:00', hidden: true }),
         column.create('수리시간(분)', 'REPMIN', { width: 78, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: true, groupType: enumGrouping.sum })
     ]);
+
+    // 첨부 칸에 사진·파일 개수 배지 표시
+    ItsGrid.Get('grid1').formatItem.addHandler(function (s, e) {
+        if (e.panel != s.cells || s.columns[e.col].binding != 'ATTCNT') {
+            return;
+        }
+        var row = s.rows[e.row].dataItem;
+        var imgCnt = Number(row.IMGCNT) || 0;
+        var fileCnt = (Number(row.ATTCNT) || 0) - imgCnt;
+        e.cell.innerHTML = (imgCnt > 0 ? '<span class="att-bdg img"><i class="fa fa-picture-o"></i>' + imgCnt + '</span>' : '')
+            + (fileCnt > 0 ? '<span class="att-bdg"><i class="fa fa-paperclip"></i>' + fileCnt + '</span>' : '');
+    });
 
     WORKLOG_CREATE_GRIDS('wl');
     WORKLOG_CREATE_GRIDS('pop1');
@@ -111,8 +124,22 @@ ItsCombo.Event('cmb_EQMTP').onChanged = function () {
     ItsCombo.SetValue('cmb_EQMGROUP1', '', false);
 };
 
-// 공무작업일지 목록 조회
+// 공무작업일지 목록 조회 (저장 안 한 수정이 있으면 확인)
 ItsButton.EventSearch = function () {
+    WORKLOG_LEAVE(WORKLOG_SEARCH);
+};
+
+// 조회조건·목록 초기화 시 가운데 공무작업일지도 비움
+var orgEventInit = ItsButton.EventInit;
+ItsButton.EventInit = function () {
+    WORKLOG_LEAVE(function () {
+        WORKLOG_PANEL_OPEN('');
+        orgEventInit();
+    });
+};
+
+// 목록 조회 및 가운데 공무작업일지 비움
+function WORKLOG_SEARCH() {
     WORKLOG_PANEL_OPEN('');
 
     var maria = new ItsMaria('EQM1001_R01', 'LIST_EQMREP');
@@ -125,10 +152,15 @@ ItsButton.EventSearch = function () {
 
     ItsGrid.SetStore('grid1', maria.store);
     ItsMsg.Toast(ItsMsg.CommonMsg.SearchComplete(maria.store.Length()));
+}
+
+// 공무작업일지 등록 대상 수리 기록 조회 (저장 안 한 수정이 있으면 확인)
+ItsButton.EventAdd = function () {
+    WORKLOG_LEAVE(WORKLOG_REPSEL_OPEN);
 };
 
-// 공무작업일지 등록 대상 수리 기록 조회
-ItsButton.EventAdd = function () {
+// 수리 기록 선택 팝업 열기
+function WORKLOG_REPSEL_OPEN() {
     var maria = new ItsMaria('EQM1001_R01', 'LIST_REP_WAIT');
     maria.AddPanel('sdiv1');
     maria.CallProc();
@@ -143,7 +175,7 @@ ItsButton.EventAdd = function () {
 
     ItsGrid.SetStore('grid_REPSEL', maria.store);
     ItsPop.Open('pop_REPSEL');
-};
+}
 
 // 가운데 공무작업일지 수정 저장
 ItsButton.EventSave = function () {
@@ -158,7 +190,7 @@ ItsButton.EventSave = function () {
     WORKLOG_AFTER_SAVE(editKey);
 };
 
-// 체크한 공무작업일지 내용 삭제
+// 체크한 공무작업일지 내용 삭제 (저장 안 한 수정이 있으면 확인)
 ItsButton.EventDelete = function () {
     var keys = WORKLOG_CHECKED_KEYS();
     if (keys.length == 0) {
@@ -166,18 +198,20 @@ ItsButton.EventDelete = function () {
         return;
     }
 
-    ItsMsg.Confirm('선택한 항목을 삭제하시겠습니까?', function () {
-        var maria = new ItsMaria('EQM1001_R01', 'DELETE_WORKLOG');
-        for (var i = 0; i < keys.length; i++) {
-            maria.AddList('EQMREPKEY_LIST', keys[i]);
-        }
-        maria.CallProc();
-        if (maria.isError) {
-            maria.ShowErrMsg();
-            return;
-        }
-        ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete());
-        ItsButton.EventSearch();
+    WORKLOG_LEAVE(function () {
+        ItsMsg.Confirm('선택한 항목을 삭제하시겠습니까?', function () {
+            var maria = new ItsMaria('EQM1001_R01', 'DELETE_WORKLOG');
+            for (var i = 0; i < keys.length; i++) {
+                maria.AddList('EQMREPKEY_LIST', keys[i]);
+            }
+            maria.CallProc();
+            if (maria.isError) {
+                maria.ShowErrMsg();
+                return;
+            }
+            ItsMsg.Toast(ItsMsg.CommonMsg.DeleteComplete());
+            WORKLOG_SEARCH();
+        });
     });
 };
 
@@ -203,17 +237,19 @@ ItsGrid.Event('grid1').onSelect = function () {
     if (eqmRepKey == wlKey.wl) {
         return;
     }
-    if (!WORKLOG_IS_CHANGED()) {
+    WORKLOG_LEAVE(function () {
         WORKLOG_PANEL_OPEN(eqmRepKey);
+    }, WORKLOG_SELECT_EDIT_ROW);
+};
+
+// 가운데 공무작업일지를 벗어나기 전 저장 안 한 수정이 있으면 확인
+function WORKLOG_LEAVE(yesFn, noFn) {
+    if (!WORKLOG_IS_CHANGED()) {
+        yesFn();
         return;
     }
-
-    ItsMsg.Confirm('저장하지 않은 공무작업일지 수정 내용이 있습니다.<br/>이동하면 수정 내용이 사라집니다. 이동하시겠습니까?', function () {
-        WORKLOG_PANEL_OPEN(eqmRepKey);
-    }, function () {
-        WORKLOG_SELECT_EDIT_ROW();
-    });
-};
+    ItsMsg.Confirm('저장하지 않은 공무작업일지 수정 내용이 있습니다.<br/>이동하면 수정 내용이 사라집니다. 이동하시겠습니까?', yesFn, noFn);
+}
 
 // 목록에서 가운데 공무작업일지 행 다시 선택
 function WORKLOG_SELECT_EDIT_ROW() {
@@ -290,26 +326,6 @@ ItsPop.Event('pop_PART').onAddBtnClick = function () {
     var gridPart = partTarget + '_grid_PART';
     ItsGrid.Get(gridPart).finishEditing();
 
-    // 이미 추가된 출고 (출고키 기준)
-    var added = {};
-    for (var j = 0; j < ItsGrid.Length(gridPart); j++) {
-        if (ItsGrid.GetValue(gridPart, j, 'PARTTP') == 'OUT') {
-            added[ItsGrid.GetValue(gridPart, j, 'INOUTKEY')] = true;
-        }
-    }
-
-    // 이미 추가된 부품을 선택했으면 경고 후 중단
-    var arrDup = [];
-    for (var k = 0; k < arrPartAll.length; k++) {
-        if (partChecked[arrPartAll[k].INOUTKEY] == true && added[arrPartAll[k].INOUTKEY] == true) {
-            arrDup.push('- ' + arrPartAll[k].ITEMNM);
-        }
-    }
-    if (arrDup.length > 0) {
-        ItsMsg.Alert('이미 추가된 부품입니다.\n' + arrDup.join('\n'));
-        return;
-    }
-
     // 출고 부품 추가: 수량 = 출고수량 (출고 행은 비고만 수정)
     var addCnt = 0;
     for (var i = 0; i < arrPartAll.length; i++) {
@@ -360,7 +376,7 @@ function POP_FIT(id) {
 // 공무작업일지 작업자·사용 부품 그리드 생성
 function WORKLOG_CREATE_GRIDS(p) {
     ItsGrid.Create(p + '_grid_EMP', { isCheckBoxGrid: true }, [
-        column.create('사번', 'EMPCD', { width: 80, columnType: enumColumnTypes.find, gpcd: 'EMPCD', readOnly: false }),
+        column.create('사번', 'EMPCD', { width: 80, columnType: enumColumnTypes.find, gpcd: 'EMPCD', readOnly: true }),
         column.create('사원명', 'EMPNM', { width: 150 })
     ]);
 
@@ -371,6 +387,22 @@ function WORKLOG_CREATE_GRIDS(p) {
         column.create('단위', 'PARTUNIT', { width: 50, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM150', readOnly: false }),
         column.create('비고', 'REMARK', { width: '*', readOnly: false })
     ]);
+
+    // 사용 부품 수정 불가 칸 붙여넣기 차단
+    ItsGrid.Get(p + '_grid_PART').pastingCell.addHandler(function (grid, e) {
+        if (PART_IS_LOCKED(p + '_grid_PART', e.row, grid.columns[e.col].binding)) {
+            e.cancel = true;
+        }
+    });
+}
+
+// 사용 부품 수정 불가 칸 여부 (출고 부품은 비고만, 설비부품은 수량·비고만 수정)
+function PART_IS_LOCKED(gridPart, rowIndex, field) {
+    var partTp = ItsGrid.GetValue(gridPart, rowIndex, 'PARTTP');
+    if (partTp == 'OUT') {
+        return field != 'REMARK' && field != 'isRowCheck';
+    }
+    return partTp == 'PART' && (field == 'PARTNM' || field == 'PARTSPEC' || field == 'PARTUNIT');
 }
 
 // 공무작업일지 작업자·사용 부품 버튼 및 그리드 이벤트 바인딩
@@ -378,7 +410,15 @@ function WORKLOG_BIND_EVENTS(p) {
     var gridEmp = p + '_grid_EMP';
     var gridPart = p + '_grid_PART';
     var partEditChecked = false;
-    var empEditChecked = false;
+
+    // 비가동종료 수정 시 정지시간(분) 계산
+    ItsDate.Event(p + '_date_NONEDAY').onChanged = function () {
+        WORKLOG_SET_STOPMIN(p);
+    };
+
+    ItsText.Event(p + '_txt_NONETIME').onChanged = function () {
+        WORKLOG_SET_STOPMIN(p);
+    };
 
     // 부품 선택: 수리시작일 ~ 수리종료일에 수리 설비로 출고된 부품 출고이력
     ItsButton.Event(p + '_btn_PART').onClick = function () {
@@ -389,13 +429,21 @@ function WORKLOG_BIND_EVENTS(p) {
             maria.ShowErrMsg();
             return;
         }
-        if (maria.store.Length() == 0) {
-            ItsMsg.Alert('수리기간(수리시작일 ~ 종료일)에 이 설비로 출고된 부품이 없습니다.');
+
+        // 이미 추가된 출고 부품은 목록에서 제외
+        var added = {};
+        for (var i = 0; i < ItsGrid.Length(gridPart); i++) {
+            added[ItsGrid.GetValue(gridPart, i, 'INOUTKEY')] = true;
+        }
+        arrPartAll = maria.store.data.filter(function (r) {
+            return !added[r.INOUTKEY];
+        });
+        if (arrPartAll.length == 0) {
+            ItsMsg.Alert('수리기간(수리시작일 ~ 종료일)에 이 설비로 출고된 부품 중 추가할 부품이 없습니다.');
             return;
         }
 
         partTarget = p;
-        arrPartAll = maria.store.data;
         partChecked = {};
         ItsGrid.Clear('grid_PART');
         ItsText.SetValue('pp_txt_KEYWORD', '');
@@ -423,7 +471,7 @@ function WORKLOG_BIND_EVENTS(p) {
     };
 
     ItsButton.Event(p + '_btn_EMPADD').onClick = function () {
-        ItsGrid.AddRow(gridEmp, 0);
+        ItsGrid.AddRow(gridEmp, ItsGrid.Length(gridEmp));
     };
 
     ItsButton.Event(p + '_btn_EMPDEL').onClick = function () {
@@ -432,11 +480,7 @@ function WORKLOG_BIND_EVENTS(p) {
 
     ItsGrid.Event(gridPart).onBeginningEdit = function (rowIndex, field) {
         partEditChecked = ItsGrid.IsChecked(gridPart, rowIndex);
-        var partTp = ItsGrid.GetValue(gridPart, rowIndex, 'PARTTP');
-        if (partTp == 'OUT' && field != 'REMARK') {
-            throw '';
-        }
-        if (partTp == 'PART' && (field == 'PARTNM' || field == 'PARTSPEC' || field == 'PARTUNIT')) {
+        if (PART_IS_LOCKED(gridPart, rowIndex, field)) {
             throw '';
         }
     };
@@ -444,16 +488,6 @@ function WORKLOG_BIND_EVENTS(p) {
     ItsGrid.Event(gridPart).onChanged = function (rowIndex, field, newValue, oldValue, type) {
         if (type == 'cellEditEnded' && field != 'isRowCheck') {
             ItsGrid.SetValue(gridPart, rowIndex, 'isRowCheck', partEditChecked);
-        }
-    };
-
-    ItsGrid.Event(gridEmp).onBeginningEdit = function (rowIndex) {
-        empEditChecked = ItsGrid.IsChecked(gridEmp, rowIndex);
-    };
-
-    ItsGrid.Event(gridEmp).onChanged = function (rowIndex, field, newValue, oldValue, type) {
-        if (type == 'cellEditEnded' && field != 'isRowCheck') {
-            ItsGrid.SetValue(gridEmp, rowIndex, 'isRowCheck', empEditChecked);
         }
     };
 
@@ -556,7 +590,7 @@ function WORKLOG_LOAD(p, eqmRepKey) {
     // [0] 수리 기록·작업일지 → 입력 영역에 Field 이름 기준으로 바인딩
     var r = maria.store.data[0];
     ItsPage.SetStore(p + '_div1', r); // 1 기본정보: 설비코드(설비명은 찾기 컨트롤이 표시)·작업구분·고장유형·고장부위·중단구분
-    ItsPage.SetStore(p + '_div2', r); // 2 발생 및 조치 시간: 수리시작·종료·수리시간(분), 연결 비가동(발생·종료·정지시간·비가동명)
+    ItsPage.SetStore(p + '_div2', r); // 2 발생 및 조치 시간: 수리시작·종료·수리시간(분), 비가동발생·종료·정지시간(분)
     ItsPage.SetStore(p + '_div3', r); // 3~5 고장현상·원인분석·조치내역
     ItsPage.SetStore(p + '_div4', r); // 7 특이사항 및 재발방지대책
 
@@ -568,6 +602,14 @@ function WORKLOG_LOAD(p, eqmRepKey) {
         ItsGrid.SetStore(p + '_grid_PART', maria.storeExtend2);
     }
     return r;
+}
+
+// 정지시간(분) = 비가동발생 ~ 비가동종료
+function WORKLOG_SET_STOPMIN(p) {
+    var sTime = new Date(ItsDate.GetValue(p + '_date_NONSDAY') + 'T' + ItsText.GetValue(p + '_txt_NONSTIME'));
+    var eTime = new Date(ItsDate.GetValue(p + '_date_NONEDAY') + 'T' + ItsText.GetValue(p + '_txt_NONETIME'));
+    var stopMin = (eTime - sTime) / 60000;
+    ItsNum.SetValue(p + '_num_STOPMIN', stopMin > 0 ? stopMin : 0);
 }
 
 // 공무작업일지 입력 영역 초기화
@@ -589,6 +631,7 @@ function WORKLOG_SAVE(p) {
 
     var maria = new ItsMaria('EQM1001_R01', 'ADD_EQMREP_WORK');
     maria.AddParam('EQMREPKEY', wlKey[p]);
+    maria.AddParam('ADDYN', p == 'pop1' ? 'Y' : 'N');
     maria.AddPanel(p + '_div1');
     maria.AddPanel(p + '_div2');
     maria.AddPanel(p + '_div3');
@@ -626,7 +669,7 @@ function WORKLOG_SAVE(p) {
 function WORKLOG_AFTER_SAVE(editKey) {
     ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete());
     ItsGrid.Setkey('grid1', 'EQMREPKEY', editKey);
-    ItsButton.EventSearch();
+    WORKLOG_SEARCH();
     if (wlKey.wl != editKey) {
         WORKLOG_PANEL_OPEN(editKey);
     }
@@ -697,19 +740,36 @@ function PART_FILTER() {
     ItsGrid.SetStore('grid_PART', new Store('grid_PART', arrRow));
 }
 
+// 사진·첨부파일 조회 후 왼쪽 목록의 첨부 개수 맞춤
+function ATT_LOAD(eqmRepKey) {
+    var maria = new ItsMaria('EQM1001_R01', 'LIST_EQMREP_IMG');
+    maria.AddParam('EQMREPKEY', eqmRepKey);
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return new Store();
+    }
+
+    var attCnt = maria.store.Length();
+    var imgCnt = maria.store.data.filter(function (file) {
+        return ATT_KIND(file.FILENAME).cls == 'img';
+    }).length;
+    for (var i = 0; i < ItsGrid.Length('grid1'); i++) {
+        if (ItsGrid.GetValue('grid1', i, 'EQMREPKEY') != eqmRepKey) {
+            continue;
+        }
+        if (ItsGrid.GetValue('grid1', i, 'ATTCNT') != attCnt || ItsGrid.GetValue('grid1', i, 'IMGCNT') != imgCnt) {
+            ItsGrid.SetValue('grid1', i, 'ATTCNT', attCnt);
+            ItsGrid.SetValue('grid1', i, 'IMGCNT', imgCnt);
+        }
+        break;
+    }
+    return maria.store;
+}
+
 // 사진·첨부파일 목록 조회 (사진은 썸네일도 표시)
 function REPIMG_LIST(eqmRepKey, selectFileKey) {
-    var store = new Store();
-    if (eqmRepKey) {
-        var maria = new ItsMaria('EQM1001_R01', 'LIST_EQMREP_IMG');
-        maria.AddParam('EQMREPKEY', eqmRepKey);
-        maria.CallProc();
-        if (maria.isError) {
-            maria.ShowErrMsg();
-        } else {
-            store = maria.store;
-        }
-    }
+    var store = eqmRepKey ? ATT_LOAD(eqmRepKey) : new Store();
     arrRepImg = store.data;
 
     var selIdx = arrRepImg.length > 0 ? 0 : -1;
@@ -925,6 +985,8 @@ ItsFileManager.Event('file_REPIMG').onUpload = function (id, fileKey) {
     ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete());
     if (repImgUploadKey == wlKey.wl) {
         REPIMG_LIST(repImgUploadKey, fileKey);
+    } else {
+        ATT_LOAD(repImgUploadKey);
     }
 };
 

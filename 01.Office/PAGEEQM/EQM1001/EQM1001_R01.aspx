@@ -22,6 +22,10 @@
         .att-tp.pdf { background: #d04437; }
         .att-tp.doc { background: #2b579a; }
         .att-tp.ppt { background: #c43e1c; }
+        .att-bdg { display: inline-block; height: 16px; line-height: 16px; padding: 0 5px; border-radius: 3px; background: #e9edf2; color: #4d5a6b; font-size: 11px; }
+        .att-bdg.img { background: #e6f1fb; color: #0c447c; }
+        .att-bdg + .att-bdg { margin-left: 3px; }
+        .att-bdg .fa { margin-right: 3px; font-size: 10px; }
         .repimg-view { position: relative; flex: 1; min-height: 0; margin-top: 10px; border: 1px solid #eee; border-radius: 4px; background: #fafafa; }
         .att-img, .att-doc { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
         .repimg-view.mode-img .att-img, .repimg-view.mode-doc .att-doc { display: flex; }
@@ -130,12 +134,9 @@
                                     <Its:newline runat="server" />
                                     <Its:date runat="server" Label="비가동발생" ID="wl_date_NONSDAY" Field="NONSDAY" LabelWidth="60" Value="" ReadOnly="true" />
                                     <Its:text runat="server" HiddenLabel="true" ID="wl_txt_NONSTIME" Field="NONSTIME" InputWidth="60" Type="hhmm" ReadOnly="true" />
-                                    <Its:date runat="server" Label="비가동종료" ID="wl_date_NONEDAY" Field="NONEDAY" LabelWidth="60" Value="" ReadOnly="true" />
-                                    <Its:text runat="server" HiddenLabel="true" ID="wl_txt_NONETIME" Field="NONETIME" InputWidth="60" Type="hhmm" ReadOnly="true" />
+                                    <Its:date runat="server" Label="비가동종료" ID="wl_date_NONEDAY" Field="NONEDAY" LabelWidth="60" Value="" />
+                                    <Its:text runat="server" HiddenLabel="true" ID="wl_txt_NONETIME" Field="NONETIME" InputWidth="60" Type="hhmm" />
                                     <Its:num runat="server" Label="정지시간(분)" ID="wl_num_STOPMIN" Field="STOPMIN" LabelWidth="70" Value="0" ReadOnly="true" InputWidth="70" />
-                                    <Its:newline runat="server" />
-                                    <Its:text runat="server" Label="비가동명" ID="wl_txt_NONINFO" Field="NONINFO" LabelWidth="60" InputWidth="210" ReadOnly="true" />
-                                    <Its:text runat="server" Label="비가동키" ID="wl_txt_PRDNONKEY" Field="PRDNONKEY" Hidden="true" />
 
                                     <div class="wl-sub">
                                         <span>작업자</span>
@@ -216,7 +217,7 @@
 
 <%-- POP --%>
 <asp:Content ContentPlaceHolderID="CPH_POP" runat="server">
-    <%-- 공무작업일지 등록 ([추가] → 수리 기록 선택 → 작성, 설비·수리시작/종료·비가동은 수리 기록 값 표시만) --%>
+    <%-- 공무작업일지 등록 ([추가] → 수리 기록 선택 → 작성, 설비·수리시작/종료·비가동발생은 수리 기록 값 표시만, 비가동종료는 수정) --%>
     <Its:pop runat="server" Type="add" ID="pop1" Title="공무작업일지 등록" Width="1480" Height="623">
         <div class="wl-body wl-pop">
             <div class="wl-cols">
@@ -244,12 +245,9 @@
                             <Its:newline runat="server" />
                             <Its:date runat="server" Label="비가동발생" ID="pop1_date_NONSDAY" Field="NONSDAY" Value="" ReadOnly="true" />
                             <Its:text runat="server" HiddenLabel="true" ID="pop1_txt_NONSTIME" Field="NONSTIME" InputWidth="60" Type="hhmm" ReadOnly="true" />
-                            <Its:date runat="server" Label="비가동종료" ID="pop1_date_NONEDAY" Field="NONEDAY" Value="" ReadOnly="true" />
-                            <Its:text runat="server" HiddenLabel="true" ID="pop1_txt_NONETIME" Field="NONETIME" InputWidth="60" Type="hhmm" ReadOnly="true" />
+                            <Its:date runat="server" Label="비가동종료" ID="pop1_date_NONEDAY" Field="NONEDAY" Value="" />
+                            <Its:text runat="server" HiddenLabel="true" ID="pop1_txt_NONETIME" Field="NONETIME" InputWidth="60" Type="hhmm" />
                             <Its:num runat="server" Label="정지시간(분)" ID="pop1_num_STOPMIN" Field="STOPMIN" Value="0" ReadOnly="true" InputWidth="70" />
-                            <Its:newline runat="server" />
-                            <Its:text runat="server" Label="비가동명" ID="pop1_txt_NONINFO" Field="NONINFO" InputWidth="210" ReadOnly="true" />
-                            <Its:text runat="server" Label="비가동키" ID="pop1_txt_PRDNONKEY" Field="PRDNONKEY" Hidden="true" />
 
                             <div class="wl-sub">
                                 <span>작업자</span>
@@ -297,7 +295,7 @@
         </div>
     </Its:pop>
 
-    <%-- 공무작업일지 등록할 수리 기록 선택 (수리가 끝났고 작업일지 미작성, 수리종료일이 조회기간 안) --%>
+    <%-- 공무작업일지 등록할 수리 기록 선택 (수리가 끝났고 작업일지 미작성, 등록일자가 조회기간 안) --%>
     <Its:pop runat="server" Type="add" ID="pop_REPSEL" Title="공무작업일지 등록 - 수리 기록 선택" AddBtnName="선택" Width="1100" Height="480">
         <Its:div runat="server" Type="SplitSingle">
             <Its:grid runat="server" ID="grid_REPSEL" Height="380" />
