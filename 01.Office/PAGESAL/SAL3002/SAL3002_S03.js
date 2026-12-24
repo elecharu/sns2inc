@@ -10,7 +10,8 @@ ItsPage.Load = function () {
     ItsDateRange.SetInitValueFrom('dr_DATE', ItsHelper.GetYearMonthDay());
     ItsDateRange.SetInitValueTo('dr_DATE', ItsHelper.GetYearMonthDay());
 
-    ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
+    // 2026-12-24 그리드 아래 합계 줄에 수량·시편수량 합계
+    ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
         column.create('구분', 'GUBUN', { width: 110, align: 'center' }),
         column.create('일자', 'IODATE', { width: 90, align: 'center' }),
         column.create('거래처명', 'CUSTNM', { width: 180 }),
@@ -19,8 +20,8 @@ ItsPage.Load = function () {
         column.create('품목명', 'ITEMNM', { width: 350 }),
         column.create('규격', 'ITEMSPEC', { width: 180 }),
         column.create('로트번호', 'LOTKEY', { width: 140, align: 'center' }),   // 2026-12-01 숨김 → 수량 왼쪽에 표시 (리포트는 품목별 합계라 없음)
-        column.create('수량', 'QTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
-        column.create('시편수량', 'TESTQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0 }),   // 2026-12-01 제일 오른쪽
+        column.create('수량', 'QTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),
+        column.create('시편수량', 'TESTQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0, groupType: enumGrouping.sum }),   // 2026-12-01 제일 오른쪽
         column.split()
     ]);
 };
