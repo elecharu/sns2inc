@@ -1596,6 +1596,7 @@ namespace TML2050
                 if (dtEmp.Rows.Count == 0 || dt.Rows.Count == 0) return;
 
                 string token = ItsData.GetText(dt, 0, "TOKEN");
+                string lineNm = ItsData.GetText(dt, 0, "LINENM") + " / " + ItsData.GetText(dt, 0, "EQMTPNM") + " / " + ItsData.GetText(dt, 0, "EQMGROUP1NM");
                 string repStart = ItsData.GetText(dt, 0, "REPSTIME");
                 int addCnt = ItsData.GetInt(dt, 0, "REPADDCNT");
                 string repEmpNm = ItsData.GetText(dt, 0, "REPEMPNM") + (addCnt > 0 ? " 외 " + addCnt + "명" : "");
@@ -1606,7 +1607,7 @@ namespace TML2050
                     string repEnd = ItsData.GetText(dt, 0, "REPETIME");
                     int cut = repStart.Substring(0, 10) == repEnd.Substring(0, 10) ? 11 : 5; //같은 날이면 HH:mm, 날짜가 넘어가면 MM-dd HH:mm
                     text = "[생산기술팀 수리종료]"
-                         + "\n작업장 : " + ItsData.GetText(dt, 0, "LINENM")
+                         + "\n작업장·공정·라인 : " + lineNm
                          + "\n설비 : " + ItsData.GetText(dt, 0, "EQMNM")
                          + "\n수리자 : " + repEmpNm
                          + "\n수리시간 : " + repStart.Substring(cut) + " - " + repEnd.Substring(cut) + " (" + ItsData.GetText(dt, 0, "REPMIN") + "분)";
@@ -1614,9 +1615,7 @@ namespace TML2050
                 else
                 {
                     text = "[생산기술팀 수리시작]"
-                         + "\n작업장 : " + ItsData.GetText(dt, 0, "LINENM")
-                         + "\n공정·라인 : " + ItsData.GetText(dt, 0, "EQMTPNM") + " / " + ItsData.GetText(dt, 0, "EQMGROUP1NM")
-                         + "\n호출사유 : " + ItsData.GetText(dt, 0, "REMARK")
+                         + "\n작업장·공정·라인 : " + lineNm
                          + "\n수리자 : " + repEmpNm
                          + "\n수리시작 : " + repStart.Substring(11) + " (호출 후 " + ItsData.GetText(dt, 0, "WAITMIN") + "분)";
                 }
