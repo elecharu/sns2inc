@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.TML2050_R01(
 --          2026-11-27  김영철  호출 알림 수신자(호출사원 이메일)·두레이 API 토큰 공통코드 연동
 --          2026-12-01  한성수  라인 단위 호출 전환, 호출사원 전체 조회, 수리종료 설비 필수·중복 차단
 --          2026-12-09  김영철  호출 알림(LIST_NOTICE) 호출자 이름(CALLEMPNM) 추가
+--          2026-12-24  한성수  수리종료 시 비가동종료시간(EQMREP.NONETIME) 함께 기록
 -- *****************************************************************************
   IN $CALLTYPE VARCHAR(50),
   IN $LINECD VARCHAR(100),
@@ -395,6 +396,7 @@ WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
   --                   라인 호출(호출설비 없음)이면 설비 없이 수리시작, 수리한 설비는 수리종료(END_REPAIR)에서 선택
   -- $EQMCALLKEY 없음: 직접 수리 (호출 없이 설비 선택)
   -- 수리유형 EQM01(설비), 시간 형식은 설비이력(EQM1001)과 같게 yyyy-mm-dd hh:mi
+  -- 비가동발생 = 수리시작(REPSTIME)
 
   IF $EQMCALLKEY <> '' AND NOT EXISTS (SELECT 1 FROM EQMCALLEMP WHERE EQMCALLKEY = $EQMCALLKEY) THEN
     CALL COMERR('이미 처리되었거나 없는 호출입니다.');
@@ -518,6 +520,7 @@ WHEN 'ADD_REPAIR' THEN -- 수리시작 등록 (EQMREP, EQMREP_EMP)
 -- ****************************************************************************
 WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일 기록, 라인 호출 수리는 수리한 설비도 기록)
   -- 소요일(REPUTIME) = 설비이력(EQM1001) 과 같게 종료일 - 시작일 + 1
+  -- 비가동종료(NONETIME) = 수리종료와 같은 시각으로 기록, 이후 공무작업일지(EQM1001_R01)에서 수정
   -- 라인 호출 수리(EQMREP.EQMCD = ''): 호출한 라인의 설비 중 수리한 설비($EQMCD) 필수, 설비별 고장 통계 기준
 
   IF NOT EXISTS (SELECT 1 FROM EQMREP WHERE EQMREPKEY = $EQMREPKEY) THEN
@@ -579,6 +582,7 @@ WHEN 'END_REPAIR' THEN -- 수리종료 (EQMREP 종료시각/소요일 기록, �
   UPDATE EQMREP
      SET EQMCD = _$EQMCD
        , REPETIME = LEFT(_$NOW, 16)
+       , NONETIME = LEFT(_$NOW, 16)
        , REPUTIME = DATEDIFF(LEFT(_$NOW, 10), LEFT(REPSTIME, 10)) + 1
        , MTIME = _$NOW, MEMP = CALLEMP(), MPRG = CALLPRG()
    WHERE EQMREPKEY = $EQMREPKEY
