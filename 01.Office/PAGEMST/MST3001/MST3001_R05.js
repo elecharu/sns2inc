@@ -83,11 +83,8 @@ ItsButton.EventSearch = function () {
         return;
     }
 
-    // 2026-11-27 안전재고·현재고 컬럼을 없애서 안전재고 미만 행 분홍 표시(프로시저 BACKGROUND)도 끈다
+    // 2026-12-23 공용 소모품은 프로시저 BACKGROUND(연노랑)로 행 색 표시
     var store = maria.store.YnToBool('ENDYN');
-    for (var i = 0; i < store.data.length; i++) {
-        store.data[i].BACKGROUND = '';
-    }
 
     ItsGrid.SetStore('grid1', store);
     ItsGrid.Get('grid1').autoSizeColumns();
@@ -178,8 +175,8 @@ ItsButton.EventSave = function () {
                 ItsMsg.Toast((i + 1) + '번째 행의 사용위치를 입력하십시오.');
                 return;
             }
-            // 제품·세부공정·터렛은 빈 값으로 저장하지 않음
-            var emptyName = !row.ITEMID_PRD ? '제품' : !row.PRCDETAIL ? '세부공정' : !row.TURRET ? '터렛' : '';
+            // 제품·세부공정은 빈 값으로 저장하지 않음 (2026-12-23 터렛은 미지정 가능)
+            var emptyName = !row.ITEMID_PRD ? '제품' : !row.PRCDETAIL ? '세부공정' : '';
             if (emptyName !== '') {
                 ItsGrid.SelectRow('grid2', i);
                 ItsMsg.Alert((i + 1) + '번째 행의 ' + emptyName + '을(를) 선택하십시오.');
@@ -245,8 +242,8 @@ ItsButton.EventDelete = function () {
         var delCnt = 0;
         for (var i = 0; i < arrRows.length; i++) {
             var row = arrRows[i];
-            if (row._ORG_LINECD === '' && row._ORG_PRCCD === '' && row._ORG_EQMCD === ''
-                && row._ORG_ITEMID_PRD === '' && row._ORG_PRCDETAIL === '' && row._ORG_TURRET === '') continue;
+            // 조회로 가져온 행이 아니면(조회 당시 값이 없으면) 건너뜀. 공용 행은 값이 모두 '' 이지만 삭제 대상
+            if (row._ORG_LINECD === undefined) continue;
 
             maria.AddList('ITEMID_LIST', selItem.ITEMID);
             maria.AddList('OLD_LINECD_LIST', row._ORG_LINECD);
@@ -377,17 +374,15 @@ ItsButton.Event('btn_POP_ADD').onClick = function () {
         ItsMsg.Toast('라인을 선택해주세요.');
         return;
     }
-    // 제품·세부공정·터렛은 빈 값으로 등록하지 않음
+    // 제품·세부공정은 빈 값으로 등록하지 않음
     for (var i = 0; i < arrEqm.length; i++) {
         if (!arrEqm[i].ITEMID_PRD || !arrEqm[i].PRCDETAIL) {
             ItsMsg.Alert('[' + arrEqm[i].EQMNM + '] 라인의 ' + (!arrEqm[i].ITEMID_PRD ? '제품' : '세부공정') + '을(를) 선택하십시오.');
             return;
         }
     }
-    if (arrTurret.length === 0) {
-        ItsMsg.Alert('터렛을 선택하십시오.');
-        return;
-    }
+    // 2026-12-23 터렛을 하나도 체크하지 않으면 터렛 미지정(빈 값)으로 등록
+    if (arrTurret.length === 0) arrTurret.push('');
 
     var arrItem = GetBulkItems();
     if (arrItem.length === 0) {
@@ -425,6 +420,39 @@ ItsButton.Event('btn_POP_ADD').onClick = function () {
         ItsPop.Close('pop_BULK');
 
         // 여러 품목에 넣었으면 왼쪽 위치수를 모두 다시 보려고 재조회, 한 품목이면 오른쪽만 갱신
+        if (arrItem.length > 1) {
+            ItsButton.EventSearch();
+            return;
+        }
+        ItsGrid.Event('grid1').onSelect(ItsGrid.GetCurrentIndex('grid1'));
+    });
+};
+
+// 2026-12-23 [외주처 소모품] 공용 소모품 등록 (볼트·렌치 등: 라인 없이 한 건, 모든 라인 불출 화면에서 보임)
+ItsButton.Event('btn_POP_COMMON').onClick = function () {
+    var arrItem = GetBulkItems();
+    if (arrItem.length === 0) {
+        ItsMsg.Toast('공용으로 등록할 품목을 체크하거나 선택해주세요.');
+        return;
+    }
+    var itemText = arrItem.length === 1 ? '[' + arrItem[0].ITEMCD + ']' : '품목 ' + arrItem.length + '개';
+
+    ItsMsg.Confirm(itemText + ' 을(를) 공용 소모품으로 등록하시겠습니까? (모든 라인의 불출 화면에서 보입니다)', function () {
+        var maria = new ItsMaria('MST3001_R05', 'ADD_COMMON');
+        for (var k = 0; k < arrItem.length; k++) {
+            maria.AddList('ITEMID_LIST', arrItem[k].ITEMID);
+        }
+
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        var result = maria.store.data[0];
+        ItsMsg.Toast(result.ADDCNT + '건 공용 등록' + (result.SKIPCNT > 0 ? ' (이미 공용인 ' + result.SKIPCNT + '건 제외)' : ''));
+        ItsPop.Close('pop_BULK');
+
         if (arrItem.length > 1) {
             ItsButton.EventSearch();
             return;

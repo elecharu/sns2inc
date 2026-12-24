@@ -31,6 +31,7 @@
             <Its:combo runat="server" Label="작업장" ID="pop_combo_LINECD" GPCD="LINECD" REF01="07" InputWidth="140" MarginTop="5" />
             <Its:combo runat="server" Label="공정" ID="pop_combo_PRCCD" GPCD="*PRCCD_LINE" InputWidth="140" MarginTop="5" />
             <Its:button runat="server" Label="추가" ID="btn_POP_ADD" MarginLeft="20" MarginTop="5" BackColor="CustomButton" />
+            <Its:button runat="server" Label="공용 등록" ID="btn_POP_COMMON" MarginLeft="10" MarginTop="5" />
             <Its:button runat="server" Label="닫기" ID="btn_POP_CLOSE" MarginLeft="10" MarginTop="5" />
         </Its:div>
         <Its:split runat="server" Type="Horizon" Resizeable="false" />

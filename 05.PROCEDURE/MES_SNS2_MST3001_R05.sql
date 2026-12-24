@@ -3,6 +3,8 @@ PROCEDURE MES_SNS2.MST3001_R05(
 -- *****************************************************************************
 -- Comment: 외주처 소모품 분류등록 (INC 2공장 소모공구류 사용위치 관리)
 -- Create:  2026-10-28 : 김영철
+-- Modify:  2026-12-23 : 김영철 공용 소모품 행 색 표시 (SEL_ITEM·SEL_CLASSIFY BACKGROUND 연노랑)
+-- Modify:  2026-12-23 : 김영철 터렛 미지정 허용(제품·세부공정만 필수), 한 소모품은 한 라인에만 등록(다른 라인·공용 중복 불가), 공용 소모품 등록 ADD_COMMON 추가
 -- Modify:  2026-10-28 : 김영철 좌우 분할(품목 / 사용위치) + 일괄 추가 팝업용 SEL_CLASSIFY, SEL_POP_EQM, SEL_POP_TURRET, ADD_ITEM 추가
 -- Modify:  2026-11-03 : 김영철 품목유형 소모자재(DM100750) → 소모공구류(DM100990)
 -- Modify:  2026-11-03 : 김영철 ADD_ITEM·SAVE_ITEM 제품·세부공정·터렛 빈 값 불가
@@ -55,6 +57,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$FACTORYCD      VARCHAR(100);
   DECLARE _$ADDCNT         INT DEFAULT 0;
   DECLARE _$SKIPCNT        INT DEFAULT 0;
+  DECLARE _$ISNEWLOC       TINYINT DEFAULT 0;
 
 -- *****************************************************************************
   CASE $CALLTYPE
@@ -82,8 +85,13 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
            MSTITEM.ITEMUNIT,
            MSTITEM.ITEMSRC,
            MSTITEM.ENDYN,
+           -- 2026-12-23 공용 소모품(라인 빈 값으로 등록)은 연노랑 (이전 안전재고 미만 분홍 표시는 화면에서 끄고 있어 제거)
            CASE
-             WHEN IFNULL(MSTITEM_OSCCONSUM.LOTQTY, 0) < IFNULL(MSTITEM_OSCCONSUM.SAFEQTY, 0) THEN 'PINK'
+             WHEN EXISTS (SELECT 1
+                            FROM MSTITEM_OSCCONSUM_CLASSIFY
+                            WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = MSTITEM.ITEMID
+                              AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = $FACTORYCD
+                              AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = '') THEN '#fff2b3'
              ELSE ''
            END AS BACKGROUND
     FROM MSTITEM
@@ -117,7 +125,8 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
              ELSE CAST(MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD AS CHAR)
            END AS ITEMID_PRD,
            MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL,
-           MSTITEM_OSCCONSUM_CLASSIFY.TURRET
+           MSTITEM_OSCCONSUM_CLASSIFY.TURRET,
+           IF(MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = '', '#fff2b3', '') AS BACKGROUND   -- 2026-12-23 공용 소모품 행 연노랑
     FROM MSTITEM_OSCCONSUM_CLASSIFY
     LEFT JOIN COMTYPE
            ON COMTYPE.GPCD = 'TURRET'
@@ -194,8 +203,20 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           LEAVE PROC;
         END IF;
 
-        IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' OR _$TURRET = '' THEN
-          CALL COMERR('제품, 세부공정, 터렛을 모두 선택하십시오.');
+        -- 2026-12-23 터렛은 미지정(빈 값) 가능 : 제품·세부공정만 필수
+        IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' THEN
+          CALL COMERR('제품, 세부공정을 선택하십시오.');
+          LEAVE PROC;
+        END IF;
+
+        -- 2026-12-23 한 소모품은 한 라인에만 등록 (다른 라인 또는 공용으로 이미 등록돼 있으면 막음)
+        IF EXISTS (SELECT 1
+                     FROM MSTITEM_OSCCONSUM_CLASSIFY
+                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = _$ITEMID
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD <> _$EQMCD) THEN
+          CALL COMERR(CONCAT('이미 다른 라인(또는 공용)에 등록된 소모품입니다. 기존 사용위치를 삭제한 뒤 등록하십시오. ['
+                            , (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), ']'));
           LEAVE PROC;
         END IF;
 
@@ -218,6 +239,60 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           ) VALUES (
             '07', CAST(_$ITEMID AS UNSIGNED), _$LINECD, _$PRCCD, _$EQMCD,
             CAST(_$ITEMID_PRD AS UNSIGNED), _$PRCDETAIL, _$TURRET,
+            CALLTIME(), CALLEMP(), CALLPRG()
+          );
+          SET _$ADDCNT = _$ADDCNT + 1;
+        END IF;
+      END IF;
+    END WHILE;
+
+    SELECT _$ADDCNT AS ADDCNT, _$SKIPCNT AS SKIPCNT;
+
+  -- *****************************************************************************
+
+  WHEN 'ADD_COMMON' THEN -- 2026-12-23 공용 소모품 등록 (볼트·렌치 등 여러 라인에서 같이 쓰는 소모품 : 라인·제품·세부공정·터렛 없이 한 건, 모든 라인 불출 화면에서 보임)
+
+    IF TRIM(IFNULL($ITEMID_LIST, '')) = '' THEN
+      CALL COMERR('공용으로 등록할 품목을 선택해주세요.');
+      LEAVE PROC;
+    END IF;
+
+    WHILE LENGTH($ITEMID_LIST) > 0 DO
+      CALL COMSPLIT($ITEMID_LIST, _$ITEMID);
+      SET _$ITEMID = TRIM(IFNULL(_$ITEMID, ''));
+
+      IF _$ITEMID <> '' THEN
+        IF NOT EXISTS (SELECT 1 FROM MSTITEM
+                        WHERE MSTITEM.ITEMID = _$ITEMID
+                          AND MSTITEM.ITEMCG = 'DM100990') THEN
+          CALL COMERR(CONCAT('소모공구류 품목이 아닙니다. [', _$ITEMID, ']'));
+          LEAVE PROC;
+        END IF;
+
+        IF EXISTS (SELECT 1
+                     FROM MSTITEM_OSCCONSUM_CLASSIFY
+                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD <> '') THEN
+          CALL COMERR(CONCAT('이미 라인에 등록된 소모품입니다. 기존 사용위치를 삭제한 뒤 공용으로 등록하십시오. ['
+                            , (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), ']'));
+          LEAVE PROC;
+        END IF;
+
+        IF EXISTS (SELECT 1
+                     FROM MSTITEM_OSCCONSUM_CLASSIFY
+                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = '') THEN
+          SET _$SKIPCNT = _$SKIPCNT + 1;
+        ELSE
+          INSERT INTO MSTITEM_OSCCONSUM_CLASSIFY (
+            FACTORYCD, ITEMID, LINECD, PRCCD, EQMCD,
+            ITEMID_PRD, PRCDETAIL, TURRET,
+            RTIME, REMP, RPRG
+          ) VALUES (
+            '07', CAST(_$ITEMID AS UNSIGNED), '', '', '',
+            0, '', '',
             CALLTIME(), CALLEMP(), CALLPRG()
           );
           SET _$ADDCNT = _$ADDCNT + 1;
@@ -334,8 +409,31 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           LEAVE PROC;
         END IF;
 
-        IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' OR _$TURRET = '' THEN
-          CALL COMERR('제품, 세부공정, 터렛을 모두 선택하십시오.');
+        -- 2026-12-23 터렛은 미지정(빈 값) 가능 : 제품·세부공정만 필수
+        IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' THEN
+          CALL COMERR('제품, 세부공정을 선택하십시오.');
+          LEAVE PROC;
+        END IF;
+
+        -- 2026-12-23 한 소모품은 한 라인에만 등록 : 수정하는 원래 위치를 뺀 다른 위치가 다른 라인(또는 공용)이면 막음
+        --   (새 위치 추가는 원래 위치가 없으므로 모든 기존 위치와 비교. 라인을 옮기려면 기존 위치를 먼저 삭제)
+        SET _$ISNEWLOC = IF(_$OLD_LINECD = '' AND _$OLD_PRCCD = '' AND _$OLD_EQMCD = '' AND _$OLD_ITEMID_PRD = '0'
+                            AND _$OLD_PRCDETAIL = '' AND _$OLD_TURRET = '', 1, 0);
+
+        IF EXISTS (SELECT 1
+                     FROM MSTITEM_OSCCONSUM_CLASSIFY
+                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD <> _$EQMCD
+                       AND NOT (_$ISNEWLOC = 0
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.LINECD = _$OLD_LINECD
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.PRCCD = _$OLD_PRCCD
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = _$OLD_EQMCD
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = CAST(_$OLD_ITEMID_PRD AS UNSIGNED)
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = _$OLD_PRCDETAIL
+                                AND MSTITEM_OSCCONSUM_CLASSIFY.TURRET = _$OLD_TURRET)) THEN
+          CALL COMERR(CONCAT('이미 다른 라인(또는 공용)에 등록된 소모품입니다. 기존 사용위치를 삭제한 뒤 등록하십시오. ['
+                            , (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), ']'));
           LEAVE PROC;
         END IF;
 

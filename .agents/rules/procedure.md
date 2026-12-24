@@ -61,6 +61,7 @@ trigger: always_on
 | :--- | :--- | :--- |
 | **프로젝트 경로·스키마 판별** | [project_context.md](project_context.md) | 경로·스키마명 하드코딩 금지, 대상 파일·인접 프로시저 기준으로 `{SCHEMA}` 판별 |
 | **서버 다운 방지 원칙** | [procedure_subquery.md](procedure_subquery.md) | SELECT WHERE 절 내 상관 서브쿼리(NOT EXISTS/EXISTS) 절대 금지 ➔ Anti-join 대체 |
+| **[최우선] 조회조건 형식 비교** | [procedure_type_compare.md](procedure_type_compare.md) | 숫자 컬럼과 문자 파라미터 직접 비교 금지, 잘못된 값 입력 시 오류 없이 0건 확인 |
 | **DB 툴 컴파일 표준** | [procedure_compile.md](procedure_compile.md) | DBeaver Routine Editor 저장 또는 Alt+X 스크립트 실행으로 SQL Error [1064] 방지 |
 | **서식 및 열 정렬 표준** | [procedure_formatting.md](procedure_formatting.md) | CREATE DEFINER / PROCEDURE 2행 개행, 2/4/6 들여쓰기, 한 줄 다중 컬럼 가로 나열(조인·가공식 SELECT는 한 줄에 하나) |
 | **공통 감사 함수 표준** | [procedure_audit.md](procedure_audit.md) | 등록/수정 시 `CALLTIME()`, `CALLEMP()`, `CALLPRG()` 필수 호출 (NOW 대입 금지) |

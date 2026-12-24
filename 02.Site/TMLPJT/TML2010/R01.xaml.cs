@@ -54,8 +54,11 @@ namespace TML2010
         private System.Windows.Threading.DispatcherTimer _dueTimer;
         private HashSet<string> _dueShown = new HashSet<string>();
 
+        private decimal cbVal = 0;     //2026-12-23 생산품 CBYN (2 이상이면 피스 배수, 양품수량 = 사용량 × 배수)
         private string chgLinecd = ""; //BOM 불일치 시 바꿀 작업장
         private string chgPrccd = "";  //BOM 불일치 시 바꿀 공정
+        private string chgEqmcd = "";  //로트 생산 라인 불일치 시 바꿀 생산라인
+        private string chgScanLot = "";  //로트 생산 라인 불일치 시 다시 스캔할 로트
 
         private const string SHIP_PRCCD = "I2M1400_N"; //출하검사공정 (공정이동표 발행 팝업에서 라벨 관련 칸·버튼을 보임)
 
@@ -218,6 +221,7 @@ namespace TML2010
                     MODEL_S1.SetValue("PLANQTY_DAY", "");
                     MODEL_S1.SetValue("PLANQTY_NIGHT", "");
                     MODEL_B1.SetValue("GOODQTY", "");
+                    cbVal = 0;
                 }
             }
         }
@@ -258,6 +262,9 @@ namespace TML2010
             {
                 sumqty = Math.Round(itemQty[itemOrder[0]], 4);
             }
+
+            //2026-12-23 피스 품목(생산품 CBYN 2 이상)은 생산수량 = 사용량 합계 × CBYN (IO_PRDRST 와 같게)
+            if (cbVal >= 2) sumqty *= cbVal;
 
             decimal badqty;
             decimal.TryParse(MODEL_B1.GetText("BADQTY"), out badqty);
@@ -1442,6 +1449,15 @@ namespace TML2010
                     return;
                 }
 
+                // 2026-12-23 선택한 라인과 로트를 생산한 라인이 다름 → 알림 후 확인(OK)하면 생산라인을 로트의 라인으로 바꾸고 다시 스캔 (EventMessageResult CHANGE_EQM)
+                if (ItsData.GetText(ds.Tables[0], 0, "RESULT") == "CHANGE_EQM")
+                {
+                    chgEqmcd = ItsData.GetText(ds.Tables[0], 0, "EQMCD");
+                    chgScanLot = MODEL_S1.GetText("SCANLOT");
+                    ShowMessageBox("CHANGE_EQM", ItsData.GetText(ds.Tables[0], 0, "MSG"));
+                    return;
+                }
+
                 //투입품목이 이 라인 생산품목의 BOM 에 없음 → 알림 후 기본 작업장·공정으로 변경
                 if (ItsData.GetText(ds.Tables[0], 0, "RESULT") == "NO_BOM")
                 {
@@ -1569,6 +1585,13 @@ namespace TML2010
                 MODEL_S1.SetValue("ITEMSPEC", ItsData.GetText(ds.Tables[1], 0, "ITEMSPEC"));
                 MODEL_S1.SetValue("PLANQTY_DAY", ItsData.GetText(ds.Tables[1], 0, "PLANQTY_DAY"));
                 MODEL_S1.SetValue("PLANQTY_NIGHT", ItsData.GetText(ds.Tables[1], 0, "PLANQTY_NIGHT"));
+
+                // 2026-12-23 피스 품목 배수 (프로시저 반영 전이면 열 없음 → 0)
+                cbVal = 0;
+                if (ds.Tables[1].Columns.Contains("CBVAL") && ds.Tables[1].Rows.Count > 0)
+                {
+                    decimal.TryParse(ItsData.GetText(ds.Tables[1], 0, "CBVAL"), out cbVal);
+                }
 
                 // 라인 작업자
                 MODEL_G2.SetData(ds.Tables[2]);
@@ -2779,6 +2802,19 @@ namespace TML2010
                 MODEL_S1.SetValue("PRCCD", chgPrccd);
                 MODEL_S1.SetValue("SCANLOT", "");
                 TXT_SCANLOT.SetFocus();
+            }
+            else if (commandName == "CHANGE_EQM")
+            {   // 로트를 생산한 라인으로 생산라인 변경 후 같은 로트 다시 스캔
+                MODEL_S1.SetValue("EQMCD", chgEqmcd);   // 라인이 바뀌면 투입로트 목록 조회(LIST_INPUT)
+                if (MODEL_S1.GetText("EQMCD") != chgEqmcd)
+                {   // 생산라인 콤보 목록에 없어 안 들어갔으면 다시 스캔하지 않음
+                    ShowMessageBox("", "로트를 생산한 라인이 생산라인 목록에 없습니다.\n생산라인을 선택하세요.");
+                    MODEL_S1.SetValue("SCANLOT", "");
+                    TXT_SCANLOT.SetFocus();
+                    return;
+                }
+                MODEL_S1.SetValue("SCANLOT", chgScanLot);
+                EventCommand("SCAN_LOT");
             }
             else if (commandName == "DEL_INPUT")
             {   // 투입로트 삭제

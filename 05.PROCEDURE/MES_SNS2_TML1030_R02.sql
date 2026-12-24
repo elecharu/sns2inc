@@ -104,10 +104,10 @@ WHEN 'LIST_POP_ITEM' THEN  -- 불출 팝업: 불출라인에 분류등록된 소
     AND MSTITEM.ITEMID IN (SELECT MSTITEM_OSCCONSUM_CLASSIFY.ITEMID
                              FROM MSTITEM_OSCCONSUM_CLASSIFY
                             WHERE MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
-                              AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = $EQMCD
-                              AND ($ITEMID_PRD = '' OR MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = CAST($ITEMID_PRD AS UNSIGNED))
-                              AND ($PRCDETAIL = '' OR MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = $PRCDETAIL)
-                              AND ($TURRET = '' OR MSTITEM_OSCCONSUM_CLASSIFY.TURRET = $TURRET))
+                              AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD IN ($EQMCD, '')   -- 2026-12-23 라인 빈 값 = 공용 소모품(모든 라인에서 보임)
+                              AND ($ITEMID_PRD = '' OR MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = CAST($ITEMID_PRD AS UNSIGNED) OR MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = 0)
+                              AND ($PRCDETAIL = '' OR MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = $PRCDETAIL OR MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = '')
+                              AND ($TURRET = '' OR MSTITEM_OSCCONSUM_CLASSIFY.TURRET = $TURRET OR MSTITEM_OSCCONSUM_CLASSIFY.TURRET = ''))   -- 2026-12-23 터렛 미지정 = 모든 터렛에서 보임
   ORDER BY MSTITEM.ITEMCD;
 
 -- *****************************************************************************

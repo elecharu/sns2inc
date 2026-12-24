@@ -9,6 +9,7 @@ PROCEDURE MES_SNS2.PRD3001_S01(
 -- Modify: 2026-12-21 신정수 로트별에 작업자 추가 (PRDWORK_EMP 사원명, 여러 명이면 쉼표)
 -- Modify: 2026-12-21 신정수 로트별에 HEAT NO 추가 (실적로트에서 투입 이력을 거슬러 올라가 원자재 로트의 COMLOT.HEATNO, 여러 개면 쉼표)
 -- Modify: 2026-12-22 한성수 외주 실적(OSCRST·OSCRSTLOT) 추가, 사내/외주 조회조건(GUBUN_BC)·외주처 추가
+-- Modify: 2026-12-24 한성수 외주 실적 품목 조회조건을 문자로 비교 (품목ID가 아닌 값을 입력해도 오류 없이 0건). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),        -- 생산일자 시작
   IN $EDATE VARCHAR(10),        -- 생산일자 종료
@@ -100,7 +101,7 @@ WHEN 'LIST' THEN  -- 생산실적로트 목록
     AND $EQMCD = ''
     AND ($LINECD = '' OR OSCRST.LINECD = $LINECD)
     AND ($PRCCD = '' OR OSCRST.PRCCD = $PRCCD)
-    AND ($ITEMID = '' OR OSCRST.ITEMID = $ITEMID);
+    AND ($ITEMID = '' OR CAST(OSCRST.ITEMID AS CHAR) = $ITEMID);
 
   IF $LOTYN = 'Y' THEN
     -- 2026-12-21 HEAT NO : 실적로트 자체에 있으면 그 값, 없으면 투입로트(PRDRSTUSE·OSCRSTUSE)를 거슬러 올라가

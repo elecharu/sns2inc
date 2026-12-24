@@ -3,6 +3,8 @@ PROCEDURE MES_SNS2.TML2010_R01(
 -- *****************************************************************************
 -- Comment: 생산실적등록 (현장)
 -- Create: 2026-10-26 신정수
+-- Modify: 2026-12-23 김영철 SCAN_LOT 선택한 라인과 로트를 생산한 라인이 다르면 오류로 막지 않고 알림 후 확인(OK)하면 로트의 라인으로 생산라인 자동 변경(CHANGE_EQM). 파라미터 변경 없음
+-- Modify: 2026-12-23 김영철 LIST_INPUT 1번(생산품)에 CBVAL(생산품 CBYN) 추가 - 피스 품목 양품수량 화면 표시를 IO_PRDRST 와 같게(사용량×CBYN). 파라미터 변경 없음
 -- Modify: 2026-12-21 신정수 DEL_RST 작업완료(PRDINS.WORKSTT END)된 작업조의 실적도 삭제 허용 (실적삭제 버튼은 admin 계정만). 파라미터 변경 없음
 -- Modify: 2026-12-21 김영철 REG_RST·SAVE_LINEBAD 에서 라인 작업자가 없으면 로그인 사원(개인 아이디)을 작업자로 자동 등록 (작업자 재선택 없이 실적·불량 등록). 파라미터 변경 없음
 -- Modify: 2026-12-18 신정수 WORK_DONE 일상점검 미점검 확인에 점검주기 04 1회/Month(그 달)·05 2회/주 (월,수)(월·수요일만) 추가, 이력 기간 8일 → 32일. 파라미터 변경 없음
@@ -339,12 +341,16 @@ WHEN 'SCAN_LOT' THEN  -- 투입로트 스캔
     END IF;
 
     IF IFNULL(_$LOTEQMCD, '') <> '' AND _$LOTEQMCD <> $EQMCD THEN
-      CALL COMERR(CONCAT('선택한 생산라인과 로트를 생산한 라인이 다릅니다.'
-                        , '\n- 선택한 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = $EQMCD LIMIT 1), $EQMCD)
-                        , '\n- 로트 생산 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD)
-                        , '\n- 로트번호: ', $SCANLOT
-                        )
-                 );
+      -- 2026-12-23 오류로 막지 않고 알림(MSG)을 띄운 뒤 확인(OK)하면 화면이 생산라인을 로트를 생산한 라인(EQMCD)으로 바꾸고 같은 로트로 다시 스캔 (CHANGE_EQM)
+      SELECT
+          'CHANGE_EQM' AS RESULT
+        , _$LOTEQMCD AS EQMCD
+        , CONCAT('선택한 생산라인과 로트를 생산한 라인이 다릅니다.'
+                , '\n- 선택한 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = $EQMCD LIMIT 1), $EQMCD)
+                , '\n- 로트 생산 라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = _$LOTEQMCD LIMIT 1), _$LOTEQMCD)
+                , '\n- 로트번호: ', $SCANLOT
+                , '\n\n확인을 누르면 생산라인이 로트를 생산한 라인으로 변경됩니다.'
+                ) AS MSG;
       LEAVE PROC;
     END IF;
   END IF;
@@ -644,6 +650,7 @@ WHEN 'LIST_INPUT' THEN  -- 투입로트 조회, 생산품 조회
     , MSTITEM.ITEMSPEC
     , IF(IFNULL(PLAN_TODAY.PLANQTY_DAY, 0) = 0, '', FORMAT(PLAN_TODAY.PLANQTY_DAY, 0)) AS PLANQTY_DAY
     , IF(IFNULL(PLAN_TODAY.PLANQTY_NIGHT, 0) = 0, '', FORMAT(PLAN_TODAY.PLANQTY_NIGHT, 0)) AS PLANQTY_NIGHT
+    , IF(MSTITEM.CBYN REGEXP '^[0-9]+$', CAST(MSTITEM.CBYN AS UNSIGNED), 0) AS CBVAL   -- 2026-12-23 피스 배수 (2 이상이면 양품수량 = 사용량 × 배수, 화면 CalcGoodQty)
   FROM PRDLINEITEM
   INNER JOIN MSTITEM
     ON MSTITEM.ITEMID = PRDLINEITEM.ITEMID

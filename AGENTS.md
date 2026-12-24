@@ -30,6 +30,18 @@ NEVER query `information_schema` or CONNECT engine tables on the production DB �
 
 자세한 기준은 `.agents/rules/db_metadata_query.md`를 따릅니다.
 
+## [최우선] 조회조건 형식 비교 규칙 (Search Condition Type Check)
+
+조회조건에 어떤 값을 넣어도 DB 오류가 화면에 나오면 안 됩니다. 맞는 데이터가 없으면 0건이 나와야 합니다. (2026-12-24 PRD3001_S01 품목 칸 오류)
+When writing or editing a procedure's search conditions, NEVER compare a numeric column directly with a VARCHAR parameter, and ALWAYS test with invalid text values before delivery.
+
+- 조건에 쓰는 컬럼 형식을 `06.Table` DDL로 테이블마다 확인합니다. 이름이 같아도 형식이 다를 수 있습니다. (`PRDRST.ITEMID` 문자, `OSCRST.ITEMID` 숫자)
+- 숫자 컬럼은 `CAST(컬럼 AS CHAR) = $파라미터`로 비교합니다. 다른 조건을 옮겨 쓸 때도 다시 확인합니다.
+- 전달 전에 로트번호·품목코드·숫자+글자를 넣어, 데이터가 있는 기간에서 오류 없이 0건인지 확인합니다. 빈칸은 전체 조회인지 확인합니다. `UNION ALL`은 갈래마다 확인합니다.
+- 격리 DB는 엄격 `sql_mode`로 만들고, 수정 전 오류를 먼저 재현합니다.
+
+자세한 기준은 `.agents/rules/procedure_type_compare.md`를 따릅니다.
+
 ## 커밋 메시지 생성 규칙 (Commit Message Generation)
 
 커밋 메시지를 생성할 때는 **반드시 한국어로 작성**합니다. 기본 예시가 영어여도 요약은 영어로 쓰지 않습니다.
