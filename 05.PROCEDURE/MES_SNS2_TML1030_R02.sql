@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.TML1030_R02(
 --          2026-11-04 : 김영철 PRINT_RELEASE 에 확정자(EMPNM_CONFIRM) 추가 (불출증 S & S 칸)
 --          2026-11-05 : 김영철 LIST_RELEASE 색상 변경 (수령 = 초록·흰 글씨, 확정 = 하늘색)
 --          2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가, 서명칸 명칭 변경(대구텍/수령자/최종확인), PRINT_RELEASE 상세에 수령수량(RECQTY) 추가
+--          2026-12-28 : 김영철 ADD_RELEASE 불출 등록(I)·DEL_RELEASE_DETAIL 불출삭제(D) 때 ERP 로 TMS 소모품 불출 송신 (IO_ERP_INTERFACE TMS_REL). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
@@ -192,6 +193,13 @@ WHEN 'ADD_RELEASE' THEN  -- 불출증 생성 (헤더 + 상세). 생성한 불출
 
   DROP TEMPORARY TABLE IF EXISTS TMP_RELEASE;
 
+  -- 2026-12-28 ERP 로 TMS 소모품 불출 송신 (ERP 마감 일자면 여기서 막힘)
+  CALL IO_ERP_INTERFACE('TMS_REL', _$RELEASEKEY, 'I');
+
+  IF IFNULL(@ERRMSG, '') <> '' THEN
+    LEAVE PROC;
+  END IF;
+
   SELECT _$RELEASEKEY AS RELEASEKEY;
 
 -- *****************************************************************************
@@ -208,6 +216,15 @@ WHEN 'DEL_RELEASE_DETAIL' THEN  -- 불출삭제 (소모품 1건, 남은 상세�
               WHERE OSCCONSUM_RELEASE_FORM.RELEASEKEY = $RELEASEKEY
                 AND (OSCCONSUM_RELEASE_FORM.RECIEVEDATE <> '' OR OSCCONSUM_RELEASE_FORM.CONFIRMDATE <> '')) THEN
     CALL COMERR('수령된 불출증은 삭제할 수 없습니다.');
+    LEAVE PROC;
+  END IF;
+
+  -- 2026-12-28 ERP 로 보낸 불출이면 삭제(D) 송신, 이력을 지우기 전에 (ERP 마감 일자면 여기서 막힘)
+  SET @ERP_TMS_ITEMID = CAST($ITEMID AS UNSIGNED);
+  CALL IO_ERP_INTERFACE('TMS_REL', $RELEASEKEY, 'D');
+  SET @ERP_TMS_ITEMID = NULL;
+
+  IF IFNULL(@ERRMSG, '') <> '' THEN
     LEAVE PROC;
   END IF;
 

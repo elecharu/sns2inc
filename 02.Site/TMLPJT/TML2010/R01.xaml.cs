@@ -578,6 +578,7 @@ namespace TML2010
         private void SetChkHead()
         {
             MODEL_A6.SetValue("LINENM", chkLineNm);
+            MODEL_A6.SetValue("FANO", FANO_LIST.Value);   // 2026-12-28 점검 설비번호 (설비 목록에서 고른 설비)
             MODEL_A6.SetValue("ITEMCD", MODEL_S1.GetText("ITEMCD"));
             MODEL_A6.SetValue("ITEMNM", MODEL_S1.GetText("ITEMNM"));
             MODEL_A6.SetValue("ITEMSPEC", MODEL_S1.GetText("ITEMSPEC"));
@@ -1509,6 +1510,18 @@ namespace TML2010
                     MODEL_S1.SetValue("SCANLOT", "");
                     TXT_SCANLOT.SetFocus();
                     return;
+                }
+
+                // 2026-12-28 투입 소재가 이미 있어 생산품목이 정해졌고, 스캔한 LOT 로도 그 품목을 생산할 수 있으면 팝업 없이 그 품목으로 투입
+                if (MODEL_G5.Rows.Count > 1 && MODEL_G1.Rows.Count > 0 && MODEL_S1.GetText("ITEMID") != "")
+                {
+                    DataRow[] current = ds.Tables[0].Select("ITEMID = '" + MODEL_S1.GetText("ITEMID").Replace("'", "''") + "'");
+                    if (current.Length > 0)
+                    {
+                        DataTable one = ds.Tables[0].Clone();
+                        one.ImportRow(current[0]);
+                        MODEL_G5.SetData(one);
+                    }
                 }
 
                 if (MODEL_G5.Rows.Count > 1)

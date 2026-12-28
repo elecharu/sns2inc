@@ -690,7 +690,7 @@
             this.xrTableCell43.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTableCell43.Multiline = true;
             this.xrTableCell43.CanGrow = false;
-            this.xrTableCell43.Weight = 77D;
+            this.xrTableCell43.Weight = 62D;
             this.xrTableCell44.Text = "수량";
             this.xrTableCell44.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.xrTableCell44.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -698,7 +698,7 @@
             this.xrTableCell44.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTableCell44.Multiline = true;
             this.xrTableCell44.CanGrow = false;
-            this.xrTableCell44.Weight = 43D;
+            this.xrTableCell44.Weight = 58D;
             this.xrTableCell45.Text = "BOX";
             this.xrTableCell45.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.xrTableCell45.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -786,7 +786,7 @@
             this.xrTableCell53.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTableCell53.Multiline = true;
             this.xrTableCell53.CanGrow = false;
-            this.xrTableCell53.Weight = 77D;
+            this.xrTableCell53.Weight = 62D;
             this.xrTableCell53.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "HEATNO") });
             this.xrTableCell54.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
             this.xrTableCell54.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -794,7 +794,7 @@
             this.xrTableCell54.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTableCell54.Multiline = true;
             this.xrTableCell54.CanGrow = false;
-            this.xrTableCell54.Weight = 43D;
+            this.xrTableCell54.Weight = 58D;
             this.xrTableCell54.DataBindings.AddRange(new DevExpress.XtraReports.UI.XRBinding[] { new DevExpress.XtraReports.UI.XRBinding("Text", null, "QTY") });
             this.xrTableCell55.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
             this.xrTableCell55.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -842,7 +842,7 @@
             this.xrTableCell59.BackColor = System.Drawing.Color.Gainsboro;
             this.xrTableCell59.Multiline = true;
             this.xrTableCell59.CanGrow = false;
-            this.xrTableCell59.Weight = 475D;
+            this.xrTableCell59.Weight = 460D;
             this.xrTableCell60.Text = "0";
             this.xrTableCell60.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.xrTableCell60.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -851,7 +851,7 @@
             this.xrTableCell60.BackColor = System.Drawing.Color.Gainsboro;
             this.xrTableCell60.Multiline = true;
             this.xrTableCell60.CanGrow = false;
-            this.xrTableCell60.Weight = 43D;
+            this.xrTableCell60.Weight = 58D;
             this.xrTableCell61.Font = new System.Drawing.Font("맑은 고딕", 9F);
             this.xrTableCell61.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell61.Borders = DevExpress.XtraPrinting.BorderSide.All;

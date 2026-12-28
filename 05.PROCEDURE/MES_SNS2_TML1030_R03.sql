@@ -8,6 +8,7 @@ PROCEDURE MES_SNS2.TML1030_R03(
 -- Modify:  2026-11-05 : 김영철 LIST_RELEASE 수령 색상 초록·흰 글씨로 변경 (확정 = 하늘색 그대로)
 -- Modify:  2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가
 -- Modify: 2026-12-15 김영철 수령일자가 불출일자보다 앞서면 차단
+-- Modify: 2026-12-28 김영철 ADD_RECEIVE 수령(I)·SAVE_RECQTY 수령수량 수정(U)·DEL_RECEIVE 수령삭제(D) 때 ERP 로 TMS 소모품 수령 송신 (IO_ERP_INTERFACE TMS_REC). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
@@ -212,6 +213,13 @@ WHEN 'ADD_RECEIVE' THEN  -- 수령 (수령일자·수령자, 소모품별 수령
       AND OSCCONSUM_RELEASE_FORM_DETAIL.ITEMID = CAST(_$ITEMID AS UNSIGNED);
   END WHILE;
 
+  -- 2026-12-28 ERP 로 TMS 소모품 수령 송신 (불출을 ERP 로 보낸 소모품만. ERP 마감 일자면 여기서 막힘)
+  CALL IO_ERP_INTERFACE('TMS_REC', $RELEASEKEY, 'I');
+
+  IF IFNULL(@ERRMSG, '') <> '' THEN
+    LEAVE PROC;
+  END IF;
+
 -- *****************************************************************************
 WHEN 'SAVE_RECQTY' THEN  -- 수령수량 수정 (수령된 불출증만, 확정된 불출증은 불가)
 
@@ -264,6 +272,13 @@ WHEN 'SAVE_RECQTY' THEN  -- 수령수량 수정 (수령된 불출증만, 확정�
       AND OSCCONSUM_RELEASE_FORM_DETAIL.ITEMID = CAST(_$ITEMID AS UNSIGNED);
   END WHILE;
 
+  -- 2026-12-28 ERP 로 수령수량 수정(U) 송신 (마지막으로 보낸 수령수량과 달라진 소모품만. ERP 마감 일자면 여기서 막힘)
+  CALL IO_ERP_INTERFACE('TMS_REC', $RELEASEKEY, 'U');
+
+  IF IFNULL(@ERRMSG, '') <> '' THEN
+    LEAVE PROC;
+  END IF;
+
 -- *****************************************************************************
 WHEN 'DEL_RECEIVE' THEN  -- 수령삭제 (체크한 불출증의 수령일자·수령자·수령수량 비움, 확정된 불출증은 불가)
 
@@ -297,6 +312,13 @@ WHEN 'DEL_RECEIVE' THEN  -- 수령삭제 (체크한 불출증의 수령일자·�
   SET _$KEY_LIST = $RELEASEKEY_LIST;
   WHILE LENGTH(_$KEY_LIST) > 0 DO
     CALL COMSPLIT(_$KEY_LIST, _$RELEASEKEY);
+
+    -- 2026-12-28 ERP 로 보낸 수령이면 삭제(D) 송신, 수령을 지우기 전에 (ERP 마감 일자면 여기서 막힘)
+    CALL IO_ERP_INTERFACE('TMS_REC', _$RELEASEKEY, 'D');
+
+    IF IFNULL(@ERRMSG, '') <> '' THEN
+      LEAVE PROC;
+    END IF;
 
     UPDATE OSCCONSUM_RELEASE_FORM
     SET OSCCONSUM_RELEASE_FORM.RECIEVEDATE = ''

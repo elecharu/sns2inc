@@ -47,6 +47,8 @@ PROCEDURE MES_SNS2.IO_ERP_INTERFACE(
 -- Modify: 2026-12-22 김영철 ERP 로 송신하는 주야구분을 PP160(PP160100N/PP160150N) 에서 PP161(주간 PP161100N / 야간 PP161102N) 로 변경 (PRDINS·OSCINS·PRDRST·OSCRST)
 -- Modify: 2026-12-22 김영철 생산실적(PRDRST) 송신 시 비가동시간(NONTIME)·실가동시간(REALTIME) 을 작업에 연결된 비가동(PRDRSTNON) 합계로 계산 (기존 NONTIME 0 고정)
 -- Modify: 2026-12-23 김영철 재고 창고이동(WORK_70) 송신 REMARK = LOT 비고(COMOUTLOT.REMARK)
+-- Modify: 2026-12-28 김영철 TMS 소모품 불출(TMS_REL)·수령(TMS_REC) 송신 추가 (대구텍 요청, FAC2_ERP_IF_TMSINOUT). 번호 2TMS + 불출증키·순번은 수령도 불출과 같게, 불출을 보낸 소모품만 수령 송신. 수령수량 수정 U, 0 으로 수정하면 취소 D(마지막 보낸 값), 취소 뒤 다시 수령하면 I
+--         2026-12-28 김영철 생산실적 수정(PRDRST U) 송신 때 불량(PRDRSTBAD)을 행별로 새 불량코드 I / 기존 U / 지운 불량코드 D(마지막 보낸 값)로 송신 (생산실적수정 PRD2002_R01, 대구텍 확인)
 -- *****************************************************************************
   IN $INTERFACENAME VARCHAR(20),  -- INTERFACE 호출명
   IN $KEY           VARCHAR(100), -- KEY
@@ -618,7 +620,14 @@ WHEN $INTERFACENAME = 'PRDRST' THEN -- 생산실적 정보 송신 (KEY = 생산�
   SELECT
     IFNULL(NULLIF(MSTLINE.FACTORYCD, ''), '07'), CONCAT('2MES', PRDRSTBAD.PRDRSTKEY), IFNULL(RSTLOT.LOTKEY, ''), IFNULL(NULLIF(PRDRST.WORKDATE, ''), PRDWORK.WORKDATE),
     PRDRSTBAD.BADCD, PRDRSTBAD.BADQTY, IFNULL((SELECT EMPX.EMPID FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = PRDRSTBAD.REMP LIMIT 1), ''),
-    $IF_TYPE, 'N', GETTIME()
+    -- 2026-12-28 수정(U) 송신 때 전에 보낸 적 없는 불량코드(또는 D 로 지운 뒤 다시 생긴 것)는 I, 그 밖은 U
+    IF($IF_TYPE = 'U'
+       AND IFNULL((SELECT SENTX.IF_TYPE
+                     FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_PRDRSTBAD AS SENTX
+                    WHERE SENTX.IF_KEY = (SELECT MAX(LASTX.IF_KEY)
+                                            FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_PRDRSTBAD AS LASTX
+                                           WHERE LASTX.PRDRSTKEY = CONCAT('2MES', PRDRSTBAD.PRDRSTKEY)
+                                             AND LASTX.BADCD = PRDRSTBAD.BADCD)), 'D') = 'D', 'I', $IF_TYPE), 'N', GETTIME()
     FROM PRDRSTBAD
    INNER JOIN PRDRST ON PRDRST.PRDRSTKEY = PRDRSTBAD.PRDRSTKEY
    INNER JOIN PRDWORK ON PRDWORK.PRDWORKKEY = PRDRST.PRDWORKKEY
@@ -628,6 +637,26 @@ WHEN $INTERFACENAME = 'PRDRST' THEN -- 생산실적 정보 송신 (KEY = 생산�
                 GROUP BY PRDRSTLOT.PRDRSTKEY) AS RSTLOT
            ON RSTLOT.PRDRSTKEY = PRDRSTBAD.PRDRSTKEY
    WHERE PRDRSTBAD.PRDRSTKEY = $KEY;
+
+  -- 2026-12-28 수정(U) 송신 때 지운 불량코드는 마지막으로 보낸 값 그대로 D (대구텍 확인: 삭제 D, 수량까지 맞아야 함)
+  IF $IF_TYPE = 'U' THEN
+    INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_PRDRSTBAD (
+      FACTORYCD, PRDRSTKEY, LOTKEY, PRDWORKDATE,
+      BADCD, BADQTY, REMP,
+      IF_TYPE, IF_YN, IF_TIME
+    )
+    SELECT
+      SENTX.FACTORYCD, SENTX.PRDRSTKEY, SENTX.LOTKEY, SENTX.PRDWORKDATE,
+      SENTX.BADCD, SENTX.BADQTY, SENTX.REMP,
+      'D', 'N', GETTIME()
+      FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_PRDRSTBAD AS SENTX
+     WHERE SENTX.IF_KEY IN (SELECT MAX(LASTX.IF_KEY)
+                              FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_PRDRSTBAD AS LASTX
+                             WHERE LASTX.PRDRSTKEY = CONCAT('2MES', $KEY)
+                             GROUP BY LASTX.BADCD)
+       AND SENTX.IF_TYPE IN ('I', 'U')
+       AND NOT EXISTS (SELECT 1 FROM PRDRSTBAD WHERE PRDRSTBAD.PRDRSTKEY = $KEY AND PRDRSTBAD.BADCD = SENTX.BADCD);
+  END IF;
 
 -- ****************************************************************************
 -- CALL PROC
@@ -1214,6 +1243,155 @@ WHEN $INTERFACENAME IN ('WORK_DEL', 'WORK_DEL_INV') THEN -- 창고이동(WORK) �
                               FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_WORK AS D
                              WHERE D.MOVENO = W.MOVENO AND D.LOTKEY = W.LOTKEY AND D.IF_TYPE = 'D'), 0)
    ORDER BY W.IF_KEY;
+
+-- ****************************************************************************
+-- CALL PROC
+-- TML1030_R02 ADD_RELEASE : I (POP 외주처 소모품 불출), DEL_RELEASE_DETAIL : D (불출삭제, @ERP_TMS_ITEMID = 삭제하는 소모품ID)
+WHEN $INTERFACENAME = 'TMS_REL' THEN -- TMS 소모품 불출 송신 (KEY = 불출증키 RELEASEKEY) : FAC2_ERP_IF_TMSINOUT FLAG REL, 번호 = 2TMS + 불출증키, 순번 = 불출증 안 소모품ID 순서
+
+  IF $IF_TYPE = 'I' THEN
+
+    -- ERP 마감 확인 (불출일자)
+    SET _$MAGAMDT = (SELECT OSCCONSUM_RELEASE_FORM.RELEASEDATE FROM OSCCONSUM_RELEASE_FORM WHERE OSCCONSUM_RELEASE_FORM.RELEASEKEY = $KEY);
+
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+      CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+      LEAVE PROC;
+    END IF;
+
+    INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT (
+      FLAG, TMS_NO, TMS_SQ, RELEASEKEY, FACTORYCD,
+      ITEMID, MOV_DT, ITEMUNIT, ETC_QTY, EQMCD,
+      REMP, RMKS, IF_TYPE, IF_YN, IF_TIME, RTIME
+    )
+    SELECT
+      'REL', CONCAT('2TMS', FORMX.RELEASEKEY),             -- 1&2공장 구분을 위해 앞에 2TMS
+      ROW_NUMBER() OVER (ORDER BY DETAILX.ITEMID),         -- 불출증 순번 (수령 때도 이 순번 그대로)
+      FORMX.RELEASEKEY, '07',                              -- 2공장
+      DETAILX.ITEMID, FORMX.RELEASEDATE, IFNULL(MSTITEM.ITEMUNIT, ''), DETAILX.RELQTY, FORMX.EQMCD,
+      (SELECT NULLIF(EMPX.EMPID, '') FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = FORMX.EMPCD_RELEASE LIMIT 1),   -- 불출자 ERP 사용자 ID
+      '', 'I', 'N', GETTIME(), GETTIME()
+      FROM OSCCONSUM_RELEASE_FORM AS FORMX
+     INNER JOIN OSCCONSUM_RELEASE_FORM_DETAIL AS DETAILX ON DETAILX.RELEASEKEY = FORMX.RELEASEKEY
+      LEFT JOIN MSTITEM ON MSTITEM.ITEMID = DETAILX.ITEMID
+     WHERE FORMX.RELEASEKEY = $KEY;
+
+  ELSEIF $IF_TYPE = 'D' THEN
+
+    -- 보낸 I 가 없는 불출(ERP 송신 대상이 아닌 이전 불출)·이미 D 를 보낸 불출은 보내지 않음. 보낸 일자(MOV_DT) 기준 ERP 마감 확인
+    SET _$MAGAMDT = (SELECT T.MOV_DT
+                       FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS T
+                      WHERE T.FLAG = 'REL' AND T.RELEASEKEY = $KEY AND T.ITEMID = @ERP_TMS_ITEMID
+                      ORDER BY T.IF_KEY DESC LIMIT 1);
+
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+      CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+      LEAVE PROC;
+    END IF;
+
+    INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT (
+      FLAG, TMS_NO, TMS_SQ, RELEASEKEY, FACTORYCD,
+      ITEMID, MOV_DT, ITEMUNIT, ETC_QTY, EQMCD,
+      REMP, RMKS, IF_TYPE, IF_YN, IF_TIME, RTIME
+    )
+    SELECT
+      T.FLAG, T.TMS_NO, T.TMS_SQ, T.RELEASEKEY, T.FACTORYCD,
+      T.ITEMID, T.MOV_DT, T.ITEMUNIT, T.ETC_QTY, T.EQMCD,
+      T.REMP, T.RMKS, 'D', 'N', GETTIME(), GETTIME()
+      FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS T
+     WHERE T.IF_KEY = (SELECT MAX(L.IF_KEY)
+                         FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS L
+                        WHERE L.FLAG = 'REL' AND L.RELEASEKEY = $KEY AND L.ITEMID = @ERP_TMS_ITEMID)
+       AND T.IF_TYPE IN ('I', 'U');
+
+  END IF;
+
+-- ****************************************************************************
+-- CALL PROC
+-- TML1030_R03 ADD_RECEIVE : I (POP 외주처 소모품 수령), SAVE_RECQTY : U (수령수량 수정), DEL_RECEIVE : D (수령삭제)
+WHEN $INTERFACENAME = 'TMS_REC' THEN -- TMS 소모품 수령 송신 (KEY = 불출증키 RELEASEKEY) : FAC2_ERP_IF_TMSINOUT FLAG REC, 번호·순번은 불출(REL)로 보낸 것과 같음
+                                     --   불출(REL)이 ERP 로 송신되지 않은 소모품(ERP 송신 전에 불출한 건)은 수령도 송신하지 않음
+
+  IF $IF_TYPE IN ('I', 'U') THEN
+
+    -- ERP 마감 확인 (수령일자)
+    SET _$MAGAMDT = (SELECT OSCCONSUM_RELEASE_FORM.RECIEVEDATE FROM OSCCONSUM_RELEASE_FORM WHERE OSCCONSUM_RELEASE_FORM.RELEASEKEY = $KEY);
+
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+      CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+      LEAVE PROC;
+    END IF;
+
+    INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT (
+      FLAG, TMS_NO, TMS_SQ, RELEASEKEY, FACTORYCD,
+      ITEMID, MOV_DT, ITEMUNIT, ETC_QTY, EQMCD,
+      REMP, RMKS, IF_TYPE, IF_YN, IF_TIME, RTIME
+    )
+    -- 2026-12-28 대구텍 확인: 수량 수정은 U, 취소는 D (D 는 마지막으로 보낸 값 그대로), 취소 뒤 다시 수령하면 I
+    SELECT
+      'REC', REL.TMS_NO, REL.TMS_SQ,                       -- 불출(REL)로 보낸 번호·순번 그대로
+      FORMX.RELEASEKEY, REL.FACTORYCD,
+      DETAILX.ITEMID,
+      IF(IFNULL(REC.IF_TYPE, 'D') <> 'D' AND DETAILX.RECQTY = 0, REC.MOV_DT, FORMX.RECIEVEDATE),
+      REL.ITEMUNIT,
+      IF(IFNULL(REC.IF_TYPE, 'D') <> 'D' AND DETAILX.RECQTY = 0, REC.ETC_QTY, DETAILX.RECQTY),
+      FORMX.EQMCD,
+      IF(IFNULL(REC.IF_TYPE, 'D') <> 'D' AND DETAILX.RECQTY = 0, REC.REMP,
+         (SELECT NULLIF(EMPX.EMPID, '') FROM MSTEMP AS EMPX WHERE EMPX.EMPCD = FORMX.EMPCD_RECIEVE LIMIT 1)),   -- 수령자 ERP 사용자 ID
+      '',
+      CASE WHEN IFNULL(REC.IF_TYPE, 'D') = 'D' THEN 'I'    -- 수령을 보낸 적 없거나 취소(D) 한 소모품
+           WHEN DETAILX.RECQTY = 0 THEN 'D'                -- 수령수량을 0 으로 수정 = 수령 취소
+           ELSE 'U' END,                                   -- 수량 수정
+      'N', GETTIME(), GETTIME()
+      FROM OSCCONSUM_RELEASE_FORM AS FORMX
+     INNER JOIN OSCCONSUM_RELEASE_FORM_DETAIL AS DETAILX ON DETAILX.RELEASEKEY = FORMX.RELEASEKEY
+     INNER JOIN IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS REL
+             ON REL.IF_KEY = (SELECT MAX(L.IF_KEY)
+                                FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS L
+                               WHERE L.FLAG = 'REL' AND L.RELEASEKEY = FORMX.RELEASEKEY AND L.ITEMID = DETAILX.ITEMID)
+            AND REL.IF_TYPE IN ('I', 'U')                  -- 불출을 ERP 로 보냈고 아직 D 가 아닌 소모품만
+      LEFT JOIN IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS REC
+             ON REC.IF_KEY = (SELECT MAX(L2.IF_KEY)
+                                FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS L2
+                               WHERE L2.FLAG = 'REC' AND L2.RELEASEKEY = FORMX.RELEASEKEY AND L2.ITEMID = DETAILX.ITEMID)
+     WHERE FORMX.RELEASEKEY = $KEY
+       AND (   (IFNULL(REC.IF_TYPE, 'D') = 'D' AND DETAILX.RECQTY > 0)                          -- 수령 : 수령을 보낸 적 없거나 취소(D) 한 소모품 (수량 0 은 보내지 않음)
+            OR (REC.IF_TYPE IN ('I', 'U') AND REC.ETC_QTY <> ROUND(DETAILX.RECQTY, 5)));       -- 수량 수정 : 마지막으로 보낸 수령수량과 다른 소모품만 (0 이면 D)
+
+  ELSEIF $IF_TYPE = 'D' THEN
+
+    -- 수령삭제 : 보낸 수령(I/U)을 그대로 D 로 송신. 보낸 일자(MOV_DT) 기준 ERP 마감 확인
+    SET _$MAGAMDT = (SELECT MIN(T.MOV_DT)
+                       FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS T
+                      WHERE T.IF_KEY IN (SELECT MAX(L.IF_KEY)
+                                           FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS L
+                                          WHERE L.FLAG = 'REC' AND L.RELEASEKEY = $KEY
+                                          GROUP BY L.ITEMID)
+                        AND T.IF_TYPE IN ('I', 'U'));
+
+    IF EXISTS (SELECT 1 FROM MSTMAGAM_PRD WHERE MSTMAGAM_PRD.COMPANYCD = '60' AND MSTMAGAM_PRD.EDT = _$MAGAMDT) THEN
+      CALL COMERR(CONCAT('ERP에서 마감된 일자 입니다. (', _$MAGAMDT, ')'));
+      LEAVE PROC;
+    END IF;
+
+    INSERT INTO IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT (
+      FLAG, TMS_NO, TMS_SQ, RELEASEKEY, FACTORYCD,
+      ITEMID, MOV_DT, ITEMUNIT, ETC_QTY, EQMCD,
+      REMP, RMKS, IF_TYPE, IF_YN, IF_TIME, RTIME
+    )
+    SELECT
+      T.FLAG, T.TMS_NO, T.TMS_SQ, T.RELEASEKEY, T.FACTORYCD,
+      T.ITEMID, T.MOV_DT, T.ITEMUNIT, T.ETC_QTY, T.EQMCD,
+      T.REMP, T.RMKS, 'D', 'N', GETTIME(), GETTIME()
+      FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS T
+     WHERE T.IF_KEY IN (SELECT MAX(L.IF_KEY)
+                          FROM IF_MES_SNS_FAC2.FAC2_ERP_IF_TMSINOUT AS L
+                         WHERE L.FLAG = 'REC' AND L.RELEASEKEY = $KEY
+                         GROUP BY L.ITEMID)
+       AND T.IF_TYPE IN ('I', 'U')
+     ORDER BY T.TMS_SQ;
+
+  END IF;
 
 -- ****************************************************************************
 ELSE
