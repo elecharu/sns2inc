@@ -44,19 +44,6 @@ namespace XtraRpt
                 Assembly assembly = Assembly.GetExecutingAssembly();
                 Type t = assembly.GetType("XtraRpt." + prg);
 
-                // 2026-11-26 이 프로젝트를 다시 만들 때 S03(설비 작업일지, PRINT_WORKLOG) 소스가 없었다.
-                //            예전 PRD6001.exe 를 PRD6001_S03.dll 로 같은 폴더에 두고, 여기 없는 리포트는 그 파일에서 찾는다.
-                //            S03 소스를 이 프로젝트에 넣으면 이 부분과 PRD6001_S03.dll 은 지워도 된다.
-                if (t == null)
-                {
-                    string oldFile = System.IO.Path.Combine(baseDir, "PRD6001_S03.dll");
-                    if (System.IO.File.Exists(oldFile))
-                    {
-                        Assembly oldAssembly = Assembly.Load(System.IO.File.ReadAllBytes(oldFile));
-                        t = oldAssembly.GetType("XtraRpt." + prg);
-                    }
-                }
-
                 if (t == null)
                 {
                     Console.WriteLine("ERROR: Report type " + prg + " not found.");
