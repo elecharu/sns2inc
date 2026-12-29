@@ -52,6 +52,17 @@ ItsPage.Load = function () {
 
     var grid = ItsGrid.Get('grid1');
 
+    // 합계 줄 부하율 = 생산계획 수량 합계 / 생산CAPA 수량 합계 × 100
+    grid.formatItem.addHandler(function (s, e) {
+        if (e.panel != s.columnFooters || s.columns[e.col].binding != 'LOADFACTOR' || !s.itemsSource) return;
+        var plan = 0, capa = 0;
+        s.rows.forEach(function (row) {
+            plan += parseFloat(row.dataItem.PLANQTY) || 0;
+            capa += parseFloat(row.dataItem.CAPAQTY_V) || 0;
+        });
+        e.cell.textContent = wijmo.Globalize.format(capa == 0 ? 0 : Math.round(plan / capa * 1000) / 10, s.columns[e.col].format);
+    });
+
     // 2026-12-18 공용라인 칸은 공용라인 작업장 줄이고 확정 전일 때만 고칠 수 있음
     grid.beginningEdit.addHandler(function (s, e) {
         if (s.columns[e.col].binding != 'SHAREDYN') return;
