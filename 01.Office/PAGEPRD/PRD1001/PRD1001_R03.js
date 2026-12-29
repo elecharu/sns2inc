@@ -7,7 +7,7 @@ ItsPage.Load = function () {
 
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: false, groupField: 'RITEMNM', allowMerging: true  }, [
         column.create('제품', 'RITEMNM', { width: 100, align: 'center', hidden: true }),
-        column.create('품목ID', 'ITEMID', { width: 100, align: 'center', allowMerging: true }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 100, align: 'center', allowMerging: true }),
         column.create('품목코드', 'ITEMCD', { width: 150, allowMerging: true }),
         column.create('품명', 'ITEMNM', { width: 300, allowMerging: true }),    
         column.create('투입공정', 'PRCNM', { width: 100, align: 'center', allowMerging: true }),    

@@ -38,7 +38,7 @@ ItsPage.Load = function () {
 
     ]);
      
-    ItsDateRange.SetInitValueFrom('date_DATE', ItsHelper.AddDay(-7, ItsHelper.GetYearMonthDay()));
+    ItsDateRange.SetInitValueFrom('date_DATE', ItsHelper.GetYearMonth() + '-01');
 
     // 공장 기본값 (법인은 공장의 법인코드를 씀)
     ItsCombo.SetValue('sdiv1_combo_FACTORYCD', '07');

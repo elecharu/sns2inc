@@ -9,7 +9,7 @@ ItsPage.Load = function () {
     // 월간: 월간 생산계획등록(PRD1001_R01) 의 품목 컬럼 + 생산계획·생산실적 수량
     ItsGrid.Create('grid_MONTH', { isCheckBoxGrid: false, isSubTotalGrid: true, allowMerging: true }, [
         column.create('작업장', 'LINENM', { width: 80, align: 'center', allowMerging: true }),
-        column.create('품목ID', 'ITEMID', { width: 100, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 100, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150 }),
         column.create('품명', 'ITEMNM', { width: 200 }),
         column.create('규격', 'ITEMSPEC', { width: 200 }),
@@ -25,7 +25,7 @@ ItsPage.Load = function () {
     // 주간: 주간 생산계획등록(PRD1001_R02) 의 품목·공정·라인 컬럼 + 기간합계, 일자마다 주/야 계획·실적
     var weekColumns = [
         column.create('작업장', 'LINENM', { width: 70, align: 'center', allowMerging: true }),
-        column.create('품목ID', 'ITEMID', { width: 100, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 100, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150 }),
         column.create('품명', 'ITEMNM', { width: 220 }),
         column.create('규격', 'ITEMSPEC', { width: 200 }),

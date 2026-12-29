@@ -13,6 +13,7 @@ PROCEDURE MES_SNS2.TML3000_S01(
 --         2026-12-03 김영철 PRINT_LABEL: 사내 실적로트가 아니어도 출력 (없는 데이터는 빈값). 파라미터 변경 없음
 --         2026-12-04 김영철 LIST_COMLOT 에 공정이동표 종류(PRINTTP·PRINTTPNM: 불량/잔량/납품/유상사급납품/실적/재고) 추가, PRINT_DLV(납품 공정이동표 MTR_6) 추가,
 --                           PRINT_MOVE 에 $KEYWORD = 'REMAIN' 잔량 공정이동표(TITLENOTE). 잔량 = 사내·외주 실적에 투입된 이력이 있는 재고. 파라미터 변경 없음
+-- Modify: 2026-12-29 한성수 LIST_COMLOT 2공장 창고 재고는 품목 등록 공장과 관계없이 조회 (1공장 등록 품목의 기타입고·사업장이동 재고 누락 수정). 파라미터 변경 없음
 -- *****************************************************************************
   IN $WARECD VARCHAR(100),     -- 창고
   IN $ITEMCG VARCHAR(100),     -- 품목유형 (DM100)
@@ -30,7 +31,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
 CASE $CALLTYPE
 -- *****************************************************************************
-WHEN 'LIST_COMLOT' THEN  -- 로트별 재고 (2공장, 현재고 > 0, 사용중 품목). RSTTP: P 사내 실적로트, O 외주 실적로트, '' 그 밖의 재고(구매입고 자재 등)
+WHEN 'LIST_COMLOT' THEN  -- 로트별 재고 (2공장 창고 재고 + 다른 공장 창고의 2공장 품목 재고, 현재고 > 0, 사용중 품목). RSTTP: P 사내 실적로트, O 외주 실적로트, '' 그 밖의 재고(구매입고 자재 등)
 
   SELECT
       LOT.WARECD
@@ -83,10 +84,12 @@ WHEN 'LIST_COMLOT' THEN  -- 로트별 재고 (2공장, 현재고 > 0, 사용중 
       END AS PRINTTPNM
     FROM COMLOT AS LOT
     INNER JOIN MSTITEM AS ITEM ON LOT.ITEMID = ITEM.ITEMID
-    INNER JOIN MSTITEM_FACTORY
+    INNER JOIN MSTWARE ON MSTWARE.WARECD = LOT.WARECD
+    LEFT JOIN MSTITEM_FACTORY
       ON MSTITEM_FACTORY.ITEMID = ITEM.ITEMID
      AND MSTITEM_FACTORY.FACTORYCD = '07'  -- 2공장
-    WHERE ($ITEMCG  = '' OR ITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))
+    WHERE (MSTWARE.FACTORYCD = '07' OR MSTITEM_FACTORY.ITEMID IS NOT NULL)   -- 2공장 창고이거나 2공장 품목
+      AND ($ITEMCG  = '' OR ITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))
       AND ($KEYWORD = '' OR ITEM.ITEMCD LIKE CONCAT('%', $KEYWORD, '%')   -- 키워드: 품목코드·품명·로트번호에 포함
                          OR ITEM.ITEMNM LIKE CONCAT('%', $KEYWORD, '%')
                          OR LOT.LOTKEY  LIKE CONCAT('%', $KEYWORD, '%'))

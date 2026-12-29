@@ -8,7 +8,7 @@ ItsPage.Load = function () {
     // 2026-11-30 셀병합 없앰 (그리드 allowMerging 을 빼서 기본값 ColumnHeaders: 머리줄 묶음 제목만 합침)
     ItsGrid.Create('grid1', { isCheckBoxGrid: true, isSubTotalGrid: false }, [
         column.create('작업장', 'LINENM', { width: 70, align: 'center' }),
-        column.create('품목ID', 'ITEMID', { width: 100, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 100, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150}),
         column.create('품명', 'ITEMNM', { width: 220 }),    
         column.create('규격', 'ITEMSPEC', { width: 200 }),

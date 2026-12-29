@@ -7,7 +7,7 @@ ItsPage.Load = function () {
     ItsGrid.Create('grid_WEEK', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
         column.create('구분', 'LINENM', { width: 80, align: 'center', allowMerging: true }),
         //column.create('품목유형', 'ITEMCGNM', { width: 80, align: 'center' }),
-        column.create('품목ID', 'ITEMID', { width: 70, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 70, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 120, }),
         column.create('품명', 'ITEMNM', { width: 250 }),
         column.create('제품품명', 'PRODNM', { width: 205}),

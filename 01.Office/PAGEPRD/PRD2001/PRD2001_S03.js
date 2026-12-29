@@ -6,7 +6,7 @@ ItsPage.Load = function () {
     // 가동율(시간·성능·종합)은 계산식 미정이라 빈칸
     ItsGrid.Create('grid_MONTH', { isCheckBoxGrid: false, isSubTotalGrid: false }, [
         column.create('LINE', 'LINENM', { width: 80, align: 'center', allowMerging: true }),
-        column.create('품목ID', 'ITEMID', { width: 70, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 70, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 120 }),
         column.create('품명', 'ITEMNM', { width: 250 }),
         column.create('제품', 'PRODNM', { width: 200 }),

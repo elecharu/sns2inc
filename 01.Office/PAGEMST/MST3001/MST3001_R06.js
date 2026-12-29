@@ -15,7 +15,7 @@ ItsPage.Load = function () {
     ]);
 
     ItsGrid.Create('grid2', {}, [
-        column.create("소모품ID", "ITEMID", { width: 80, align: 'center' }),
+        column.create("소모품ID", "ITEMID", { hidden: true, width: 80, align: 'center' }),
         column.create("소모품코드", "ITEMCD", { width: 120, align: 'center' }),
         column.create("소모품명", "ITEMNM", { width: 160 }),
         column.create("규격", "ITEMSPEC", { width: 140 }),

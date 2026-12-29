@@ -16,7 +16,7 @@ ItsPage.Load = function () {
 
     // 자주검사 SPC 관리항목
     ItsGrid.Create('grid2', { isCheckBoxGrid: false }, [
-        column.create('품목ID', 'ITEMID', { width: 80, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 80, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 120 }),
         column.create('품명', 'ITEMNM', { width: 150 }),
         column.create('검사항목코드', 'STDCD', { width: 80, hidden: true }),

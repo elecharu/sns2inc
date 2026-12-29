@@ -14,7 +14,7 @@ ItsPage.Load = function () {
     ItsGrid.Create('grid2', { isCheckBoxGrid: false }, [
         column.create("등록여부", "EXISTSYN", { width: 70, columnType: enumColumnTypes.check }),
         column.create('품목유형', 'ITEMCG', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
-        column.create('품목ID', 'ITEMID', { width: 150, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 150, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150 }),
         column.create('품명', 'ITEMNM', { width: 300 }),
 

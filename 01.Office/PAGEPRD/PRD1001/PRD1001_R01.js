@@ -15,7 +15,7 @@ ItsPage.Load = function () {
 
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: true, allowMerging: true }, [
         column.create('작업장', 'LINENM', { width: 80, align: 'center', allowMerging: true  }),
-        column.create('품목ID', 'ITEMID', { width: 100, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 100, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150 }),
         column.create('품명', 'ITEMNM', { width: 200 }),    
         column.create('규격', 'ITEMSPEC', { width: 200 }),

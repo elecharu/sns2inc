@@ -8,12 +8,12 @@ ItsPage.Load = function () {
 
         column.create("법인", "COMPANYCD", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'COMPANYCD' }),
         column.create("모품목유형", "MITEMCG", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM100' }),
-        column.create("모품목ID", "MITEMID", { width: 100, align: 'center' }),
+        column.create("모품목ID", "MITEMID", { hidden: true, width: 100, align: 'center' }),
         column.create("모품목코드", "MITEMCD", { width: 100, align: 'center' }),
         column.create("모품명", "MITEMNM", { width: 250 }),
 
         column.create("자품목유형", "CITEMCG", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM100' }),
-        column.create("자품목ID", "CITEMID", { width: 100, align: 'center' }),
+        column.create("자품목ID", "CITEMID", { hidden: true, width: 100, align: 'center' }),
         column.create("자품목코드", "CITEMCD", { width: 100, align: 'center' }),
         column.create("자품명", "CITEMNM", { width: 250 }), 
                 

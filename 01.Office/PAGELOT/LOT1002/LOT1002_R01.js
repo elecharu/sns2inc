@@ -4,7 +4,7 @@
 ItsPage.Load = function () {
 
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
-        column.create('품목ID', 'ITEMID', { width: 120 }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 120 }),
         column.create("품목유형", "ITEMCG", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
         column.create("공급구분", "ITEMSRC", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'DM160', align: 'center', hidden: true }),
         column.create('품목코드', 'ITEMCD', { width: 120, align: 'center' }),
@@ -25,7 +25,7 @@ ItsPage.Load = function () {
 
     ItsGrid.Create('grid2', { isCheckBoxGrid: true }, [
         column.create("품목유형", "ITEMCG", { width: 100, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
-        column.create('품목ID', 'ITEMID', { width: 120, columnType: enumColumnTypes.find, readOnly: false }),        
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 120, columnType: enumColumnTypes.find, readOnly: false }),        
         column.create('품목코드', 'ITEMCD', { width: 120, columnType: enumColumnTypes.find, readOnly: false }),
         column.create('품명', 'ITEMNM', { width: 300 }),
         column.create('로트번호', 'LOTKEY', { width: 120, readOnly: false }),

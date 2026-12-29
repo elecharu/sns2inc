@@ -7,7 +7,7 @@ ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: false }, [
         column.create("공장", "FACTORYCD", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'FACTORYCD' }),
         column.create("품목유형", "ITEMCG", { width: 70, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
-        column.create("품목ID", "ITEMID", { width: 100}),
+        column.create("품목ID", "ITEMID", { hidden: true, width: 100}),
         column.create("품목코드", "ITEMCD", { width: 100 }),        
         column.create("품명", "ITEMNM", { width: 250 }),
         column.create("종료여부", "ENDYN", { width: 100, columnType: enumColumnTypes.check }),        
@@ -20,7 +20,7 @@ ItsPage.Load = function () {
         column.create('Lv', 'LEVEL', { width: 40, align: 'center' }),
         column.create("품목코드", "ITEMCD", { width: 250, align: 'left' }),
         column.create("품목유형", "ITEMCG", { width: 70, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
-        column.create("품목ID", "ITEMID", { width: 100 }),
+        column.create("품목ID", "ITEMID", { hidden: true, width: 100 }),
         column.create("품명", "ITEMNM", { width: 250 }),
 
         column.create("모품목량", "MUSAGE", { width: 70, columnType: enumColumnTypes.number, decimalPrecision: 2 }),

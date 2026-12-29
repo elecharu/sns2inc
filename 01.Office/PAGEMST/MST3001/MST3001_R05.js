@@ -2,7 +2,7 @@
 
 ItsPage.Load = function () {
     ItsGrid.Create('grid1', { isCheckBoxGrid: true }, [
-        column.create("품목ID", "ITEMID", { width: 80, align: 'center' }),
+        column.create("품목ID", "ITEMID", { hidden: true, width: 80, align: 'center' }),
         column.create("품목코드", "ITEMCD", { width: 100, align: 'center', backColor: enumColor.greenLight2 }),
         column.create("품명", "ITEMNM", { width: 120 }),
         column.create("규격", "ITEMSPEC", { width: 120 }),

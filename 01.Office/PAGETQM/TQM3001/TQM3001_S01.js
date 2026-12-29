@@ -12,7 +12,7 @@ ItsPage.Load = function () {
 
     ItsGrid.Create('grid1', { isCheckBoxGrid: false, isSubTotalGrid: true }, [
         column.create('협력업체', 'CUSTNM', { width: 110, align: 'center', allowMerging: true }),
-        column.create('품목ID', 'ITEMID', { width: 70, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 70, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 120 }),
         column.create('품명', 'ITEMNM', { width: 200 }),
         column.band('협력업체 불량 현황', {}, dayColumns),

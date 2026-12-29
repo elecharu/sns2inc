@@ -16,7 +16,7 @@ ItsPage.Load = function () {
         column.create('SPC관리', 'SPC_YN', { width: 80, columnType: enumColumnTypes.check, readOnly: false }),
         column.create('SPC관리(조회값)', 'SPC_YN_ORG', { width: 80, hidden: true }),
         column.create('품목유형', 'ITEMCG', { width: 80, columnType: enumColumnTypes.combo, gpcd: 'DM100', align: 'center' }),
-        column.create('품목ID', 'ITEMID', { width: 150, align: 'center' }),
+        column.create('품목ID', 'ITEMID', { hidden: true, width: 150, align: 'center' }),
         column.create('품목코드', 'ITEMCD', { width: 150 }),
         column.create('품명', 'ITEMNM', { width: 250 }),
         column.split()
