@@ -15,7 +15,7 @@
         <Its:combo runat="server" Label="작업장" ID="cmb_LINECD" Field="LINECD" GPCD="*LINECD" REF01="07" />
         <Its:combo runat="server" Label="공정" ID="cmb_PRCCD" Field="PRCCD" GPCD="*PRCCD_LINE" />
         <Its:combo runat="server" Label="라인" ID="cmb_EQMCD" Field="EQMCD" GPCD="*EQMCD_LINE" />
-        <Its:combo runat="server" Label="종합판정" ID="cmb_TOTAL_NG" Field="TOTAL_NG" GPCD="SELECT '전체', '' UNION SELECT 'OK', 'OK' UNION SELECT 'NG', 'NG'" InputWidth="70" />
+        <Its:combo runat="server" Label="종합판정" ID="cmb_TOTAL_NG" Field="TOTAL_NG" GPCD="*TOTAL_OKNG" InputWidth="70" />
         <Its:find runat="server" Label="품목" ID="find_ITEMID" Field="ITEMID" GPCD="ITEMID" REF03="07" NameWidth="150" />
         <Its:label runat="server" Text="NG" BackColorHex="#FFD9D9" Width="50" Align="center" MarginLeft="20"/>
     </Its:div>

@@ -19,7 +19,7 @@
         </Its:div>
         <Its:div runat="server" Type="BasicFloat">        
             <Its:combo runat="server" Label="공정코드" ID="cmb_PRCCD" Field="PRCCD" GPCD="*PRCCD" />
-            <Its:combo runat="server" Label="구분" ID="cmb_PCT_TYPE" Field="PCT_TYPE" GPCD="SELECT 'PPM', 'PPM' UNION SELECT '%', 'PERCE'" Value="PPM" />
+            <Its:combo runat="server" Label="구분" ID="cmb_PCT_TYPE" Field="PCT_TYPE" GPCD="PCT_TYPE2" Value="PPM" />
             <Its:num runat="server" Label="목표치" Field="GOAL" ID="num_GOAL" TriggerButton="false" />
             <Its:check runat="server" Label="차트라벨" ID="chk_LABELCHK" Field="LABELCHK" Value="N" MarginLeft="38" />
         </Its:div>

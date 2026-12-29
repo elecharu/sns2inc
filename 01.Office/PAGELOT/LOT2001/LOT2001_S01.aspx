@@ -11,9 +11,9 @@
 <%-- SEARCH --%>
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
-        <Its:combo runat="server" Label="추적번호" ID="cmb_KEYTP" Field="KEYTP" GPCD="SELECT '로트번호' AS Label, 'LOT' AS Value UNION ALL SELECT '라벨번호', 'LABEL' UNION ALL SELECT '출하번호', 'SALOUT'" Value="LOT" />
+        <Its:combo runat="server" Label="추적번호" ID="cmb_KEYTP" Field="KEYTP" GPCD="KEYTP_LOT" Value="LOT" />
         <Its:text runat="server" ID="txt_KEYVAL" Field="KEYVAL" InputWidth="180" />
-        <Its:combo runat="server" Label="방향" ID="cmb_DIRTP" Field="DIRTP" GPCD="SELECT '양방향' AS Label, 'ALL' AS Value UNION ALL SELECT '역추적', 'BACK' UNION ALL SELECT '정추적', 'FWD'" Value="ALL" />
+        <Its:combo runat="server" Label="방향" ID="cmb_DIRTP" Field="DIRTP" GPCD="DIRTP_LOT" Value="ALL" />
     </Its:div>
 </asp:Content>
 

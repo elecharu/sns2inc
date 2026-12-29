@@ -1719,6 +1719,57 @@ PROC: BEGIN
       ORDER BY LOCACD;
 
 -- *****************************************************************************  
+    -- 2026-12-29 한성수 추적번호 유형 (LOT2001_S01 로트추적)
+  ELSEIF $GPCD = 'KEYTP_LOT' THEN
+
+    SELECT '로트번호' AS Label, 'LOT' AS Value
+    UNION ALL SELECT '라벨번호' AS Label, 'LABEL' AS Value
+    UNION ALL SELECT '출하번호' AS Label, 'SALOUT' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 추적 방향 (LOT2001_S01 로트추적)
+  ELSEIF $GPCD = 'DIRTP_LOT' THEN
+
+    SELECT '양방향' AS Label, 'ALL' AS Value
+    UNION ALL SELECT '역추적' AS Label, 'BACK' AS Value
+    UNION ALL SELECT '정추적' AS Label, 'FWD' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 수출·내수 구분 (PRD1001_R04, TQM1002_R01)
+  ELSEIF $GPCD = 'OUTPLANTP_EXPDOM' THEN
+
+    SELECT '수출' AS Label, 'EXP' AS Value
+    UNION ALL SELECT '내수' AS Label, 'DOM' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 성적서 양식 (TQM1002_R01)
+  ELSEIF $GPCD = 'EWJFORM' THEN
+
+    SELECT '현대·기아(HMC)' AS Label, 'R03' AS Value
+    UNION ALL SELECT '경창산업' AS Label, 'R01' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 합격·불합격 판정 (TQM1002_R01 그리드)
+  ELSEIF $GPCD = 'JUDGEYN_PASS' THEN
+
+    SELECT '합격' AS Label, 'Y' AS Value
+    UNION ALL SELECT '불합격' AS Label, 'N' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 부적합 판정 후처리 여부 (TQM2001_S01)
+  ELSEIF $GPCD = 'PROCYN_JUDGE' THEN
+
+    SELECT '미처리' AS Label, 'N' AS Value
+    UNION ALL SELECT '처리완료' AS Label, 'Y' AS Value;
+
+-- *****************************************************************************  
+    -- 2026-12-29 한성수 종합판정 OK·NG (TQM5001_S01)
+  ELSEIF $GPCD = 'TOTAL_OKNG' THEN
+
+    SELECT 'OK' AS Label, 'OK' AS Value
+    UNION ALL SELECT 'NG' AS Label, 'NG' AS Value;
+
+-- *****************************************************************************  
   ELSE -- 쿼리문 바로 실행
   
     SET @CALLPROC = $GPCD;

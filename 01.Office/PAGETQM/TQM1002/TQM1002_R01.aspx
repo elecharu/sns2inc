@@ -12,7 +12,7 @@
 <asp:Content ContentPlaceHolderID="CPH_SEARCH" runat="Server">
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <Its:dateRange runat="server" Label="출하계획일자" ID="dr_DATE" FieldFrom="SDATE" FieldTo="EDATE" />
-        <Its:combo runat="server" Label="구분" ID="cmb_OUTPLANTP" Field="OUTPLANTP" GPCD="SELECT '전체' AS Label, '' AS Value UNION ALL SELECT '수출', 'EXP' UNION ALL SELECT '내수', 'DOM'" />
+        <Its:combo runat="server" Label="구분" ID="cmb_OUTPLANTP" Field="OUTPLANTP" GPCD="*OUTPLANTP_EXPDOM" />
         <%-- 거래처: 법인 60 거래처 (출하계획의 거래처 또는 고객) / 품목코드: 법인 60 품목 (값은 품목ID) --%>
         <Its:find runat="server" Label="거래처" ID="find_CUSTCD" Field="CUSTCD" REF01="60" GPCD="CUSTCD_COMPANY" />
         <Its:combo runat="server" Label="공장" ID="cmb_FACTORYCD" Field="FACTORYCD" GPCD="FACTORYCD" InputWidth="120"/>
@@ -70,7 +70,7 @@
     <%-- 2026-12-08 이원정공 성적서는 양식이 둘(현대·기아 / 경창산업)이라, 체크한 계획에 이원정공이 있을 때만 출력 전에 양식을 반드시 고르게 한다 --%>
     <Its:pop runat="server" Type="common" ID="pop_EWJFORM" Title="이원정공 성적서 양식 선택" Width="460" Height="140">
         <Its:div runat="server" Type="SplitSingle" ID="pdiv_EWJFORM">
-            <Its:combo runat="server" Label="양식" ID="pop_cmb_EWJFORM" GPCD="SELECT '현대·기아(HMC)' AS Label, 'R03' AS Value UNION ALL SELECT '경창산업', 'R01'" LabelWidth="50" InputWidth="150" />
+            <Its:combo runat="server" Label="양식" ID="pop_cmb_EWJFORM" GPCD="EWJFORM" LabelWidth="50" InputWidth="150" />
             <Its:button runat="server" Label="출력" ID="btn_EWJFORM_PRINT" Width="80" BackColor="CustomButton2" MarginLeft="20" />
         </Its:div>
     </Its:pop>

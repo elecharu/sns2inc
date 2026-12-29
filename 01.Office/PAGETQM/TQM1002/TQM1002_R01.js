@@ -49,7 +49,7 @@ ItsPage.Load = function () {
             column.create('X10', 'X10', { width: 70, align: 'center', readOnly: false })
         ]),
         // 판정: 측정검사(02)는 측정치로 자동, 그 밖의 항목은 직접 고른다 (기본 합격)
-        column.create('판정', 'JUDGE', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: "SELECT '합격' AS Label, 'Y' AS Value UNION ALL SELECT '불합격', 'N'", readOnly: false }),
+        column.create('판정', 'JUDGE', { width: 80, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'JUDGEYN_PASS', readOnly: false }),
         column.create('리비전', 'REVCD', { width: 100, hidden: true }),
         column.create('검사항목코드', 'STDCD', { width: 100, hidden: true }),
         column.create('공정', 'PRCCD', { width: 100, hidden: true }),
