@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.PRD4001_S01(
 --         2026-12-20 신정수 LIST_COMLOT: 공장 조건을 품목 공장 → 창고 공장(MSTWARE.FACTORYCD) 기준으로. 2공장 창고에 있는 1공장(유상사급) 품목 재고도 보이게
 --                    안전·적정재고는 창고 공장의 품목 공장 정보(MSTITEM_FACTORY)에서, 없으면 0
 --                    $ENDYN 추가 (사용여부 콤보): '' 전체, 'N' 사용중 품목 재고만, 'Y' 사용종료 품목 재고만. SYSTEM_PARAMETERS 갱신 필요
+--         2026-12-29 한성수 키워드($KEYWORD) 조건에 규격 추가 (LIST_COMLOT·INFO_COMLOT). 파라미터 변경 없음
 -- *****************************************************************************
 
  IN $COMPANYCD VARCHAR(20),   -- 법인
@@ -60,11 +61,12 @@ WHEN 'LIST_COMLOT' THEN
           FROM COMLOT
           WHERE ($WARECD = '' OR FIND_IN_SET(WARECD, $WARECD) > 0)   -- 2026-12-03 창고 여러 개
             AND ($LOTKEY = '' OR LOTKEY LIKE CONCAT('%', $LOTKEY, '%'))
-            -- 2026-12-02 키워드: 품목코드·품명이 맞으면 그 품목 로트 전부, 로트번호만 맞으면 그 로트만 합산
+            -- 2026-12-02 키워드: 품목코드·품명·규격이 맞으면 그 품목 로트 전부, 로트번호만 맞으면 그 로트만 합산
             AND ($KEYWORD = '' OR LOTKEY LIKE CONCAT('%', $KEYWORD, '%')
                  OR ITEMID IN (SELECT KW.ITEMID FROM MSTITEM AS KW
                                 WHERE KW.ITEMCD LIKE CONCAT('%', $KEYWORD, '%')
-                                   OR KW.ITEMNM LIKE CONCAT('%', $KEYWORD, '%')))
+                                   OR KW.ITEMNM LIKE CONCAT('%', $KEYWORD, '%')
+                                   OR KW.ITEMSPEC LIKE CONCAT('%', $KEYWORD, '%')))
           GROUP BY WARECD, ITEMID
   ) AS LOT
           ON LOT.ITEMID = ITEM.ITEMID
@@ -103,14 +105,16 @@ WHEN 'INFO_COMLOT' THEN
     FROM COMLOT
     LEFT JOIN MSTWARE
       ON MSTWARE.WARECD = COMLOT.WARECD
+    LEFT JOIN MSTITEM
+      ON MSTITEM.ITEMID = COMLOT.ITEMID
     WHERE COMLOT.ITEMID = $ITEMID
       AND COMLOT.WARECD = $WARECD
       AND ($LOTKEY = '' OR COMLOT.LOTKEY LIKE CONCAT('%', $LOTKEY, '%'))   -- 2026-11-30 조회조건 LOT번호가 있으면 그 로트만 (LIST_COMLOT 과 같은 조건)
       -- 2026-12-02 키워드 (LIST_COMLOT 과 같은 조건)
       AND ($KEYWORD = '' OR COMLOT.LOTKEY LIKE CONCAT('%', $KEYWORD, '%')
-           OR EXISTS (SELECT 1 FROM MSTITEM AS KW
-                       WHERE KW.ITEMID = COMLOT.ITEMID
-                         AND (KW.ITEMCD LIKE CONCAT('%', $KEYWORD, '%') OR KW.ITEMNM LIKE CONCAT('%', $KEYWORD, '%'))))
+           OR MSTITEM.ITEMCD LIKE CONCAT('%', $KEYWORD, '%')
+           OR MSTITEM.ITEMNM LIKE CONCAT('%', $KEYWORD, '%')
+           OR MSTITEM.ITEMSPEC LIKE CONCAT('%', $KEYWORD, '%'))
       AND COMLOT.LOTQTY > 0;
 
 -- *****************************************************************************

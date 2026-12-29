@@ -85,7 +85,8 @@ function erpLoad(factorycd) {
 }
 
 /* 조회조건에 맞는 ERP 로트만 남기기. ERP 에는 안전재고가 없으므로 그 조건이 있으면 ERP 는 제외
-   2026-12-02 키워드: 품목코드·품명·로트번호에 포함 (MES 프로시저와 같은 조건) */
+   2026-12-02 키워드: 품목코드·품명·로트번호에 포함 (MES 프로시저와 같은 조건)
+   2026-12-29 키워드에 규격 추가 */
 function erpFilter(rows, itemId, lotKey, itemCg, keyword, condition) {
     if (condition) return [];
     var kw = keyword.toUpperCase();
@@ -94,7 +95,7 @@ function erpFilter(rows, itemId, lotKey, itemCg, keyword, condition) {
             && (itemCg == '' || r.ITEMCG.indexOf(itemCg) > -1)
             && (itemId == '' || r.ITEMID.indexOf(itemId) > -1)
             && (lotKey == '' || r.LOTKEY.toUpperCase().indexOf(lotKey.toUpperCase()) > -1)
-            && (kw == '' || r.ITEMCD.toUpperCase().indexOf(kw) > -1 || r.ITEMNM.toUpperCase().indexOf(kw) > -1 || r.LOTKEY.toUpperCase().indexOf(kw) > -1);
+            && (kw == '' || r.ITEMCD.toUpperCase().indexOf(kw) > -1 || r.ITEMNM.toUpperCase().indexOf(kw) > -1 || r.ITEMSPEC.toUpperCase().indexOf(kw) > -1 || r.LOTKEY.toUpperCase().indexOf(kw) > -1);
     });
 }
 
