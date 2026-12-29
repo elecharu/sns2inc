@@ -124,7 +124,7 @@
                     <its:Combo Grid.Row="3" Grid.Column="2" x:Name="cmb_EQMGROUP1" Label="라인" LabelWidth="60" Width="210" HorizontalAlignment="Left" VerticalAlignment="Top" Value="{Binding EQMGROUP1}" LayoutTransform="{StaticResource TABLET_SCALE}" />
                     <its:Combo Grid.Row="4" Grid.ColumnSpan="3" x:Name="cmb_EQMCD" Label="설비" LabelWidth="60" Width="431" HorizontalAlignment="Left" VerticalAlignment="Top" Value="{Binding EQMCD}" LayoutTransform="{StaticResource TABLET_SCALE}" />
                     <its:Number Grid.Row="5" Grid.Column="0" Label="출고수량" LabelWidth="60" Width="210" HorizontalAlignment="Left" VerticalAlignment="Top" Value="{Binding OUTQTY}" ShowKeyPad="True" DecimalPoint="0" LayoutTransform="{StaticResource TABLET_SCALE}" />
-                    <its:Pop Grid.Row="6" Grid.ColumnSpan="3" x:Name="pop_OUT_EMP" Label="출고자" LabelWidth="60" Width="431" HorizontalAlignment="Left" VerticalAlignment="Top" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True" LayoutTransform="{StaticResource TABLET_SCALE}" />
+                    <its:Pop Grid.Row="6" Grid.ColumnSpan="3" x:Name="pop_OUT_EMP" Label="출고자" LabelWidth="60" Width="431" HorizontalAlignment="Left" VerticalAlignment="Top" GPCD="EMPCD_EQM" Value="{Binding EMPCD}" ShowKeyPad="True" LayoutTransform="{StaticResource TABLET_SCALE}" />
 
                     <DockPanel Grid.Row="8" Grid.ColumnSpan="3">
                         <its:Button DockPanel.Dock="Left" Width="180" Height="56" Label="닫 기" CommandName="CLOSE_POP_OUT" BackColor="Gray" SetFontSize="18" />

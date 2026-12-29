@@ -5,6 +5,7 @@ PROCEDURE MES_SNS2.DC_POP(
 -- Create: 2016-11-10 14:45: 
 -- Modify: 2016-11-10 14:45:
 --         2026-12-22 김영철      EMPCD_LIST 검색어(사원코드·사원명) 조건 추가. 파라미터 변경 없음
+--         2026-12-29 한성수      생산기술보전팀 사원 찾기(EMPCD_EQM) 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $GPCD VARCHAR(20),
   IN $KEYWORD VARCHAR(1000), -- 키워드
@@ -317,6 +318,34 @@ ELSEIF $GPCD = 'EMPCD_INFO' THEN
       FROM MSTEMP
       WHERE FACTORYCD = '07'
         AND EMPCD = $KEYWORD;
+
+-- *****************************************************************************
+-- 생산기술보전팀 사원 찾기 (퇴직 제외)
+ELSEIF $GPCD = 'EMPCD_EQM_HEAD' THEN
+
+  SELECT '사원코드' AS CODE, '사원명' AS NAME;
+  SELECT 100 AS CODE, 100 AS NAME;
+
+ELSEIF $GPCD = 'EMPCD_EQM_LIST' THEN
+
+  SELECT MSTEMP.EMPCD AS CODE, MSTEMP.EMPNM AS NAME
+    FROM MSTEMP
+    WHERE MSTEMP.FACTORYCD = '07'
+      AND MSTEMP.DEPTCD = '44F30'
+      AND MSTEMP.STATBC <> 'HR125400'
+      AND (MSTEMP.EMPCD LIKE CONCAT('%', $KEYWORD, '%')
+        OR MSTEMP.EMPNM LIKE CONCAT('%', $KEYWORD, '%'))
+    ORDER BY MSTEMP.EMPCD
+    LIMIT 100;
+
+ELSEIF $GPCD = 'EMPCD_EQM_INFO' THEN
+
+    SELECT MSTEMP.EMPCD AS CODE, MSTEMP.EMPNM AS NAME
+      FROM MSTEMP
+      WHERE MSTEMP.FACTORYCD = '07'
+        AND MSTEMP.DEPTCD = '44F30'
+        AND MSTEMP.STATBC <> 'HR125400'
+        AND MSTEMP.EMPCD = $KEYWORD;
 
 -- *****************************************************************************
 ELSEIF $GPCD = 'TMLEMP_HEAD' THEN

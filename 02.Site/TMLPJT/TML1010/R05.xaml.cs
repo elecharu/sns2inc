@@ -192,7 +192,9 @@ namespace TML1010
             MODEL_A3.SetValue("LOCANM", MODEL_G1.GetText(rowIdx, "LOCACD") == "" ? "미지정" : MODEL_G1.GetText(rowIdx, "LOCANM"));
             MODEL_A3.SetValue("OUTDATE", DateTime.Now.ToString("yyyy-MM-dd"));
             MODEL_A3.SetValue("OUTTP", "OUT_01");
-            MODEL_A3.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());
+            // 2026-12-29 출고자 기본값은 로그인 사원, 생산기술보전팀이 아니면 빈칸
+            MODEL_A3.SetPopInfo("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());
+            MODEL_A3.SetValue("EMPCD", MODEL_A3.GetPopCode("EMPCD"));
             LoadGroup1List("");
 
             PANEL_A3.Show();
