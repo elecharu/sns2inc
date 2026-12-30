@@ -1,4 +1,5 @@
-CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`PRD2002_R01`(
+﻿CREATE DEFINER = 'root'@'%'
+PROCEDURE MES_SNS2.PRD2002_R01(
 -- *****************************************************************************
 -- Comment: 생산실적수정 (웹)
 --          ) LIST_RST    : 수정 대상 생산실적 목록 (실적 1건 = 1줄)

@@ -88,10 +88,11 @@
         </UserControl>
 
         <!--생산실적 / 불량 / 비가동 탭-->
+        <!--2026-12-28 탭 안 그리드 높이 95 → 82 (탭 머리글·여백을 빼면 들어갈 높이가 모자라 아래가 잘림)-->
         <UserControl Style="{DynamicResource TML_GRID}" Canvas.Left="570" Canvas.Top="446">
             <TabControl Width="606" Height="130">
                 <TabItem Header="작업자">
-                    <its:Grid x:Name="GRID_G2" Width="596" Height="95">
+                    <its:Grid x:Name="GRID_G2" Width="596" Height="82">
                         <its:Grid.Columns>
                             <its:Column Width="200" Header="사원코드" FieldName="EMPCD" ALGIN="CENTER"/>
                             <its:Column Width="340" Header="사원명" FieldName="EMPNM"/>
@@ -101,7 +102,7 @@
                 <!-- 2026-12-01 실적에 아직 반영 안 된 불량 목록(GRID_G3)은 불량등록 팝업 왼쪽으로 옮김 -->
                 <!-- 2026-12-01 이 작업조에서 실적등록한 불량 (실적에 반영된 불량) -->
                 <TabItem Header="불량실적">
-                    <its:Grid x:Name="GRID_G14" Width="596" Height="95">
+                    <its:Grid x:Name="GRID_G14" Width="596" Height="82">
                         <its:Grid.Columns>
                             <its:Column Width="115" Header="실적로트" FieldName="LOTKEY" ALGIN="CENTER"/>
                             <its:Column Width="125" Header="등록시간" FieldName="RSTTIME" ALGIN="CENTER"/>
@@ -114,7 +115,7 @@
                     </its:Grid>
                 </TabItem>
                 <TabItem Header="비가동">
-                    <its:Grid x:Name="GRID_G4" Width="596" Height="95">
+                    <its:Grid x:Name="GRID_G4" Width="596" Height="82">
                         <its:Grid.Columns>
                             <its:Column Width="90" Header="비가동유형" FieldName="NONTPNM" ALGIN="CENTER"/>
                             <its:Column Width="110" Header="비가동명" FieldName="NONNM" ALGIN="CENTER"/>
@@ -154,9 +155,9 @@
 
         <!--불량등록 팝업-->
         <!-- 2026-12-01 왼쪽: 실적에 아직 반영 안 된 불량 목록(라인 불량, 삭제 가능) / 오른쪽: 불량 입력. 저장해도 팝업은 열어 둠 -->
-        <UserControl x:Name="POPUP_A2" Style="{DynamicResource TML_POP}" Canvas.Left="143" Canvas.Top="100" Visibility="Collapsed">
+        <UserControl x:Name="POPUP_A2" Style="{DynamicResource TML_POP}" Canvas.Left="85" Canvas.Top="100" Visibility="Collapsed">
             <StackPanel Orientation="Horizontal">
-            <its:Grid x:Name="GRID_G3" Width="545" Height="250" Margin="0,0,10,0">
+            <its:Grid x:Name="GRID_G3" Width="725" Height="295" Margin="0,0,10,0">
                 <its:Grid.Columns>
                     <its:Column Width="55" Header="삭제" CellType="Button" ButtonText="삭제" CommandName="DEL_BAD"/>
                     <its:Column Width="120" Header="등록시간" FieldName="BADTIME" ALGIN="CENTER"/>
@@ -165,10 +166,11 @@
                     <its:Column Width="60" Header="불량수량" FieldName="BADQTY" DecimalPoint="0"/>
                     <its:Column Width="55" Header="대분류" FieldName="BADTP1NM" ALGIN="CENTER"/>
                     <its:Column Width="55" Header="중분류" FieldName="BADTP2NM" ALGIN="CENTER"/>
+                    <its:Column Width="180" Header="불량내용" FieldName="REMARK"/>   <!--2026-12-28 같은 불량이면 이 내용을 입력란에 불러옴-->
                     <its:Column Width="80" Header="불량코드" FieldName="BADCD" Visible="False"/>
                 </its:Grid.Columns>
             </its:Grid>
-            <its:WrapContent x:Name="PANEL_A2" Width="330" Height="250">
+            <its:WrapContent x:Name="PANEL_A2" Width="330" Height="295">
                 <UserControl Width="330" Height="18"/>
                 <its:Combo Label="공장" LabelWidth="80" Width="300" GPCD="FACTORYCD" Value="{Binding FACTORYCD}" ReadOnly="True"/>
                 <its:Combo Label="대분류" LabelWidth="80" Width="300" GPCD="QM210" Value="{Binding BADTP1}"/>
@@ -177,6 +179,8 @@
                 <!-- 2026-11-27 불량상세: 불량코드에 연결된 검사항목(MSTBAD_STD)이 있으면 생산품 자주검사 기준 줄에서 선택 (REF01 = ITEMID, REF02 = 불량코드) -->
                 <its:Combo Label="불량상세" LabelWidth="80" Width="300" GPCD="BADDETAIL" Value="{Binding BADDETAIL}"/>
                 <its:Number Label="불량수량" LabelWidth="80" Width="300" Value="{Binding BADQTY}" DecimalPoint="0" ShowKeyPad="True"/>
+                <!-- 2026-12-28 불량내용: 같은 불량코드·불량상세를 이미 등록했으면 앞 등록의 내용을 불러옴 → 이어서 쓰고 저장하면 전체 내용으로 바뀜 (수량은 합산) -->
+                <its:Text Label="불량내용" LabelWidth="80" Width="300" Value="{Binding REMARK}"/>
                 <UserControl Width="330" Height="10"/>
                 <UserControl Width="90"/>
                 <its:Button Label="저    장" Width="150" Height="40" SetFontSize="18" CommandName="SAVE_BAD" BackColor="RED" FontWeight="Bold"/>
@@ -223,41 +227,64 @@
             </its:WrapContent>
         </UserControl>
 
-        <!--설비 일상점검 팝업 (TAL0001_R05 참고, 작업장·공정·라인은 메인 값)-->
-        <UserControl x:Name="POPUP_A5" Style="{DynamicResource TML_POP}" Canvas.Left="88" Canvas.Top="10" Visibility="Collapsed">
-            <its:WrapContent x:Name="PANEL_A5" Width="1000" Height="540">
-                <UserControl Width="1000" Height="5"/>
-                <its:Combo Label="작업장" LabelWidth="80" Width="300" GPCD="LINECD" Value="{Binding LINECD}" REF01="07" ReadOnly="True"/>
-                <its:Combo Label="공정" LabelWidth="80" Width="300" GPCD="PRCCD_LINEROUT" Value="{Binding PRCCD}" ReadOnly="True"/>
-                <its:Combo Label="라인" LabelWidth="80" Width="300" GPCD="EQMCD_LINE" Value="{Binding EQMCD}" ReadOnly="True"/>
-                <its:ButtonList x:Name="FANO_LIST" PanelWidth="980" Height="150" Width="1000"/>
-                <its:Date Label="조회일자" LabelWidth="80" Width="220" Value="{Binding SDATE}"/>
-                <its:Date HidenLabel="Y" Width="140" Value="{Binding EDATE}"/>
-                <its:Pop Label="작업자" LabelWidth="80" Width="300" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True"/>
-                <UserControl Width="1000" Height="2"/>
-                <its:Button Label="조    회" Width="150" Height="45" SetFontSize="18" CommandName="SEARCH_CHK" FontWeight="Bold"/>
-                <its:Button Label="점    검" Width="150" Height="45" SetFontSize="18" CommandName="POP_CHKADD" BackColor="GREEN" FontWeight="Bold"/>
-                <its:Button Label="수    정" Width="150" Height="45" SetFontSize="18" CommandName="POP_CHKEDIT" BackColor="GRAY" FontWeight="Bold"/>
-                <its:Button Label="삭    제" Width="150" Height="45" SetFontSize="18" CommandName="DEL_CHK" BackColor="RED" FontWeight="Bold"/>
-                <its:Button Label="문제점/조치사항" Width="200" Height="45" SetFontSize="18" CommandName="POP_CHKERR" FontWeight="Bold"/>
-                <its:Grid x:Name="GRID_G7" Width="250" Height="280">
+        <!--설비 일상점검 팝업 (TAL0001_R05 참고, 작업장·공정·라인은 메인 값)
+            2026-12-28 설비 버튼을 누르면 점검 항목이 바로 아래 표에 나옴 (점검·수정 버튼과 별도 등록 창 POPUP_A6 삭제, 저장 버튼 추가)
+            왼쪽 이력 맨 위 '+ 새 점검' 줄이 새 점검(등록), 이력 줄을 고르면 그 점검 수정-->
+        <UserControl x:Name="POPUP_A5" Style="{DynamicResource TML_POP}" Canvas.Left="0" Canvas.Top="10" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A5" Width="1176" Height="510">
+                <UserControl Width="1176" Height="5"/>
+                <its:Combo Label="작업장" LabelWidth="80" Width="365" GPCD="LINECD" Value="{Binding LINECD}" REF01="07" ReadOnly="True"/>
+                <its:Combo Label="공정" LabelWidth="80" Width="365" GPCD="PRCCD_LINEROUT" Value="{Binding PRCCD}" ReadOnly="True"/>
+                <its:Combo Label="라인" LabelWidth="80" Width="365" GPCD="EQMCD_LINE" Value="{Binding EQMCD}" ReadOnly="True"/>
+                <its:ButtonList x:Name="FANO_LIST" PanelWidth="1156" Height="100" Width="1176"/>
+                <its:Date Label="조회일자" LabelWidth="70" Width="200" Value="{Binding SDATE}"/>
+                <its:Date HidenLabel="Y" Width="130" Value="{Binding EDATE}"/>
+                <its:Pop Label="작업자" LabelWidth="60" Width="230" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True"/>
+                <its:Button Label="조  회" Width="100" Height="45" SetFontSize="16" CommandName="SEARCH_CHK" FontWeight="Bold"/>
+                <its:Button Label="저  장" Width="130" Height="45" SetFontSize="18" CommandName="SAVE_CHK" BackColor="GREEN" FontWeight="Bold"/>
+                <its:Button Label="삭  제" Width="100" Height="45" SetFontSize="16" CommandName="DEL_CHK" BackColor="RED" FontWeight="Bold"/>
+                <its:Button Label="문제점/조치사항" Width="190" Height="45" SetFontSize="16" CommandName="POP_CHKERR" FontWeight="Bold"/>
+                <!--점검 등록·수정 값 (이전 POPUP_A6 의 머리). 점검키가 비어 있으면 등록, 있으면 수정-->
+                <its:Date Label="점검일자" LabelWidth="70" Width="200" Value="{Binding BASEDATE}"/>
+                <its:Time HidenLabel="Y" Width="90" Value="{Binding BASETIME}"/>
+                <its:Date Label="등록일자" LabelWidth="70" Width="200" Value="{Binding DATE}"/>
+                <its:Pop Label="점검자" LabelWidth="60" Width="230" GPCD="EMPCD" Value="{Binding CHKEMPCD}" ShowKeyPad="True"/>
+                <its:Text Label="리비전" LabelWidth="55" Width="120" Value="{Binding REVTEXT}" ReadOnly="True"/>   <!--2026-11-26 일상점검 계획 리비전번호 (그룹 있으면 '(그룹 n)')-->
+                <its:Button Label="위치사진" Width="110" Height="40" SetFontSize="16" CommandName="CHK_IMG" FontWeight="Bold"/>   <!--2026-12-07 설비 최신 승인 REV 위치사진 (PRD6001_R02 에서 등록)-->
+                <UserControl Width="1176" Height="2"/>
+                <its:Text Label="점검키" Value="{Binding CHKRSTKEY}" Visibility="Collapsed"/>
+                <its:Text Label="점검라인" Value="{Binding LINENM}" Visibility="Collapsed"/>
+                <!--2026-12-28 설비명(설비번호 칸은 화면에서 뺌), 생산품목(메인에서 고른 생산품) 표시-->
+                <its:Text Label="설비번호" Value="{Binding FANO}" Visibility="Collapsed"/>
+                <its:Text Label="설비명" LabelWidth="55" Width="330" Value="{Binding EQMNM}" ReadOnly="True"/>
+                <its:Text Label="품목코드" LabelWidth="70" Width="190" Value="{Binding ITEMCD}" ReadOnly="True"/>
+                <its:Text Label="생산품명" LabelWidth="70" Width="250" Value="{Binding ITEMNM}" ReadOnly="True"/>
+                <its:Text Label="생산규격" LabelWidth="70" Width="170" Value="{Binding ITEMSPEC}" ReadOnly="True"/>
+                <UserControl Width="1176" Height="2"/>
+                <its:Grid x:Name="GRID_G7" Width="265" Height="260">
                     <its:Grid.Columns>
                         <its:Column Width="130" Header="점검시간" FieldName="CHKTIME" ALGIN="CENTER"/>
                         <its:Column Width="100" Header="점검자" FieldName="EMPCD" GPCD="EMPCD"/>
                         <its:Column Width="100" Header="점검키" FieldName="CHKRSTKEY" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
-                <its:Grid x:Name="GRID_G8" Width="745" Height="280">
+                <its:Grid x:Name="GRID_G9" Width="910" Height="260">
                     <its:Grid.Columns>
-                        <!--2026-11-26 점검기준(점검주기 왼쪽)·판정(점검값 오른쪽, 자동판정 화면 표시만) 추가-->
-                        <its:Column Width="120" Header="점검명" FieldName="CHKKNDNM"/>
+                        <!--2026-11-26 순번 열 삭제, 점검기준(점검주기 왼쪽)·판정(점검값 오른쪽, 자동판정 화면 표시만) 추가-->
+                        <!--2026-11-26 점검값은 그리드에서 바로 입력: 숫자 항목은 칸을 누르면 숫자 입력 팝업(POPUP_A13), OK/NG 항목은 칸을 누를 때마다 OK → NG → 빈칸-->
+                        <its:Column Width="150" Header="점검명" FieldName="CHKKNDNM"/>
                         <its:Column Width="90" Header="점검항목" FieldName="CHKLOC" GPCD="CHKLOC"/>
                         <its:Column Width="90" Header="점검방법" FieldName="CHKMTH" GPCD="CHKMTH"/>
-                        <its:Column Width="80" Header="점검값" FieldName="CHKVALUE" ALGIN="CENTER"/>
-                        <its:Column Width="60" Header="판정" FieldName="JUDGE" ALGIN="CENTER"/>
-                        <its:Column Width="100" Header="점검기준" FieldName="CHKSTD" ALGIN="CENTER"/>
+                        <its:Column Width="85" Header="점검값구분" FieldName="CHKVALTP" GPCD="CHKVALTP" Visible="False"/>
+                        <its:Column Width="110" Header="점검기준" FieldName="CHKSTD" ALGIN="CENTER"/>
                         <its:Column Width="80" Header="점검주기" FieldName="CHKCYCLE" GPCD="CHKCYCLE"/>
-                        <its:Column Width="120" Header="비고" FieldName="REMARK"/>
+                        <its:Column Width="110" Header="점검값" FieldName="CHKVALUE" ALGIN="CENTER" ReadOnly="False"/>   <!--2026-12-17 숫자 항목은 키보드로도 직접 입력 (OK/NG 항목은 ShowingEditor 에서 막음)-->
+                        <its:Column Width="60" Header="판정" FieldName="JUDGE" ALGIN="CENTER"/>
+                        <its:Column Width="170" Header="비고" FieldName="REMARK" ReadOnly="False"/>
+                        <its:Column Width="60" Header="계획구분" FieldName="PLANTP" Visible="False"/>
+                        <its:Column Width="60" Header="점검코드" FieldName="CHKKNDCD" Visible="False"/>
+                        <its:Column Width="60" Header="설비리비전" FieldName="REVCD" Visible="False"/>
+                        <its:Column Width="60" Header="그룹리비전" FieldName="GRPREVCD" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
             </its:WrapContent>
@@ -323,50 +350,7 @@
             </its:WrapContent>
         </UserControl>
 
-        <!--일상점검 등록·수정 팝업 (CHKRSTKEY 가 비어 있으면 등록, 있으면 수정)-->
-        <UserControl x:Name="POPUP_A6" Style="{DynamicResource TML_POP}" Canvas.Left="88" Canvas.Top="40" Visibility="Collapsed">
-            <its:WrapContent x:Name="PANEL_A6" Width="1000" Height="480">
-                <UserControl Width="1000" Height="5"/>
-                <its:Date Label="점검일자" LabelWidth="70" Width="200" Value="{Binding BASEDATE}"/>
-                <its:Date Label="등록일자" LabelWidth="70" Width="200" Value="{Binding DATE}"/>
-                <its:Time HidenLabel="Y" Width="90" Value="{Binding BASETIME}"/>
-                <its:Pop Label="점검자" LabelWidth="60" Width="230" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True"/>
-                <its:Text Label="리비전" LabelWidth="55" Width="120" Value="{Binding REVTEXT}" ReadOnly="True"/>   <!--2026-11-26 일상점검 계획 리비전번호 (그룹 있으면 '(그룹 n)')-->
-                <its:Button Label="저    장" Width="150" Height="40" SetFontSize="18" CommandName="SAVE_CHK" FontWeight="Bold"/>
-                <its:Text Label="점검키" Value="{Binding CHKRSTKEY}" Visibility="Collapsed"/>
-                <!--2026-12-07 점검라인(메인에서 고른 생산라인)·생산품목(메인에서 고른 생산품), 위치사진 보기 (설비 최신 승인 REV 사진, PRD6001_R02 에서 등록)-->
-                <its:Text Label="점검라인" LabelWidth="70" Width="220" Value="{Binding LINENM}" ReadOnly="True"/>
-                <!--2026-12-28 설비번호(FANO) 표시-->
-                <its:Text Label="설비번호" LabelWidth="70" Width="260" Value="{Binding FANO}" ReadOnly="True"/>
-                <its:Text Label="생산품목코드" LabelWidth="95" Width="215" Value="{Binding ITEMCD}" ReadOnly="True"/>
-                <its:Text Label="생산품명" LabelWidth="70" Width="270" Value="{Binding ITEMNM}" ReadOnly="True"/>
-                <its:Text Label="생산규격" LabelWidth="70" Width="170" Value="{Binding ITEMSPEC}" ReadOnly="True"/>
-                <its:Button Label="위치사진" Width="110" Height="40" SetFontSize="16" CommandName="CHK_IMG" FontWeight="Bold"/>
-                <its:Grid x:Name="GRID_G9" Width="995" Height="335">
-                    <its:Grid.Columns>
-                        <!--2026-11-26 순번 열 삭제, 점검기준(점검주기 왼쪽)·판정(점검값 오른쪽, 자동판정 화면 표시만) 추가-->
-                        <!--<its:Column Width="50" Header="순번" FieldName="SORTNO" ALGIN="CENTER"/>-->
-                        <its:Column Width="150" Header="점검명" FieldName="CHKKNDNM"/>
-                        <its:Column Width="100" Header="점검항목" FieldName="CHKLOC" GPCD="CHKLOC"/>
-                        <its:Column Width="100" Header="점검방법" FieldName="CHKMTH" GPCD="CHKMTH"/>
-                        <its:Column Width="85" Header="점검값구분" FieldName="CHKVALTP" GPCD="CHKVALTP"/>
-                        <its:Column Width="110" Header="점검기준" FieldName="CHKSTD" ALGIN="CENTER"/>
-                        <its:Column Width="80" Header="점검주기" FieldName="CHKCYCLE" GPCD="CHKCYCLE"/>
-                        <!--2026-11-26 점검값은 그리드에서 바로 입력: 숫자 항목은 칸을 누르면 숫자 입력 팝업(POPUP_A13), OK/NG 항목은 칸을 누를 때마다 OK → NG → 빈칸 ([입력] 버튼·입력 팝업 안 씀)-->
-                        <its:Column Width="110" Header="점검값" FieldName="CHKVALUE" ALGIN="CENTER" ReadOnly="False"/>   <!--2026-12-17 숫자 항목은 키보드로도 직접 입력 (OK/NG 항목은 ShowingEditor 에서 막음)-->
-                        <its:Column Width="60" Header="판정" FieldName="JUDGE" ALGIN="CENTER"/>
-                        <!--<its:Column Width="60" Header="입력" CellType="Button" ButtonText="입력" CommandName="INPUT_CHKVAL"/>-->
-                        <its:Column Width="160" Header="비고" FieldName="REMARK" ReadOnly="False"/>
-                        <its:Column Width="60" Header="계획구분" FieldName="PLANTP" Visible="False"/>
-                        <its:Column Width="60" Header="점검코드" FieldName="CHKKNDCD" Visible="False"/>
-                        <its:Column Width="60" Header="설비리비전" FieldName="REVCD" Visible="False"/>
-                        <its:Column Width="60" Header="그룹리비전" FieldName="GRPREVCD" Visible="False"/>
-                    </its:Grid.Columns>
-                </its:Grid>
-            </its:WrapContent>
-        </UserControl>
-
-        <!--2026-12-07 일상점검 위치사진 보기 (일상점검 등록·수정 팝업 위에 뜸)-->
+        <!--2026-12-07 일상점검 위치사진 보기 (일상점검 팝업 위에 뜸)-->
         <UserControl x:Name="POPUP_A14" Panel.ZIndex="100001" Style="{DynamicResource TML_POP}" Canvas.Left="138" Canvas.Top="40" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A14" Width="900" Height="560">
                 <TextBlock Width="890" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="점검항목 위치사진"/>

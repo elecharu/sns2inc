@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.TML2010_R01(
 -- *****************************************************************************
 -- Comment: 생산실적등록 (현장)
 -- Create: 2026-10-26 신정수
+-- Modify: 2026-12-28 김영철 SAVE_LINEBAD 불량내용(PRDLINEBAD.REMARK) 저장 - 같은 불량코드·불량상세면 수량 합산 + 비고는 화면에서 불러와 이어 쓴 내용으로 바꿈(비면 기존 유지), 불량 목록(LIST_INPUT 3번·SAVE_LINEBAD·DEL_LINEBAD)에 REMARK 추가. 파라미터 변경 없음
 -- Modify: 2026-12-23 김영철 SCAN_LOT 선택한 라인과 로트를 생산한 라인이 다르면 오류로 막지 않고 알림 후 확인(OK)하면 로트의 라인으로 생산라인 자동 변경(CHANGE_EQM). 파라미터 변경 없음
 -- Modify: 2026-12-23 김영철 LIST_INPUT 1번(생산품)에 CBVAL(생산품 CBYN) 추가 - 피스 품목 양품수량 화면 표시를 IO_PRDRST 와 같게(사용량×CBYN). 파라미터 변경 없음
 -- Modify: 2026-12-21 신정수 DEL_RST 작업완료(PRDINS.WORKSTT END)된 작업조의 실적도 삭제 허용 (실적삭제 버튼은 admin 계정만). 파라미터 변경 없음
@@ -695,6 +696,7 @@ WHEN 'LIST_INPUT' THEN  -- 투입로트 조회, 생산품 조회
     , GPCD('QM210', MSTBAD.BADTP1) AS BADTP1NM
     , GPCD('QM220', MSTBAD.BADTP2) AS BADTP2NM
     , PRDLINEBAD.BADCD
+    , PRDLINEBAD.REMARK
   FROM PRDLINEBAD
   LEFT JOIN MSTBAD
     ON MSTBAD.BADCD = PRDLINEBAD.BADCD
@@ -1503,6 +1505,12 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
     LEAVE PROC;
   END IF;
 
+  -- 2026-12-28 불량내용(PRDLINEBAD.REMARK VARCHAR 1000) 길이 확인
+  IF CHAR_LENGTH(IFNULL($REMARK, '')) > 1000 THEN
+    CALL COMERR('불량내용은 1000자까지 입력할 수 있습니다.');
+    LEAVE PROC;
+  END IF;
+
   -- 2026-11-27 불량상세: 검사항목이 연결된 불량코드(MSTBAD_STD, 외경·내경 같은 치수 불량)는
   --   생산품의 자주검사 기준 줄(DC_COMBO 'BADDETAIL' 목록)에서 고른 값만 저장. 연결이 없는 불량코드는 불량상세 없이 저장
   --   목록 글자 식(검사항목명 + 세부공정명 + 세부항목 + (판정기준), 2026-12-16)은 DC_COMBO 'BADDETAIL' 과 같게 유지할 것
@@ -1580,6 +1588,7 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
     , BADDETAIL
     , BADQTY
     , EMPCD
+    , REMARK
     , RTIME, REMP, RPRG)
   VALUES (
       $LINECD
@@ -1589,10 +1598,12 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
     , $BADDETAIL
     , $BADQTY
     , _$EMPCD
+    , IFNULL($REMARK, '')
     , CALLTIME(), CALLEMP(), CALLPRG()
   )
   ON DUPLICATE KEY UPDATE
       BADQTY = PRDLINEBAD.BADQTY + $BADQTY
+    , REMARK = IF(IFNULL($REMARK, '') = '', PRDLINEBAD.REMARK, $REMARK)   -- 2026-12-28 화면이 앞 등록 내용을 불러와 이어 쓴 전체 내용 (비어 있으면 기존 유지)
     , MTIME = CALLTIME()
     , MEMP = CALLEMP()
     , MPRG = CALLPRG();
@@ -1606,6 +1617,7 @@ WHEN 'SAVE_LINEBAD' THEN  -- 라인 불량정보 저장 (같은 불량코드·�
     , GPCD('QM210', MSTBAD.BADTP1) AS BADTP1NM
     , GPCD('QM220', MSTBAD.BADTP2) AS BADTP2NM
     , PRDLINEBAD.BADCD
+    , PRDLINEBAD.REMARK
   FROM PRDLINEBAD
   LEFT JOIN MSTBAD
     ON MSTBAD.BADCD = PRDLINEBAD.BADCD
@@ -1652,6 +1664,7 @@ WHEN 'DEL_LINEBAD' THEN  -- 라인 불량정보 삭제
     , GPCD('QM210', MSTBAD.BADTP1) AS BADTP1NM
     , GPCD('QM220', MSTBAD.BADTP2) AS BADTP2NM
     , PRDLINEBAD.BADCD
+    , PRDLINEBAD.REMARK
   FROM PRDLINEBAD
   LEFT JOIN MSTBAD
     ON MSTBAD.BADCD = PRDLINEBAD.BADCD

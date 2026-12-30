@@ -6,10 +6,11 @@ PROCEDURE `MES_SNS2`.`LOT1003_S01`(
 -- Modify: 	2025-02-05 					이대규	실사관리 수량 변동 없는 부분 추가
 -- 			2026-11-11 					한성수	재고실사 이력조회 마이그레이션 (원본 UNION ALL 구조 유지, 실사 INTP·OUTTP 08만 조회, 행위구분 재고정정)
 -- 			2026-12-10 					신정수	품목유형 '전체'여도 품목유형이 NULL 인 품목이 빠지던 것 수정 (세 곳 모두 $ITEMCG = '' 이면 비교 안 함). 파라미터 변경 없음
+-- 			2026-12-29 					김영철	창고 여러 개 조회 ($WARECD = '창고,창고', FIND_IN_SET, 빈값 = 전체). $WARECD VARCHAR(100) → VARCHAR(1000). SYSTEM_PARAMETERS 갱신 필요
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),
   IN $EDATE           VARCHAR(10),
-  IN $WARECD          VARCHAR(100),
+  IN $WARECD          VARCHAR(1000),   -- 창고 (여러 개면 쉼표로 이음, '' = 전체)
   IN $ITEMCG          VARCHAR(100),
   IN $ITEMID          VARCHAR(100),
 
@@ -22,11 +23,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   CASE $CALLTYPE
   -- *****************************************************************************
   WHEN 'LIST_COMLOT_INOUT' THEN -- 재고 실사 이력조회
-
-    IF $WARECD = '' THEN
-      CALL COMERR('창고를 선택하세요.');
-      LEAVE PROC;
-    END IF;
 
     SELECT COMCHK_GROUP.CHKDATE AS INOUTDATE, '재고정정' AS ACTION, '변동없음' AS INOUTTP,
            COMCHK_GROUP.CHKWARECD AS WARECD, MSTWARE.WARENM,
@@ -46,7 +42,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
     LEFT JOIN MSTEMP
       ON MSTEMP.EMPCD = SYSUSER.EMPCD
     WHERE COMCHK_GROUP.CHKDATE BETWEEN $SDATE AND $EDATE
-      AND COMCHK_GROUP.CHKWARECD = $WARECD
+      AND ($WARECD = '' OR FIND_IN_SET(COMCHK_GROUP.CHKWARECD, $WARECD) > 0)   -- 2026-12-29 창고 여러 개
       AND ($ITEMID = '' OR COMCHK.CHKITEMCD = $ITEMID)
       AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
       AND COMCHKLOT.LOTCHKQTY = COMCHKLOT.LOTOLDQTY
@@ -68,7 +64,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       ON MSTEMP.EMPCD = COMIN.EMPCD
     WHERE COMIN.INDATE BETWEEN $SDATE AND $EDATE
       AND COMIN.INTP = '08'
-      AND COMIN.WARECD = $WARECD
+      AND ($WARECD = '' OR FIND_IN_SET(COMIN.WARECD, $WARECD) > 0)
       AND ($ITEMID = '' OR COMIN.ITEMID = $ITEMID)
       AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
 
@@ -89,7 +85,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
       ON MSTEMP.EMPCD = COMOUT.EMPCD
     WHERE COMOUT.OUTDATE BETWEEN $SDATE AND $EDATE
       AND COMOUT.OUTTP = '08'
-      AND COMOUT.WARECD = $WARECD
+      AND ($WARECD = '' OR FIND_IN_SET(COMOUT.WARECD, $WARECD) > 0)
       AND ($ITEMID = '' OR COMOUT.ITEMID = $ITEMID)
       AND ($ITEMCG = '' OR MSTITEM.ITEMCG LIKE CONCAT('%', $ITEMCG, '%'))   -- 2026-12-10 '전체'면 품목유형 비교 안 함 (NULL 품목도 나오게)
 

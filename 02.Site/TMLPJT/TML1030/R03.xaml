@@ -50,7 +50,7 @@
         <UserControl Canvas.Left="564" Canvas.Top="84" Style="{DynamicResource TML_GRID}">
             <its:Grid x:Name="GRID_G2" Width="612" Height="492" AutoBestFit="True">
                 <its:Grid.Columns>
-                    <its:Column Width="65" FieldName="ITEMID" Header="소모품ID" ALGIN="Center" />
+                    <its:Column Width="65" FieldName="ITEMID" Header="소모품ID" ALGIN="Center" Visible="False" />
                     <its:Column Width="95" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
                     <its:Column Width="115" FieldName="ITEMNM" Header="소모품명" />
                     <its:Column Width="95" FieldName="ITEMSPEC" Header="규격" />

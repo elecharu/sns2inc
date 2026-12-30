@@ -30,7 +30,6 @@ namespace TML2010
         ItsModelPanel MODEL_A3 = new ItsModelPanel(); //비가동등록
         ItsModelPanel MODEL_A4 = new ItsModelPanel(); //작업자선택 사원 찾기 (2026-12-01, EMPFIND)
         ItsModelPanel MODEL_A5 = new ItsModelPanel(); //설비 일상점검
-        ItsModelPanel MODEL_A6 = new ItsModelPanel(); //일상점검 등록·수정
         ItsModelPanel MODEL_A7 = new ItsModelPanel(); //점검값 입력(숫자)
         ItsModelPanel MODEL_A9 = new ItsModelPanel(); //문제점/조치사항
         ItsModelPanel MODEL_A10 = new ItsModelPanel(); //자주검사 등록
@@ -43,8 +42,7 @@ namespace TML2010
         ItsModelGrid MODEL_G5 = new ItsModelGrid(); //생산품목선택
         ItsModelGrid MODEL_G6 = new ItsModelGrid(); //작업자선택
         ItsModelGrid MODEL_G7 = new ItsModelGrid(); //일상점검 실적
-        ItsModelGrid MODEL_G8 = new ItsModelGrid(); //일상점검 실적 항목
-        ItsModelGrid MODEL_G9 = new ItsModelGrid(); //일상점검 등록·수정 항목
+        ItsModelGrid MODEL_G9 = new ItsModelGrid(); //일상점검 등록·수정 항목 (2026-12-28 일상점검 팝업 오른쪽 표)
         ItsModelGrid MODEL_G10 = new ItsModelGrid(); //자주검사 검사항목
         ItsModelGrid MODEL_G12 = new ItsModelGrid(); //공정이동표 발행 실적로트
         ItsModelGrid MODEL_G13 = new ItsModelGrid(); //실적삭제 최근 실적
@@ -94,7 +92,6 @@ namespace TML2010
                 empFindBox.TextChanged += (s, e) => FilterEmpList(empFindBox.Text);
             }
             MODEL_A5.Binding(PANEL_A5);
-            MODEL_A6.Binding(PANEL_A6);
             MODEL_A7.Binding(PANEL_A7);
             MODEL_A9.Binding(PANEL_A9);
             MODEL_A10.Binding(PANEL_A10);
@@ -113,7 +110,6 @@ namespace TML2010
             MODEL_G6.Binding(GRID_G6);
             MODEL_G7.Binding(GRID_G7);
             MODEL_G7.EventRowChanged += MODEL_G7_EventRowChanged;
-            MODEL_G8.Binding(GRID_G8);
             MODEL_G9.Binding(GRID_G9);
             // 2026-11-26 일상점검 점검값 그리드에서 바로 입력 (숫자: 숫자패드, OK/NG: 누를 때마다 OK → NG → 빈칸)
             MODEL_G9.EventValueChanged += MODEL_G9_EventValueChanged;
@@ -130,9 +126,9 @@ namespace TML2010
             KEY_DRAG.MouseLeftButtonUp += KeyDrag_MouseUp;
             KEY_ZOOMIN.Click += (s, e) => KeyZoom(0.1);    // 숫자 입력 팝업 크기 조절
             KEY_ZOOMOUT.Click += (s, e) => KeyZoom(-0.1);
-            // 2026-12-16 키패드가 떠 있어도 뒤 팝업을 닫을 수 있으므로, 자주검사(POPUP_A10)·일상점검(POPUP_A6) 팝업이 닫히면 키패드도 닫음
+            // 2026-12-16 키패드가 떠 있어도 뒤 팝업을 닫을 수 있으므로, 자주검사(POPUP_A10)·일상점검(POPUP_A5) 팝업이 닫히면 키패드도 닫음
             POPUP_A10.IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue && POPUP_A13.Visibility == Visibility.Visible) KeyPadHide(); };
-            POPUP_A6.IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue && POPUP_A13.Visibility == Visibility.Visible) KeyPadHide(); };
+            POPUP_A5.IsVisibleChanged += (s, e) => { if (!(bool)e.NewValue && POPUP_A13.Visibility == Visibility.Visible) KeyPadHide(); };
             MODEL_G10.Binding(GRID_G10);
             MODEL_G10.EventValueChanged += MODEL_G10_EventValueChanged;           // 자주검사 검사값 입력 → 판정
             (GRID_G10.View as TableView).ShowingEditor += GRID_G10_ShowingEditor;  // 입력 못 하는 칸 막기
@@ -408,7 +404,31 @@ namespace TML2010
             {   // 2026-11-27 불량코드가 바뀌면 불량상세 목록(생산품 자주검사 기준 중 연결된 검사항목 줄)을 다시 채우고 선택값 비움
                 MODEL_A2.SetRef02("BADDETAIL", MODEL_A2.GetText("BADCD"));
                 MODEL_A2.SetValue("BADDETAIL", "");
+                LoadBadRemark();
             }
+            else if (fieldName == "BADDETAIL")
+            {
+                LoadBadRemark();
+            }
+        }
+
+        // 2026-12-28 같은 불량코드·불량상세를 이미 등록했으면(수량이 합산되는 줄) 앞 등록의 불량내용을 입력란에 불러옴
+        //   → 이어서 쓰고 저장하면 그 전체 내용으로 바뀜. 없으면 빈칸
+        private void LoadBadRemark()
+        {
+            string remark = "";
+            if (MODEL_G3.Columns.Contains("REMARK") && MODEL_A2.GetText("BADCD") != "")
+            {
+                for (int i = 0; i < MODEL_G3.Rows.Count; i++)
+                {
+                    if (MODEL_G3.GetText(i, "BADCD") == MODEL_A2.GetText("BADCD") && MODEL_G3.GetText(i, "BADDETAIL") == MODEL_A2.GetText("BADDETAIL"))
+                    {
+                        remark = MODEL_G3.GetText(i, "REMARK");
+                        break;
+                    }
+                }
+            }
+            MODEL_A2.SetValue("REMARK", remark);
         }
         //비가동 유형 버튼 (TML2040 NontpButton 참고, 라인 대신 작업장 기준)
         private void NontpButton()
@@ -451,17 +471,32 @@ namespace TML2010
             }
         }
 
-        //일상점검 실적 선택 → 점검 항목
+        //일상점검 이력 선택 → 오른쪽 점검 표 (2026-12-28 맨 위 '+ 새 점검' 줄은 새 점검 항목, 이력 줄은 그 점검 수정)
+        private bool _chkListLoading = false;   // 이력 목록을 채우는 동안은 줄 바뀜으로 항목을 읽지 않음
         private void MODEL_G7_EventRowChanged(int rowIndex)
         {
-            MODEL_G8.InitData();
-            if (rowIndex < 0)
+            if (_chkListLoading || rowIndex < 0)
             {
                 return;
             }
 
-            ItsMaria.Set("TAL0001_R05", "LIST_CHKRSTEQMKND");
-            ItsMaria.AddOne("CHKRSTKEY", MODEL_G7.GetText(rowIndex, "CHKRSTKEY"));
+            LoadChkItems(MODEL_G7.GetText(rowIndex, "CHKRSTKEY"));
+        }
+
+        //점검 표 채우기: 점검키가 비어 있으면 새 점검(설비그룹·설비의 최신 승인 일상점검 항목), 있으면 그 점검 수정
+        private void LoadChkItems(string chkrstkey)
+        {
+            bool isAdd = chkrstkey == "";
+            if (isAdd)
+            {
+                ItsMaria.Set("TAL0001_R05", "LIST_PLAN_ITEM");
+                ItsMaria.AddOne("EQMCD", FANO_LIST.Value);
+            }
+            else
+            {
+                ItsMaria.Set("TAL0001_R05", "LIST_CHKRSTEQM_EDIT");
+                ItsMaria.AddOne("CHKRSTKEY", chkrstkey);
+            }
             DataSet ds = ItsMaria.Call();
             if (ItsMaria.IsError)
             {
@@ -469,8 +504,18 @@ namespace TML2010
                 return;
             }
 
-            MODEL_G8.SetData(ds.Tables[0]);
-            JudgeAll(MODEL_G8);
+            MODEL_A5.SetValue("BASEDATE", isAdd ? DateTime.Now.ToString("yyyy-MM-dd") : ItsData.GetText(ds.Tables[0], 0, "BASEDATE"));
+            MODEL_A5.SetValue("DATE", isAdd ? DateTime.Now.ToString("yyyy-MM-dd") : ItsData.GetText(ds.Tables[0], 0, "DATE"));
+            MODEL_A5.SetValue("BASETIME", isAdd ? DateTime.Now.ToString("HH:mm") : ItsData.GetText(ds.Tables[0], 0, "TIME"));
+            MODEL_A5.SetValue("CHKEMPCD", isAdd ? (ItsMemberShip.EMPCD ?? "").Trim() : ItsData.GetText(ds.Tables[0], 0, "EMPCD"));   // 2026-12-16 점검자 기본값 = 로그인 사원 (새 점검만, 수정은 저장된 점검자)
+            MODEL_A5.SetValue("CHKRSTKEY", chkrstkey);
+            MODEL_A5.SetValue("REVTEXT", ds.Tables[0].Columns.Contains("REVTEXT") ? ItsData.GetText(ds.Tables[0], 0, "REVTEXT") : "");   // 2026-11-26 계획 리비전번호
+            if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
+            NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
+            MODEL_G9.SetData(ds.Tables[0]);
+            if (isAdd) ChkDefaultOk();   // 새 점검: OK/NG 항목은 OK 미리 입력
+            JudgeAll(MODEL_G9);
+            SetChkHead();
         }
 
         // 2026-11-26 일상점검 자동판정 (TAL0001_R05 와 같은 규칙). 2026-12-16 저장할 때 판정도 저장 (CHKRSTEQMKND.JUDGE)
@@ -575,13 +620,15 @@ namespace TML2010
 
         //일상점검 팝업 점검라인·생산품목 (메인에서 고른 생산라인·생산품, 2026-12-07)
         string chkLineNm = "";
+        Dictionary<string, string> chkEqmNm = new Dictionary<string, string>();   // 2026-12-28 설비번호(FANO) → 설비명
         private void SetChkHead()
         {
-            MODEL_A6.SetValue("LINENM", chkLineNm);
-            MODEL_A6.SetValue("FANO", FANO_LIST.Value);   // 2026-12-28 점검 설비번호 (설비 목록에서 고른 설비)
-            MODEL_A6.SetValue("ITEMCD", MODEL_S1.GetText("ITEMCD"));
-            MODEL_A6.SetValue("ITEMNM", MODEL_S1.GetText("ITEMNM"));
-            MODEL_A6.SetValue("ITEMSPEC", MODEL_S1.GetText("ITEMSPEC"));
+            MODEL_A5.SetValue("LINENM", chkLineNm);
+            MODEL_A5.SetValue("FANO", FANO_LIST.Value);   // 2026-12-28 점검 설비번호 (설비 목록에서 고른 설비)
+            MODEL_A5.SetValue("EQMNM", chkEqmNm.ContainsKey(FANO_LIST.Value) ? chkEqmNm[FANO_LIST.Value] : "");
+            MODEL_A5.SetValue("ITEMCD", MODEL_S1.GetText("ITEMCD"));
+            MODEL_A5.SetValue("ITEMNM", MODEL_S1.GetText("ITEMNM"));
+            MODEL_A5.SetValue("ITEMSPEC", MODEL_S1.GetText("ITEMSPEC"));
         }
 
         //OK/NG 항목 새 점검은 OK 를 미리 넣음 (값이 비어 있는 것만, 2026-11-26)
@@ -1682,6 +1729,13 @@ namespace TML2010
             }
             else if (commandName == "SAVE_BAD")
             {   // 라인 불량정보 저장
+                // 2026-12-28 불량내용은 1000자까지 (PRDLINEBAD.REMARK VARCHAR 1000)
+                if (MODEL_A2.GetText("REMARK").Length > 1000)
+                {
+                    ShowMessageBox("", "불량내용은 1000자까지 입력할 수 있습니다. (현재 " + MODEL_A2.GetText("REMARK").Length + "자)");
+                    return;
+                }
+
                 ItsMaria.Set("TML2010_R01", "SAVE_LINEBAD");
                 ItsMaria.AddModel(MODEL_S1);
                 ItsMaria.AddModel(MODEL_A2);
@@ -1701,6 +1755,7 @@ namespace TML2010
                 MODEL_A2.SetValue("BADCD", "");
                 MODEL_A2.SetValue("BADDETAIL", "");
                 MODEL_A2.SetValue("BADQTY", 0);   // 숫자 칸이라 "" 를 넣으면 SetValue 오류 (2026-12-02)
+                MODEL_A2.SetValue("REMARK", "");
             }
             else if (commandName == "DEL_BAD")
             {
@@ -1849,8 +1904,9 @@ namespace TML2010
                 MODEL_A5.SetValue("SDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A5.SetValue("EDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_G7.InitData();
-                MODEL_G8.InitData();
+                MODEL_G9.InitData();   // 2026-12-28 설비를 고르기 전에는 점검 표 비움
 
+                chkEqmNm.Clear();
                 FANO_LIST.Clear();
                 FANO_LIST.ButtonWidth = "230";
                 FANO_LIST.ButtonHeight = "90";   // 2026-12-07 세 줄 (70 → 90)
@@ -1864,6 +1920,7 @@ namespace TML2010
                         if (ItsData.GetText(ds.Tables[0], i, col).Trim() != "") btnText.Add(ItsData.GetText(ds.Tables[0], i, col).Trim());
                     }
                     FANO_LIST.AddButton(string.Join("\n", btnText), ItsData.GetText(ds.Tables[0], i, "FANO"));
+                    chkEqmNm[ItsData.GetText(ds.Tables[0], i, "FANO")] = ItsData.GetText(ds.Tables[0], i, "EQMNM").Trim();
                 }
 
                 PANEL_A5.Show();
@@ -2043,40 +2100,21 @@ namespace TML2010
                     return;
                 }
 
-                MODEL_G8.InitData();
-                MODEL_G7.SetData(ds.Tables[0]);
-            }
-            else if (commandName == "POP_CHKADD")
-            {   // 점검 등록 팝업: 설비그룹·설비의 최신 승인 일상점검 항목
-                if (FANO_LIST.Value == "")
+                // 2026-12-28 맨 위에 '+ 새 점검' 줄을 넣고 그 줄을 선택: 설비를 누르면 새 점검 항목이 바로 표에 나옴
+                DataTable chkList = ds.Tables[0];
+                DataRow newRow = chkList.NewRow();
+                foreach (DataColumn col in chkList.Columns)
                 {
-                    ShowMessageBox("", "설비를 선택하세요.");
-                    return;
+                    if (col.DataType == typeof(string)) newRow[col.ColumnName] = "";
                 }
+                newRow["CHKTIME"] = "+ 새 점검";
+                chkList.Rows.InsertAt(newRow, 0);
 
-                ItsMaria.Set("TAL0001_R05", "LIST_PLAN_ITEM");
-                ItsMaria.AddOne("EQMCD", FANO_LIST.Value);
-                DataSet ds = ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                MODEL_A6.InitData();
-                MODEL_A6.SetValue("BASEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-                MODEL_A6.SetValue("DATE", DateTime.Now.ToString("yyyy-MM-dd"));
-                MODEL_A6.SetValue("BASETIME", DateTime.Now.ToString("HH:mm"));
-                MODEL_A6.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 점검자 기본값 = 로그인 사원 (새 점검만, 수정은 저장된 점검자)
-                MODEL_A6.SetValue("CHKRSTKEY", "");
-                if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
-                NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
-                MODEL_G9.SetData(ds.Tables[0]);
-                ChkDefaultOk();    // 새 점검: OK/NG 항목은 OK 미리 입력
-                JudgeAll(MODEL_G9);
-                MODEL_A6.SetValue("REVTEXT", ds.Tables[0].Columns.Contains("REVTEXT") ? ItsData.GetText(ds.Tables[0], 0, "REVTEXT") : "");   // 2026-11-26 계획 리비전번호
-                SetChkHead();
-                PANEL_A6.Show();
+                _chkListLoading = true;
+                MODEL_G7.SetData(chkList);
+                MODEL_G7.SelectRow(0);
+                _chkListLoading = false;
+                LoadChkItems("");
             }
             else if (commandName == "CHK_IMG")
             {   // 2026-12-07 일상점검 위치사진 보기: 설비 최신 승인 REV 의 사진 (PRD6001_R02 에서 리비전당 1장 등록)
@@ -2103,38 +2141,6 @@ namespace TML2010
 
                 IMG_CHK.Source = ItsData.GetText(ds.Tables[0], 0, "FILEURL");
                 PANEL_A14.Show();
-            }
-            else if (commandName == "POP_CHKEDIT")
-            {   // 점검 수정 팝업: 선택한 실적
-                if (MODEL_G7.Rows.Count == 0 || MODEL_G7.CurrentIndex < 0)
-                {
-                    ShowMessageBox("", "수정할 점검 실적을 선택하세요.");
-                    return;
-                }
-
-                string chkrstkey = MODEL_G7.GetText(MODEL_G7.CurrentIndex, "CHKRSTKEY");
-                ItsMaria.Set("TAL0001_R05", "LIST_CHKRSTEQM_EDIT");
-                ItsMaria.AddOne("CHKRSTKEY", chkrstkey);
-                DataSet ds = ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                MODEL_A6.InitData();
-                MODEL_A6.SetValue("BASEDATE", ItsData.GetText(ds.Tables[0], 0, "BASEDATE"));
-                MODEL_A6.SetValue("DATE", ItsData.GetText(ds.Tables[0], 0, "DATE"));
-                MODEL_A6.SetValue("BASETIME", ItsData.GetText(ds.Tables[0], 0, "TIME"));
-                MODEL_A6.SetValue("EMPCD", ItsData.GetText(ds.Tables[0], 0, "EMPCD"));
-                MODEL_A6.SetValue("CHKRSTKEY", chkrstkey);
-                MODEL_A6.SetValue("REVTEXT", ds.Tables[0].Columns.Contains("REVTEXT") ? ItsData.GetText(ds.Tables[0], 0, "REVTEXT") : "");   // 2026-11-26 계획 리비전번호
-                if (POPUP_A13.Visibility == Visibility.Visible) KeyPadHide();   // 줄이 바뀌므로 숫자 입력 팝업 닫기
-                NoSort(GRID_G9);   // 값을 넣을 때 줄이 정렬 위치로 옮겨 가지 않게
-                MODEL_G9.SetData(ds.Tables[0]);
-                JudgeAll(MODEL_G9);
-                SetChkHead();
-                PANEL_A6.Show();
             }
             else if (commandName == "INPUT_CHKVAL")
             {   // 점검값 입력: 점검값구분이 숫자(01)면 숫자 입력, 아니면 OK/NG
@@ -2163,8 +2169,14 @@ namespace TML2010
             }
             else if (commandName == "SAVE_CHK")
             {   // 일상점검 저장 (점검키가 없으면 등록, 있으면 수정)
-                bool isAdd = MODEL_A6.GetText("CHKRSTKEY") == "";
-                string basetime = MODEL_A6.GetText("BASETIME");
+                if (FANO_LIST.Value == "" || MODEL_G9.Rows.Count == 0)
+                {
+                    ShowMessageBox("", "설비를 선택해 점검 항목을 불러오세요.");
+                    return;
+                }
+
+                bool isAdd = MODEL_A5.GetText("CHKRSTKEY") == "";
+                string basetime = MODEL_A5.GetText("BASETIME");
 
                 // 2026-12-16 직접 판정 항목은 판정을 골라야 저장
                 for (int i = 0; i < MODEL_G9.Rows.Count; i++)
@@ -2179,11 +2191,11 @@ namespace TML2010
 
                 ItsMaria.Set("TAL0001_R05", isAdd ? "ADD_CHKRSTEQM" : "SAVE_CHKRSTEQM");
                 ItsMaria.AddOne("EQMCD", FANO_LIST.Value);
-                ItsMaria.AddOne("CHKRSTKEY", MODEL_A6.GetText("CHKRSTKEY"));
-                ItsMaria.AddOne("BASEDATE", MODEL_A6.GetText("BASEDATE"));
-                ItsMaria.AddOne("DATE", MODEL_A6.GetText("DATE"));
+                ItsMaria.AddOne("CHKRSTKEY", MODEL_A5.GetText("CHKRSTKEY"));
+                ItsMaria.AddOne("BASEDATE", MODEL_A5.GetText("BASEDATE"));
+                ItsMaria.AddOne("DATE", MODEL_A5.GetText("DATE"));
                 ItsMaria.AddOne("BASETIME", basetime.Length > 5 ? basetime.Substring(0, 5) : basetime); // 프로시저가 HH:mm 에 :00 을 붙임
-                ItsMaria.AddOne("EMPCD", MODEL_A6.GetText("EMPCD"));
+                ItsMaria.AddOne("EMPCD", MODEL_A5.GetText("CHKEMPCD"));
                 if (isAdd && MODEL_G9.Rows.Count > 0)
                 {
                     ItsMaria.AddOne("REVCD", MODEL_G9.GetText(0, "REVCD"));
@@ -2207,15 +2219,14 @@ namespace TML2010
                     return;
                 }
 
-                PANEL_A6.Close();
-                EventCommand("SEARCH_CHK");
+                EventCommand("SEARCH_CHK");   // 2026-12-28 저장 뒤 이력을 다시 읽고 '+ 새 점검' 줄로 돌아감
                 ShowMessageBox("", "저장되었습니다.");
             }
             else if (commandName == "DEL_CHK")
             {   // 일상점검 삭제 확인
-                if (MODEL_G7.Rows.Count == 0 || MODEL_G7.CurrentIndex < 0)
+                if (MODEL_G7.Rows.Count == 0 || MODEL_G7.CurrentIndex < 0 || MODEL_G7.GetText(MODEL_G7.CurrentIndex, "CHKRSTKEY") == "")   // 2026-12-28 '+ 새 점검' 줄(점검키 없음)은 삭제할 실적이 아님
                 {
-                    ShowMessageBox("", "삭제할 점검 실적을 선택하세요.");
+                    ShowMessageBox("", "삭제할 점검 실적을 왼쪽 이력에서 선택하세요.");
                     return;
                 }
 
@@ -2223,9 +2234,9 @@ namespace TML2010
             }
             else if (commandName == "POP_CHKERR")
             {   // 문제점/조치사항 팝업
-                if (MODEL_G7.Rows.Count == 0 || MODEL_G7.CurrentIndex < 0)
+                if (MODEL_G7.Rows.Count == 0 || MODEL_G7.CurrentIndex < 0 || MODEL_G7.GetText(MODEL_G7.CurrentIndex, "CHKRSTKEY") == "")   // 2026-12-28 '+ 새 점검' 줄은 저장된 점검이 아님
                 {
-                    ShowMessageBox("", "점검 실적을 선택하세요.");
+                    ShowMessageBox("", "점검 실적을 왼쪽 이력에서 선택하세요.");
                     return;
                 }
 
