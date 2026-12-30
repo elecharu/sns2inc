@@ -17,7 +17,7 @@
                 <its:Date Label="불출일자" LabelWidth="70" Width="200" Value="{Binding SDATE}" />
                 <its:Date HidenLabel="Y" Width="124" Value="{Binding EDATE}" />
                 <UserControl Width="12" />
-                <its:Combo Label="라인" LabelWidth="40" Width="230" GPCD="*OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
+                <its:Combo Label="라인" LabelWidth="40" Width="230" REF01="07" GPCD="*OSCCONSUM_EQMCD" Value="{Binding EQMCD}" />
                 <UserControl Width="10" />
                 <its:Button Width="130" Height="36" CommandName="SEARCH_RELEASE" Label="불출증 조회" SetFontSize="16" BackColor="SteelBlue" />
                 <UserControl Width="10" />
@@ -59,27 +59,31 @@
         <UserControl x:Name="POP_RELEASE" Canvas.Left="10" Canvas.Top="10" Style="{DynamicResource TML_POP}" Width="1156" Height="560" Visibility="Collapsed">
             <Grid Width="1150" Height="525" Background="WhiteSmoke">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="92" />
+                    <RowDefinition Height="128" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="62" />
                 </Grid.RowDefinitions>
                 <its:WrapContent x:Name="PANEL_A1" Margin="10,8,10,0">
                     <its:Date Label="불출일자" LabelWidth="60" Width="200" Value="{Binding RELEASEDATE}" />
                     <UserControl Width="10" />
-                    <!-- 2026-12-29 불출라인은 작업장 → 공정 → 라인 순서로 좁혀 선택 (오 불출 방지) -->
-                    <its:Combo Label="작업장" LabelWidth="60" Width="190" GPCD="LINECD" REF01="07" Value="{Binding LINECD}" />
+                    <its:Combo Label="작업장" LabelWidth="60" Width="190" REF01="07" GPCD="LINECD" Value="{Binding LINECD}" />
                     <UserControl Width="10" />
-                    <its:Combo Label="공정" LabelWidth="40" Width="170" GPCD="*PRCCD_LINE" Value="{Binding PRCCD}" />
-                    <UserControl Width="10" />
-                    <its:Combo Label="불출라인" LabelWidth="60" Width="250" GPCD="@OSCCONSUM_TML_EQMCD" Value="{Binding EQMCD}" />
+                    <its:Combo x:Name="CMB_PRCCD" Label="공정" LabelWidth="40" Width="170" Value="{Binding PRCCD}" />
                     <UserControl Width="10" />
                     <its:Pop Label="불출자" LabelWidth="50" Width="260" GPCD="EMPCD" Value="{Binding EMPCD_RELEASE}" ShowKeyPad="True" />
                     <UserControl Width="1126" Height="8" />
-                    <its:Combo Label="제품" LabelWidth="60" Width="300" GPCD="*OSCCONSUM_TML_ITEMID_PRD" Value="{Binding ITEMID_PRD}" />
+                    <!-- 불출라인: 작업장·공정은 위에서 고른 값을 표시만 하고 라인만 선택 (공정·라인 목록은 코드에서 채움) -->
+                    <its:Combo Label="불출라인" LabelWidth="60" Width="200" REF01="07" GPCD="LINECD" ReadOnly="True" Value="{Binding LINECD}" />
                     <UserControl Width="10" />
-                    <its:Combo Label="세부공정" LabelWidth="60" Width="220" GPCD="*OSCCONSUM_TML_PRCDETAIL" Value="{Binding PRCDETAIL}" />
+                    <its:Combo x:Name="CMB_PRCCD_REL" HidenLabel="Y" Width="150" ReadOnly="True" Value="{Binding PRCCD}" />
                     <UserControl Width="10" />
-                    <its:Combo Label="터렛" LabelWidth="40" Width="180" GPCD="*OSCCONSUM_TML_TURRET" Value="{Binding TURRET}" />
+                    <its:Combo x:Name="CMB_EQMCD" HidenLabel="Y" Width="150" Value="{Binding EQMCD}" />
+                    <UserControl Width="1126" Height="8" />
+                    <its:Combo x:Name="CMB_ITEMID_PRD" Label="제품" LabelWidth="60" Width="300" Value="{Binding ITEMID_PRD}" />
+                    <UserControl Width="10" />
+                    <its:Combo x:Name="CMB_PRCDETAIL" Label="세부공정" LabelWidth="60" Width="220" Value="{Binding PRCDETAIL}" />
+                    <UserControl Width="10" />
+                    <its:Combo x:Name="CMB_TURRET" Label="터렛" LabelWidth="40" Width="180" Value="{Binding TURRET}" />
                     <UserControl Width="10" />
                     <its:Button Label="소모품 조회" Width="130" Height="36" SetFontSize="16" CommandName="SEARCH_POP_ITEM" BackColor="SteelBlue" />
                 </its:WrapContent>
@@ -91,7 +95,7 @@
                     </Grid.ColumnDefinitions>
                     <!-- 소모품 목록 (불출라인에 분류등록된 소모품) -->
                     <Border BorderBrush="Black" BorderThickness="1" Background="White">
-                        <its:Grid x:Name="GRID_G3" Width="582" Height="368" AutoBestFit="True">
+                        <its:Grid x:Name="GRID_G3" Width="582" Height="332" AutoBestFit="True">
                             <its:Grid.Columns>
                                 <its:Column Width="55" Header="추가" CellType="Button" ButtonText="▶" CommandName="ADD_POP_ITEM" />
                                 <its:Column Width="95" FieldName="ITEMCD" Header="소모품코드" ALGIN="Center" />
@@ -103,7 +107,7 @@
                     </Border>
                     <!-- 불출 소모품 리스트 -->
                     <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1" Background="White">
-                        <its:Grid x:Name="GRID_G4" Width="538" Height="368" AutoBestFit="True">
+                        <its:Grid x:Name="GRID_G4" Width="538" Height="332" AutoBestFit="True">
                             <its:Grid.Columns>
                                 <its:Column Width="120" FieldName="ITEMNM" Header="소모품명" />
                                 <its:Column Width="180" FieldName="ITEMSPEC" Header="규격" />

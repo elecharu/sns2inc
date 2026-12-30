@@ -13,6 +13,7 @@ PROCEDURE MES_SNS2.TML1030_R02(
 --          2026-11-05 : 김영철 LIST_RELEASE 색상 변경 (수령 = 초록·흰 글씨, 확정 = 하늘색)
 --          2026-12-01 : 김영철 LIST_RELEASE 에 라인(EQMCD) 조회조건 추가, 서명칸 명칭 변경(대구텍/수령자/최종확인), PRINT_RELEASE 상세에 수령수량(RECQTY) 추가
 --          2026-12-28 : 김영철 ADD_RELEASE 불출 등록(I)·DEL_RELEASE_DETAIL 불출삭제(D) 때 ERP 로 TMS 소모품 불출 송신 (IO_ERP_INTERFACE TMS_REL). 파라미터 변경 없음
+--          2026-12-30 : 한성수 ADD_RELEASE 불출라인에 분류등록되지 않은 소모품은 불출 불가 (공용 소모품은 허용). 파라미터 변경 없음
 -- *****************************************************************************
   IN $SDATE           VARCHAR(10),      -- 조회 불출일자 시작
   IN $EDATE           VARCHAR(10),      -- 조회 불출일자 끝
@@ -134,7 +135,7 @@ WHEN 'ADD_RELEASE' THEN  -- 불출증 생성 (헤더 + 상세). 생성한 불출
     LEAVE PROC;
   END IF;
 
-  -- 1) 먼저 전부 검사 (수량, 소모공구류 여부, 같은 소모품 중복)
+  -- 1) 먼저 전부 검사 (수량, 소모공구류 여부, 불출라인 분류등록 여부, 같은 소모품 중복)
   SET _$ITEMID_LIST = $ITEMID_LIST;
   SET _$RELQTY_LIST = $RELQTY_LIST;
   DROP TEMPORARY TABLE IF EXISTS TMP_RELEASE;
@@ -158,6 +159,17 @@ WHEN 'ADD_RELEASE' THEN  -- 불출증 생성 (헤더 + 상세). 생성한 불출
                     WHERE MSTITEM.ITEMID = CAST(_$ITEMID AS UNSIGNED)
                       AND MSTITEM.ITEMCG = 'DM100990') THEN
       CALL COMERR(CONCAT('소모공구류 품목이 아닙니다.'
+                        , '\n- 소모품: ', IFNULL((SELECT MSTITEM.ITEMNM FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), _$ITEMID)));
+      LEAVE PROC;
+    END IF;
+
+    -- 불출라인에 분류등록된 소모품 또는 공용(라인 빈 값) 소모품만. LIST_POP_ITEM 과 같은 기준
+    IF NOT EXISTS (SELECT 1 FROM MSTITEM_OSCCONSUM_CLASSIFY
+                    WHERE MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                      AND MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
+                      AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD IN ($EQMCD, '')) THEN
+      CALL COMERR(CONCAT('선택한 불출라인에 등록되지 않은 소모품입니다.'
+                        , '\n- 불출라인: ', IFNULL((SELECT MSTLINE_EQM.EQMNM FROM MSTLINE_EQM WHERE MSTLINE_EQM.EQMCD = $EQMCD), $EQMCD)
                         , '\n- 소모품: ', IFNULL((SELECT MSTITEM.ITEMNM FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), _$ITEMID)));
       LEAVE PROC;
     END IF;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -79,33 +80,84 @@ namespace TML1030
             (GRID_G2.View as TableView).BestFitColumns();
         }
 
-        // 불출라인을 바꾸면 그 라인에 분류등록된 제품·세부공정·터렛으로 필터 목록을 바꾸고 소모품 다시 조회
+        private bool _isLineSetting = false;
+        private string _lineKey = "||";
+
+        // 작업장 → 공정 → 라인 → 필터 순서로 목록과 값을 맞추고, 라인이 정해지면 소모품 조회
         private void MODEL_A1_EventValueChanged(string fieldName)
         {
-            // 2026-12-29 작업장 → 공정 → 라인 순서로 선택 (앞 선택을 바꾸면 뒤 선택은 비우고 목록을 다시 거름)
-            if (fieldName == "LINECD")
+            if (_isLineSetting || GetLineKey() == _lineKey) return;
+
+            _isLineSetting = true;
+            try
             {
-                MODEL_A1.SetRef01("PRCCD", MODEL_A1.GetText("LINECD"));
-                MODEL_A1.SetRef01("EQMCD", MODEL_A1.GetText("LINECD"));
-                MODEL_A1.SetRef02("EQMCD", "");
-                MODEL_A1.SetValue("PRCCD", "");
-                MODEL_A1.SetValue("EQMCD", "");
+                if (fieldName == "LINECD") SetComboList(CMB_PRCCD, "PRCCD", "@PRCCD_LINE", MODEL_A1.GetText("LINECD"), "");
+                if (fieldName != "EQMCD") SetLineList();
+
+                SetFilterList();
+                SetLineLock();
+                MODEL_G3.Clear();
+                MODEL_G4.Clear();
+                _lineKey = GetLineKey();
             }
-            else if (fieldName == "PRCCD")
+            finally
             {
-                MODEL_A1.SetRef02("EQMCD", MODEL_A1.GetText("PRCCD"));
-                MODEL_A1.SetValue("EQMCD", "");
+                _isLineSetting = false;
             }
-            else if (fieldName == "EQMCD")
+
+            if (MODEL_A1.GetText("EQMCD") != "") EventCommand("SEARCH_POP_ITEM");
+        }
+
+        // 작업장·공정·라인 선택값 묶음 (같은 값으로 이벤트가 다시 오면 건너뜀)
+        private string GetLineKey()
+        {
+            return string.Join("|", new[] { "LINECD", "PRCCD", "EQMCD" }.Select(f => MODEL_A1.GetText(f)));
+        }
+
+        // 작업장·공정의 라인 목록, 빈 줄 없음 (공정이 있는 작업장은 공정을 골라야 나옴)
+        private void SetLineList()
+        {
+            bool isReady = CMB_PRCCD.ModelCombo.Rows.Count == 1 || MODEL_A1.GetText("PRCCD") != "";
+            SetComboList(CMB_EQMCD, "EQMCD", "OSCCONSUM_TML_EQMCD", isReady ? MODEL_A1.GetText("LINECD") : "", MODEL_A1.GetText("PRCCD"));
+        }
+
+        // 불출라인에 분류등록된 제품·세부공정·터렛 목록
+        private void SetFilterList()
+        {
+            string eqmcd = MODEL_A1.GetText("EQMCD");
+            SetComboList(CMB_ITEMID_PRD, "ITEMID_PRD", "*OSCCONSUM_TML_ITEMID_PRD", eqmcd, "");
+            SetComboList(CMB_PRCDETAIL, "PRCDETAIL", "*OSCCONSUM_TML_PRCDETAIL", eqmcd, "");
+            SetComboList(CMB_TURRET, "TURRET", "*OSCCONSUM_TML_TURRET", eqmcd, "");
+        }
+
+        // 콤보 목록을 한 번만 조회해 채우고 값은 비움 (앞 단계를 고르지 않았으면 조회하지 않음)
+        private void SetComboList(ITSLIB.Combo combo, string fieldName, string gpcd, string ref01, string ref02)
+        {
+            ItsModelCombo list = new ItsModelCombo();
+            if (ref01 != "") list = ITSLIB.Combo.GetComboList(gpcd, ref01, ref02, "", "", "");
+            else if (gpcd.StartsWith("*")) list.AddItem("전체", "");
+            else if (gpcd.StartsWith("@")) list.AddItem(" ", "");
+
+            // 라인명은 작업장·공정을 따로 고르므로 앞의 (작업장공정) 표시를 뺌
+            if (fieldName == "EQMCD")
             {
-                MODEL_A1.SetRef01("ITEMID_PRD", MODEL_A1.GetText("EQMCD"));
-                MODEL_A1.SetRef01("PRCDETAIL", MODEL_A1.GetText("EQMCD"));
-                MODEL_A1.SetRef01("TURRET", MODEL_A1.GetText("EQMCD"));
-                MODEL_A1.SetValue("ITEMID_PRD", "");
-                MODEL_A1.SetValue("PRCDETAIL", "");
-                MODEL_A1.SetValue("TURRET", "");
-                EventCommand("SEARCH_POP_ITEM");
+                foreach (DataRow row in list.Rows)
+                {
+                    row["Label"] = Regex.Replace(row["Label"].ToString(), @"^\([^)]*\)(?=.)", "");
+                }
             }
+
+            combo.ModelCombo = list;
+            list.Binding(combo);
+            if (fieldName == "PRCCD") list.Binding(CMB_PRCCD_REL);
+            MODEL_A1.SetValue(fieldName, "");
+        }
+
+        // 고를 목록이 없는 칸은 잠금 (앞 단계를 고르기 전, 공정이 없는 작업장의 공정)
+        private void SetLineLock()
+        {
+            CMB_PRCCD.ReadOnly = CMB_PRCCD.ModelCombo.Rows.Count <= 1;
+            CMB_EQMCD.ReadOnly = CMB_EQMCD.ModelCombo.Rows.Count == 0;
         }
 
         public override void EventCommand(string commandName)
@@ -127,7 +179,8 @@ namespace TML1030
                 MODEL_G2.Clear();
                 MODEL_G1.SetData(ds.Tables[0]);
                 (GRID_G1.View as TableView).BestFitColumns();
-                if (MODEL_G1.ModelCount > 0)
+                // 목록을 채울 때 행 변경 이벤트로 상세가 이미 조회됐으면 다시 조회하지 않음
+                if (MODEL_G1.ModelCount > 0 && MODEL_G2.ModelCount == 0)
                 {
                     MODEL_G1_EventRowChanged(MODEL_G1.CurrentIndex < 0 ? 0 : MODEL_G1.CurrentIndex);
                 }
@@ -159,11 +212,14 @@ namespace TML1030
             // 불출 팝업 열기
             else if (commandName == "POP_RELEASE")
             {
+                _isLineSetting = true;
                 MODEL_A1.InitData();
-                // 2026-12-29 작업장·공정·라인 선택 목록은 전체로 되돌림
-                MODEL_A1.SetRef01("PRCCD", "");
-                MODEL_A1.SetRef01("EQMCD", "");
-                MODEL_A1.SetRef02("EQMCD", "");
+                SetComboList(CMB_PRCCD, "PRCCD", "@PRCCD_LINE", "", "");
+                SetLineList();
+                SetFilterList();
+                SetLineLock();
+                _lineKey = GetLineKey();
+                _isLineSetting = false;
                 MODEL_A1.SetValue("RELEASEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A1.SetValue("EMPCD_RELEASE", (ItsMemberShip.EMPCD ?? "").Trim());
                 MODEL_G3.Clear();
@@ -175,7 +231,11 @@ namespace TML1030
             else if (commandName == "SEARCH_POP_ITEM")
             {
                 MODEL_G3.Clear();
-                if (MODEL_A1.GetText("EQMCD") == "") return;
+                if (MODEL_A1.GetText("EQMCD") == "")
+                {
+                    ShowMessageBox("", "작업장, 공정을 고른 뒤 불출라인을 선택해주십시오.");
+                    return;
+                }
 
                 ItsMaria.Set("TML1030_R02", "LIST_POP_ITEM");
                 ItsMaria.AddModel(MODEL_A1);
