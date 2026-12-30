@@ -351,10 +351,10 @@
         </UserControl>
 
         <!--2026-12-30 금일 자주검사 내역 (이 라인 전체, 자주검사 등록 팝업 위에 뜸)-->
-        <UserControl x:Name="POPUP_A15" Panel.ZIndex="100001" Style="{DynamicResource TML_POP}" Canvas.Left="138" Canvas.Top="2" Visibility="Collapsed">
-            <its:WrapContent x:Name="PANEL_A15" Width="950" Height="540">
-                <TextBlock x:Name="TXT_TODAY_TITLE" Width="890" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="금일 자주검사 내역"/>
-                <its:Grid x:Name="GRID_G15" Width="950" Height="505">
+        <UserControl x:Name="POPUP_A15" Panel.ZIndex="100001" Style="{DynamicResource TML_POP}" Canvas.Left="13" Canvas.Top="2" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A15" Width="1150" Height="540">
+                <TextBlock x:Name="TXT_TODAY_TITLE" Width="1090" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="금일 자주검사 내역"/>
+                <its:Grid x:Name="GRID_G15" Width="1150" Height="505">
                     <its:Grid.Columns>
                         <its:Column Width="125" Header="품목코드" FieldName="ITEMCD" Fixed="Left"/>
                         <its:Column Width="110" Header="검사항목" FieldName="STDNM" ALGIN="CENTER" Fixed="Left"/>
@@ -362,36 +362,36 @@
                         <its:Column Width="150" Header="검사규격" FieldName="STDJUDGE" TextWrap="Y" Fixed="Left"/>
                         <its:Column Width="80" Header="검사주기" FieldName="STDCYCLENM" ALGIN="CENTER" Fixed="Left"/>
                         <!--회차 칸 : 머리글(X1 + 정해진 검사 시각)과 표시 여부는 코드에서 정함-->
-                        <its:Column Width="115" Header="X1" FieldName="X01" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X2" FieldName="X02" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X3" FieldName="X03" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X4" FieldName="X04" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X5" FieldName="X05" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X6" FieldName="X06" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X7" FieldName="X07" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X8" FieldName="X08" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X9" FieldName="X09" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X10" FieldName="X10" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X11" FieldName="X11" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X12" FieldName="X12" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X13" FieldName="X13" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X14" FieldName="X14" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X15" FieldName="X15" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X16" FieldName="X16" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X17" FieldName="X17" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X18" FieldName="X18" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X19" FieldName="X19" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X20" FieldName="X20" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X21" FieldName="X21" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X22" FieldName="X22" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X23" FieldName="X23" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X24" FieldName="X24" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X25" FieldName="X25" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X26" FieldName="X26" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X27" FieldName="X27" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X28" FieldName="X28" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X29" FieldName="X29" TextWrap="Y" Visible="False"/>
-                        <its:Column Width="115" Header="X30" FieldName="X30" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X1" FieldName="X01" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X2" FieldName="X02" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X3" FieldName="X03" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X4" FieldName="X04" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X5" FieldName="X05" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X6" FieldName="X06" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X7" FieldName="X07" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X8" FieldName="X08" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X9" FieldName="X09" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X10" FieldName="X10" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X11" FieldName="X11" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X12" FieldName="X12" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X13" FieldName="X13" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X14" FieldName="X14" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X15" FieldName="X15" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X16" FieldName="X16" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X17" FieldName="X17" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X18" FieldName="X18" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X19" FieldName="X19" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X20" FieldName="X20" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X21" FieldName="X21" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X22" FieldName="X22" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X23" FieldName="X23" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X24" FieldName="X24" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X25" FieldName="X25" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X26" FieldName="X26" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X27" FieldName="X27" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X28" FieldName="X28" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X29" FieldName="X29" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="90" Header="X30" FieldName="X30" TextWrap="Y" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
             </its:WrapContent>

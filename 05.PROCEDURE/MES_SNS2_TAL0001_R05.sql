@@ -2,23 +2,16 @@ CREATE DEFINER = 'root'@'%'
 PROCEDURE MES_SNS2.TAL0001_R05(
 -- *****************************************************************************
 -- Comment: 설비 일상점검 등록 (태블릿)
--- Create: 2026-05-12 : 이대규
--- Modify: 2026-10-23 11:30:      2공장 기준으로 재작성 (설비=MSTEQM.FANO·FACTORYCD '07', 점검항목=일상점검 계획 최신 승인 REV, 작업장·라인 조회조건 추가)
--- Modify: 2026-11-26 LIST_PLAN_ITEM·LIST_CHKRSTEQM_EDIT 에 계획 리비전번호 REVTEXT 추가 (설비 REV, 설비그룹 REV 있으면 '(그룹 n)')
--- Modify: 2026-12-07 신정수 LIST_EQMCD 에 LINENM·EQMGROUP2NM(설비 버튼 라인명/설비중분류명/설비명), LIST_PLAN_ITEM 에 [1] 점검라인·생산품목·위치사진 추가, LIST_EQMIMG(위치사진) 추가. 파라미터 변경 없음
--- Modify: 2026-12-10 신정수 LIST_CHKRSTEQM 작업자 조건 LIKE 부분일치 → 같은 사원만 (비어 있으면 전체). 파라미터 변경 없음
--- Modify: 2026-12-14 신정수 같은 점검코드를 판정범위만 달리해 여러 줄 (순번 CHKSEQ): 조회·등록·수정·이미 등록한 항목 확인을 점검코드 + 순번으로. $CHKSEQ_LIST 파라미터 추가
--- Modify: 2026-12-16 신정수 점검기준 해석 불가 숫자 항목은 작업자가 판정을 직접 고름 (판정 칸 누르기): 등록·수정에 모든 항목 판정 저장(CHKRSTEQMKND.JUDGE Y/N, 자동판정 포함),
---                            실적 항목 조회(LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 MANJUDGE 추가. $JUDGE_LIST 파라미터 추가 (SYSTEM_PARAMETERS 갱신 필요)
--- Modify: 2026-12-18 신정수 LIST_PLAN_ITEM 점검주기 추가: 04 1회/Month(같은 달이면 뺌), 05 2회/주 (월,수)(월·수요일 작업일에만, 같은 작업일이면 뺌),
---                            06 1회/공구교환시(항상 표시). 이력 찾는 기간 9일 → 32일. 파라미터 변경 없음
--- Modify: 2026-12-29 김영철 LIST_EQMCD 정렬: 설비중분류명의 공정 번호(10공정·20공정·30공정…) 순 → 번호 없는 설비는 뒤로 → 설비번호(FANO). 파라미터 변경 없음
---         2026-10-23 11:50:      라인 조회조건 제거 (작업장만 사용, LIST_LINEEQM·$LINEEQMCD 삭제)
---         2026-10-23 15:24:      공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 (DC_COMBO EQMTP·EQMGROUP1 콤보 기준)
---         2026-11-26:            점검항목 조회(LIST_PLAN_ITEM, LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 점검기준(CHKSTD)·판정범위(STDTP, MINVAL, MAXVAL) 추가
---                                (화면에서 점검값 입력 즉시 자동판정, 판정은 저장하지 않음). 실적 조회의 점검주기는 기준정보 → 그 점검에 쓴 계획 REV
---         2026-11-26:            LIST_PLAN_ITEM: 점검주기별로 이번 기간에 이미 등록한 항목은 뺌 (01 1회/Shift 작업조, 03 1회/Day 작업일, 02 1회/Week 월~일 주)
---                                ADD_CHKRSTEQM: 계획 전체 항목을 다 입력해야 하던 검사 → 1개 이상
+-- Create:  2026-05-12  이대규
+-- Modify:  2026-10-23          2공장 기준 재작성(FANO·07·최신 승인 REV), 공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 및 기존 라인조건 제거
+--          2026-11-26          REVTEXT·점검기준(CHKSTD)·판정범위(STDTP·MINVAL·MAXVAL) 추가, 주기별 기등록 제외(01·02·03) 및 1건 이상 입력 허용
+--          2026-12-07  신정수  LIST_EQMCD 라인명·설비중분류명, LIST_PLAN_ITEM 점검라인·생산품목·위치사진 및 LIST_EQMIMG 추가
+--          2026-12-10  신정수  LIST_CHKRSTEQM 작업자 조건 LIKE → 일치 비교 변경
+--          2026-12-14  신정수  동일 점검코드 다중 순번(CHKSEQ) 지원 및 $CHKSEQ_LIST 파라미터 추가
+--          2026-12-16  신정수  항목별 판정 저장(CHKRSTEQMKND.JUDGE)·MANJUDGE 조회 및 $JUDGE_LIST 파라미터 추가
+--          2026-12-18  신정수  LIST_PLAN_ITEM 점검주기(04 월1회·05 주2회 월/수·06 공구교환시) 추가 및 이력 조회기간 9일 → 32일 확장
+--          2026-12-29  김영철  LIST_EQMCD 설비중분류명 공정번호 순·미지정 후순위·설비번호(FANO) 순 정렬 적용
+--          2026-12-30  한성수  LIST_EQMCD 승인된 일상점검 계획(설비·설비그룹) 보유 설비만 표시
 -- *****************************************************************************
   IN $LINECD          VARCHAR(20),      -- 조회조건 작업장
   IN $EQMTP           VARCHAR(50),      -- 조회조건 공정 (MSTEQM.EQMTP, FM100)
@@ -71,7 +64,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- ****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
-WHEN 'LIST_EQMCD' THEN  -- 설비 목록 (2공장, 작업장·공정·라인 조건)
+WHEN 'LIST_EQMCD' THEN  -- 설비 목록 (2공장, 승인된 일상점검 계획이 있는 설비, 작업장·공정·라인 조건)
 
   SELECT
       MSTEQM.FANO AS EQMCD
@@ -85,8 +78,17 @@ WHEN 'LIST_EQMCD' THEN  -- 설비 목록 (2공장, 작업장·공정·라인 조
              , NULLIF(GPCD('FM113', MSTEQM.EQMGROUP1), ''), IFNULL(MSTEQM.EQMGROUP1, '')) AS LINENM
     , COALESCE(NULLIF(GPCD('FM114', MSTEQM.EQMGROUP2), ''), IFNULL(MSTEQM.EQMGROUP2, '')) AS EQMGROUP2NM   -- 설비중분류
   FROM MSTEQM
+  LEFT JOIN (SELECT DISTINCT MSTEQMREV_HEADER.PLANCD
+               FROM MSTEQMREV_HEADER
+               WHERE MSTEQMREV_HEADER.PLANTP = 'E' AND MSTEQMREV_HEADER.APRVSTT = 'A' AND MSTEQMREV_HEADER.CHKTP = '01') AS EQM_PLAN   -- 설비 계획
+    ON EQM_PLAN.PLANCD = MSTEQM.FANO
+  LEFT JOIN (SELECT DISTINCT MSTEQMREV_HEADER.PLANCD
+               FROM MSTEQMREV_HEADER
+               WHERE MSTEQMREV_HEADER.PLANTP = 'G' AND MSTEQMREV_HEADER.APRVSTT = 'A' AND MSTEQMREV_HEADER.CHKTP = '01') AS GRP_PLAN   -- 설비그룹 계획
+    ON GRP_PLAN.PLANCD = MSTEQM.EQMGUBUN
   WHERE MSTEQM.FACTORYCD = '07'
     AND MSTEQM.USEYN = 'Y'
+    AND (EQM_PLAN.PLANCD IS NOT NULL OR GRP_PLAN.PLANCD IS NOT NULL)
     AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
     AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
     AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)

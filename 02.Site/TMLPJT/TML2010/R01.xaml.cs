@@ -1582,6 +1582,48 @@ namespace TML2010
                 rowSlot.Add(slot);
                 slots.Add(slot);
             }
+
+            // 1-2. 1시간·2시간·3회/shift 주기 항목이 있으면 근무조 시작부터 지금까지 정해진 검사 시각을 모두 칸으로 만듦 (안 한 시각도 비어 있는 칸으로 보이게)
+            if (dt.Rows.Count > 0 && dt.Columns.Contains("WORKDATE") && dt.Columns.Contains("STDCYCLE"))
+            {
+                HashSet<string> cycles = new HashSet<string>();
+                for (int i = 0; i < dt.Rows.Count; i++) cycles.Add(ItsData.GetText(dt, i, "STDCYCLE"));
+
+                DateTime workDate, dayStart, nightStart, nightEnd;
+                string dayst = ItsData.GetText(dt, 0, "DAYST"), nightst = ItsData.GetText(dt, 0, "NIGHTST"), nighted = ItsData.GetText(dt, 0, "NIGHTED");
+                if (DateTime.TryParse(ItsData.GetText(dt, 0, "WORKDATE"), out workDate)
+                    && DateTime.TryParse(workDate.ToString("yyyy-MM-dd") + " " + dayst, out dayStart)
+                    && DateTime.TryParse(workDate.ToString("yyyy-MM-dd") + " " + nightst, out nightStart)
+                    && DateTime.TryParse(workDate.AddDays(1).ToString("yyyy-MM-dd") + " " + nighted, out nightEnd))
+                {
+                    DateTime now = DateTime.Now;
+                    // 근무조 = (시작, 끝). 주간은 주간시작~야간시작, 야간은 야간시작~야간종료
+                    DateTime[][] shifts = new DateTime[][] { new DateTime[] { dayStart, nightStart }, new DateTime[] { nightStart, nightEnd } };
+                    foreach (DateTime[] shift in shifts)
+                    {
+                        if (shift[0] > now) continue;   // 아직 시작 안 한 근무조
+                        int hours = (int)Math.Round((shift[1] - shift[0]).TotalHours);
+                        if (cycles.Contains("4"))
+                        {   // 1회/1hr : 매 정시
+                            for (DateTime t = shift[0]; t < shift[1] && t <= now; t = t.AddHours(1)) slots.Add(t.ToString("yyyy-MM-dd HH:mm") + "#01");
+                        }
+                        if (cycles.Contains("2"))
+                        {   // 1회/2hr : 근무조 시작부터 2시간 간격
+                            for (DateTime t = shift[0]; t < shift[1] && t <= now; t = t.AddHours(2)) slots.Add(t.ToString("yyyy-MM-dd HH:mm") + "#01");
+                        }
+                        if (cycles.Contains("1"))
+                        {   // 3회/shift : 근무시간 ÷ 3 (시간 버림, 최소 1) 간격으로 3구간의 시작
+                            int step = Math.Max(1, hours / 3);
+                            for (int k = 0; k < 3; k++)
+                            {
+                                DateTime t = shift[0].AddHours(step * k);
+                                if (t < shift[1] && t <= now) slots.Add(t.ToString("yyyy-MM-dd HH:mm") + "#01");
+                            }
+                        }
+                    }
+                }
+            }
+
             List<string> cols = slots.Skip(Math.Max(0, slots.Count - MAXCOL)).ToList();   // 칸이 모자라면 최근 것
 
             // 2. 항목마다 한 줄

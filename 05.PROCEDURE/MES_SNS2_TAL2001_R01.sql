@@ -21,6 +21,7 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 -- Modify: 2026-12-30 김영철 LIST_TODAY 를 체크시트용 결과로 변경 (정해진 검사 시각 SLOTDT, 검사값, 판정). 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 투입 소재 없이도 자주검사 - LIST_STD 에 $ITEMID 를 주면 그 품목으로 검사 (없으면 라인 생산품), LINE_ITEM(라인 생산품 조회) 추가. 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 LIST_STD 같은 시(時)에 저장한 검사가 있으면 그 검사로 조회 (14:10 등록분을 14:37 로 조회해도 나옴), 0. 생산품 결과에 SNAPTIME 추가, SAVE_RST 도 같은 시의 검사가 있으면 그 검사에 저장. 파라미터 변경 없음
+-- Modify: 2026-12-30 김영철 LIST_TODAY 결과에 STDCYCLE, WORKDATE, DAYST, NIGHTST, NIGHTED 추가 (화면이 1hr·2hr 주기의 안 한 시각 칸도 표시). 파라미터 변경 없음
 -- Modify: 2026-12-17 신정수 LIST_STD 숫자/OK·NG 를 검사방법(STDCHKTP 02) 대신 점검구분(STDINPUTTP 01 숫자)으로 판단, STDINPUTTP 결과 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
@@ -385,6 +386,11 @@ WHEN 'LIST_TODAY' THEN  -- 2026-12-30 금일 자주검사 내역 (라인 전체 
     , COALESCE(NULLIF(GPCD('STDCYCLE', A.STDCYCLE), ''), A.STDCYCLE) AS STDCYCLENM
     , A.CHKVALUE
     , A.JUDGE
+    , A.STDCYCLE                     -- 2026-12-30 검사주기 코드 (화면이 주기별로 아직 안 한 시각 칸도 만듦)
+    , _$TQMDATE AS WORKDATE          -- 작업일, 주간·야간 시작/야간 종료 시각 (화면이 검사 시각 칸을 계산)
+    , _$DAYST AS DAYST
+    , _$NIGHTST AS NIGHTST
+    , _$NIGHTED AS NIGHTED
   FROM (
     SELECT
         STR_TO_DATE(TQMRST.FIXTIME, '%Y-%m-%d %H:%i:%s') AS FT
