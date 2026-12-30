@@ -2068,11 +2068,31 @@ namespace TML2010
                 MODEL_A10.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 검사자 기본값 = 로그인 사원 (돋보기로 바꿀 수 있음)
                 MODEL_G10.InitData();
 
-                // 검사항목 조회가 오류(생산품·자주검사 기준 없음 등)면 메시지만 띄우고 팝업은 열지 않음
-                EventCommand("SEARCH_STD");
+                // 2026-12-30 품목 기본값 = 라인 생산품 (투입 소재로 정해진 품목). 없으면 팝업에서 작업자가 직접 선택
+                ItsMaria.Set("TAL2001_R01", "LINE_ITEM");
+                ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
+                ItsMaria.AddOne("PRCCD", MODEL_S1.GetText("PRCCD"));
+                ItsMaria.AddOne("EQMCD", MODEL_S1.GetText("EQMCD"));
+                DataSet dsItem = ItsMaria.Call();
                 if (ItsMaria.IsError)
                 {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
                     return;
+                }
+
+                if (dsItem.Tables[0].Rows.Count > 0)
+                {
+                    MODEL_A10.SetValue("ITEMID", ItsData.GetText(dsItem.Tables[0], 0, "ITEMID"));
+                    MODEL_A10.SetValue("ITEMCD", ItsData.GetText(dsItem.Tables[0], 0, "ITEMCD"));
+                    MODEL_A10.SetValue("ITEMNM", ItsData.GetText(dsItem.Tables[0], 0, "ITEMNM"));
+                    MODEL_A10.SetValue("ITEMSPEC", ItsData.GetText(dsItem.Tables[0], 0, "ITEMSPEC"));
+
+                    // 검사항목 조회가 오류(자주검사 기준 없음 등)면 메시지만 띄우고 팝업은 열지 않음
+                    EventCommand("SEARCH_STD");
+                    if (ItsMaria.IsError)
+                    {
+                        return;
+                    }
                 }
 
                 PANEL_A10.Show();
@@ -2081,7 +2101,14 @@ namespace TML2010
             {   // 라인 생산품, 사용중인 자주검사 리비전 검사항목 중 이번 검사주기에 할 항목 + 이 검사일시에 저장한 검사값
                 string tqmtime = MODEL_A10.GetText("TQMTIME");
 
-                MODEL_A10.SetValue("ITEMID", "");
+                // 2026-12-30 품목은 팝업에서 선택한 값 (기본값 = 라인 생산품)
+                string selItemId = MODEL_A10.GetText("ITEMID").Trim();
+                if (selItemId == "")
+                {
+                    ShowMessageBox("", "검사할 품목을 선택하세요.");
+                    return;
+                }
+
                 MODEL_A10.SetValue("ITEMCD", "");
                 MODEL_A10.SetValue("ITEMNM", "");
                 MODEL_A10.SetValue("ITEMSPEC", "");
@@ -2091,6 +2118,7 @@ namespace TML2010
                 ItsMaria.AddOne("LINECD", MODEL_A10.GetText("LINECD"));
                 ItsMaria.AddOne("PRCCD", MODEL_A10.GetText("PRCCD"));
                 ItsMaria.AddOne("EQMCD", MODEL_A10.GetText("EQMCD"));
+                ItsMaria.AddOne("ITEMID", selItemId);
                 ItsMaria.AddOne("TQMDATE", MODEL_A10.GetText("TQMDATE"));
                 ItsMaria.AddOne("TQMTIME", tqmtime.Length > 5 ? tqmtime.Substring(0, 5) : tqmtime); // 프로시저는 HH:mm
                 DataSet ds = ItsMaria.Call();

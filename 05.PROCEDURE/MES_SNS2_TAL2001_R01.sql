@@ -19,6 +19,7 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 --                    (현장·태블릿에서 판정 칸을 눌러 합격/불합격, 판정은 지금처럼 $JUDGE 로 저장). 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 LIST_TODAY 추가 (금일 자주검사 내역, 라인 전체 기준). 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 LIST_TODAY 를 체크시트용 결과로 변경 (정해진 검사 시각 SLOTDT, 검사값, 판정). 파라미터 변경 없음
+-- Modify: 2026-12-30 김영철 투입 소재 없이도 자주검사 - LIST_STD 에 $ITEMID 를 주면 그 품목으로 검사 (없으면 라인 생산품), LINE_ITEM(라인 생산품 조회) 추가. 파라미터 변경 없음
 -- Modify: 2026-12-17 신정수 LIST_STD 숫자/OK·NG 를 검사방법(STDCHKTP 02) 대신 점검구분(STDINPUTTP 01 숫자)으로 판단, STDINPUTTP 결과 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
@@ -73,6 +74,20 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
 -- *****************************************************************************
 CASE $CALLTYPE
 -- ****************************************************************************
+WHEN 'LINE_ITEM' THEN  -- 2026-12-30 라인 생산품 (자주검사 팝업 품목 기본값). 없으면 0행
+  SELECT CAST(MSTITEM.ITEMID AS CHAR) AS ITEMID
+       , MSTITEM.ITEMCD
+       , MSTITEM.ITEMNM
+       , MSTITEM.ITEMSPEC
+    FROM PRDLINEITEM
+    INNER JOIN MSTITEM
+      ON MSTITEM.ITEMID = PRDLINEITEM.ITEMID
+   WHERE PRDLINEITEM.LINECD = $LINECD
+     AND PRDLINEITEM.PRCCD = $PRCCD
+     AND PRDLINEITEM.EQMCD = $EQMCD
+   LIMIT 1;
+
+-- ****************************************************************************
 WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리비전의 검사항목 조회
 
   IF $LINECD = '' THEN
@@ -90,21 +105,30 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
     LEAVE PROC;
   END IF;
 
-  IF NOT EXISTS (SELECT PRDLINEITEM.ITEMID
-                   FROM PRDLINEITEM
-                  WHERE PRDLINEITEM.LINECD = $LINECD
-                    AND PRDLINEITEM.PRCCD = $PRCCD
-                    AND PRDLINEITEM.EQMCD = $EQMCD) THEN
-    CALL COMERR('해당 라인에 생산중인 품목이 없습니다.');
-    LEAVE PROC;
-  END IF;
+  IF $ITEMID <> '' THEN
+    -- 2026-12-30 품목을 직접 지정 (투입 소재 없이 검사하는 라인: 현장 팝업에서 작업자가 선택)
+    SET _$ITEMID = IFNULL((SELECT MSTITEM.ITEMID FROM MSTITEM WHERE MSTITEM.ITEMID = CAST($ITEMID AS UNSIGNED) LIMIT 1), 0);
+    IF _$ITEMID = 0 THEN
+      CALL COMERR('선택한 품목을 찾을 수 없습니다.');
+      LEAVE PROC;
+    END IF;
+  ELSE
+    IF NOT EXISTS (SELECT PRDLINEITEM.ITEMID
+                     FROM PRDLINEITEM
+                    WHERE PRDLINEITEM.LINECD = $LINECD
+                      AND PRDLINEITEM.PRCCD = $PRCCD
+                      AND PRDLINEITEM.EQMCD = $EQMCD) THEN
+      CALL COMERR('해당 라인에 생산중인 품목이 없습니다.');
+      LEAVE PROC;
+    END IF;
 
-  -- 라인 생산품 (생산실적등록 TML2010 에서 선택한 품목)
-  SET _$ITEMID = IFNULL((SELECT PRDLINEITEM.ITEMID
-                           FROM PRDLINEITEM
-                          WHERE PRDLINEITEM.LINECD = $LINECD
-                            AND PRDLINEITEM.PRCCD = $PRCCD
-                            AND PRDLINEITEM.EQMCD = $EQMCD), 0);
+    -- 라인 생산품 (생산실적등록 TML2010 에서 선택한 품목)
+    SET _$ITEMID = IFNULL((SELECT PRDLINEITEM.ITEMID
+                             FROM PRDLINEITEM
+                            WHERE PRDLINEITEM.LINECD = $LINECD
+                              AND PRDLINEITEM.PRCCD = $PRCCD
+                              AND PRDLINEITEM.EQMCD = $EQMCD), 0);
+  END IF;
 
   -- 생산품의 사용중인 자주검사 리비전
   SET _$REVCD = IFNULL((SELECT MSTRPTREV_HEADER.REVCD

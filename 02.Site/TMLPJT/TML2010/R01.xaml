@@ -297,11 +297,10 @@
                 <its:Combo Label="작업장" LabelWidth="80" Width="365" GPCD="LINECD" Value="{Binding LINECD}" REF01="07" ReadOnly="True"/>
                 <its:Combo Label="공정" LabelWidth="80" Width="365" GPCD="PRCCD_LINEROUT" Value="{Binding PRCCD}" ReadOnly="True"/>
                 <its:Combo Label="라인" LabelWidth="80" Width="365" GPCD="EQMCD_LINE" Value="{Binding EQMCD}" ReadOnly="True"/>
-                <its:Text Label="품목코드" LabelWidth="80" Width="365" Value="{Binding ITEMCD}" ReadOnly="True"/>
+                <its:Pop Label="품목" LabelWidth="80" Width="365" GPCD="ITEMID_PRCTEST" Value="{Binding ITEMID}" ShowKeyPad="True"/>   <!--2026-12-30 품목 선택 (기본값 = 라인 생산품, 없으면 작업자가 선택. 자주검사 기준이 있는 품목만)-->
                 <its:Text Label="품목명" LabelWidth="80" Width="365" Value="{Binding ITEMNM}" ReadOnly="True"/>
                 <its:Text Label="규격" LabelWidth="80" Width="365" Value="{Binding ITEMSPEC}" ReadOnly="True"/>
                 <UserControl Width="1176" Height="5"/>
-                <its:Text Label="품목ID" Value="{Binding ITEMID}" Visibility="Collapsed"/>
                 <its:Date Label="검사일자" LabelWidth="80" Width="220" Value="{Binding TQMDATE}"/>
                 <its:Time HidenLabel="Y" Width="90" Value="{Binding TQMTIME}" ShowKeyPad="True" KeyDown="TIME_TQMTIME_KeyDown"/>
                 <its:Pop Label="검사자" LabelWidth="80" Width="300" GPCD="EMPCD" Value="{Binding EMPCD}" ShowKeyPad="True"/>
