@@ -121,6 +121,11 @@ namespace TML2010
             MODEL_A7.Binding(PANEL_A7);
             MODEL_A9.Binding(PANEL_A9);
             MODEL_A10.Binding(PANEL_A10);
+            // 2026-12-30 화면에 없는 칸(품목ID·품목코드)을 미리 등록. 안 하면 처음 값을 넣을 때 칸을 만들면서 팝업 전체 값이 초기화됨 (첫 번째 열 때만 칸이 비던 원인)
+            MODEL_A10.FieldType("ITEMID", ItsEnums.FieldTypes.String);
+            MODEL_A10.FieldType("ITEMCD", ItsEnums.FieldTypes.String);
+            MODEL_A10.FieldType("REVNUM", ItsEnums.FieldTypes.String);
+            MODEL_A10.InitData();
             MODEL_A10.EventValueChanged += MODEL_A10_EventValueChanged;
             MODEL_A11.Binding(PANEL_A11);
             MODEL_A11.FieldType("PRINT", ItsEnums.FieldTypes.String);
@@ -1372,6 +1377,20 @@ namespace TML2010
             POPUP_A4.ApplyTemplate();
             POPUP_A11.ApplyTemplate();
 
+            // 2026-12-30 자주검사 팝업 품목을 고르면 품명·규격을 따라 채우고, 이전 검사항목은 지움
+            //   (값이 바뀌는 중에 바로 고치지 않고 화면이 한숨 돌린 뒤 처리 : 다른 칸 값이 같이 지워지는 것을 막음)
+            MODEL_A10.ColumnChanged += (s, e) =>
+            {
+                if (e.Column.ColumnName == "ITEMID")
+                {
+                    Dispatcher.BeginInvoke(new Action(PrcItemChanged), System.Windows.Threading.DispatcherPriority.Background);
+                }
+                else if (e.Column.ColumnName == "TQMDATE" || e.Column.ColumnName == "TQMTIME")
+                {
+                    Dispatcher.BeginInvoke(new Action(PrcAutoSearch), System.Windows.Threading.DispatcherPriority.Background);
+                }
+            };
+
             SetTMLPOPTitle(POPUP_A1, "생산품목선택");
             SetTMLPOPTitle(POPUP_A2, "불량등록");
             SetTMLPOPTitle(POPUP_A3, "비가동등록");
@@ -1393,6 +1412,95 @@ namespace TML2010
                 _dueTimer.Tick += (s, e) => CheckPrcTestDue();
                 _dueTimer.Start();
             }
+        }
+
+        // 2026-12-30 자주검사 팝업 기본값 채움 (작업장·공정·라인은 메인 선택값, 검사자는 로그인 사원)
+        private void PrcOpenFill()
+        {
+            _prcItemId = "";
+            _prcNameItemId = "";
+            MODEL_A10.InitData();
+            MODEL_A10.SetRef01("PRCCD", MODEL_S1.GetText("LINECD"));
+            MODEL_A10.SetRef01("EQMCD", MODEL_S1.GetText("LINECD"));
+            MODEL_A10.SetRef02("EQMCD", MODEL_S1.GetText("PRCCD"));
+            MODEL_A10.SetValue("LINECD", MODEL_S1.GetText("LINECD"));
+            MODEL_A10.SetValue("PRCCD", MODEL_S1.GetText("PRCCD"));
+            MODEL_A10.SetValue("EQMCD", MODEL_S1.GetText("EQMCD"));
+            MODEL_A10.SetValue("TQMDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+            MODEL_A10.SetValue("TQMTIME", DateTime.Now.ToString("HH:mm"));
+            MODEL_A10.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 검사자 기본값 = 로그인 사원 (돋보기로 바꿀 수 있음)
+            MODEL_G10.InitData();
+
+            PrcLoadLineItem();
+        }
+
+        // 2026-12-30 자주검사 팝업 품목 기본값 = 라인 생산품 (투입 소재로 정해진 품목). 없으면 팝업에서 작업자가 직접 선택
+        private void PrcLoadLineItem()
+        {
+            ItsMaria.Set("TAL2001_R01", "LINE_ITEM");
+            ItsMaria.AddOne("LINECD", MODEL_A10.GetText("LINECD"));
+            ItsMaria.AddOne("PRCCD", MODEL_A10.GetText("PRCCD"));
+            ItsMaria.AddOne("EQMCD", MODEL_A10.GetText("EQMCD"));
+            DataSet dsItem = ItsMaria.Call();
+            if (ItsMaria.IsError)
+            {
+                ShowMessageBox("", ItsMaria.ErrMessage);
+                return;
+            }
+
+            if (dsItem.Tables[0].Rows.Count == 0) return;
+
+            MODEL_A10.SetValue("ITEMID", ItsData.GetText(dsItem.Tables[0], 0, "ITEMID"));
+            MODEL_A10.SetValue("ITEMCD", ItsData.GetText(dsItem.Tables[0], 0, "ITEMCD"));
+            MODEL_A10.SetValue("ITEMNM", ItsData.GetText(dsItem.Tables[0], 0, "ITEMNM"));
+            MODEL_A10.SetValue("ITEMSPEC", ItsData.GetText(dsItem.Tables[0], 0, "ITEMSPEC"));
+            EventCommand("SEARCH_STD");   // 오류(자주검사 기준 없음 등)면 SEARCH_STD 가 메시지를 띄움
+        }
+
+        // 2026-12-30 자주검사 팝업 품목 선택값이 바뀌면 품명·규격 채움. 지금 표시한 검사항목의 품목과 다르면 검사항목·리비전 지움
+        // 2026-12-30 검사일자·시간을 바꾸면 그 일시 기준으로 검사항목을 다시 조회 (조회 버튼을 누르지 않아도). 마지막 조회와 같은 조건이면 건너뜀
+        private string _prcSearchKey = "";
+        private void PrcAutoSearch()
+        {
+            if (POPUP_A10.Visibility != Visibility.Visible) return;
+            if (MODEL_A10.GetText("ITEMID").Trim() == "") return;
+
+            string tqmtime = MODEL_A10.GetText("TQMTIME").Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(tqmtime, @"^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$")) return;   // 입력 중인 값은 건너뜀
+            if (MODEL_A10.GetText("TQMDATE").Trim() == "") return;
+
+            string key = MODEL_A10.GetText("TQMDATE") + "|" + tqmtime.Substring(0, 5) + "|" + MODEL_A10.GetText("ITEMID").Trim();
+            if (key == _prcSearchKey) return;
+
+            EventCommand("SEARCH_STD");
+        }
+
+        private string _prcItemId = "";       // 검사항목을 표시 중인 품목
+        private string _prcNameItemId = "";   // 품명·규격을 채운 품목
+        private void PrcItemChanged()
+        {
+            string itemId = MODEL_A10.GetText("ITEMID").Trim();
+            if (itemId == _prcNameItemId) return;
+            _prcNameItemId = itemId;
+
+            if (itemId != _prcItemId)
+            {
+                MODEL_G10.InitData();
+                MODEL_A10.SetValue("REVNUM", "");
+            }
+
+            string itemNm = "", itemSpec = "";
+            if (itemId != "" && System.Text.RegularExpressions.Regex.IsMatch(itemId, "^[0-9]+$"))
+            {
+                DataTable dt = ItsMaria.Query("CALL DC_POP('ITEMID_PRCTEST_INFO', '" + itemId + "', '', '', '', '', '')").Tables[0];
+                if (dt.Rows.Count > 0)
+                {
+                    itemNm = ItsData.GetText(dt, 0, "REF01");
+                    itemSpec = ItsData.GetText(dt, 0, "REF02");
+                }
+            }
+            MODEL_A10.SetValue("ITEMNM", itemNm);
+            MODEL_A10.SetValue("ITEMSPEC", itemSpec);
         }
 
         // 2026-12-01 이 작업조(작업시작일 + 주야구분)에 등록한 실적의 총 양품·불량수량, 불량실적 탭
@@ -2056,46 +2164,9 @@ namespace TML2010
                     return;
                 }
 
-                MODEL_A10.InitData();
-                MODEL_A10.SetRef01("PRCCD", MODEL_S1.GetText("LINECD"));
-                MODEL_A10.SetRef01("EQMCD", MODEL_S1.GetText("LINECD"));
-                MODEL_A10.SetRef02("EQMCD", MODEL_S1.GetText("PRCCD"));
-                MODEL_A10.SetValue("LINECD", MODEL_S1.GetText("LINECD"));
-                MODEL_A10.SetValue("PRCCD", MODEL_S1.GetText("PRCCD"));
-                MODEL_A10.SetValue("EQMCD", MODEL_S1.GetText("EQMCD"));
-                MODEL_A10.SetValue("TQMDATE", DateTime.Now.ToString("yyyy-MM-dd"));
-                MODEL_A10.SetValue("TQMTIME", DateTime.Now.ToString("HH:mm"));
-                MODEL_A10.SetValue("EMPCD", (ItsMemberShip.EMPCD ?? "").Trim());   // 2026-12-16 검사자 기본값 = 로그인 사원 (돋보기로 바꿀 수 있음)
-                MODEL_G10.InitData();
-
-                // 2026-12-30 품목 기본값 = 라인 생산품 (투입 소재로 정해진 품목). 없으면 팝업에서 작업자가 직접 선택
-                ItsMaria.Set("TAL2001_R01", "LINE_ITEM");
-                ItsMaria.AddOne("LINECD", MODEL_S1.GetText("LINECD"));
-                ItsMaria.AddOne("PRCCD", MODEL_S1.GetText("PRCCD"));
-                ItsMaria.AddOne("EQMCD", MODEL_S1.GetText("EQMCD"));
-                DataSet dsItem = ItsMaria.Call();
-                if (ItsMaria.IsError)
-                {
-                    ShowMessageBox("", ItsMaria.ErrMessage);
-                    return;
-                }
-
-                if (dsItem.Tables[0].Rows.Count > 0)
-                {
-                    MODEL_A10.SetValue("ITEMID", ItsData.GetText(dsItem.Tables[0], 0, "ITEMID"));
-                    MODEL_A10.SetValue("ITEMCD", ItsData.GetText(dsItem.Tables[0], 0, "ITEMCD"));
-                    MODEL_A10.SetValue("ITEMNM", ItsData.GetText(dsItem.Tables[0], 0, "ITEMNM"));
-                    MODEL_A10.SetValue("ITEMSPEC", ItsData.GetText(dsItem.Tables[0], 0, "ITEMSPEC"));
-
-                    // 검사항목 조회가 오류(자주검사 기준 없음 등)면 메시지만 띄우고 팝업은 열지 않음
-                    EventCommand("SEARCH_STD");
-                    if (ItsMaria.IsError)
-                    {
-                        return;
-                    }
-                }
-
+                // 2026-12-30 팝업을 먼저 열고, 화면 칸이 다 만들어진 뒤에 값을 채움. (처음 열 때 닫힌 채로 값을 넣으면 콤보·Pop 칸이 비고, 두 번째부터 정상이던 문제)
                 PANEL_A10.Show();
+                Dispatcher.BeginInvoke(new Action(PrcOpenFill), System.Windows.Threading.DispatcherPriority.Background);
             }
             else if (commandName == "SEARCH_STD")
             {   // 라인 생산품, 사용중인 자주검사 리비전 검사항목 중 이번 검사주기에 할 항목 + 이 검사일시에 저장한 검사값
@@ -2108,6 +2179,8 @@ namespace TML2010
                     ShowMessageBox("", "검사할 품목을 선택하세요.");
                     return;
                 }
+
+                _prcSearchKey = MODEL_A10.GetText("TQMDATE") + "|" + (tqmtime.Length > 5 ? tqmtime.Substring(0, 5) : tqmtime) + "|" + selItemId;   // 자동 재조회 중복 방지
 
                 MODEL_A10.SetValue("ITEMCD", "");
                 MODEL_A10.SetValue("ITEMNM", "");
@@ -2129,6 +2202,7 @@ namespace TML2010
                 }
 
                 MODEL_A10.SetValue("ITEMID", ItsData.GetText(ds.Tables[0], 0, "ITEMID"));
+                _prcItemId = selItemId;   // 이 품목의 검사항목을 표시 중 (품목을 바꾸면 PrcItemChanged 가 지움)
                 MODEL_A10.SetValue("ITEMCD", ItsData.GetText(ds.Tables[0], 0, "ITEMCD"));
                 MODEL_A10.SetValue("ITEMNM", ItsData.GetText(ds.Tables[0], 0, "ITEMNM"));
                 MODEL_A10.SetValue("ITEMSPEC", ItsData.GetText(ds.Tables[0], 0, "ITEMSPEC"));

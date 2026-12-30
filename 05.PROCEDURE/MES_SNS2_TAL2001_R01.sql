@@ -20,6 +20,7 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 -- Modify: 2026-12-30 김영철 LIST_TODAY 추가 (금일 자주검사 내역, 라인 전체 기준). 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 LIST_TODAY 를 체크시트용 결과로 변경 (정해진 검사 시각 SLOTDT, 검사값, 판정). 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 투입 소재 없이도 자주검사 - LIST_STD 에 $ITEMID 를 주면 그 품목으로 검사 (없으면 라인 생산품), LINE_ITEM(라인 생산품 조회) 추가. 파라미터 변경 없음
+-- Modify: 2026-12-30 김영철 LIST_STD 같은 시(時)에 저장한 검사가 있으면 그 검사로 조회 (14:10 등록분을 14:37 로 조회해도 나옴), 0. 생산품 결과에 SNAPTIME 추가, SAVE_RST 도 같은 시의 검사가 있으면 그 검사에 저장. 파라미터 변경 없음
 -- Modify: 2026-12-17 신정수 LIST_STD 숫자/OK·NG 를 검사방법(STDCHKTP 02) 대신 점검구분(STDINPUTTP 01 숫자)으로 판단, STDINPUTTP 결과 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
@@ -48,6 +49,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
   DECLARE _$REVCD VARCHAR(100);
   DECLARE _$TQMDATE VARCHAR(10);
   DECLARE _$FIXTIME VARCHAR(19);
+  DECLARE _$SNAPTIME VARCHAR(5);     -- 같은 시에 저장한 검사 시각 (HH:mm)
   DECLARE _$TQMRSTKEY VARCHAR(100);
   DECLARE _$SEQ VARCHAR(20);
   DECLARE _$VALUE VARCHAR(100);
@@ -212,9 +214,29 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
     END IF;
   END IF;
 
+  -- 2026-12-30 같은 시(時)에 저장한 검사가 있으면 그 검사로 조회 (14:10 에 등록했으면 14:37 로 조회해도 14:10 검사가 나옴. 저장도 그 검사를 수정)
+  --   입력한 시각과 정확히 같은 검사가 있으면 위에서 이미 찾았으므로 그대로 둠
+  SET _$SNAPTIME = '';
+  IF _$TQMRSTKEY = '' AND _$CHKTIME IS NOT NULL THEN
+    SET _$TQMRSTKEY = IFNULL((SELECT TQMRST.TQMRSTKEY
+                                FROM TQMRST
+                               WHERE TQMRST.REVCD = _$REVCD
+                                 AND TQMRST.LINECD = $EQMCD
+                                 AND TQMRST.ITEMID = _$ITEMID
+                                 AND TQMRST.FIXTIME >= _$HOURST
+                                 AND TQMRST.FIXTIME <  _$HOURED
+                               ORDER BY TQMRST.FIXTIME DESC
+                               LIMIT 1), '');
+    IF _$TQMRSTKEY <> '' THEN
+      SET _$FIXTIME = (SELECT TQMRST.FIXTIME FROM TQMRST WHERE TQMRST.TQMRSTKEY = _$TQMRSTKEY);
+      SET _$SNAPTIME = SUBSTRING(_$FIXTIME, 12, 5);
+    END IF;
+  END IF;
+
   -- 0. 생산품
   SELECT
       CAST(MSTITEM.ITEMID AS CHAR) AS ITEMID
+    , _$SNAPTIME AS SNAPTIME   -- 2026-12-30 같은 시에 저장한 검사 시각 (HH:mm, 없으면 빈칸). 현장 화면이 시간 칸을 이 값으로 맞춤
     , MSTITEM.ITEMCD
     , MSTITEM.ITEMNM
     , MSTITEM.ITEMSPEC
@@ -482,6 +504,19 @@ WHEN 'SAVE_RST' THEN  -- 검사항목 검사결과·검사값 저장 (저장 버
                                AND TQMRST.ITEMID = $ITEMID
                                AND TQMRST.FIXTIME = _$FIXTIME
                              LIMIT 1), '');
+
+  -- 2026-12-30 같은 시(時)에 저장한 검사가 있으면 그 검사에 저장 (LIST_STD 가 같은 시의 검사를 보여주므로 저장도 같은 검사를 수정)
+  IF _$TQMRSTKEY = '' THEN
+    SET _$TQMRSTKEY = IFNULL((SELECT TQMRST.TQMRSTKEY
+                                FROM TQMRST
+                               WHERE TQMRST.REVCD = $REVCD
+                                 AND TQMRST.LINECD = $EQMCD
+                                 AND TQMRST.ITEMID = $ITEMID
+                                 AND TQMRST.FIXTIME >= DATE_FORMAT(_$FIXTIME, '%Y-%m-%d %H:00:00')
+                                 AND TQMRST.FIXTIME <  DATE_FORMAT(DATE_ADD(_$FIXTIME, INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00')
+                               ORDER BY TQMRST.FIXTIME DESC
+                               LIMIT 1), '');
+  END IF;
 
   -- 헤더 (라인코드 = 화면 라인 EQMCD)
   IF _$TQMRSTKEY = '' THEN
