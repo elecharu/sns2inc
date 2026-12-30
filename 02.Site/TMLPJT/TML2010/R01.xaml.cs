@@ -78,6 +78,31 @@ namespace TML2010
             if (goodqtyBox != null)
             {
                 goodqtyBox.HorizontalContentAlignment = HorizontalAlignment.Right;
+                goodqtyBox.Foreground = Brushes.Blue;
+                goodqtyBox.FontWeight = FontWeights.Bold;
+            }
+
+            // 불량수량 값은 빨간 글자 (공통 Number 가 값이 바뀔 때마다 검정으로 되돌려 다시 지정)
+            DevExpress.Xpf.Editors.SpinEdit badqtyBox = NUM_BADQTY.FindName("numericBox") as DevExpress.Xpf.Editors.SpinEdit;
+            if (badqtyBox != null)
+            {
+                badqtyBox.Foreground = Brushes.Red;
+                badqtyBox.FontWeight = FontWeights.Bold;
+                badqtyBox.EditValueChanged += (s, e) => badqtyBox.Foreground = Brushes.Red;
+            }
+
+            // 주야구분·작업일·시간은 값만 굵게 (라벨은 그대로)
+            foreach (Control valueBox in new object[] { CMB_DNTP.FindName("comboBox"), DT_WORKSDAY.FindName("dateEdit"), DT_WORKEDAY.FindName("dateEdit"),
+                                                        TM_WORKSTIME.FindName("textEdit"), TM_WORKETIME.FindName("textEdit") }.OfType<Control>())
+            {
+                valueBox.FontWeight = FontWeights.Bold;
+            }
+
+            // 상단 투입품번정보도 값만 굵게 (콤보·텍스트 칸)
+            foreach (FrameworkElement item in PANEL_S1.Children)
+            {
+                Control valueBox = (item.FindName("comboBox") ?? item.FindName("textBox")) as Control;
+                if (valueBox != null) valueBox.FontWeight = FontWeights.Bold;
             }
 
             MODEL_A1.Binding(PANEL_A1);
@@ -1430,6 +1455,94 @@ namespace TML2010
                 + "\n\n[자주검사 등록] 버튼으로 등록하세요.");
         }
         /***************************************************************************************************************************************************************/
+        // 2026-12-30 금일 자주검사 내역을 체크시트 형태로 : 검사항목(세로) × 회차 X1, X2…(가로, 정해진 검사 시각)
+        //   항목마다 한 줄, 칸 안에 두 줄 (검사값 / 그 아래 합·불). 불합격이 있는 항목은 줄을 분홍색으로
+        //   dt = TAL2001_R01 LIST_TODAY (검사 1건×항목 1줄)
+        private void BindTodaySheet(DataTable dt)
+        {
+            const int MAXCOL = 30;
+
+            // 1. 회차 칸 = 정해진 검사 시각. 같은 시각에 한 항목을 두 번 검사했으면 같은 시각 칸을 하나 더 만듦
+            SortedSet<string> slots = new SortedSet<string>(StringComparer.Ordinal);
+            Dictionary<string, int> seq = new Dictionary<string, int>();
+            List<string> rowSlot = new List<string>();
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                string key = ItsData.GetText(dt, i, "ITEMKEY") + "|" + ItsData.GetText(dt, i, "SLOTDT");
+                seq[key] = seq.ContainsKey(key) ? seq[key] + 1 : 1;
+                string slot = ItsData.GetText(dt, i, "SLOTDT") + "#" + seq[key].ToString("00");
+                rowSlot.Add(slot);
+                slots.Add(slot);
+            }
+            List<string> cols = slots.Skip(Math.Max(0, slots.Count - MAXCOL)).ToList();   // 칸이 모자라면 최근 것
+
+            // 2. 항목마다 한 줄
+            DataTable sheet = new DataTable();
+            foreach (string c in new string[] { "ITEMCD", "STDNM", "STDPART", "STDJUDGE", "STDCYCLENM", "BACKGROUND" }) sheet.Columns.Add(c, typeof(string));
+            for (int c = 1; c <= MAXCOL; c++) sheet.Columns.Add("X" + c.ToString("00"), typeof(string));
+
+            Dictionary<string, int> itemRow = new Dictionary<string, int>();
+            List<string> itemCds = new List<string>();
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                string itemKey = ItsData.GetText(dt, i, "ITEMKEY");
+                int r;
+                if (!itemRow.TryGetValue(itemKey, out r))
+                {
+                    r = sheet.Rows.Count;
+                    itemRow[itemKey] = r;
+                    DataRow value = sheet.NewRow();
+                    foreach (string c in new string[] { "ITEMCD", "STDNM", "STDPART", "STDJUDGE", "STDCYCLENM" }) value[c] = ItsData.GetText(dt, i, c);
+                    sheet.Rows.Add(value);
+                    if (!itemCds.Contains(ItsData.GetText(dt, i, "ITEMCD"))) itemCds.Add(ItsData.GetText(dt, i, "ITEMCD"));
+                }
+
+                int col = cols.IndexOf(rowSlot[i]);
+                if (col < 0) continue;
+
+                string field = "X" + (col + 1).ToString("00");
+                string judge = ItsData.GetText(dt, i, "JUDGE");
+                string mark = judge == "Y" ? "합" : judge == "N" ? "불" : "";
+                sheet.Rows[r][field] = ItsData.GetText(dt, i, "CHKVALUE") + "\n" + mark;
+                if (judge == "N") sheet.Rows[r]["BACKGROUND"] = "PINK";
+            }
+
+            // 3. 머리글 (X1 아래 검사 시각), 쓰는 칸만 표시. 품목이 하나면 품목코드 칸 대신 제목에 표시
+            for (int c = 1; c <= MAXCOL; c++)
+            {
+                GridColumn column = GRID_G15.Columns["X" + c.ToString("00")];
+                if (column == null) continue;
+                if (c <= cols.Count)
+                {
+                    column.Header = "X" + c + "\n" + cols[c - 1].Substring(11, 5);
+                    column.Visible = true;
+                    // 검사값·합/불 두 줄을 가운데 정렬 (XAML 의 TextWrap 과 ALGIN 은 서로 덮어써서 여기서 함께 지정)
+                    column.EditSettings = new DevExpress.Xpf.Editors.Settings.TextEditSettings
+                    {
+                        TextWrapping = TextWrapping.Wrap,
+                        HorizontalContentAlignment = DevExpress.Xpf.Editors.Settings.EditSettingsHorizontalAlignment.Center
+                    };
+                }
+                else
+                {
+                    column.Visible = false;
+                }
+            }
+            GridColumn itemColumn = GRID_G15.Columns["ITEMCD"];
+            if (itemColumn != null) itemColumn.Visible = itemCds.Count > 1;
+
+            // 체크시트라 정렬·필터는 끔
+            TableView view = GRID_G15.View as TableView;
+            if (view != null)
+            {
+                view.AllowSorting = false;
+                view.AllowColumnFiltering = false;
+            }
+
+            MODEL_G15.SetData(sheet);
+            TXT_TODAY_TITLE.Text = "금일 자주검사 내역" + (itemCds.Count == 1 ? "  " + itemCds[0] : "") + (dt.Rows.Count == 0 ? "  (검사 내역 없음)" : "");
+        }
+
         public override void EventCommand(string commandName)
         {
             base.EventCommand(commandName);
@@ -2010,8 +2123,12 @@ namespace TML2010
                     return;
                 }
 
-                MODEL_G15.SetData(ds.Tables[0]);
-                TXT_TODAY_TITLE.Text = "금일 자주검사 내역 (" + MODEL_G15.ModelCount + "건)";
+                if (!ds.Tables[0].Columns.Contains("SLOTDT"))
+                {   // 접속한 DB 의 TAL2001_R01 이 이전 버전 (검사 시각 SLOTDT 없음)
+                    ShowMessageBox("", "금일 내역을 표시할 수 없습니다.\nDB 프로시저(TAL2001_R01)가 이전 버전입니다. 전산 담당자에게 알려주세요.");
+                    return;
+                }
+                BindTodaySheet(ds.Tables[0]);
                 PANEL_A15.Show();
             }
             else if (commandName == "SAVE_PRCTEST")

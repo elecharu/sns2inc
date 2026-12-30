@@ -73,11 +73,11 @@
                 <its:Combo Label="주야구분" LabelWidth="60" Width="190" GPCD="PP161" Value="{Binding DNTP}" REF05="07" x:Name="CMB_DNTP"/>
                 <its:Combo Label="생산구분" LabelWidth="60" Width="160" GPCD="PRDTP" Value="{Binding PRDTP}"/>
                 <its:Text Label="양품수량" LabelWidth="60" Width="130" Value="{Binding GOODQTY}" ReadOnly="True" x:Name="TXT_GOODQTY"/>
-                <its:Date Label="작업시작일" LabelWidth="60" Width="190" Value="{Binding WORKSDAY}"/>
-                <its:Time Label="시작시간" LabelWidth="60" Width="160" Value="{Binding WORKSTIME}"/>
-                <its:Number Label="불량수량" LabelWidth="60" Width="130" Value="{Binding BADQTY}" DecimalPoint="0" ReadOnly="True"/>
-                <its:Date Label="작업종료일" LabelWidth="60" Width="190" Value="{Binding WORKEDAY}"/>
-                <its:Time Label="종료시간" LabelWidth="60" Width="160" Value="{Binding WORKETIME}"/>
+                <its:Date Label="작업시작일" LabelWidth="60" Width="190" Value="{Binding WORKSDAY}" x:Name="DT_WORKSDAY"/>
+                <its:Time Label="시작시간" LabelWidth="60" Width="160" Value="{Binding WORKSTIME}" x:Name="TM_WORKSTIME"/>
+                <its:Number Label="불량수량" LabelWidth="60" Width="130" Value="{Binding BADQTY}" DecimalPoint="0" ReadOnly="True" x:Name="NUM_BADQTY"/>
+                <its:Date Label="작업종료일" LabelWidth="60" Width="190" Value="{Binding WORKEDAY}" x:Name="DT_WORKEDAY"/>
+                <its:Time Label="종료시간" LabelWidth="60" Width="160" Value="{Binding WORKETIME}" x:Name="TM_WORKETIME"/>
                 <its:Number Label="비가동(분)" LabelWidth="60" Width="130" Value="{Binding NONMIN}" DecimalPoint="0" ReadOnly="True"/>
                 <!-- 2026-12-01 이 작업조(작업시작일 + 주야구분)에 실적등록한 총 양품·불량수량 -->
                 <!-- 2026-12-03 라벨 폭 70 → 60 (위 줄과 칸 정렬) -->
@@ -357,15 +357,42 @@
                 <TextBlock x:Name="TXT_TODAY_TITLE" Width="890" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="금일 자주검사 내역"/>
                 <its:Grid x:Name="GRID_G15" Width="950" Height="505">
                     <its:Grid.Columns>
-                        <its:Column Width="75" Header="검사시간" FieldName="CHKTIME" ALGIN="CENTER"/>
-                        <its:Column Width="130" Header="품목코드" FieldName="ITEMCD"/>
-                        <its:Column Width="160" Header="품목명" FieldName="ITEMNM"/>
-                        <its:Column Width="120" Header="검사항목" FieldName="STDNM"/>
-                        <its:Column Width="100" Header="세부항목" FieldName="STDPART" ALGIN="CENTER"/>
-                        <its:Column Width="75" Header="세부공정" FieldName="PRCDETAIL" ALGIN="CENTER"/>
-                        <its:Column Width="55" Header="시료수" FieldName="SAMPLESIZE" DecimalPoint="0"/>
-                        <its:Column Width="85" Header="검사자" FieldName="EMPNM" ALGIN="CENTER"/>
-                        <its:Column Width="70" Header="판정" FieldName="JUDGENM" ALGIN="CENTER"/>
+                        <its:Column Width="125" Header="품목코드" FieldName="ITEMCD" Fixed="Left"/>
+                        <its:Column Width="110" Header="검사항목" FieldName="STDNM" ALGIN="CENTER" Fixed="Left"/>
+                        <its:Column Width="100" Header="세부항목" FieldName="STDPART" ALGIN="CENTER" Fixed="Left"/>
+                        <its:Column Width="150" Header="검사규격" FieldName="STDJUDGE" TextWrap="Y" Fixed="Left"/>
+                        <its:Column Width="80" Header="검사주기" FieldName="STDCYCLENM" ALGIN="CENTER" Fixed="Left"/>
+                        <!--회차 칸 : 머리글(X1 + 정해진 검사 시각)과 표시 여부는 코드에서 정함-->
+                        <its:Column Width="115" Header="X1" FieldName="X01" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X2" FieldName="X02" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X3" FieldName="X03" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X4" FieldName="X04" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X5" FieldName="X05" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X6" FieldName="X06" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X7" FieldName="X07" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X8" FieldName="X08" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X9" FieldName="X09" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X10" FieldName="X10" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X11" FieldName="X11" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X12" FieldName="X12" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X13" FieldName="X13" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X14" FieldName="X14" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X15" FieldName="X15" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X16" FieldName="X16" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X17" FieldName="X17" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X18" FieldName="X18" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X19" FieldName="X19" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X20" FieldName="X20" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X21" FieldName="X21" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X22" FieldName="X22" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X23" FieldName="X23" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X24" FieldName="X24" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X25" FieldName="X25" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X26" FieldName="X26" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X27" FieldName="X27" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X28" FieldName="X28" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X29" FieldName="X29" TextWrap="Y" Visible="False"/>
+                        <its:Column Width="115" Header="X30" FieldName="X30" TextWrap="Y" Visible="False"/>
                     </its:Grid.Columns>
                 </its:Grid>
             </its:WrapContent>
