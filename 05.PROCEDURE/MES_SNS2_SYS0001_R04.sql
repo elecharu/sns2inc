@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.SYS0001_R04(
 -- *****************************************************************************
 -- Comment: 사용자관리
 -- Create: 2025-03-27 이대규
+-- Modify: 2026-12-30 한성수 사용자 목록에 부서명(DEPTNM) 추가. 파라미터 변경 없음
 -- Modify: 2026-12-30 김영철 사용자별 생산실적 삭제 권한(RSTDELYN) 조회·저장 추가 (PRD3001_R01 DEL 이 확인, $RSTDELYN 파라미터 추가)
 -- Modify: 2026-12-07 김영철 사용자별 부적합판정 후처리 삭제 권한(JUDGEDELYN) 조회·저장 추가 (TQM2001_R01 DELETE_JUDGE 가 확인, $JUDGEDELYN 파라미터 추가)
 -- *****************************************************************************
@@ -34,6 +35,7 @@ WHEN 'LIST_SYSUSER' THEN
     SYSUSER.USERID, 
     '****' AS USERPASS,
     SYSUSER.EMPCD, 
+    IFNULL(MSTDEPT.DEPTNM, '') AS DEPTNM,
     SYSUSER.CUSTCD,
     IFNULL(MSTCUST.CUSTNM, '') AS CUSTNM,
     SYSUSER.LOCKYN,
@@ -44,6 +46,8 @@ WHEN 'LIST_SYSUSER' THEN
     SYSUSER.RSTDELYN
   FROM SYSUSER
   LEFT JOIN MSTEMP ON MSTEMP.EMPCD = SYSUSER.EMPCD
+  LEFT JOIN MSTDEPT
+    ON MSTDEPT.DEPTCD = MSTEMP.DEPTCD
   LEFT JOIN MSTCUST
     ON MSTCUST.CUSTCD = SYSUSER.CUSTCD  
   WHERE (SYSUSER.USERID LIKE CONCAT('%', $KEYWORD, '%')

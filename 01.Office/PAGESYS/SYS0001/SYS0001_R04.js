@@ -7,6 +7,7 @@ ItsPage.Load = function () {
         column.create('사용자ID', 'USERID', { width: 90 }),
         column.create('사원명', 'EMPCD', { width: 100, columnType: enumColumnTypes.combo, gpcd: 'EMPCD' }),
         column.create('권한', 'AUTCD', { width: 110, columnType: enumColumnTypes.combo, gpcd: 'AUTCD' }),
+        column.create('부서', 'DEPTNM', { width: 120 }),
         column.create('거래처코드', 'CUSTCD', { width: 100, columnType: enumColumnTypes.find, gpcd: 'CUSTCD', readOnly: false }),
         column.create('거래처명', 'CUSTNM', { width: 100}),
         column.create('잠금여부', 'LOCKYN', { width: 100, columnType: enumColumnTypes.check, readOnly: false }),
