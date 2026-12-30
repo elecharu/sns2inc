@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.MST3001_R05(
 -- *****************************************************************************
 -- Comment: 외주처 소모품 분류등록 (INC 2공장 소모공구류 사용위치 관리)
 -- Create:  2026-10-28 : 김영철
+-- Modify:  2026-12-29 : 김영철 한 소모품을 여러 라인에 등록 가능(그 라인에서만 불출, ADD_ITEM·SAVE_ITEM). 제품·세부공정은 계속 필수, 터렛만 미지정 가능
 -- Modify:  2026-12-23 : 김영철 공용 소모품 행 색 표시 (SEL_ITEM·SEL_CLASSIFY BACKGROUND 연노랑)
 -- Modify:  2026-12-23 : 김영철 터렛 미지정 허용(제품·세부공정만 필수), 한 소모품은 한 라인에만 등록(다른 라인·공용 중복 불가), 공용 소모품 등록 ADD_COMMON 추가
 -- Modify:  2026-10-28 : 김영철 좌우 분할(품목 / 사용위치) + 일괄 추가 팝업용 SEL_CLASSIFY, SEL_POP_EQM, SEL_POP_TURRET, ADD_ITEM 추가
@@ -203,19 +204,20 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           LEAVE PROC;
         END IF;
 
-        -- 2026-12-23 터렛은 미지정(빈 값) 가능 : 제품·세부공정만 필수
+        -- 터렛은 미지정(빈 값) 가능 : 제품·세부공정은 필수 (2026-12-29 다시 필수로)
         IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' THEN
           CALL COMERR('제품, 세부공정을 선택하십시오.');
           LEAVE PROC;
         END IF;
 
-        -- 2026-12-23 한 소모품은 한 라인에만 등록 (다른 라인 또는 공용으로 이미 등록돼 있으면 막음)
-        IF EXISTS (SELECT 1
-                     FROM MSTITEM_OSCCONSUM_CLASSIFY
-                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = _$ITEMID
-                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
-                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD <> _$EQMCD) THEN
-          CALL COMERR(CONCAT('이미 다른 라인(또는 공용)에 등록된 소모품입니다. 기존 사용위치를 삭제한 뒤 등록하십시오. ['
+        -- 2026-12-29 한 소모품을 여러 라인에 등록 가능 (그 라인에서만 불출). 단 이미 공용(전체 라인)으로 등록된 소모품은 라인 등록 불가
+        IF _$EQMCD <> ''
+           AND EXISTS (SELECT 1
+                         FROM MSTITEM_OSCCONSUM_CLASSIFY
+                         WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = _$ITEMID
+                           AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                           AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = '') THEN
+          CALL COMERR(CONCAT('이미 공용(전체 라인)으로 등록된 소모품입니다. 공용 사용위치를 삭제한 뒤 라인별로 등록하십시오. ['
                             , (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), ']'));
           LEAVE PROC;
         END IF;
@@ -409,30 +411,31 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
           LEAVE PROC;
         END IF;
 
-        -- 2026-12-23 터렛은 미지정(빈 값) 가능 : 제품·세부공정만 필수
+        -- 터렛은 미지정(빈 값) 가능 : 제품·세부공정은 필수 (2026-12-29 다시 필수로)
         IF _$ITEMID_PRD = '0' OR _$PRCDETAIL = '' THEN
           CALL COMERR('제품, 세부공정을 선택하십시오.');
           LEAVE PROC;
         END IF;
 
-        -- 2026-12-23 한 소모품은 한 라인에만 등록 : 수정하는 원래 위치를 뺀 다른 위치가 다른 라인(또는 공용)이면 막음
-        --   (새 위치 추가는 원래 위치가 없으므로 모든 기존 위치와 비교. 라인을 옮기려면 기존 위치를 먼저 삭제)
+        -- 2026-12-29 한 소모품을 여러 라인에 등록 가능. 단 라인을 지정할 때 같은 소모품의 다른 공용(전체 라인) 위치가 있으면 막음
+        --   (수정하는 원래 위치 자신은 제외)
         SET _$ISNEWLOC = IF(_$OLD_LINECD = '' AND _$OLD_PRCCD = '' AND _$OLD_EQMCD = '' AND _$OLD_ITEMID_PRD = '0'
                             AND _$OLD_PRCDETAIL = '' AND _$OLD_TURRET = '', 1, 0);
 
-        IF EXISTS (SELECT 1
-                     FROM MSTITEM_OSCCONSUM_CLASSIFY
-                     WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
-                       AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
-                       AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD <> _$EQMCD
-                       AND NOT (_$ISNEWLOC = 0
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.LINECD = _$OLD_LINECD
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.PRCCD = _$OLD_PRCCD
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = _$OLD_EQMCD
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = CAST(_$OLD_ITEMID_PRD AS UNSIGNED)
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = _$OLD_PRCDETAIL
-                                AND MSTITEM_OSCCONSUM_CLASSIFY.TURRET = _$OLD_TURRET)) THEN
-          CALL COMERR(CONCAT('이미 다른 라인(또는 공용)에 등록된 소모품입니다. 기존 사용위치를 삭제한 뒤 등록하십시오. ['
+        IF _$EQMCD <> ''
+           AND EXISTS (SELECT 1
+                         FROM MSTITEM_OSCCONSUM_CLASSIFY
+                         WHERE MSTITEM_OSCCONSUM_CLASSIFY.ITEMID = CAST(_$ITEMID AS UNSIGNED)
+                           AND MSTITEM_OSCCONSUM_CLASSIFY.FACTORYCD = '07'
+                           AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = ''
+                           AND NOT (_$ISNEWLOC = 0
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.LINECD = _$OLD_LINECD
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.PRCCD = _$OLD_PRCCD
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.EQMCD = _$OLD_EQMCD
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.ITEMID_PRD = CAST(_$OLD_ITEMID_PRD AS UNSIGNED)
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.PRCDETAIL = _$OLD_PRCDETAIL
+                                    AND MSTITEM_OSCCONSUM_CLASSIFY.TURRET = _$OLD_TURRET)) THEN
+          CALL COMERR(CONCAT('이미 공용(전체 라인)으로 등록된 소모품입니다. 공용 사용위치를 삭제한 뒤 라인별로 등록하십시오. ['
                             , (SELECT MSTITEM.ITEMCD FROM MSTITEM WHERE MSTITEM.ITEMID = _$ITEMID), ']'));
           LEAVE PROC;
         END IF;

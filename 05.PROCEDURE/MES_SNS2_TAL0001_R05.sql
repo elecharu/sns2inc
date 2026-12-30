@@ -12,6 +12,7 @@ PROCEDURE MES_SNS2.TAL0001_R05(
 --                            실적 항목 조회(LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 MANJUDGE 추가. $JUDGE_LIST 파라미터 추가 (SYSTEM_PARAMETERS 갱신 필요)
 -- Modify: 2026-12-18 신정수 LIST_PLAN_ITEM 점검주기 추가: 04 1회/Month(같은 달이면 뺌), 05 2회/주 (월,수)(월·수요일 작업일에만, 같은 작업일이면 뺌),
 --                            06 1회/공구교환시(항상 표시). 이력 찾는 기간 9일 → 32일. 파라미터 변경 없음
+-- Modify: 2026-12-29 김영철 LIST_EQMCD 정렬: 설비중분류명의 공정 번호(10공정·20공정·30공정…) 순 → 번호 없는 설비는 뒤로 → 설비번호(FANO). 파라미터 변경 없음
 --         2026-10-23 11:50:      라인 조회조건 제거 (작업장만 사용, LIST_LINEEQM·$LINEEQMCD 삭제)
 --         2026-10-23 15:24:      공정(EQMTP)·라인(EQMGROUP1) 조회조건 추가 (DC_COMBO EQMTP·EQMGROUP1 콤보 기준)
 --         2026-11-26:            점검항목 조회(LIST_PLAN_ITEM, LIST_CHKRSTEQMKND, LIST_CHKRSTEQM_EDIT)에 점검기준(CHKSTD)·판정범위(STDTP, MINVAL, MAXVAL) 추가
@@ -89,7 +90,11 @@ WHEN 'LIST_EQMCD' THEN  -- 설비 목록 (2공장, 작업장·공정·라인 조
     AND ($LINECD = '' OR MSTEQM.LINECD = $LINECD)
     AND ($EQMTP = '' OR MSTEQM.EQMTP = $EQMTP)
     AND ($EQMGROUP1 = '' OR MSTEQM.EQMGROUP1 = $EQMGROUP1)
-  ORDER BY MSTEQM.FANO
+  -- 2026-12-29 공정 번호(설비중분류명 '10공정' 등의 앞 숫자) 순, 번호가 없으면 뒤로, 같으면 설비번호 순
+  ORDER BY IF(GPCD('FM114', MSTEQM.EQMGROUP2) REGEXP '^[0-9]+공정',
+              CAST(REGEXP_REPLACE(GPCD('FM114', MSTEQM.EQMGROUP2), '[^0-9].*$', '') AS UNSIGNED),
+              999999)
+         , MSTEQM.FANO
   ;
 
 -- ****************************************************************************

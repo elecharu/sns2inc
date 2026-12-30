@@ -66,9 +66,14 @@
                 <its:WrapContent x:Name="PANEL_A1" Margin="10,8,10,0">
                     <its:Date Label="불출일자" LabelWidth="60" Width="200" Value="{Binding RELEASEDATE}" />
                     <UserControl Width="10" />
-                    <its:Combo Label="불출라인" LabelWidth="60" Width="300" GPCD="@OSCCONSUM_EQMCD" REF01="07" Value="{Binding EQMCD}" />
+                    <!-- 2026-12-29 불출라인은 작업장 → 공정 → 라인 순서로 좁혀 선택 (오 불출 방지) -->
+                    <its:Combo Label="작업장" LabelWidth="60" Width="190" GPCD="LINECD" REF01="07" Value="{Binding LINECD}" />
                     <UserControl Width="10" />
-                    <its:Pop Label="불출자" LabelWidth="50" Width="300" GPCD="EMPCD" Value="{Binding EMPCD_RELEASE}" ShowKeyPad="True" />
+                    <its:Combo Label="공정" LabelWidth="40" Width="170" GPCD="*PRCCD_LINE" Value="{Binding PRCCD}" />
+                    <UserControl Width="10" />
+                    <its:Combo Label="불출라인" LabelWidth="60" Width="250" GPCD="@OSCCONSUM_TML_EQMCD" Value="{Binding EQMCD}" />
+                    <UserControl Width="10" />
+                    <its:Pop Label="불출자" LabelWidth="50" Width="260" GPCD="EMPCD" Value="{Binding EMPCD_RELEASE}" ShowKeyPad="True" />
                     <UserControl Width="1126" Height="8" />
                     <its:Combo Label="제품" LabelWidth="60" Width="300" GPCD="*OSCCONSUM_TML_ITEMID_PRD" Value="{Binding ITEMID_PRD}" />
                     <UserControl Width="10" />

@@ -82,7 +82,21 @@ namespace TML1030
         // 불출라인을 바꾸면 그 라인에 분류등록된 제품·세부공정·터렛으로 필터 목록을 바꾸고 소모품 다시 조회
         private void MODEL_A1_EventValueChanged(string fieldName)
         {
-            if (fieldName == "EQMCD")
+            // 2026-12-29 작업장 → 공정 → 라인 순서로 선택 (앞 선택을 바꾸면 뒤 선택은 비우고 목록을 다시 거름)
+            if (fieldName == "LINECD")
+            {
+                MODEL_A1.SetRef01("PRCCD", MODEL_A1.GetText("LINECD"));
+                MODEL_A1.SetRef01("EQMCD", MODEL_A1.GetText("LINECD"));
+                MODEL_A1.SetRef02("EQMCD", "");
+                MODEL_A1.SetValue("PRCCD", "");
+                MODEL_A1.SetValue("EQMCD", "");
+            }
+            else if (fieldName == "PRCCD")
+            {
+                MODEL_A1.SetRef02("EQMCD", MODEL_A1.GetText("PRCCD"));
+                MODEL_A1.SetValue("EQMCD", "");
+            }
+            else if (fieldName == "EQMCD")
             {
                 MODEL_A1.SetRef01("ITEMID_PRD", MODEL_A1.GetText("EQMCD"));
                 MODEL_A1.SetRef01("PRCDETAIL", MODEL_A1.GetText("EQMCD"));
@@ -146,6 +160,10 @@ namespace TML1030
             else if (commandName == "POP_RELEASE")
             {
                 MODEL_A1.InitData();
+                // 2026-12-29 작업장·공정·라인 선택 목록은 전체로 되돌림
+                MODEL_A1.SetRef01("PRCCD", "");
+                MODEL_A1.SetRef01("EQMCD", "");
+                MODEL_A1.SetRef02("EQMCD", "");
                 MODEL_A1.SetValue("RELEASEDATE", DateTime.Now.ToString("yyyy-MM-dd"));
                 MODEL_A1.SetValue("EMPCD_RELEASE", (ItsMemberShip.EMPCD ?? "").Trim());
                 MODEL_G3.Clear();
@@ -213,7 +231,7 @@ namespace TML1030
                 }
                 if (MODEL_A1.GetText("EQMCD") == "")
                 {
-                    ShowMessageBox("", "불출라인을 선택해주십시오.");
+                    ShowMessageBox("", "작업장, 공정을 고른 뒤 불출라인을 선택해주십시오.");
                     return;
                 }
                 if (MODEL_A1.GetText("EMPCD_RELEASE") == "")

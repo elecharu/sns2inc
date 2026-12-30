@@ -3,6 +3,7 @@ CREATE DEFINER=`root`@`%` PROCEDURE `MES_SNS2`.`DC_COMBO`(
 -- Comment: COMBOBOX
 -- Create: 2016-11-10 14:45: 
 -- Modify: 2016-11-10 14:45:
+-- Modify: 2026-12-29 김영철 OSCCONSUM_EQMCD 정렬을 작업장·공정·라인명 순으로, OSCCONSUM_TML_EQMCD(불출 팝업 작업장→공정→라인 선택용 라인 콤보) 추가
 -- Modify: 2026-12-18 김영철 사원코드(EMPCD) 콤보에 MSTEMP 에 없는 외주 사원(MSTEMP_OSC)도 사원명으로 표시
 -- *****************************************************************************
   IN $GPCD VARCHAR(20000),
@@ -1071,9 +1072,26 @@ PROC: BEGIN
                    ON MSTLINE.LINECD = MSTLINE_EQM.LINECD
                  WHERE MSTLINE_EQM.USEYN = 'Y'
                    AND MSTLINE.FACTORYCD = $REF01
-                 ORDER BY MSTLINE_EQM.EQMCD
+                 ORDER BY MSTLINE_EQM.LINECD, MSTLINE_EQM.PRCCD, LENGTH(MSTLINE_EQM.EQMNM), MSTLINE_EQM.EQMNM, MSTLINE_EQM.EQMCD   -- 2026-12-29 작업장·공정·라인명 순 (열전/열후가 섞이지 않게)
                  LIMIT 100000
              ) AS OSCCONSUM_EQMCD;
+
+-- *****************************************************************************
+  ELSEIF $GPCD = 'OSCCONSUM_TML_EQMCD' THEN -- 2026-12-29 불출 팝업 라인 (REF01 = 작업장, REF02 = 공정. 빈 값 = 전체)
+
+      SELECT OSCCONSUM_TML_EQMCD.Label, OSCCONSUM_TML_EQMCD.Value
+        FROM (
+               SELECT MSTLINE_EQM.EQMNM AS Label, MSTLINE_EQM.EQMCD AS Value
+                 FROM MSTLINE_EQM
+                 INNER JOIN MSTLINE
+                   ON MSTLINE.LINECD = MSTLINE_EQM.LINECD
+                 WHERE MSTLINE_EQM.USEYN = 'Y'
+                   AND MSTLINE.FACTORYCD = '07'
+                   AND (IFNULL($REF01, '') = '' OR MSTLINE_EQM.LINECD = $REF01)
+                   AND (IFNULL($REF02, '') = '' OR MSTLINE_EQM.PRCCD = $REF02)
+                 ORDER BY MSTLINE_EQM.LINECD, MSTLINE_EQM.PRCCD, LENGTH(MSTLINE_EQM.EQMNM), MSTLINE_EQM.EQMNM, MSTLINE_EQM.EQMCD
+                 LIMIT 100000
+             ) AS OSCCONSUM_TML_EQMCD;
 
 -- *****************************************************************************
   ELSEIF $GPCD = 'OSCCONSUM_ITEMID_PRD' THEN -- 라인별 생산품목 (MSTEQM_STD, REF01 = 라인)
