@@ -17,6 +17,7 @@ PROCEDURE MES_SNS2.TAL2001_R01(
 --                    진행은 검사한 구간 수 / 3 (한 구간에 여러 번 해도 1). 파라미터 변경 없음
 -- Modify: 2026-12-16 신정수 LIST_STD 판정기준 해석 불가 측정 항목(범위 빈값): 판정기준은 입력 글자 그대로, 직접 판정 여부 MANUALYN 추가
 --                    (현장·태블릿에서 판정 칸을 눌러 합격/불합격, 판정은 지금처럼 $JUDGE 로 저장). 파라미터 변경 없음
+-- Modify: 2026-12-30 김영철 LIST_TODAY 추가 (금일 자주검사 내역, 라인 전체 기준). 파라미터 변경 없음
 -- Modify: 2026-12-17 신정수 LIST_STD 숫자/OK·NG 를 검사방법(STDCHKTP 02) 대신 점검구분(STDINPUTTP 01 숫자)으로 판단, STDINPUTTP 결과 추가. 파라미터 변경 없음
 -- *****************************************************************************
   IN $LINECD VARCHAR(100),     -- 작업장
@@ -294,6 +295,48 @@ WHEN 'LIST_STD' THEN  -- 라인 생산품, 현재 사용중인 자주검사 리�
   WHERE TQMRST_VALUE.TQMRSTKEY = _$TQMRSTKEY
     AND TQMRST_VALUE.PRCCD = $PRCCD
   ORDER BY TQMRST_VALUE.STDCD, TQMRST_VALUE.STDPART, TQMRST_VALUE.PRCDETAIL, TQMRST_VALUE.VALUEKEY
+  ;
+
+-- ****************************************************************************
+WHEN 'LIST_TODAY' THEN  -- 2026-12-30 금일 자주검사 내역 (라인 전체 기준, 현장 팝업 TML2010_R01 '금일 내역' 버튼)
+
+  IF $EQMCD = '' THEN
+    CALL COMERR('라인을 선택하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 작업일 기준 (SAVE_RST 와 같은 규칙: 검사시간이 야간 종료시간보다 이르면 전날 작업일)
+  IF $TQMTIME < (SELECT COMTYPE.REF02 FROM COMTYPE WHERE COMTYPE.GPCD = 'PP161' AND COMTYPE.TPCD = 'PP161102N') THEN
+    SET _$TQMDATE = DATE_FORMAT(DATE_SUB($TQMDATE, INTERVAL 1 DAY), '%Y-%m-%d');
+  ELSE
+    SET _$TQMDATE = $TQMDATE;
+  END IF;
+
+  SELECT
+      SUBSTRING(TQMRST.FIXTIME, 12, 5) AS CHKTIME
+    , MSTITEM.ITEMCD
+    , MSTITEM.ITEMNM
+    , MSTRPTREV_DETAIL.STDNM
+    , TQMRSTKND.STDPART
+    , TQMRSTKND.PRCDETAIL
+    , TQMRSTKND.SAMPLESIZE
+    , GPCD('EMPCD', TQMRST.EMPCD) AS EMPNM
+    , CASE TQMRSTKND.JUDGE WHEN 'Y' THEN '합격' WHEN 'N' THEN '불합격' ELSE '' END AS JUDGENM
+    , IF(TQMRSTKND.JUDGE = 'N', 'PINK', '') AS BACKGROUND
+  FROM TQMRST
+  INNER JOIN TQMRSTKND
+    ON TQMRSTKND.TQMRSTKEY = TQMRST.TQMRSTKEY
+  LEFT JOIN MSTRPTREV_DETAIL
+    ON MSTRPTREV_DETAIL.REVCD = TQMRST.REVCD
+   AND MSTRPTREV_DETAIL.STDCD = TQMRSTKND.STDCD
+   AND MSTRPTREV_DETAIL.STDPART = TQMRSTKND.STDPART
+   AND MSTRPTREV_DETAIL.PRCDETAIL = TQMRSTKND.PRCDETAIL
+  LEFT JOIN MSTITEM
+    ON MSTITEM.ITEMID = TQMRST.ITEMID
+  WHERE TQMRST.LINECD = $EQMCD
+    AND TQMRST.TQMDATE = _$TQMDATE
+    AND ($PRCCD = '' OR TQMRSTKND.PRCCD = $PRCCD)
+  ORDER BY TQMRST.FIXTIME DESC, MSTRPTREV_DETAIL.SORTNO
   ;
 
 -- ****************************************************************************

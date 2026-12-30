@@ -47,6 +47,7 @@ namespace TML2010
         ItsModelGrid MODEL_G12 = new ItsModelGrid(); //공정이동표 발행 실적로트
         ItsModelGrid MODEL_G13 = new ItsModelGrid(); //실적삭제 최근 실적
         ItsModelGrid MODEL_G14 = new ItsModelGrid(); //불량실적 (이 작업조 실적 불량, 2026-12-01)
+        ItsModelGrid MODEL_G15 = new ItsModelGrid(); //금일 자주검사 내역 (이 라인 전체, 2026-12-30)
 
         // 2026-12-01 자주검사 등록 알림 (한 작업조에 여러 번 하는 항목): 1분마다 확인, 한 번 알린 내용은 다시 띄우지 않음
         private System.Windows.Threading.DispatcherTimer _dueTimer;
@@ -140,6 +141,7 @@ namespace TML2010
             MODEL_G12.Binding(GRID_G12);
             MODEL_G13.Binding(GRID_G13);
             MODEL_G14.Binding(GRID_G14);
+            MODEL_G15.Binding(GRID_G15);
 
             //공정이동표 발행 팝업 프린터 목록 (TMLMAIN 프린터 설정과 같은 방식)
             CMB_PRINT.ItemClear();
@@ -1992,6 +1994,25 @@ namespace TML2010
                 MODEL_A10.SetValue("REVNUM", ds.Tables[0].Columns.Contains("REVNUM") ? ItsData.GetText(ds.Tables[0], 0, "REVNUM") : "");   // 2026-11-26 자주검사 리비전번호
 
                 PrcBindRows(ds.Tables[1], ds.Tables.Count > 2 ? ds.Tables[2] : ds.Tables[1].Clone());
+            }
+            else if (commandName == "POP_PRCTEST_TODAY")
+            {   // 2026-12-30 이 라인(선택한 작업장·공정·라인) 오늘 자주검사 내역 (라인 전체 기준, 누가 했든 모두)
+                ItsMaria.Set("TAL2001_R01", "LIST_TODAY");
+                ItsMaria.AddOne("LINECD", MODEL_A10.GetText("LINECD"));
+                ItsMaria.AddOne("PRCCD", MODEL_A10.GetText("PRCCD"));
+                ItsMaria.AddOne("EQMCD", MODEL_A10.GetText("EQMCD"));
+                ItsMaria.AddOne("TQMDATE", DateTime.Now.ToString("yyyy-MM-dd"));
+                ItsMaria.AddOne("TQMTIME", DateTime.Now.ToString("HH:mm"));   // 작업일은 지금 시각 기준
+                DataSet ds = ItsMaria.Call();
+                if (ItsMaria.IsError)
+                {
+                    ShowMessageBox("", ItsMaria.ErrMessage);
+                    return;
+                }
+
+                MODEL_G15.SetData(ds.Tables[0]);
+                TXT_TODAY_TITLE.Text = "금일 자주검사 내역 (" + MODEL_G15.ModelCount + "건)";
+                PANEL_A15.Show();
             }
             else if (commandName == "SAVE_PRCTEST")
             {   // 입력한 항목 전체 저장 (시료 칸에 값을 하나라도 넣은 항목, 육안은 OK/NG). 항목마다 SAVE_RST

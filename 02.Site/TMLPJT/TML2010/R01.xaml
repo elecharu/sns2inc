@@ -291,7 +291,7 @@
         </UserControl>
 
         <!--자주검사 등록 팝업 (TAL2001_R01 참고, 작업장·공정·라인은 메인 값)-->
-        <UserControl x:Name="POPUP_A10" Style="{DynamicResource TML_POP}" Canvas.Left="0" Canvas.Top="49" Visibility="Collapsed">
+        <UserControl x:Name="POPUP_A10" Style="{DynamicResource TML_POP}" Canvas.Left="0" Canvas.Top="20" Visibility="Collapsed">
             <its:WrapContent x:Name="PANEL_A10" Width="1176" Height="500">
                 <UserControl Width="1000" Height="5"/>
                 <its:Combo Label="작업장" LabelWidth="80" Width="365" GPCD="LINECD" Value="{Binding LINECD}" REF01="07" ReadOnly="True"/>
@@ -310,6 +310,7 @@
                 <its:Button Label="검사항목 조회" Width="120" Height="35" SetFontSize="14" CommandName="SEARCH_STD" FontWeight="Bold"/>
                 <UserControl Width="20" Height="5"/>
                 <its:Button Label="저    장" Width="150" Height="35" SetFontSize="18" CommandName="SAVE_PRCTEST" FontWeight="Bold"/>
+                <its:Button Label="금일 내역" Width="110" Height="35" SetFontSize="14" CommandName="POP_PRCTEST_TODAY" FontWeight="Bold"/>   <!--2026-12-30 이 라인의 오늘 자주검사 내역-->
                 <!--2026-12-17 측정 시료 칸(X1~X10)은 키보드로도 직접 입력 (ReadOnly False, 육안·시료수 넘는 칸은 ShowingEditor 에서 막음)-->
                 <!--2026-11-26 그리드 하나로 입력 (TAL2001_R01 과 같음): 검사항목 한 줄, 시료 X1~X10 가로, L/R 유무 항목은 L·R 두 줄
                     측정은 검사값으로 자동 판정, 육안은 판정 칸을 눌러 합격 → 불합격 → 빈칸. 저장은 입력한 항목 전체-->
@@ -345,6 +346,26 @@
                         <its:Column Width="60" Header="오차(+)" FieldName="STDPLUS" Visible="False"/>
                         <its:Column Width="60" Header="L/R 유무" FieldName="LRYN" Visible="False"/>
                         <its:Column Width="60" Header="줄구분" FieldName="ROWTP" Visible="False"/>
+                    </its:Grid.Columns>
+                </its:Grid>
+            </its:WrapContent>
+        </UserControl>
+
+        <!--2026-12-30 금일 자주검사 내역 (이 라인 전체, 자주검사 등록 팝업 위에 뜸)-->
+        <UserControl x:Name="POPUP_A15" Panel.ZIndex="100001" Style="{DynamicResource TML_POP}" Canvas.Left="138" Canvas.Top="2" Visibility="Collapsed">
+            <its:WrapContent x:Name="PANEL_A15" Width="950" Height="540">
+                <TextBlock x:Name="TXT_TODAY_TITLE" Width="890" Height="36" FontSize="18" FontWeight="Bold" Padding="10,6,0,0" Text="금일 자주검사 내역"/>
+                <its:Grid x:Name="GRID_G15" Width="950" Height="505">
+                    <its:Grid.Columns>
+                        <its:Column Width="75" Header="검사시간" FieldName="CHKTIME" ALGIN="CENTER"/>
+                        <its:Column Width="130" Header="품목코드" FieldName="ITEMCD"/>
+                        <its:Column Width="160" Header="품목명" FieldName="ITEMNM"/>
+                        <its:Column Width="120" Header="검사항목" FieldName="STDNM"/>
+                        <its:Column Width="100" Header="세부항목" FieldName="STDPART" ALGIN="CENTER"/>
+                        <its:Column Width="75" Header="세부공정" FieldName="PRCDETAIL" ALGIN="CENTER"/>
+                        <its:Column Width="55" Header="시료수" FieldName="SAMPLESIZE" DecimalPoint="0"/>
+                        <its:Column Width="85" Header="검사자" FieldName="EMPNM" ALGIN="CENTER"/>
+                        <its:Column Width="70" Header="판정" FieldName="JUDGENM" ALGIN="CENTER"/>
                     </its:Grid.Columns>
                 </its:Grid>
             </its:WrapContent>
