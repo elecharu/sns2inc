@@ -10,7 +10,7 @@
     <Its:div runat="server" Type="SearchPanel" ID="sdiv1">
         <Its:text runat="server" Label="키워드" Field="KEYWORD" />
         <%-- 2026-12-30 권한 칸 설명 (체크한 뒤 저장해야 반영) --%>
-        <Its:label runat="server" ID="lbl_AUTHHELP" Text="※ 잠금여부: 체크하면 로그인할 수 없습니다. / 판정삭제권한: 부적합판정 후처리 완료 건 삭제·확정취소를 할 수 있습니다. / 실적삭제권한: 생산실적 관리에서 생산실적을 삭제할 수 있습니다. (체크 후 저장)" />
+        <Its:label runat="server" ID="lbl_AUTHHELP" MarginLeft="20" Text="※ 잠금여부: 체크하면 로그인할 수 없습니다. / 판정삭제권한: 부적합판정 후처리 완료 건 삭제·확정취소를 할 수 있습니다. / 실적삭제권한: 생산실적 관리에서 생산실적을 삭제할 수 있습니다. (체크 후 저장)" />
     </Its:div>
 </asp:Content>
 

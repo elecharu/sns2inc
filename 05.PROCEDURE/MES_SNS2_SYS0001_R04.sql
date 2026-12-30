@@ -3,6 +3,7 @@ PROCEDURE MES_SNS2.SYS0001_R04(
 -- *****************************************************************************
 -- Comment: 사용자관리
 -- Create: 2025-03-27 이대규
+-- Modify: 2026-12-30 김영철 사용자별 생산실적 삭제 권한(RSTDELYN) 조회·저장 추가 (PRD3001_R01 DEL 이 확인, $RSTDELYN 파라미터 추가)
 -- Modify: 2026-12-07 김영철 사용자별 부적합판정 후처리 삭제 권한(JUDGEDELYN) 조회·저장 추가 (TQM2001_R01 DELETE_JUDGE 가 확인, $JUDGEDELYN 파라미터 추가)
 -- *****************************************************************************
  IN $USERID VARCHAR(20), -- 로그인ID
@@ -15,6 +16,7 @@ PROCEDURE MES_SNS2.SYS0001_R04(
  IN $LANGUAGE VARCHAR(20),
  IN $REMARK VARCHAR(1000), -- 비고
  IN $JUDGEDELYN VARCHAR(1), -- 부적합판정 후처리 삭제 권한
+ IN $RSTDELYN VARCHAR(1), -- 생산실적 삭제 권한
 -- *****************************************************************************
  IN $CALLTYPE VARCHAR(50), IN $KEYWORD VARCHAR(1000))
 PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
@@ -38,7 +40,8 @@ WHEN 'LIST_SYSUSER' THEN
     SYSUSER.AUTCD,
     SYSUSER.REMARK,
     SYSUSER.LANGUAGE,
-    SYSUSER.JUDGEDELYN
+    SYSUSER.JUDGEDELYN,
+    SYSUSER.RSTDELYN
   FROM SYSUSER
   LEFT JOIN MSTEMP ON MSTEMP.EMPCD = SYSUSER.EMPCD
   LEFT JOIN MSTCUST
@@ -121,6 +124,7 @@ WHEN 'UP_SYSUSER' THEN
 --     SYSUSER.AUTCD = $AUTCD, 
     SYSUSER.LANGUAGE = $LANGUAGE,
     SYSUSER.JUDGEDELYN = IF($JUDGEDELYN = 'Y', 'Y', 'N'),
+    SYSUSER.RSTDELYN = IF($RSTDELYN = 'Y', 'Y', 'N'),
     SYSUSER.REMARK = $REMARK
     WHERE SYSUSER.USERID = $USERID;
 
