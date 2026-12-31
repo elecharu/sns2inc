@@ -1,4 +1,4 @@
-﻿<%-- 생산관리 ▶ 생산실적 관리 (작업지시 → 공정 현황 → 실적 조회·삭제, 나중에 수정 추가) --%>
+﻿<%-- 생산관리 ▶ 생산실적 관리 (작업지시 → 공정 현황 → 실적 조회·수정·삭제) --%>
 
 <%-- PAGE --%>
 <%@ Page Title="" Language="C#" MasterPageFile="~/Common/Master/MasterBase.master" AutoEventWireup="true" CodeFile="PRD3001_R01.aspx.cs" Inherits="PRD3001_R01" %>
@@ -71,6 +71,39 @@
     <Its:pop runat="server" Type="add" ID="pop1" Title="생산실적 삭제" Width="480" Height="170" AddBtnName="삭제">
         <Its:div runat="server" Type="SplitSingle" ID="pdiv1">
             <Its:text runat="server" Label="삭제 사유" ID="pop1_txt_DELREASON" Field="DELREASON" InputWidth="340" />
+        </Its:div>
+    </Its:pop>
+
+    <%-- 생산실적 수정: 작업일·생산설비·양품수량 + 불량(코드별)·비가동 수기 수정. 양품 + 불량 = 기존 생산수량. 저장하면 재고·ERP 도 같이 변경 --%>
+    <Its:pop runat="server" Type="add" ID="pop2" Title="생산실적 수정" Width="900" Height="580" AddBtnName="저장">
+        <Its:div runat="server" Type="SplitTop" ID="pdiv2" TopHeightPc="32">
+            <Its:date runat="server" Label="작업일" ID="pop2_date_WORKDATE" Field="NEWWORKDATE" />
+            <Its:combo runat="server" Label="생산설비" ID="pop2_cmb_NEWEQMCD" Field="NEWEQMCD" GPCD="EQMCD_LINE" />
+            <Its:newline runat="server" />
+            <Its:num runat="server" Label="양품수량" ID="pop2_num_GOODQTY" Field="GOODQTY" DecimalPoint="0" InputWidth="112" />
+            <Its:display runat="server" Label="불량수량" ID="pop2_dsp_BADQTY" />
+            <Its:display runat="server" Label="생산수량" ID="pop2_dsp_SUMQTY" />
+            <Its:newline runat="server" />
+            <Its:button runat="server" Label="불량 신규" ID="pop2_btn_BAD_ADD" MarginLeft="10" MarginTop="3" />
+            <Its:button runat="server" Label="불량 삭제" ID="pop2_btn_BAD_DEL" MarginLeft="5" MarginTop="3" />
+            <Its:button runat="server" Label="비가동 신규" ID="pop2_btn_NON_ADD" MarginLeft="60" MarginTop="3" />
+            <Its:button runat="server" Label="비가동 삭제" ID="pop2_btn_NON_DEL" MarginLeft="5" MarginTop="3" />
+            <Its:newline runat="server" />
+            <Its:label runat="server" Text="※ 불량을 고치면 양품수량이 자동으로 맞춰집니다. 비가동 시각은 yyyy-MM-dd HH:mm 형식입니다." MarginLeft="10" />
+        </Its:div>
+
+        <Its:split runat="server" Type="Horizon" Resizeable="false" />
+
+        <Its:div runat="server" Type="SplitDown">
+            <Its:div runat="server" Type="SplitLeft" LeftWidthPc="38">
+                <Its:grid runat="server" ID="pop2_grid_BAD" />
+            </Its:div>
+
+            <Its:split runat="server" Type="Vertical" Resizeable="false" />
+
+            <Its:div runat="server" Type="SplitRight">
+                <Its:grid runat="server" ID="pop2_grid_NON" />
+            </Its:div>
         </Its:div>
     </Its:pop>
 </asp:Content>

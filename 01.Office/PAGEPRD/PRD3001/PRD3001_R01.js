@@ -79,6 +79,37 @@ ItsPage.Load = function () {
         column.split()
     ]);
 
+    // 실적 수정 팝업: 불량(코드별 수량) / 비가동 (수기 추가·수정·삭제)
+    // 콤보는 DC_COMBO 의 BADCD/NONCD 가지가 이 DB 에 없는 컬럼(BADTP/NONTP)을 봐서 오류가 나므로 쿼리를 직접 준다 (오류 나면 그리드 생성이 중단돼 팝업이 안 열림)
+    ItsGrid.Create('pop2_grid_BAD', { isCheckBoxGrid: true }, [
+        column.create('불량명', 'BADCD', { width: 160, columnType: enumColumnTypes.combo, gpcd: "SELECT BADNM AS Label, BADCD AS Value FROM MSTBAD WHERE USEYN = 'Y' ORDER BY BADCD", readOnly: false }),
+        column.create('불량수량', 'BADQTY', { width: 90, columnType: enumColumnTypes.number, decimalPrecision: 0, readOnly: false }),
+        column.split()
+    ]);
+    ItsGrid.Create('pop2_grid_NON', { isCheckBoxGrid: true }, [
+        column.create('비가동', 'NONCD', { width: 130, columnType: enumColumnTypes.combo, gpcd: "SELECT MIN(NONNM) AS Label, NONCD AS Value FROM MSTNON WHERE USEYN = 'Y' GROUP BY NONCD ORDER BY NONCD", readOnly: false }),
+        column.create('시작일시', 'NONSTIME', { width: 140, align: 'center', readOnly: false }),
+        column.create('종료일시', 'NONETIME', { width: 140, align: 'center', readOnly: false }),
+        column.create('분', 'NONMIN', { width: 55, columnType: enumColumnTypes.number, decimalPrecision: 0 }),
+        column.create('비가동키', 'PRDNONKEY', { width: 90, align: 'center', hidden: true }),
+        column.split()
+    ]);
+
+    // 팝업 안 그리드 콤보 목록이 화면 왼쪽 위에 뜨는 문제 보정 (MST3001_R05 와 같은 방식)
+    //  ItsGrid.css 의 .wj-listbox { position:fixed; transform:initial !important } 때문에 팝업 기준 좌표가 지워지므로, 목록을 띄운 뒤 셀 바로 아래(공간이 없으면 위)로 다시 놓는다.
+    var orgShowPopup = wijmo.showPopup;
+    wijmo.showPopup = function (popup, ref) {
+        var ret = orgShowPopup.apply(this, arguments);
+        if (ref instanceof HTMLElement && popup.parentElement != document.body && $(ref).closest('.ui-dialog').length > 0) {
+            var rc = ref.getBoundingClientRect();
+            var top = rc.bottom;
+            if (top + popup.offsetHeight > window.innerHeight && rc.top > popup.offsetHeight) top = rc.top - popup.offsetHeight;
+            popup.style.left = Math.max(0, Math.min(rc.left, window.innerWidth - popup.offsetWidth)) + 'px';
+            popup.style.top = top + 'px';
+        }
+        return ret;
+    };
+
     ItsDateRange.SetInitValueFrom('dateR_INSDATE', ItsHelper.GetYearMonth() + '-01');
     ItsCombo.SetValue('cmb_FACTORYCD', '07');   // 공장 기본값 (onChanged 로 품목 find 법인·공장도 들어감)
 };
@@ -249,4 +280,167 @@ ItsPop.Event('pop1').onAddBtnClick = function () {
 
 ItsPop.Event('pop1').onCancelBtnClick = function () {
     ItsPop.Close('pop1');
+};
+
+/* 저장(수정): 공정완성 실적에서 체크한 실적 1건의 작업일·설비·양품·불량·비가동을 팝업에서 고친다 (수정 권한 = 삭제와 같은 실적삭제권한, 프로시저가 확인) */
+var editRstKey = '';   // 수정 중인 생산실적
+var baseSumQty = 0;    // 수정 전 생산수량 (양품 + 불량)
+
+ItsButton.EventSave = function () {
+    var row = -1;
+    var cnt = 0;
+    for (var i = 0; i < ItsGrid.Length('grid_RST'); i++) {
+        if (!ItsGrid.IsChecked('grid_RST', i)) continue;
+        row = i;
+        cnt++;
+    }
+
+    if (cnt == 0) {
+        ItsMsg.Alert('수정할 실적을 선택하세요.');
+        return;
+    }
+    if (cnt > 1) {
+        ItsMsg.Alert('수정은 한 번에 한 건만 할 수 있습니다.');
+        return;
+    }
+
+    var maria = new ItsMaria('PRD3001_R01', 'LOAD_EDIT');
+    maria.AddParam('PRDRSTKEY', ItsGrid.GetValue('grid_RST', row, 'PRDRSTKEY'));
+    maria.CallProc();
+    if (maria.isError) {
+        maria.ShowErrMsg();
+        return;
+    }
+
+    editRstKey = ItsGrid.GetValue('grid_RST', row, 'PRDRSTKEY');
+    var head = maria.store.FirstRecord();
+    baseSumQty = Number(head.SUMQTY) || 0;
+
+    $('#pop2').height(580);   // Type="add" 팝업은 열 때마다 45px 씩 커지는 라이브러리 버그가 있어 되돌림
+    ItsPop.Open('pop2');
+
+    ItsDate.SetValue('pop2_date_WORKDATE', head.WORKDATE);
+    ItsCombo.SetRef01('pop2_cmb_NEWEQMCD', head.LINECD);
+    ItsCombo.SetRef02('pop2_cmb_NEWEQMCD', head.PRCCD);
+    ItsCombo.SetValue('pop2_cmb_NEWEQMCD', head.EQMCD);
+    ItsNum.SetValue('pop2_num_GOODQTY', head.GOODQTY);
+    ItsGrid.SetStore('pop2_grid_BAD', maria.storeExtend1);
+    ItsGrid.SetStore('pop2_grid_NON', maria.storeExtend2);
+    ShowEditSum();
+};
+
+/* 불량 신규 / 삭제 (저장 때 한 번에 반영) */
+ItsButton.Event('pop2_btn_BAD_ADD').onClick = function () {
+    ItsGrid.AddRow('pop2_grid_BAD', ItsGrid.Length('pop2_grid_BAD'), { isRowCheck: false, BADCD: '', BADQTY: 0 });
+};
+
+ItsButton.Event('pop2_btn_BAD_DEL').onClick = function () {
+    if (!ItsGrid.HasChecked('pop2_grid_BAD')) {
+        ItsMsg.Alert('삭제할 불량 줄을 체크하세요.');
+        return;
+    }
+    for (var i = ItsGrid.Length('pop2_grid_BAD') - 1; i >= 0; i--) {
+        if (ItsGrid.IsChecked('pop2_grid_BAD', i)) {
+            ItsGrid.RemoveRow('pop2_grid_BAD', i);
+        }
+    }
+    ChangeGoodByBad();
+};
+
+/* 비가동 신규 / 삭제 (이 작업에 비가동 내역이 없어도 수기로 추가할 수 있다) */
+ItsButton.Event('pop2_btn_NON_ADD').onClick = function () {
+    ItsGrid.AddRow('pop2_grid_NON', ItsGrid.Length('pop2_grid_NON'), { isRowCheck: false, PRDNONKEY: '', NONCD: '', NONSTIME: '', NONETIME: '', NONMIN: 0 });
+};
+
+ItsButton.Event('pop2_btn_NON_DEL').onClick = function () {
+    if (!ItsGrid.HasChecked('pop2_grid_NON')) {
+        ItsMsg.Alert('삭제할 비가동 줄을 체크하세요.');
+        return;
+    }
+    for (var i = ItsGrid.Length('pop2_grid_NON') - 1; i >= 0; i--) {
+        if (ItsGrid.IsChecked('pop2_grid_NON', i)) {
+            ItsGrid.RemoveRow('pop2_grid_NON', i);
+        }
+    }
+};
+
+/* 불량을 고치면 양품수량 = 기존 생산수량 - 불량합계 로 자동 전환 (양품 + 불량 = 기존 생산수량 유지) */
+ItsGrid.Event('pop2_grid_BAD').onChanged = function (row, field) {
+    ChangeGoodByBad();
+};
+
+ItsNum.Event('pop2_num_GOODQTY').onChanged = function () {
+    ShowEditSum();
+};
+
+function ChangeGoodByBad() {
+    var bad = 0;
+    for (var i = 0; i < ItsGrid.Length('pop2_grid_BAD'); i++) {
+        bad += Number(ItsGrid.GetValue('pop2_grid_BAD', i, 'BADQTY')) || 0;
+    }
+    ItsNum.SetValue('pop2_num_GOODQTY', Math.max(baseSumQty - bad, 0));
+    ShowEditSum();
+}
+
+function ShowEditSum() {
+    var bad = 0;
+    for (var i = 0; i < ItsGrid.Length('pop2_grid_BAD'); i++) {
+        bad += Number(ItsGrid.GetValue('pop2_grid_BAD', i, 'BADQTY')) || 0;
+    }
+    ItsDisplay.SetValue('pop2_dsp_BADQTY', bad);
+    ItsDisplay.SetValue('pop2_dsp_SUMQTY', (Number(ItsNum.GetValue('pop2_num_GOODQTY')) || 0) + bad);
+}
+
+/* 저장: 작업일·설비·양품·불량·비가동을 한 번에 (재고·ERP 는 프로시저가 처리) */
+ItsPop.Event('pop2').onAddBtnClick = function () {
+    ItsGrid.FinishEditing('pop2_grid_BAD');
+    ItsGrid.FinishEditing('pop2_grid_NON');
+
+    for (var i = 0; i < ItsGrid.Length('pop2_grid_BAD'); i++) {
+        if (ItsHelper.ToString(ItsGrid.GetValue('pop2_grid_BAD', i, 'BADCD')).trim() == '') {
+            ItsMsg.Alert('불량명을 선택하세요.');
+            return;
+        }
+    }
+    for (var j = 0; j < ItsGrid.Length('pop2_grid_NON'); j++) {
+        if (ItsHelper.ToString(ItsGrid.GetValue('pop2_grid_NON', j, 'NONCD')).trim() == '') {
+            ItsMsg.Alert('비가동을 선택하세요.');
+            return;
+        }
+    }
+
+    ItsMsg.Confirm('수정한 내용을 저장하고 ERP 에 다시 송신합니다. 저장하시겠습니까?', function () {
+        var maria = new ItsMaria('PRD3001_R01', 'SAVE_EDIT');
+        maria.AddParam('PRDRSTKEY', editRstKey);
+        maria.AddPanel('pdiv2');
+        maria.AddParam('BADCDLIST', '');
+        maria.AddParam('BADQTYLIST', '');
+        maria.AddParam('PRDNONKEYLIST', '');
+        maria.AddParam('NONCDLIST', '');
+        maria.AddParam('NONSTIMELIST', '');
+        maria.AddParam('NONETIMELIST', '');
+        for (var b = 0; b < ItsGrid.Length('pop2_grid_BAD'); b++) {
+            maria.AddList('BADCDLIST', ItsGrid.GetValue('pop2_grid_BAD', b, 'BADCD'));
+            maria.AddList('BADQTYLIST', ItsGrid.GetValue('pop2_grid_BAD', b, 'BADQTY'));
+        }
+        for (var n = 0; n < ItsGrid.Length('pop2_grid_NON'); n++) {
+            maria.AddList('PRDNONKEYLIST', ItsHelper.ToString(ItsGrid.GetValue('pop2_grid_NON', n, 'PRDNONKEY')));
+            maria.AddList('NONCDLIST', ItsGrid.GetValue('pop2_grid_NON', n, 'NONCD'));
+            maria.AddList('NONSTIMELIST', ItsGrid.GetValue('pop2_grid_NON', n, 'NONSTIME'));
+            maria.AddList('NONETIMELIST', ItsGrid.GetValue('pop2_grid_NON', n, 'NONETIME'));
+        }
+        maria.CallProc();
+        if (maria.isError) {
+            maria.ShowErrMsg();
+            return;
+        }
+
+        ItsPop.Close('pop2');
+        ItsMsg.Toast(ItsMsg.CommonMsg.SaveComplete(1));
+        ItsButton.EventSearch();
+    });
+};
+
+ItsPop.Event('pop2').onCancelBtnClick = function () {
+    ItsPop.Close('pop2');
 };
