@@ -9,7 +9,7 @@ PROCEDURE `MES_SNS2`.`MST3001_R03`(
 --          2026-11-19          한성수  미사용 파라미터·변수·로케이션 분기 삭제, 선택 공장 저장 반영
 --          2026-12-02          한성수  품목유형 필터, 최근 출고 설비·최신 발주단가·총금액 추가
 --          2026-12-08          한성수  재고관리여부(STOCKYN) 조회·저장 추가
---          2026-12-31          한성수  최신단가를 MTRREQ·MTRREQD 최종 승인 발주 기준으로 변경
+--          2026-12-31          한성수  최신단가를 MTRREQ·MTRREQD 최종 승인 발주 기준으로 변경, 0원 단가 포함
 -- *****************************************************************************
   IN $COMPANYCD       VARCHAR(100),
   IN $FACTORYCD       VARCHAR(100),
@@ -73,7 +73,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
      AND MSTITEM_EQMPARTS.FACTORYCD = $FACTORYCD
     LEFT JOIN MSTLOCA_EQMPARTS
       ON MSTLOCA_EQMPARTS.LOCACD = MSTITEM_EQMPARTS.LOCACD
-    LEFT JOIN ( -- 품목별 최신 발주단가 순번 (공장 발주, 최종 승인 전·0원 제외, 발주일자→발주번호→순번)
+    LEFT JOIN ( -- 품목별 최신 발주단가 순번 (공장 발주, 최종 승인 전 제외·0원 포함, 발주일자→발주번호→순번)
       SELECT MTRREQD.ITEMID,
              MTRREQD.REQUP,
              ROW_NUMBER() OVER (PARTITION BY MTRREQD.ITEMID
@@ -83,7 +83,6 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
         ON MTRREQ.REQNO = MTRREQD.REQNO
       WHERE MTRREQ.FACTORYCD = $FACTORYCD
         AND COALESCE(MTRREQ.ADMDT, '') <> ''
-        AND MTRREQD.REQUP > 0
     ) LAST_REQ
       ON LAST_REQ.ITEMID = MSTITEM.ITEMID
      AND LAST_REQ.REQ_RN = 1

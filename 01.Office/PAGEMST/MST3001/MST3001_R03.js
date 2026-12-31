@@ -15,7 +15,7 @@ ItsPage.Load = function () {
         column.create("중요도등급", "GRADE", { width: 90, align: 'center', readOnly: false }),
         column.create("평가된 리비전", "EVALREV", { width: 100, align: 'center', readOnly: true }),
         column.create("재고관리", "STOCKYN", { width: 90, align: 'center', columnType: enumColumnTypes.check, readOnly: false }),
-        column.create("안전재고", "SAFEQTY", { width: 90, align: 'right', format: '#,##0', readOnly: false }),
+        column.create("안전재고", "SAFEQTY", { width: 90, columnType: enumColumnTypes.number, readOnly: false }),
         column.create("현재고", "LOTQTY", { width: 90, align: 'right', format: '#,##0', readOnly: true }),
         column.create("최신단가", "LASTPRICE", { width: 100, align: 'right', format: '#,##0', readOnly: true }),
         column.create("총금액", "TOTAMT", { width: 110, align: 'right', format: '#,##0', readOnly: true }),

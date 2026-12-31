@@ -13,7 +13,7 @@ ItsPage.Load = function () {
         column.create("품목코드", "ITEMCD", { width: 100, align: 'center', backColor: enumColor.greenLight2 }),
         column.create("품명", "ITEMNM", { width: 120 }),
         column.create("규격", "ITEMSPEC", { width: 120 }),
-        column.create("안전재고", "SAFEQTY", { width: 90, align: 'right', format: '#,##0', readOnly: false }),
+        column.create("안전재고", "SAFEQTY", { width: 90, columnType: enumColumnTypes.number, readOnly: false }),
         column.create("현재고", "LOTQTY", { width: 90, align: 'right', format: '#,##0', readOnly: true }),
         column.create("위치수", "LOCCNT", { width: 60, align: 'right', format: '#,##0' }),
         column.create("관리단위", "ITEMUNIT", { width: 100, align: 'center', columnType: enumColumnTypes.combo, gpcd: 'DM150' }),
