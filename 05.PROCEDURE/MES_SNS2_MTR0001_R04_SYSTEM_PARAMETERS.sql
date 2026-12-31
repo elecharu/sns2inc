@@ -1,0 +1,22 @@
+-- *****************************************************************************
+-- Comment: MTR0001_R04 설비부품 발주조회 호출 파라미터 재등록
+-- Create:  2026-12-31  한성수  발주번호 파라미터 변경 (MTRODRKEY → REQNO)
+-- *****************************************************************************
+-- R04 프로시저 전체 저장 후 아래 트랜잭션을 실행
+START TRANSACTION;
+DELETE FROM MES_SNS2.SYSTEM_PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'MTR0001_R04';
+
+INSERT INTO MES_SNS2.SYSTEM_PARAMETERS
+SELECT * FROM information_schema.PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'MTR0001_R04';
+COMMIT;
+
+-- 정상 6건: CUSTCD 3번, REQNO 4번, CALLTYPE 5번, KEYWORD 6번
+SELECT ORDINAL_POSITION, PARAMETER_NAME, DATA_TYPE
+FROM MES_SNS2.SYSTEM_PARAMETERS
+WHERE SPECIFIC_SCHEMA = 'MES_SNS2'
+  AND SPECIFIC_NAME = 'MTR0001_R04'
+ORDER BY ORDINAL_POSITION;

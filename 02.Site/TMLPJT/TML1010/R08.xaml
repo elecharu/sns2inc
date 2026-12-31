@@ -50,7 +50,7 @@
                             <its:Date Grid.Column="2" HidenLabel="Y" Width="130" VerticalAlignment="Center" Value="{Binding EDATE}" />
                             <its:Combo Grid.Column="4" Label="공장" LabelWidth="40" Width="190" VerticalAlignment="Center" REF01="60" GPCD="FACTORYCD" Value="{Binding FACTORYCD}" />
                             <its:Pop Grid.Column="6" Label="거래처" LabelWidth="55" Width="320" VerticalAlignment="Center" GPCD="CUSTCD" Value="{Binding CUSTCD}" ShowKeyPad="True" />
-                            <its:Button Grid.Column="8" Label="발주 조회" Width="160" Height="46" VerticalAlignment="Center" SetFontSize="18" CommandName="SEARCH_MTRODR" BackColor="SteelBlue" />
+                            <its:Button Grid.Column="8" Label="발주 조회" Width="160" Height="46" VerticalAlignment="Center" SetFontSize="18" CommandName="SEARCH_MTRREQ" BackColor="SteelBlue" />
                         </Grid>
                     </its:WrapContent>
                 </UserControl>
@@ -64,10 +64,9 @@
                     <its:Grid x:Name="GRID_G1" Width="436" Height="444">
                         <its:Grid.Columns>
                             <its:Column Width="60" ButtonText="▶" CommandName="SEL_ODR" Header="선택" />
-                            <its:Column Width="95" FieldName="MTRODRDATE" Header="발주일자" ALGIN="Center" />
-                            <its:Column Width="115" FieldName="MTRODRKEY" Header="발주번호" ALGIN="Center" />
-                            <its:Column Width="80" FieldName="MTRODRSTTNM" Header="발주상태" ALGIN="Center" />
-                            <its:Column Width="85" FieldName="CUSTNM" Header="거래처명" />
+                            <its:Column Width="95" FieldName="REQDATE" Header="발주일자" ALGIN="Center" />
+                            <its:Column Width="115" FieldName="REQNO" Header="발주번호" ALGIN="Center" />
+                            <its:Column Width="165" FieldName="CUSTNM" Header="거래처명" />
                         </its:Grid.Columns>
                     </its:Grid>
                 </UserControl>
@@ -76,15 +75,15 @@
                 <UserControl Canvas.Left="440" Canvas.Top="92" Style="{DynamicResource TML_GRID}">
                     <its:Grid x:Name="GRID_G2" Width="736" Height="370">
                         <its:Grid.Columns>
-                            <its:Column Width="80" FieldName="MTRODRSTTNM" Header="발주상태" ALGIN="Center" />
+                            <its:Column Width="80" FieldName="CUSTNM" Header="거래처명" />
                             <its:Column Width="120" FieldName="ITEMCD" Header="품목코드" />
                             <its:Column Width="170" FieldName="ITEMNM" Header="품명" />
                             <its:Column Width="110" FieldName="ITEMSPEC" Header="규격" />
-                            <its:Column Width="80" FieldName="ODRQTY" Header="발주수량" ALGIN="Right" DecimalPoint="0" />
+                            <its:Column Width="80" FieldName="REQQTY" Header="발주수량" ALGIN="Right" DecimalPoint="0" />
                             <its:Column Width="80" FieldName="REMAINQTY" Header="미입고량" ALGIN="Right" DecimalPoint="0" />
                             <its:Column Width="90" FieldName="INQTY" Header="입고수량" ALGIN="Right" CellType="Number" DecimalPoint="0" ShowKeyPad="Y" ReadOnly="False" />
-                            <its:Column Width="80" FieldName="MTRODRKEY" Header="발주번호" Visible="False" />
-                            <its:Column Width="80" FieldName="MTRODRSEQ" Header="발주순번" Visible="False" />
+                            <its:Column Width="80" FieldName="REQNO" Header="발주번호" Visible="False" />
+                            <its:Column Width="80" FieldName="REQSEQ" Header="발주순번" Visible="False" />
                             <its:Column Width="80" FieldName="ITEMID" Header="품목ID" Visible="False" />
                         </its:Grid.Columns>
                     </its:Grid>
@@ -154,7 +153,7 @@
                         <its:Grid.Columns>
                             <its:Column Width="60" Header="선택" CellType="Check" FieldName="ISCHECKED" IsRowCheck="True" />
                             <its:Column Width="100" FieldName="INOUTDATE" Header="입고일자" ALGIN="Center" />
-                            <its:Column Width="130" FieldName="MTRODRKEY" Header="발주번호" ALGIN="Center" />
+                            <its:Column Width="130" FieldName="REQNO" Header="발주번호" ALGIN="Center" />
                             <its:Column Width="160" FieldName="CUSTNM" Header="거래처명" />
                             <its:Column Width="140" FieldName="ITEMCD" Header="품목코드" />
                             <its:Column Width="220" FieldName="ITEMNM" Header="품명" />

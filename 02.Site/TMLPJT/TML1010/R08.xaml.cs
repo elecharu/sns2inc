@@ -35,7 +35,7 @@ namespace TML1010
             MODEL_S1.InitData();
 
             MODEL_A2.Binding(PANEL_A2);
-            MODEL_A2.FieldType("MTRODRKEY", ItsEnums.FieldTypes.String);
+            MODEL_A2.FieldType("REQNO", ItsEnums.FieldTypes.String);
             MODEL_A2.InitData();
 
             MODEL_S2.Binding(PANEL_S2);
@@ -81,7 +81,7 @@ namespace TML1010
 
             try
             {
-                EventCommand("SEARCH_MTRODR");
+                EventCommand("SEARCH_MTRREQ");
                 EventCommand("SEARCH_IN_EQMPARTS");
             }
             catch
@@ -98,22 +98,29 @@ namespace TML1010
         }
 
         // 발주 목록 재조회 후 선택했던 발주가 남아 있으면 다시 선택
-        private void ReloadMtrodr()
+        private void ReloadMtrreq()
         {
-            string odrKey = MODEL_A2.GetText("MTRODRKEY");
-            EventCommand("SEARCH_MTRODR");
-            if (ItsMaria.IsError || string.IsNullOrEmpty(odrKey)) return;
+            string reqNo = MODEL_A2.GetText("REQNO");
+            EventCommand("SEARCH_MTRREQ");
+            if (ItsMaria.IsError || string.IsNullOrEmpty(reqNo)) return;
 
             for (int i = 0; i < MODEL_G1.ModelCount; i++)
             {
-                if (MODEL_G1.GetText(i, "MTRODRKEY") == odrKey)
+                if (MODEL_G1.GetText(i, "REQNO") == reqNo)
                 {
                     MODEL_G1.SetBackColor(i, "YELLOW");
-                    MODEL_A2.SetValue("MTRODRKEY", odrKey);
-                    EventCommand("SEARCH_MTRODRD");
+                    MODEL_A2.SetValue("REQNO", reqNo);
+                    SetOdrTitle(i);
+                    EventCommand("SEARCH_MTRREQD");
                     return;
                 }
             }
+        }
+
+        // 발주 품목 제목에 선택 발주의 승인자·승인일시 표시 (선택 없으면 제목만)
+        private void SetOdrTitle(int index)
+        {
+            txt_ODR_TITLE.Text = index < 0 ? "■ 발주 품목" : "■ 발주 품목 (승인자: " + MODEL_G1.GetText(index, "ADMEMPNM") + ", 승인일시: " + MODEL_G1.GetText(index, "ADMDT") + ")";
         }
 
         // 입고 이력 체크 건수
@@ -142,13 +149,14 @@ namespace TML1010
             base.EventCommand(commandName);
 
             // [입고등록] 발주 조회 (발주일자·공장·거래처)
-            if (commandName == "SEARCH_MTRODR")
+            if (commandName == "SEARCH_MTRREQ")
             {
-                MODEL_A2.SetValue("MTRODRKEY", "");
+                MODEL_A2.SetValue("REQNO", "");
+                SetOdrTitle(-1);
                 MODEL_G1.Clear();
                 MODEL_G2.Clear();
 
-                ItsMaria.Set("TML1010_R08", "LIST_MTRODR");
+                ItsMaria.Set("TML1010_R08", "LIST_MTRREQ");
                 ItsMaria.AddModel(MODEL_S1);
 
                 DataSet ds = ItsMaria.Call();
@@ -182,21 +190,23 @@ namespace TML1010
                         }
                     }
                     MODEL_G1.SetBackColor(odrIdx, "YELLOW");
-                    MODEL_A2.SetValue("MTRODRKEY", MODEL_G1.GetText(odrIdx, "MTRODRKEY"));
-                    EventCommand("SEARCH_MTRODRD");
+                    MODEL_A2.SetValue("REQNO", MODEL_G1.GetText(odrIdx, "REQNO"));
+                    SetOdrTitle(odrIdx);
+                    EventCommand("SEARCH_MTRREQD");
                 }
                 else
                 {
                     MODEL_G1.SetBackColor(odrIdx, "WHITE");
-                    MODEL_A2.SetValue("MTRODRKEY", "");
+                    MODEL_A2.SetValue("REQNO", "");
+                    SetOdrTitle(-1);
                     MODEL_G2.Clear();
                 }
             }
             // [입고등록] 선택 발주 품목 조회 (입고수량 기본값 = 미입고량)
-            else if (commandName == "SEARCH_MTRODRD")
+            else if (commandName == "SEARCH_MTRREQD")
             {
-                ItsMaria.Set("TML1010_R08", "LIST_MTRODRD");
-                ItsMaria.AddOne("MTRODRKEY", MODEL_A2.GetText("MTRODRKEY"));
+                ItsMaria.Set("TML1010_R08", "LIST_MTRREQD");
+                ItsMaria.AddOne("REQNO", MODEL_A2.GetText("REQNO"));
 
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)
@@ -302,7 +312,7 @@ namespace TML1010
                 ItsMaria.AddModel(MODEL_A2);
                 for (int i = 0; i < MODEL_G2.ModelCount; i++)
                 {
-                    ItsMaria.AddList("MTRODRSEQ_LIST", MODEL_G2.GetText(i, "MTRODRSEQ"));
+                    ItsMaria.AddList("REQSEQ_LIST", MODEL_G2.GetText(i, "REQSEQ"));
                     ItsMaria.AddList("INQTY_LIST", MODEL_G2.GetDecimal(i, "INQTY"));
                 }
 
@@ -313,7 +323,7 @@ namespace TML1010
                     return;
                 }
 
-                ReloadMtrodr();
+                ReloadMtrreq();
                 EventCommand("SEARCH_IN_EQMPARTS");
 
                 try
@@ -339,7 +349,7 @@ namespace TML1010
                 }
 
                 EventCommand("SEARCH_IN_EQMPARTS");
-                ReloadMtrodr();
+                ReloadMtrreq();
             }
         }
     }
