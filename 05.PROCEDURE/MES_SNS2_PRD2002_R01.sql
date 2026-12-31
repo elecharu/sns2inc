@@ -11,6 +11,7 @@ PROCEDURE MES_SNS2.PRD2002_R01(
 -- Modify: 2026-12-28 김영철 최초 작성
 --         2026-12-28 김영철 작업일 변경 시 재고 수불일자(COMLOT 생산일, COMIN·COMINLOT 입고일, COMOUT·COMOUTLOT 출고일)도 같이 변경
 --                    ERP 송신: 새 불량코드·새 비가동 I, 수정 U, 지운 불량코드·비가동 D (불량 행별 I/U/D 는 IO_ERP_INTERFACE PRDRST U 가 처리)
+--         2026-12-31 김영철 양품 0 → 신규 생성(불량 수량을 양품으로 전환)은 소요자재 투입(PRDRSTUSE)이 있는 실적만 가능
 -- *****************************************************************************
   IN $SDATE VARCHAR(10),              -- 생산일자 시작
   IN $EDATE VARCHAR(10),              -- 생산일자 종료
@@ -246,6 +247,12 @@ WHEN 'SAVE_RST' THEN  -- 실적 수정 저장
   -- 양품 LOT 는 지우지 않음: 양품이 있던 실적을 0 으로 만들 수 없음 (실적 자체를 삭제)
   IF _$OLDGOOD > 0 AND $GOODQTY = 0 THEN
     CALL COMERR('양품수량을 0으로 수정할 수 없습니다. 양품이 없으면 실적을 삭제하세요.');
+    LEAVE PROC;
+  END IF;
+
+  -- 양품이 0 이었던 실적(불량만 있던 실적)에 양품을 새로 만들 때는 소요자재 투입이 있어야 함
+  IF _$OLDGOOD = 0 AND $GOODQTY > 0 AND NOT EXISTS (SELECT 1 FROM PRDRSTUSE WHERE PRDRSTUSE.PRDRSTKEY = $PRDRSTKEY) THEN
+    CALL COMERR('소요자재 투입이 없는 실적은 양품을 새로 만들 수 없습니다.');
     LEAVE PROC;
   END IF;
 

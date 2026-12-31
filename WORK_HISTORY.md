@@ -18,6 +18,57 @@
 
 ## 🕒 2026-12-31 (목) 작업 내역
 
+### 4. MTR0001_R04·TML1010_R08·MST3001_R03: 전체 분기 CRUD 검증 및 MTRREQ 테스트 데이터 SQL
+- **추가 파일**: [TEST_DATA_MTRREQ_INSERT.sql](output/TEST_DATA_MTRREQ_INSERT.sql), [TEST_DATA_MTRREQ_DELETE.sql](output/TEST_DATA_MTRREQ_DELETE.sql) (프로시저 수정 없음)
+- **요청**: 세 프로시저의 조회·추가·수정·삭제가 오류 없이 되는지 확인, 테스트 데이터 5개 정도 생성·삭제 SQL 작성
+- **작업 내용**
+  - 1. 테스트 데이터 : 발주 5건(TEST-REQ1 ~ 5, 승인 4·미승인 1), 발주품목 6건, 품목 5건(999931 ~ 999935, 07 공장·재고 행 포함)
+  - 2. 삭제 : 위 데이터와 그 품목으로 화면에서 등록한 입출고(INOUT_EQMPARTS)까지 삭제
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유), 일자 문자·DATETIME 두 형식 모두 통과
+  - 1. MTR0001_R04 : 조회 전용. 목록·상세·발주서, 실행 후 데이터 변화 없음
+  - 2. TML1010_R08 : 입고(분할·일괄·소수·자동출고), 차단 16가지, 입고취소(재고 원복·전체 되돌림), 라벨, 동시 입고 초과 없음
+  - 3. MST3001_R03 : 조회, 수정, 재고 행 없는 품목 신규 등록 (삭제 분기 없음)
+  - 4. 생성·삭제 SQL : 삭제 후 생성 전과 모든 행 동일
+- **확인된 기존 동작**: 두 단말이 같은 발주를 완전히 동시에 입고하면 한쪽에 영문 교착 오류(Deadlock found)가 표시됨. 초과 입고는 없음 (수정 전 프로시저도 같은 잠금 구조)
+- **SVN**: r1675, 충돌 없음 (output 일회성 SQL 은 SVN 추가 제외)
+- **미확인**: 운영 MTRREQ·MTRREQD 컬럼 형식, 실제 웹·단말기 화면
+
+### 3. MST3001_R03: 최신단가를 MTRREQD 단가로 변경
+- **수정 파일**: [MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql)
+- **요청**: 설비부품 발주가 MTRREQ·MTRREQD 로 바뀐 것에 맞춰 설비부품 정보조회의 최신단가도 변경
+- **작업 내용**
+  - 1. 조회(SEL_ITEM) 최신단가 : MTRODRD.MTRODRPRICE → MTRREQD.REQUP (MTRREQ.FACTORYCD = 선택 공장, ADMDT 있음, 단가 0 초과)
+    - 1) 최신 기준 : 발주일자 → 발주번호 → 순번 (기존과 같음)
+    - 2) 제외 조건 : 취소·반려 상태 → 최종 승인 전 (새 테이블에 상태 없음)
+    - 3) 총금액 : 최신단가 × 현재고 (기존과 같음)
+  - 2. 화면·파라미터 변경 없음
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유), 일자 문자·DATETIME 두 형식 각 9개 통과. 같은 발주 내용이면 수정 전후 전체 결과 동일, 승인 전·다른 공장·0원 제외, 잘못된 품목 값 0건
+- **SVN**: r1675, 충돌 없음, 추가·삭제 없음
+- **미확인**: 운영 데이터(MTRREQ 0건), 실행 속도(운영 인덱스 미확인)
+- **실DB 반영**: MST3001_R03 프로시저 저장 (SYSTEM_PARAMETERS 재등록 불필요)
+
+### 2. MTR0001_R04·TML1010_R08: 발주 테이블을 MTRREQ·MTRREQD 로 전환
+- **수정 파일**: [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql), [MTR0001_R04.js](01.Office/PAGEMTR/MTR0001/MTR0001_R04.js), [S04A.cs](04.Report/PAGEMTR/MTR0001/S04A.cs), [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql), [R08.xaml](02.Site/TMLPJT/TML1010/R08.xaml), [R08.xaml.cs](02.Site/TMLPJT/TML1010/R08.xaml.cs), 두 프로시저의 SYSTEM_PARAMETERS.sql
+- **요청**: MTRODR·MTRODRD 대신 MTRREQ·MTRREQD 사용, 컬럼 비교 후 재지정, 새로 생긴 ADMID(승인자)·ADMDT(최종 승인일시) 반영
+- **컬럼 확인**: 사용자 승인 후 운영 웹에서 테이블마다 SELECT 1행 (데이터 없음, 컬럼명만 확인. 형식은 미확인)
+- **컬럼 대응**
+  - 헤더 : MTRODRKEY → REQNO, MTRODRDATE → REQDATE, ODRDEPT → REQDEPT, ODREMPID → REQEMPID, ODRFACTORY·INFACTORYCD → FACTORYCD, CUSTCD → 상세(MTRREQD.CUSTCD), MTRODRSTT·EXPDATE·REMARK → 없음, 추가 ADMID·ADMDT
+  - 상세 : MTRODRSEQ → REQSEQ, ODRQTY → REQQTY, MTRODRPRICE·MTRODRFPRICE → REQUP, MTRODRAMT·MTRODRFAMT → REQAMT, 단위 UMCD 추가, MTRODRSTT·EXPDATE·REMARK → 없음
+- **작업 내용**
+  - 1. MTR0001_R04 조회 : MTRREQ, MTRREQD (FACTORYCD = '07', REQDEPT = '44F30')
+    - 1) 좌측그리드 : 발주일자, 발주번호, 입고상태, 거래처명(여러 곳이면 외 N곳), 구매담당자(사원명), 승인자(사원명), 승인일시, 총금액
+    - 2) 우측그리드 : 거래처명, 품목유형, 품목코드, 품명, 규격, 발주수량, 입고수량, 발주단가, 발주금액
+    - 3) 발주상태·납기일자·취소 구분 제거 (새 테이블에 상태 없음)
+  - 2. MTR0001_R04 발주서 : 거래처별 한 부씩 이어서 출력(사용자 확정), 승인 칸에 ADMDT 표시, 승인 전이면 '미승인'. 납기일자·비고는 값이 없어 빈칸
+  - 3. TML1010_R08 입고등록 : MTRREQ.ADMDT 가 있는 발주만 조회·입고(사용자 확정), 저장 때도 승인 여부 재확인
+    - 1) 좌측그리드 : 발주상태 제거, 우측그리드 : 발주상태 → 거래처명, 품목 제목에 선택 발주의 승인자·승인일시 표시
+    - 2) 입고 저장 : INOUT_EQMPARTS.MTRODRKEY·MTRODRSEQ 에 REQNO·REQSEQ 저장 (컬럼명은 그대로)
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유), 일자 컬럼을 문자·DATETIME 두 형식으로 각 45개 확인 모두 통과(목록·잘못된 거래처 값·미승인/초과/발주일 이전 차단·입고·재고미관리 자동출고·취소 후 재고 원복). 새 exe 로 발주서 PDF 출력(거래처 2곳 2부, 미승인 1부)
+- **빌드**: MTR0001 Release 오류 0 → 04.Report/bin·01.Office/Reports 복사, TML1010 Debug 오류 0 → 02.Site/AAABIN 교체 (md5 일치)
+- **SVN**: r1675 업데이트, 충돌 없음, 추가·삭제 없음 (새 SYSTEM_PARAMETERS 파일은 프로시저 예외)
+- **미확인**: 운영 테이블의 컬럼 형식·일자 저장 형식, 실제 웹·단말기 화면, S04A 디자이너
+- **실DB 반영**: 두 프로시저 저장 후 각각의 SYSTEM_PARAMETERS.sql 실행 (파라미터 이름 변경)
+
 ### 1. TML1030_R02 소모품 불출 팝업: 공정 목록의 공백 제거
 - **수정 파일**: [R02.xaml.cs](02.Site/TMLPJT/TML1030/R02.xaml.cs)
 - **요청**: 불출 등록 팝업의 공정 콤보에 있는 공백 선택칸 삭제
