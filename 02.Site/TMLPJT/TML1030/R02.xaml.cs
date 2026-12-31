@@ -82,6 +82,7 @@ namespace TML1030
 
         private bool _isLineSetting = false;
         private string _lineKey = "||";
+        private bool _isNoPrccd = false;   // 공정이 없는 작업장
 
         // 작업장 → 공정 → 라인 → 필터 순서로 목록과 값을 맞추고, 라인이 정해지면 소모품 조회
         private void MODEL_A1_EventValueChanged(string fieldName)
@@ -117,7 +118,7 @@ namespace TML1030
         // 작업장·공정의 라인 목록, 빈 줄 없음 (공정이 있는 작업장은 공정을 골라야 나옴)
         private void SetLineList()
         {
-            bool isReady = CMB_PRCCD.ModelCombo.Rows.Count == 1 || MODEL_A1.GetText("PRCCD") != "";
+            bool isReady = _isNoPrccd || MODEL_A1.GetText("PRCCD") != "";
             SetComboList(CMB_EQMCD, "EQMCD", "OSCCONSUM_TML_EQMCD", isReady ? MODEL_A1.GetText("LINECD") : "", MODEL_A1.GetText("PRCCD"));
         }
 
@@ -147,6 +148,13 @@ namespace TML1030
                 }
             }
 
+            // 공정은 빈 줄만 있으면 공정이 없는 작업장으로 보고, 빈 줄은 목록에서 뺌
+            if (fieldName == "PRCCD")
+            {
+                _isNoPrccd = list.Rows.Count == 1;
+                if (list.Rows.Count > 0) list.Rows.RemoveAt(0);
+            }
+
             combo.ModelCombo = list;
             list.Binding(combo);
             if (fieldName == "PRCCD") list.Binding(CMB_PRCCD_REL);
@@ -156,7 +164,7 @@ namespace TML1030
         // 고를 목록이 없는 칸은 잠금 (앞 단계를 고르기 전, 공정이 없는 작업장의 공정)
         private void SetLineLock()
         {
-            CMB_PRCCD.ReadOnly = CMB_PRCCD.ModelCombo.Rows.Count <= 1;
+            CMB_PRCCD.ReadOnly = CMB_PRCCD.ModelCombo.Rows.Count == 0;
             CMB_EQMCD.ReadOnly = CMB_EQMCD.ModelCombo.Rows.Count == 0;
         }
 
