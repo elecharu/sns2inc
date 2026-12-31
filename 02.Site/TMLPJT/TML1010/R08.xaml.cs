@@ -18,6 +18,9 @@ namespace TML1010
         ItsModelGrid MODEL_G2 = new ItsModelGrid();
         ItsModelGrid MODEL_G3 = new ItsModelGrid();
 
+        // 발주 목록을 조회한 거래처 (품목도 같은 거래처만 조회)
+        private string searchCustCd = "";
+
         public R08()
         {
             InitializeComponent();
@@ -155,6 +158,7 @@ namespace TML1010
                 SetOdrTitle(-1);
                 MODEL_G1.Clear();
                 MODEL_G2.Clear();
+                searchCustCd = MODEL_S1.GetText("CUSTCD");
 
                 ItsMaria.Set("TML1010_R08", "LIST_MTRREQ");
                 ItsMaria.AddModel(MODEL_S1);
@@ -202,11 +206,12 @@ namespace TML1010
                     MODEL_G2.Clear();
                 }
             }
-            // [입고등록] 선택 발주 품목 조회 (입고수량 기본값 = 미입고량)
+            // [입고등록] 선택 발주 품목 조회 (입고수량 기본값 = 미입고량, 거래처로 조회했으면 그 거래처 품목만)
             else if (commandName == "SEARCH_MTRREQD")
             {
                 ItsMaria.Set("TML1010_R08", "LIST_MTRREQD");
                 ItsMaria.AddOne("REQNO", MODEL_A2.GetText("REQNO"));
+                ItsMaria.AddOne("CUSTCD", searchCustCd);
 
                 DataSet ds = ItsMaria.Call();
                 if (ItsMaria.IsError)

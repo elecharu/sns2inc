@@ -18,6 +18,89 @@
 
 ## 🕒 2026-12-31 (목) 작업 내역
 
+### 11. TML1010_R08: 거래처 품목만 입고, 동시 입고 Deadlock 방지
+- **수정 파일**: [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql), [R08.xaml.cs](02.Site/TMLPJT/TML1010/R08.xaml.cs), [MES_SNS2_INOUT_EQMPARTS_ADD_INDEX.sql](06.Table/MES_SNS2_INOUT_EQMPARTS_ADD_INDEX.sql)(신규)
+- **요청**: 흐름 점검에서 나온 1번(거래처 섞임)·3번(동시 입고 오류) 수정, 2번(월초 기본 기간)은 추후 결정
+- **작업 내용**
+  - 1. 발주 품목 : 거래처로 조회한 발주는 그 거래처 품목만 표시·입고 (LIST_MTRREQD 에 CUSTCD 조건, 화면은 발주 목록을 조회한 거래처 전달). 거래처를 비우면 전체 품목
+  - 2. 동시 입고 : INOUT_EQMPARTS 에 발주번호·순번 색인(IX_INOUT_EQMPARTS_MTRODR) 추가
+- **검증**: 격리 MariaDB 10.2.15 두 형식에서 거래처별 품목·빈칸·잘못된 값 정상, 두 대 동시 입고 120건 중 실패 48 - 56건 → 색인 후 3회 모두 0건, 전체 CRUD 73개 통과
+- **빌드**: MSBuild 15.0 TML1010 Rebuild Debug 오류·경고 0 → 02.Site/AAABIN, TMLPJT/TML1010 교체 (md5 일치)
+- **SVN**: r1681 업데이트, 추가 예약 06.Table/MES_SNS2_INOUT_EQMPARTS_ADD_INDEX.sql
+- **실DB 반영**: 색인 SQL 실행, TML1010_R08 프로시저 저장 (파라미터 변경 없음), TML1010.exe 배포
+
+### 10. 설비부품 발주 테스트 데이터 다시 작성
+- **수정 파일**: [TEST_DATA_MTRREQ_INSERT.sql](output/TEST_DATA_MTRREQ_INSERT.sql), [TEST_DATA_MTRREQ_DELETE.sql](output/TEST_DATA_MTRREQ_DELETE.sql)
+- **요청**: 앞서 만든 테스트 데이터 다시 작성
+- **작업 내용**
+  - 1. 발주 5건 유지, 발주품목 6건 → 8건 : 미등록 품목(TEST-REQ3), 0원 단가(TEST-REQ5) 추가
+  - 2. ERP 발주(MTRODR·MTRODRD) 3건 추가 : 발주서 납기·비고 확인용, 요청번호·순번으로 TEST-REQ1·2 와 연결
+  - 3. ERP 발주는 납품등록(TML1010_R01·R07)·소모품 입고(TML1030_R01)에 안 나오게 ODRBC 빈칸·발주완결 상태로 등록
+  - 4. 삭제 SQL 에 ERP 발주 3건 추가
+- **검증**: 격리 MariaDB 10.2.15 두 형식에서 등록·목록·발주서 5건·삭제 정상, 삭제 후 건수가 등록 전과 같음, 전체 CRUD 73개 통과
+- **실DB 반영**: 없음 (테스트할 때만 실행)
+
+### 9. TML1010_R08: 사원 연결 정리
+- **수정 파일**: [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql) (473줄 → 464줄)
+- **요청**: 8번과 같은 방식으로 정리
+- **작업 내용**
+  - 1. 발주 목록 승인자 : 사원ID별 한 줄로 거르던 하위 조회 삭제, MSTEMP 직접 연결. 이름 CASE 문을 COALESCE 한 줄로 정리
+- **검증**: 격리 MariaDB 10.2.15 두 형식에서 발주 목록 조건 10가지, 품목 목록 12건 결과가 정리 전과 같음, 전체 CRUD 73개 통과
+- **SVN**: r1680, 추가·삭제 없음
+- **실DB 반영**: TML1010_R08 프로시저 저장 (파라미터 변경 없음)
+
+### 8. MTR0001_R04: 불필요한 조인·조건 정리
+- **수정 파일**: [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql) (225줄 → 184줄)
+- **요청**: 불필요한 JOIN 을 줄이고 소스 정리
+- **작업 내용**
+  - 1. 사원 연결 : 사원ID별 한 줄로 거르던 하위 조회 3개 삭제, MSTEMP 직접 연결 (운영 사원 376명, 사원ID 376개로 중복 없음 확인)
+  - 2. 발주 합계 조회 : 바깥에서 이미 거르는 MTRREQ 중복 JOIN 과 공장·부서 조건 삭제
+  - 3. 담당자·승인자·입고 부족 색상 : CASE 문을 COALESCE·IF 한 줄로 정리
+- **검증**: 격리 MariaDB 10.2.15 두 형식에서 발주 목록 조건 12가지, 발주상세·발주서 16건 결과가 정리 전과 같음, 전체 CRUD 73개 통과. 발주 목록 속도 33 → 43ms (발주 3천·품목 9천)
+- **SVN**: r1680, 추가·삭제 없음
+- **실DB 반영**: MTR0001_R04 프로시저 저장 (파라미터 변경 없음)
+
+### 7. MTR0001_R04 발주서: 납기일자·비고·업체 요청 사항 연결
+- **수정 파일**: [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql) (발주서 출력 프로그램·화면 수정 없음)
+- **요청**: MTRREQ·MTRREQD 에 없는 발주서 빈칸 3개를 기존 발주와 우선 연결, 실제 데이터가 들어오면 다시 맞춤
+- **작업 내용**
+  - 1. 연결 기준 : MTRREQD.REQNO·REQSEQ = MTRODRD.REQNO·REQSEQ (취소 MM110900 제외)
+  - 2. 납기일자 : MTRODRD.EXPDATE (거래처 품목 중 가장 빠른 날짜)
+  - 3. 품목 비고 : MTRODRD.REMARK / 업체 요청 사항 : MTRODR.REMARK (여러 건이면 쉼표로 연결, 같은 문구는 한 번)
+- **운영 조회 (2026-12-31 14:30)**: MTRREQ·MTRREQD 0건, MTRODRD 4,644건 중 요청번호 있는 건 3,709건(가장 최근 발주일자 2026-07-30), 발주부서 44F30 발주 0건
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유) 일자 문자·DATETIME 두 형식, 연결 확인 8개와 전체 CRUD 73개 통과. 연결할 발주가 없으면 기존 발주서와 같고 빈칸
+- **SVN**: r1680, 충돌 없음, 추가·삭제 없음
+- **미확인**: 실제 MTRREQ 데이터로 요청번호가 일치하는지, 발주서 실제 출력물
+- **실DB 반영**: MTR0001_R04 프로시저 저장 (파라미터 변경 없음)
+
+### 6. 안전재고 쉼표 입력·미등록 품목 누락·사원ID 중복 수정
+- **수정 파일**: [MST3001_R03.js](01.Office/PAGEMST/MST3001/MST3001_R03.js), [MST3001_R04.js](01.Office/PAGEMST/MST3001/MST3001_R04.js), [MES_SNS2_MTR0001_R04.sql](05.Procedure/MES_SNS2_MTR0001_R04.sql), [MES_SNS2_TML1010_R08.sql](05.Procedure/MES_SNS2_TML1010_R08.sql)
+- **요청**: 5번 검토에서 나온 문제 중 1·4·5번 수정 (2번 준공구는 MTRREQ 상태 컬럼 확인 후 결정, 3번 발주서 빈칸은 ERP 요청)
+- **작업 내용**
+  - 1. MST3001_R03·R04 안전재고 : 문자 칸 → 숫자 칸 (1,500 입력 시 1500 저장, 숫자가 아닌 값·빈칸은 원래 값 유지)
+  - 2. MTR0001_R04 발주상세·발주서 : MSTITEM INNER JOIN → LEFT JOIN, 품목마스터에 없으면 품목코드 = 품목ID, 품명 = '미등록 품목'
+  - 3. MTR0001_R04·TML1010_R08 사원 조인 : MSTEMP 사원ID별 한 줄 (퇴직 HR125400 뒤로, 최근 등록 우선)
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유) 일자 문자·DATETIME 두 형식, 수정 확인 15개와 전체 CRUD 73개 통과. 중복·미등록이 없을 때 결과는 수정 전과 같음. 안전재고는 실제 ItsGrid.js·wijmo 에 직접 입력해 확인
+- **SVN**: r1680, 충돌 없음, 추가·삭제 없음
+- **미확인**: 운영 MTRREQ 상태 컬럼 재조회(연결 끊김으로 중단, 재시도 안 함), 운영 사원ID 중복 여부, 실제 웹·단말기 화면
+- **실DB 반영**: MTR0001_R04, TML1010_R08 프로시저 저장 (파라미터 변경 없음)
+
+### 5. MST3001_R03: 최신단가 0원 포함 및 설비부품 발주 세 화면 매핑 검토
+- **수정 파일**: [MES_SNS2_MST3001_R03.sql](05.Procedure/MES_SNS2_MST3001_R03.sql)
+- **요청**: 최신단가가 0원일 수도 있으므로 0원도 표시, 나머지 오류·잘못된 매핑 검토
+- **작업 내용**
+  - 1. 조회(SEL_ITEM) 최신단가 : MTRREQD.REQUP 0 초과 조건 삭제 (최신 승인 발주가 0원이면 0원, 단가 NULL 도 0)
+- **검토에서 재현된 문제 (수정 안 함, 사용자 결정 대기)**
+  - 1. MST3001_R03 안전재고 칸이 문자 형식이라 1,500 입력 시 1 로 저장됨 (MST3001_R04 도 같은 구조)
+  - 2. 준공구(DM100760)는 TML1010_R08 입고 대상이 아니라, 준공구가 든 발주는 MTR0001_R04 에서 완납이 안 됨
+  - 3. 발주서 납기일자·비고·업체 요청 사항은 MTRREQ·MTRREQD 에 컬럼이 없어 항상 빈칸
+  - 4. MSTITEM 에 없는 품목이 든 발주는 총금액에는 포함되고 상세·발주서에서는 빠짐
+  - 5. MSTEMP 에 같은 EMPID 가 두 줄이면 발주 행·발주서가 중복됨 (운영 중복 여부 미확인)
+- **검증**: 격리 MariaDB 10.2.15(엄격 sql_mode, COMCALLC 경유) 일자 문자·DATETIME 두 형식, 0원 단가·재현 9개와 전체 CRUD 73개 통과. 안전재고는 실제 ItsGrid.js·wijmo 로 입력 재현
+- **SVN**: r1680, 충돌 없음, 추가·삭제 없음
+- **미확인**: 운영 데이터(로그인 끊김), 실제 웹·단말기 화면
+- **실DB 반영**: MST3001_R03 프로시저 저장
+
 ### 4. MTR0001_R04·TML1010_R08·MST3001_R03: 전체 분기 CRUD 검증 및 MTRREQ 테스트 데이터 SQL
 - **추가 파일**: [TEST_DATA_MTRREQ_INSERT.sql](output/TEST_DATA_MTRREQ_INSERT.sql), [TEST_DATA_MTRREQ_DELETE.sql](output/TEST_DATA_MTRREQ_DELETE.sql) (프로시저 수정 없음)
 - **요청**: 세 프로시저의 조회·추가·수정·삭제가 오류 없이 되는지 확인, 테스트 데이터 5개 정도 생성·삭제 SQL 작성

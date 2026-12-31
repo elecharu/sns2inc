@@ -11,7 +11,7 @@ PROCEDURE `MES_SNS2`.`TML1010_R08`(
 -- Modify: 2026-12-16 김영철 입고일자 형식·미래일자 차단
 --         2026-12-21 한성수 입고 가능 발주상태에 납품진행(MM110300) 추가
 --         2026-12-30 한성수 입고 가능 발주상태에서 발주(MM110100) 제외, 품목구분에 소모자재(DM100750) 추가
---         2026-12-31 한성수 발주 테이블 MTRREQ·MTRREQD 전환, 입고 가능 기준을 발주상태에서 최종 승인일시(ADMDT)로 변경
+--         2026-12-31 한성수 발주 테이블 MTRREQ·MTRREQD 전환, 입고 가능 기준을 발주상태에서 최종 승인일시(ADMDT)로 변경, 거래처 조회 시 그 거래처 품목만 표시
 -- *****************************************************************************
   IN $SDATE          VARCHAR(10),
   IN $EDATE          VARCHAR(10),
@@ -124,6 +124,7 @@ PROC: BEGIN -- @CALLEMP, @CALLPRG, @CALLHOST, @CALLIP, @CALLMAC
                GROUP BY MTRODRSEQ) INSUM
       ON INSUM.MTRODRSEQ = MTRREQD.REQSEQ
     WHERE MTRREQD.REQNO = $REQNO
+      AND ($CUSTCD = '' OR MTRREQD.CUSTCD = $CUSTCD)  -- 거래처로 조회한 발주는 그 거래처 품목만
       AND MSTITEM.COMPANYCD = '60'
       AND MSTITEM.ITEMCG IN ('DM100700', 'DM100750')
       AND IFNULL(MTRREQD.REQQTY, 0) > IFNULL(INSUM.INQTY, 0)
